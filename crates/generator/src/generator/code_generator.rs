@@ -51,6 +51,7 @@ type RustTypename = String;
 type RustName = String;
 type Mnemonic = String;
 type RustCode = String;
+type ParserSignature = String;
 
 #[derive(Default)]
 pub struct CodeGenerator {
@@ -62,6 +63,7 @@ pub struct CodeGenerator {
 
     structs: Vec<RustCode>,
     enums: Vec<RustCode>,
+    common_parsers: BTreeMap<ParserSignature, CommonParser>,
     parsers: Vec<RustCode>,
     encoder_names: HashSet<RustName>,
     encoders: Vec<RustCode>,
@@ -70,6 +72,12 @@ pub struct CodeGenerator {
     needs_ctx: HashSet<RustName>,
     needs_parser: HashSet<RustName>,
     needs_label: HashSet<RustName>,
+}
+
+struct CommonParser {
+    body: RustCode,
+    needs_label: bool,
+    invocation: RustCode,
 }
 
 impl CodeGenerator {
@@ -336,6 +344,10 @@ impl CodeGenerator {
             f.write_all(code.as_bytes())?;
         }
 
+        for code in self.common_parsers.values() {
+            f.write_all(code.body.as_bytes())?;
+        }
+
         for code in &self.parsers {
             f.write_all(code.as_bytes())?;
         }
@@ -394,113 +406,14 @@ impl CodeGenerator {
             }
         }
 
-        if self.emit_comments && !instruction.string.args.is_empty() {
-            w!(f, "// parse arguments");
-        }
-        for val in &instruction.string.args {
-            match val {
-                Value::Builtin(b) => match b {
-                    Builtin::Separator => {
-                        w!(f, "parser.expect_comma()?;");
-                    }
-                    Builtin::Space | Builtin::OptionalSpace => {
-                        w!(f, "parser.skip_ws();");
-                    }
-                    Builtin::OptionalSigned { k, binding } => {
-                        w!(f, "let {binding} = parser.optional_signed::<{k}>()?;");
-                    }
-                    Builtin::MaybeNonzero { k, binding } => {
-                        w!(
-                            f,
-                            "let {binding} = parser.optional_unsigned_nonzero::<{k}>()?;"
-                        );
-                    }
-                    Builtin::StackPointer => {
-                        w!(f, "sp_reg_name(parser)?;");
-                    }
-                    Builtin::CsrName { binding } => {
-                        w!(f, "let {binding} = csr_name_map(parser)?;");
-                    }
-                    Builtin::Label { binding, bit_width } => {
-                        w!(
-                            f,
-                            "let {binding} = resolve_label::<{bit_width}>(parser, l)?;"
-                        );
-                        needs_label = true;
-                    }
-                    Builtin::Imm5Plus1 { binding } => {
-                        w!(f, "let {binding} = parser.simm5_plus_1()?;");
-                    }
-                    Builtin::SubVector { .. } | Builtin::NamedCsr { .. } => unreachable!(),
-                },
-                Value::FunctionInvocation(FunctionInvocation { name, args }) => {
-                    let sig = sail.mapping_signature(name)?;
-
-                    crate::assert_equals(args.len(), 1, errfmt!("{name} {sig:?}"))?;
-                    let tmp = "tmp";
-                    let binding = match &args[0] {
-                        Value::Symbol(binding) => binding,
-                        Value::BinaryConcatenation(_) | Value::Tuple(_) => tmp,
-                        _ => return err!("unsupported `{:?}`", args[0]),
-                    };
-
-                    if let Some((bit_width, signed)) = is_number_conversion(name, &sig) {
-                        if signed {
-                            w!(
-                                f,
-                                "let {binding} = parser.expect_signed_immediate::<{bit_width}>()?;"
-                            );
-                        } else {
-                            w!(
-                                f,
-                                "let {binding} = parser.expect_unsigned_immediate::<{bit_width}>()?;"
-                            );
-                        }
-                    } else {
-                        w!(f, "let {binding} = {name}(parser)?;");
-                    }
-
-                    if let Value::BinaryConcatenation(bc) = &args[0] {
-                        if bc.needs_normalisation() {
-                            let bc = bc.normalize(&sig.lhs)?;
-
-                            f += &make_binary_concatenation_deconstruction(binding, &bc)?;
-                        } else {
-                            f += &make_binary_concatenation_deconstruction(binding, bc)?;
-                        }
-                    }
-
-                    if let Value::Tuple(args) = &args[0] {
-                        let fn_sig = sail.mapping_signature(name)?;
-                        let types = fn_sig.rhs.as_tuple()?;
-                        let mut shift = 0;
-
-                        if args.len() != types.len() {
-                            return err!(
-                                "incompatible values and type: `{args:?}` and `{types:?}`"
-                            );
-                        }
-
-                        for i in (0..args.len()).rev() {
-                            let symbol = args[i].as_symbol()?;
-                            let bit_width = types[i].as_bitvector()?;
-
-                            w!(
-                                f,
-                                "let val = ({binding} >> {shift}) & ((1 << {bit_width}) - 1);"
-                            );
-                            let bit_vector = rust_bitvector_type(bit_width);
-                            w!(f, "let {symbol} = {bit_vector}::new(val);");
-
-                            shift += bit_width;
-                        }
-                    }
-                }
-                Value::String(fixed) => {
-                    w!(f, "parser.expect(\"{fixed}\")?;");
-                }
-                _ => return err!("unsupported `{val:?}`"),
+        if !instruction.string.args.is_empty() {
+            if self.emit_comments {
+                w!(f, "// parse arguments");
             }
+            let (invocation, nl) = self.emit_common_parser(sail, &instruction.string.args)?;
+
+            w!(f, "{invocation};");
+            needs_label = nl;
         }
 
         if let Some(cond) = &instruction.string.cond {
@@ -577,6 +490,178 @@ impl CodeGenerator {
         Ok((s, needs_ctx, needs_parser, needs_label))
     }
 
+    fn emit_common_parser(&mut self, sail: &Sail, args: &[Value]) -> crate::Result<(String, bool)> {
+        let id = format!("{args:?}");
+        if let Some(cp) = self.common_parsers.get(&id) {
+            let rust_inv = cp.invocation.clone();
+            let needs_label = cp.needs_label;
+            return Ok((rust_inv, needs_label));
+        }
+
+        let mut bindings = ParserBindings::default();
+
+        let mut needs_label = false;
+
+        let mut f = String::new();
+        for val in args {
+            match val {
+                Value::Builtin(b) => match b {
+                    Builtin::Separator => {
+                        w!(f, "parser.expect_comma()?;");
+                    }
+                    Builtin::Space | Builtin::OptionalSpace => {
+                        w!(f, "parser.skip_ws();");
+                    }
+                    Builtin::OptionalSigned { k, binding } => {
+                        w!(f, "let {binding} = parser.optional_signed::<{k}>()?;");
+                        bindings.add(binding, &Type::BitVector(*k));
+                    }
+                    Builtin::MaybeNonzero { k, binding } => {
+                        w!(
+                            f,
+                            "let {binding} = parser.optional_unsigned_nonzero::<{k}>()?;"
+                        );
+                        bindings.add(binding, &Type::BitVector(*k));
+                    }
+                    Builtin::StackPointer => {
+                        w!(f, "sp_reg_name(parser)?;");
+                    }
+                    Builtin::CsrName { binding } => {
+                        w!(f, "let {binding} = csr_name_map(parser)?;");
+                        bindings.add(binding, &Type::BitVector(12));
+                    }
+                    Builtin::Label { binding, bit_width } => {
+                        w!(
+                            f,
+                            "let {binding} = resolve_label::<{bit_width}>(parser, l)?;"
+                        );
+                        needs_label = true;
+                        bindings.add(binding, &Type::BitVector(*bit_width));
+                    }
+                    Builtin::Imm5Plus1 { binding } => {
+                        w!(f, "let {binding} = parser.simm5_plus_1()?;");
+                        bindings.add(binding, &Type::BitVector(5));
+                    }
+                    Builtin::SubVector { .. } | Builtin::NamedCsr { .. } => unreachable!(),
+                },
+                Value::FunctionInvocation(FunctionInvocation { name, args }) => {
+                    let sig = sail.mapping_signature(name)?;
+
+                    crate::assert_equals(args.len(), 1, errfmt!("{name} {sig:?}"))?;
+                    let tmp = "tmp";
+                    let binding = match &args[0] {
+                        Value::Symbol(binding) => binding,
+                        Value::BinaryConcatenation(_) | Value::Tuple(_) => tmp,
+                        _ => return err!("unsupported `{:?}`", args[0]),
+                    };
+
+                    if let Some((bit_width, signed)) = is_number_conversion(name, &sig) {
+                        if signed {
+                            w!(
+                                f,
+                                "let {binding} = parser.expect_signed_immediate::<{bit_width}>()?;"
+                            );
+                            bindings.add(binding, nonstring_type_of_mapping(&sig)?);
+                        } else {
+                            w!(
+                                f,
+                                "let {binding} = parser.expect_unsigned_immediate::<{bit_width}>()?;"
+                            );
+                            bindings.add(binding, nonstring_type_of_mapping(&sig)?);
+                        }
+                    } else {
+                        w!(f, "let {binding} = {name}(parser)?;");
+                        if matches!(args[0], Value::Symbol(_)) {
+                            bindings.add(binding, nonstring_type_of_mapping(&sig)?);
+                        }
+                    }
+
+                    if let Value::BinaryConcatenation(bc) = &args[0] {
+                        if bc.needs_normalisation() {
+                            let bc = bc.normalize(&sig.lhs)?;
+
+                            f += &make_binary_concatenation_deconstruction(
+                                binding,
+                                &bc,
+                                &mut bindings,
+                            )?;
+                        } else {
+                            f += &make_binary_concatenation_deconstruction(
+                                binding,
+                                bc,
+                                &mut bindings,
+                            )?;
+                        }
+                    }
+
+                    if let Value::Tuple(args) = &args[0] {
+                        let fn_sig = sail.mapping_signature(name)?;
+                        let types = fn_sig.rhs.as_tuple()?;
+                        let mut shift = 0;
+
+                        if args.len() != types.len() {
+                            return err!(
+                                "incompatible values and type: `{args:?}` and `{types:?}`"
+                            );
+                        }
+
+                        for i in (0..args.len()).rev() {
+                            let symbol = args[i].as_symbol()?;
+                            let bit_width = types[i].as_bitvector()?;
+
+                            w!(
+                                f,
+                                "let val = ({binding} >> {shift}) & ((1 << {bit_width}) - 1);"
+                            );
+                            let bit_vector = rust_bitvector_type(bit_width);
+                            w!(f, "let {symbol} = {bit_vector}::new(val);");
+
+                            bindings.add(symbol, &Type::BitVector(bit_width));
+
+                            shift += bit_width;
+                        }
+                    }
+                }
+                Value::String(fixed) => {
+                    w!(f, "parser.expect(\"{fixed}\")?;");
+                }
+                _ => return err!("unsupported `{val:?}`"),
+            }
+        }
+
+        let fn_name = format!("parse_case_{}", self.common_parsers.len() + 1);
+        let mut args = vec!["parser: &mut Parser".to_string()];
+        if needs_label {
+            args.push("l: &mut dyn LabelResolverTrait".into());
+        }
+
+        let args = args.join(", ");
+        let invocation_args = if needs_label { "parser, l" } else { "parser " };
+
+        let ret_type = bindings.return_type();
+        let ret_val = bindings.return_value();
+
+        let mut body = String::new();
+        w!(body, "fn {fn_name}({args}) -> crate::Result<{ret_type}> {{");
+        w!(body, "{f}");
+        w!(body, "");
+        w!(body, "Ok({ret_val})");
+        w!(body, "}}");
+
+        let invocation = format!("let {ret_val} = {fn_name}({invocation_args})?;");
+
+        self.common_parsers.insert(
+            id,
+            CommonParser {
+                body,
+                invocation: invocation.clone(),
+                needs_label,
+            },
+        );
+
+        Ok((invocation, needs_label))
+    }
+
     fn emit_instruction_encoder(
         name: &str,
         instruction: &Instruction,
@@ -590,6 +675,7 @@ impl CodeGenerator {
             return err!("signature for `{constr_name}` not found");
         };
 
+        let mut bindings = ParserBindings::default();
         let mut needs_ctx = false;
 
         // 1. find out function signature
@@ -607,9 +693,14 @@ impl CodeGenerator {
                         let tuple = instruction.binary[0].signature.as_tuple()?;
                         let typ = tuple.get(i).ok_or("index out of range")?;
                         let bc = bc.normalize(typ)?;
-                        f += &make_binary_concatenation_deconstruction(arg_name, &bc)?;
+                        f += &make_binary_concatenation_deconstruction(
+                            arg_name,
+                            &bc,
+                            &mut bindings,
+                        )?;
                     } else {
-                        f += &make_binary_concatenation_deconstruction(arg_name, bc)?;
+                        f +=
+                            &make_binary_concatenation_deconstruction(arg_name, bc, &mut bindings)?;
                     }
                 }
                 _ => {
@@ -931,6 +1022,51 @@ impl CodeGenerator {
     }
 }
 
+struct ParserBinding {
+    binding: RustSymbol,
+    typ: RustTypename,
+}
+
+#[derive(Default)]
+struct ParserBindings(Vec<ParserBinding>);
+
+impl ParserBindings {
+    fn add(&mut self, binding: &str, typ: &Type) {
+        self.0.push(ParserBinding {
+            binding: binding.to_string(),
+            typ: rust_typename(typ),
+        });
+    }
+
+    fn return_type(&self) -> RustTypename {
+        let mut tmp = Vec::<String>::with_capacity(self.0.len());
+        for item in &self.0 {
+            tmp.push(item.typ.clone());
+        }
+
+        let typ = tmp.join(", ");
+        if tmp.len() > 1 {
+            format!("({typ})")
+        } else {
+            typ
+        }
+    }
+
+    fn return_value(&self) -> RustCode {
+        let mut tmp = Vec::<String>::with_capacity(self.0.len());
+        for item in &self.0 {
+            tmp.push(item.binding.clone());
+        }
+
+        let typ = tmp.join(", ");
+        if tmp.len() > 1 {
+            format!("({typ})")
+        } else {
+            typ
+        }
+    }
+}
+
 fn mk_rust_signature(
     constructors: &[BinaryConstructor],
     sail_type: &Type,
@@ -1049,6 +1185,7 @@ fn make_binary_matches(
 fn make_binary_concatenation_deconstruction(
     binding: &str,
     bc: &BinaryConcatenation,
+    bindings: &mut ParserBindings,
 ) -> crate::Result<String> {
     let mut f = String::new();
 
@@ -1086,6 +1223,8 @@ fn make_binary_concatenation_deconstruction(
                     f,
                     "let {symbol} = {typ}::from_subword({binding}.val >> {offset});"
                 );
+
+                bindings.add(symbol, &Type::BitVector(bit_width));
 
                 offset += bit_width;
             }
@@ -1163,4 +1302,12 @@ fn is_number_conversion(sail_fn_name: &str, sig: &MappingSignature) -> Option<(u
     let is_signed = sail_fn_name.contains("signed");
 
     Some((bit_width, is_signed))
+}
+
+fn nonstring_type_of_mapping(mapping: &MappingSignature) -> crate::Result<&Type> {
+    match (mapping.lhs.is_string(), mapping.rhs.is_string()) {
+        (false, true) => Ok(&mapping.lhs),
+        (true, false) => Ok(&mapping.rhs),
+        _ => err!("cannot infer non-string type from mapping {mapping:?}"),
+    }
 }
