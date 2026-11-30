@@ -1,6 +1,5 @@
 use crate::err;
-use crate::generator::rust::bitvector_constructor;
-use crate::generator::rust::bitvector_typname;
+use crate::generator::rust;
 use crate::model::BitVector;
 use crate::model::Pair;
 use crate::model::Value;
@@ -58,13 +57,13 @@ impl CsrList {
     pub fn rust(&self) -> crate::Result<String> {
         let mut f = String::new();
 
-        let bitvector = bitvector_typname(self.bit_width);
+        let bitvector = rust::bitvector_typename(self.bit_width);
 
         w!(f, "pub fn csr_code(s: &str) -> Option<{bitvector}> {{");
         w!(f, "match s {{");
         for (name, code) in &self.names {
             let bv = BitVector::try_new(*code as u64, self.bit_width)?;
-            w!(f, "\"{name}\" => Some({}),", bitvector_constructor(&bv));
+            w!(f, "\"{name}\" => Some({}),", rust::bitvector_new(&bv));
         }
         w!(f, "_ => None,");
         w!(f, "}}");

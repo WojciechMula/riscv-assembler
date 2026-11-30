@@ -8,11 +8,8 @@ use crate::generator::resolve_conditions::Condition;
 use crate::generator::resolve_conditions::resolve_arch_condition;
 use crate::generator::resolve_conditions::resolve_runtime_cond;
 use crate::generator::resolve_conditions::simplify_condition;
-use crate::generator::rust::bitvector_constructor;
+use crate::generator::rust;
 use crate::generator::rust::evaluate_bitvector_cast;
-use crate::generator::rust::format_bitvector;
-use crate::generator::rust::rust_constructor;
-use crate::generator::rust::rust_expression;
 use crate::generator::rust_signature::RustSignatureBuilder;
 use crate::model::BinaryConcatenation;
 use crate::model::BinaryConstructor;
@@ -92,7 +89,7 @@ impl CodeGenerator {
             types,
             csr,
             extensions,
-            emit_comments: true,
+            emit_comments: false,
             ..Self::default()
         };
 
@@ -131,7 +128,7 @@ impl CodeGenerator {
         w!(f, "#[allow(non_camel_case_types)]");
         w!(f, "pub(crate) struct {} {{", s.name);
         for (name, typ) in &s.fields {
-            w!(f, "  pub(crate) {}: {},", name, rust_typename(typ));
+            w!(f, "  pub(crate) {}: {},", name, rust::typename(typ));
         }
         w!(f, "}}");
 
@@ -148,7 +145,7 @@ impl CodeGenerator {
             "fn {}(v: {}) -> {} {{",
             v.enum_to_bitvector,
             v.typename,
-            rust_bitvector_type(bit_width)
+            rust::bitvector_typename(bit_width)
         );
         w!(f, "match v {{");
 
@@ -158,7 +155,7 @@ impl CodeGenerator {
                 "{}::{} => {},",
                 v.typename,
                 item.label,
-                rust_bitvector_safe_new(&item.value)
+                rust::bitvector_new(&item.value)
             );
         }
 
@@ -276,8 +273,13 @@ impl CodeGenerator {
     ) -> crate::Result<(bool, bool, bool)> {
         let encoder_name = encoder_fn_name(instruction);
         if self.encoder_names.insert(encoder_name.clone()) {
-            let (encoder, needs_ctx) =
-                Self::emit_instruction_encoder(&encoder_name, instruction, &self.signatures, sail)?;
+            let (encoder, needs_ctx) = Self::emit_instruction_encoder(
+                &encoder_name,
+                instruction,
+                &self.signatures,
+                sail,
+                self.emit_comments,
+            )?;
             self.encoders.push(encoder);
             if needs_ctx {
                 self.needs_ctx.insert(encoder_name);
@@ -294,8 +296,13 @@ impl CodeGenerator {
     pub fn add_instruction(&mut self, instruction: &Instruction, sail: &Sail) -> crate::Result<()> {
         let encoder_name = encoder_fn_name(instruction);
         if self.encoder_names.insert(encoder_name.clone()) {
-            let (encoder, needs_ctx) =
-                Self::emit_instruction_encoder(&encoder_name, instruction, &self.signatures, sail)?;
+            let (encoder, needs_ctx) = Self::emit_instruction_encoder(
+                &encoder_name,
+                instruction,
+                &self.signatures,
+                sail,
+                self.emit_comments,
+            )?;
             self.encoders.push(encoder);
             if needs_ctx {
                 self.needs_ctx.insert(encoder_name);
@@ -391,15 +398,15 @@ impl CodeGenerator {
                     Value::Struct(structure) => {
                         w!(f, "let {name} = {}{{", structure.typename);
                         for (fieldname, value) in &structure.values {
-                            w!(f, "{fieldname}: {},", rust_expression(value));
+                            w!(f, "{fieldname}: {},", rust::expression(value));
                         }
                         w!(f, "}};");
                     }
                     Value::BitVector(bv) => {
-                        w!(f, "let {name} = {};", rust_bitvector_safe_new(bv));
+                        w!(f, "let {name} = {};", rust::bitvector_new(bv));
                     }
                     Value::EnumLabel(..) => {
-                        w!(f, "let {name} = {};", rust_expression(val));
+                        w!(f, "let {name} = {};", rust::expression(val));
                     }
                     _ => return err!("unsupported value {val:?}"),
                 }
@@ -440,11 +447,11 @@ impl CodeGenerator {
                     w!(f, "0b{:01$b}", val, bit_width);
                 }
                 Value::EnumLabel(..) => {
-                    w!(f, "{}", rust_expression(arg));
+                    w!(f, "{}", rust::expression(arg));
                 }
                 Value::Cast(value, typ) => {
                     let bv = evaluate_bitvector_cast(value, typ)?;
-                    w!(f, "{}", bitvector_constructor(&bv));
+                    w!(f, "{}", rust::bitvector_new_safe(&bv));
                 }
                 Value::Builtin(Builtin::NamedCsr { name }) => {
                     if !self.csr.names.contains_key(name) {
@@ -584,12 +591,14 @@ impl CodeGenerator {
                                 binding,
                                 &bc,
                                 &mut bindings,
+                                self.emit_comments,
                             )?;
                         } else {
                             f += &make_binary_concatenation_deconstruction(
                                 binding,
                                 bc,
                                 &mut bindings,
+                                self.emit_comments,
                             )?;
                         }
                     }
@@ -613,7 +622,7 @@ impl CodeGenerator {
                                 f,
                                 "let val = ({binding} >> {shift}) & ((1 << {bit_width}) - 1);"
                             );
-                            let bit_vector = rust_bitvector_type(bit_width);
+                            let bit_vector = rust::bitvector_typename(bit_width);
                             w!(f, "let {symbol} = {bit_vector}::new(val);");
 
                             bindings.add(symbol, &Type::BitVector(bit_width));
@@ -667,6 +676,7 @@ impl CodeGenerator {
         instruction: &Instruction,
         signatures: &Union,
         sail: &Sail,
+        emit_comments: bool,
     ) -> crate::Result<(RustCode, bool)> {
         let mut f = String::new();
         let constr_name = &instruction.binary[0].constr.name;
@@ -697,10 +707,15 @@ impl CodeGenerator {
                             arg_name,
                             &bc,
                             &mut bindings,
+                            emit_comments,
                         )?;
                     } else {
-                        f +=
-                            &make_binary_concatenation_deconstruction(arg_name, bc, &mut bindings)?;
+                        f += &make_binary_concatenation_deconstruction(
+                            arg_name,
+                            bc,
+                            &mut bindings,
+                            emit_comments,
+                        )?;
                     }
                 }
                 _ => {
@@ -710,7 +725,10 @@ impl CodeGenerator {
         }
 
         // 3. actual word assembling
-        w!(f, "// instruction assembling");
+        if emit_comments {
+            w!(f, "// instruction assembling");
+        }
+
         if instruction.binary.len() > 1 {
             let fragments = make_binary_matches(&rust_sig, &instruction.binary)?;
             if !fragments.is_empty() {
@@ -914,7 +932,11 @@ impl CodeGenerator {
         for (i, val) in binary.args.iter().rev().enumerate() {
             match val {
                 Value::BitVector(bv) => {
-                    f += &format!("({}_u32 << {})", rust_bitvector_val(bv), offset);
+                    if offset > 0 {
+                        f += &format!("({}_u32 << {})", rust::bitvector_value(bv), offset);
+                    } else {
+                        f += &format!("{}_u32", rust::bitvector_value(bv));
+                    }
                     offset += bv.bit_width;
                 }
                 Value::FunctionInvocation(call) => {
@@ -1034,7 +1056,7 @@ impl ParserBindings {
     fn add(&mut self, binding: &str, typ: &Type) {
         self.0.push(ParserBinding {
             binding: binding.to_string(),
-            typ: rust_typename(typ),
+            typ: rust::typename(typ),
         });
     }
 
@@ -1084,7 +1106,7 @@ fn mk_rust_signature(
         Ok(vec![])
     } else if args.len() == 1 {
         let sym = args[0].clone();
-        let typ = rust_typename(sail_type);
+        let typ = rust::typename(sail_type);
 
         Ok(vec![(sym, typ)])
     } else {
@@ -1096,7 +1118,7 @@ fn mk_rust_signature(
 
         let mut result = Vec::<(RustSymbol, RustTypename)>::with_capacity(types.len());
         for (name, typ) in std::iter::zip(args, types) {
-            let typ = rust_typename(typ);
+            let typ = rust::typename(typ);
 
             result.push((name.clone(), typ));
         }
@@ -1111,7 +1133,15 @@ fn make_binary_matches(
 ) -> crate::Result<Vec<RustCode>> {
     // 1. find out which arguments of functions are used to distinguish constructor cases
     let n = rust_sig.len();
-    let mut match_needed: Vec<bool> = vec![false; n];
+
+    #[derive(Clone)]
+    enum ValueType {
+        EnumLabel,
+        BitVector,
+        None,
+    }
+
+    let mut match_needed = vec![ValueType::None; n];
     for binary in constructors {
         crate::assert_equals(n, binary.constr.args.len(), "mismatched lengths".into())?;
 
@@ -1123,8 +1153,11 @@ fn make_binary_matches(
                 Value::Symbol(ident) => {
                     crate::assert_equals(ident, sig, "mismached argument names".into())?;
                 }
-                Value::EnumLabel(..) | Value::BitVector(..) => {
-                    match_needed[i] = true;
+                Value::EnumLabel(..) => {
+                    match_needed[i] = ValueType::EnumLabel;
+                }
+                Value::BitVector(..) => {
+                    match_needed[i] = ValueType::BitVector;
                 }
                 _ => {
                     debug!("{:?}", binary.constr);
@@ -1134,7 +1167,7 @@ fn make_binary_matches(
         }
     }
 
-    if !match_needed.iter().any(|v| *v) {
+    if match_needed.iter().all(|v| matches!(v, ValueType::None)) {
         return Ok(Vec::new());
     }
 
@@ -1145,19 +1178,25 @@ fn make_binary_matches(
         tmp.push(Vec::<String>::new());
     }
 
-    for (i, needed) in match_needed.iter().enumerate() {
-        if !needed {
-            continue;
+    for (i, sel) in match_needed.iter().enumerate() {
+        match sel {
+            ValueType::None => {
+                continue;
+            }
+            ValueType::EnumLabel => {
+                tmp[0].push(rust_sig[i].0.clone());
+            }
+            ValueType::BitVector => {
+                tmp[0].push(format!("{}.val", rust_sig[i].0));
+            }
         }
 
-        tmp[0].push(rust_sig[i].0.clone());
         for (j, binary) in constructors.iter().enumerate() {
             let arg = &binary.constr.args[i];
             match arg {
                 Value::Symbol(_) => tmp[j + 1].push("_".to_string()),
-                Value::EnumLabel(..) | Value::BitVector(..) => {
-                    tmp[j + 1].push(rust_constructor(arg))
-                }
+                Value::EnumLabel(..) => tmp[j + 1].push(rust::constructor(arg)),
+                Value::BitVector(bv) => tmp[j + 1].push(rust::bitvector_value(bv)),
                 _ => unreachable!(),
             }
         }
@@ -1186,10 +1225,13 @@ fn make_binary_concatenation_deconstruction(
     binding: &str,
     bc: &BinaryConcatenation,
     bindings: &mut ParserBindings,
+    emit_comments: bool,
 ) -> crate::Result<String> {
     let mut f = String::new();
 
-    w!(f, "// deconstruction of `{binding}`");
+    if emit_comments {
+        w!(f, "// deconstruction of `{binding}`");
+    }
 
     let mut offset = 0;
     for val in bc.0.iter().rev() {
@@ -1197,20 +1239,31 @@ fn make_binary_concatenation_deconstruction(
             Value::BitVector(bv) => {
                 // concrete value
                 let bit_width = bv.bit_width;
-                let typ = rust_bitvector_type(bit_width);
-                w!(
-                    f,
-                    "let actual = {typ}::from_subword({binding}.val >> {offset});"
-                );
-                w!(f, "let expected = {typ}::new({});", format_bitvector(bv));
+                let typ = rust::bitvector_typename(bit_width);
+                let subword = if offset > 0 {
+                    format!("{binding}.val >> {offset}")
+                } else {
+                    format!("{binding}.val")
+                };
+
+                w!(f, "let actual = {typ}::from_subword({subword});");
+                w!(f, "let expected = {};", rust::bitvector_new(bv));
                 w!(f, "if actual != expected {{");
                 let lo = offset;
                 let hi = offset + bit_width - 1;
-                w!(
-                    f,
-                    "  return err!(\"bits [{hi}:{lo}] have to be {}, got 0b{{:0{bit_width}b}}\", actual.val);",
-                    format_bitvector(bv)
-                );
+                if bit_width > 1 {
+                    w!(
+                        f,
+                        "  return err!(\"bits [{hi}:{lo}] have to be {}, got 0b{{:0{bit_width}b}}\", actual.val);",
+                        rust::bitvector_value(bv)
+                    );
+                } else {
+                    w!(
+                        f,
+                        "  return err!(\"bit #{lo} has to be {}, got 0b{{:0{bit_width}b}}\", actual.val);",
+                        rust::bitvector_value(bv)
+                    );
+                }
                 w!(f, "}}");
 
                 offset += bit_width;
@@ -1218,11 +1271,15 @@ fn make_binary_concatenation_deconstruction(
             Value::Cast(symbol, typ) => {
                 let bit_width = typ.as_bitvector()?;
                 let symbol = symbol.as_ref().as_symbol()?;
-                let typ = rust_bitvector_type(bit_width);
-                w!(
-                    f,
-                    "let {symbol} = {typ}::from_subword({binding}.val >> {offset});"
-                );
+                let typ = rust::bitvector_typename(bit_width);
+
+                let subword = if offset > 0 {
+                    format!("{binding}.val >> {offset}")
+                } else {
+                    format!("{binding}.val")
+                };
+
+                w!(f, "let {symbol} = {typ}::from_subword({subword});");
 
                 bindings.add(symbol, &Type::BitVector(bit_width));
 
@@ -1235,34 +1292,6 @@ fn make_binary_concatenation_deconstruction(
     }
 
     Ok(f)
-}
-
-fn rust_typename(t: &Type) -> String {
-    match t {
-        Type::Ident(ident) => ident.clone(),
-        Type::Enum(ident) => ident.clone(),
-        Type::BitVector(bit_width) => rust_bitvector_type(*bit_width),
-        Type::Boolean => "bool".to_string(),
-        Type::Set(..) => "usize".to_string(),
-        Type::Struct(ident) => ident.clone(),
-        _ => panic!("unsupported `{t:?}`"),
-    }
-}
-
-fn rust_bitvector_type(bit_width: usize) -> String {
-    format!("BitVector::<{bit_width}>")
-}
-
-fn rust_bitvector_val(bv: &BitVector) -> String {
-    format!("0b{:01$b}", bv.val, bv.bit_width)
-}
-
-fn rust_bitvector_safe_new(bv: &BitVector) -> String {
-    format!(
-        "{}::new({})",
-        rust_bitvector_type(bv.bit_width),
-        format_bitvector(bv)
-    )
 }
 
 fn rust_fn_call(call: &FunctionInvocation) -> String {

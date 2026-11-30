@@ -23,7 +23,12 @@ impl<const N: usize> BitVector<N> {
         }
     }
 
+    // Assertion val <= maxval enforced by caller
     pub const fn new(val: u32) -> Self {
+        Self { val }
+    }
+
+    pub const fn new_safe(val: u32) -> Self {
         Self {
             val: val & Self::mask(),
         }

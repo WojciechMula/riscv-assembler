@@ -1,5 +1,4 @@
-use crate::generator::rust::format_bitvector;
-use crate::generator::rust::rust_constructor;
+use crate::generator::rust;
 use crate::model::FunctionInvocation;
 use crate::model::Value;
 use crate::model::rewrite;
@@ -109,10 +108,10 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
             if let Value::Symbol(variable) = &args[0] {
                 if let Value::BitVector(bv) = &args[1] {
                     return value(
-                        format!("{variable} != {}", rust_constructor(&args[1])),
+                        format!("{variable} != {}", rust::constructor(&args[1])),
                         format!(
                             "argument `{variable}` must not be equal {}",
-                            format_bitvector(bv)
+                            rust::bitvector_value(bv)
                         ),
                     );
                 }
