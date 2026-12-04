@@ -414,13 +414,28 @@ pub fn resolve_label<const N: usize>(
 ) -> crate::Result<BitVector<N>> {
     let ident = p.expect_label()?;
 
+    let k = 1_i64 << (N - 1);
+    let min = -k;
+    let max = k - 1;
+
     let offset = if let Ok(offset) = parse_i64(ident) {
+        if offset < min || offset > max {
+            return err!("offset '{ident}' outside range {min}..{max}");
+        }
+
         offset
     } else {
-        l.lookup(ident)
+        let offset = l.lookup(ident);
+        if offset < min || offset > max {
+            return err!(
+                "label '{ident}' resolved to offset {offset} which is outside range {min}..{max}"
+            );
+        }
+
+        offset
     };
 
-    BitVector::<N>::try_from(offset as u32) // XXX
+    Ok(BitVector::<N>::new_safe(offset as u32))
 }
 
 pub fn vtype_assembly(p: &mut Parser) -> crate::Result<u32> {
