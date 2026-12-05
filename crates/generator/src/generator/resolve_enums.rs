@@ -83,11 +83,9 @@ fn is_type_overriden(name: &str) -> bool {
             | "fregidx"
             | "csreg"
             | "cfregidx"
-            | "half"
             | "nfields"
             | "nfields_pow2"
             | "shamt_zba"
-            | "word"
             | "word_width"
             | "word_width_wide"
     )

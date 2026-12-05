@@ -15,14 +15,6 @@ impl Parser<'_> {
 
                     Ok(Type::BitVector(size as usize))
                 }
-                "word" => {
-                    self.consume();
-                    Ok(Type::BitVector(32))
-                }
-                "half" => {
-                    self.consume();
-                    Ok(Type::BitVector(16))
-                }
                 "string" => {
                     self.consume();
 

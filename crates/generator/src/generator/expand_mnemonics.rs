@@ -339,7 +339,7 @@ fn match_bitconcatenation(v: &BitVector, c: &BinaryConcatenation) -> MatchResult
 mod test {
     use super::*;
     use crate::generator::load_mapping::load_string_mapping;
-    use crate::sail::patch::replace_known_functions;
+    use crate::generator::patch::replace_known_functions;
 
     #[test]
     fn test_expand_mnemonics() {

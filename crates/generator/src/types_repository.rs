@@ -190,11 +190,9 @@ fn is_type_overriden(name: &str) -> bool {
             | "fregidx"
             | "csreg"
             | "cfregidx"
-            | "half"
             | "nfields"
             | "nfields_pow2"
             | "shamt_zba"
-            | "word"
             | "word_width"
             | "word_width_wide"
     )
@@ -223,5 +221,20 @@ impl ResolvedEnumItem {
             value: BitVector::try_new(0, 1).unwrap(),
             string: String::new(),
         }
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn test_resolve_alias() {
+        let sail = Sail::new("type word = bits(32)".to_owned()).unwrap();
+        let mut types = TypesRepository::default();
+
+        let got = types.resolve_identifier("word", &sail).unwrap();
+
+        assert_eq!(got, Some(Type::BitVector(32)));
     }
 }
