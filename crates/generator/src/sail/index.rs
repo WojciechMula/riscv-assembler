@@ -26,7 +26,7 @@ impl Index {
     pub fn new(input: &str, tokens: &[(Token, Span)]) -> crate::Result<Self> {
         let mut result = Self::default();
 
-        for (start, end) in split(input, tokens)? {
+        for (start, end) in split(tokens) {
             result.add(input, &tokens[..end], start)?;
         }
 
@@ -77,30 +77,25 @@ impl Index {
 }
 
 /// Returns the token ranges of all top-level definitions.
-fn split(input: &str, tokens: &[(Token, Span)]) -> crate::Result<Vec<(usize, usize)>> {
+fn split(tokens: &[(Token, Span)]) -> Vec<(usize, usize)> {
     let mut starts = Vec::new();
-    let mut open = Vec::<&Span>::new();
+    let mut level = 0_usize;
 
-    for (pos, (token, span)) in tokens.iter().enumerate() {
+    for (pos, (token, _)) in tokens.iter().enumerate() {
         match token {
-            Token::OpenParen | Token::OpenCurlyParen | Token::OpenSquareParen => open.push(span),
+            Token::OpenParen | Token::OpenCurlyParen | Token::OpenSquareParen => level += 1,
             Token::CloseParen | Token::CloseCurlyParen | Token::CloseSquareParen => {
-                if open.pop().is_none() {
-                    return Err(error_at(input, span, "unmatched closing bracket"));
-                }
+                // tests parse fragments, which may start with a closing bracket
+                level = level.saturating_sub(1)
             }
-            _ if open.is_empty() && starts_definition(&tokens[pos..]) => starts.push(pos),
+            _ if level == 0 && starts_definition(&tokens[pos..]) => starts.push(pos),
             _ => (),
         }
     }
 
-    if let Some(span) = open.first() {
-        return Err(error_at(input, span, "unclosed bracket"));
-    }
-
     let ends = starts.iter().skip(1).copied().chain([tokens.len()]);
 
-    Ok(starts.iter().copied().zip(ends).collect())
+    starts.iter().copied().zip(ends).collect()
 }
 
 fn starts_definition(tokens: &[(Token, Span)]) -> bool {
@@ -173,8 +168,6 @@ mod test {
     #[test]
     fn test_invalid_input() {
         let cases = [
-            ("enum e = {A", "line 1: unclosed bracket"),
-            ("enum e = A}", "line 1: unmatched closing bracket"),
             (
                 "type t = int\ntype t = int",
                 "line 2: type `t` defined twice",

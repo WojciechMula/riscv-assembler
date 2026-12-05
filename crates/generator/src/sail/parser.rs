@@ -138,10 +138,9 @@ mod test {
     use crate::sail::Sail;
 
     fn numbers(input: &str) -> crate::Result<Vec<u64>> {
-        // brackets must be balanced, thus add the opening one and skip it
-        let sail = Sail::new(format!("( {input}"))?;
+        let sail = Sail::new(input.to_owned()).unwrap();
 
-        sail.parser(1).separated(Token::CloseParen, Parser::number)
+        sail.parser(0).separated(Token::CloseParen, Parser::number)
     }
 
     #[test]
