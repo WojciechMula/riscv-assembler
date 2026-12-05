@@ -14189,8 +14189,7 @@ fn encode_zba_rtypeuw(
 
             Ok(0b0111011_u32
                 | (encdec_reg(rd).val << 7)
-                | (0b0_u32 << 12)
-                | (0b00_u32 << 13)
+                | (0b000_u32 << 12)
                 | (encdec_reg(rs1).val << 15)
                 | (encdec_reg(rs2).val << 20)
                 | (0b0000100_u32 << 25))
@@ -14336,8 +14335,7 @@ fn encode_aes64ds(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
-        | (0b11101_u32 << 25)
-        | (0b00_u32 << 30))
+        | (0b0011101_u32 << 25))
 }
 fn encode_aes64dsm(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0110011_u32
@@ -14345,8 +14343,7 @@ fn encode_aes64dsm(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
-        | (0b11111_u32 << 25)
-        | (0b00_u32 << 30))
+        | (0b0011111_u32 << 25))
 }
 fn encode_aes64es(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0110011_u32
@@ -14354,8 +14351,7 @@ fn encode_aes64es(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
-        | (0b11001_u32 << 25)
-        | (0b00_u32 << 30))
+        | (0b0011001_u32 << 25))
 }
 fn encode_aes64esm(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0110011_u32
@@ -14363,17 +14359,14 @@ fn encode_aes64esm(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
-        | (0b11011_u32 << 25)
-        | (0b00_u32 << 30))
+        | (0b0011011_u32 << 25))
 }
 fn encode_aes64im(rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00000_u32 << 20)
-        | (0b11000_u32 << 25)
-        | (0b00_u32 << 30))
+        | (0b001100000000_u32 << 20))
 }
 fn encode_aes64ks1i(rnum: BitVector<4>, rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0010011_u32
@@ -14381,9 +14374,7 @@ fn encode_aes64ks1i(rnum: BitVector<4>, rs1: regidx, rd: regidx) -> crate::Resul
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
         | (rnum.val << 20)
-        | (0b1_u32 << 24)
-        | (0b11000_u32 << 25)
-        | (0b00_u32 << 30))
+        | (0b00110001_u32 << 24))
 }
 fn encode_aes64ks2(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0110011_u32
@@ -14391,8 +14382,7 @@ fn encode_aes64ks2(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
-        | (0b11111_u32 << 25)
-        | (0b01_u32 << 30))
+        | (0b0111111_u32 << 25))
 }
 fn encode_amo(
     op: amoop,
@@ -14704,11 +14694,7 @@ fn encode_brev8(rs1: regidx, rd: regidx) -> crate::Result<u32> {
         | (0b011010000111_u32 << 20))
 }
 fn encode_c_add(rsd: regidx, rs2: regidx) -> crate::Result<u32> {
-    Ok(0b10_u32
-        | (encdec_reg(rs2).val << 2)
-        | (encdec_reg(rsd).val << 7)
-        | (0b1_u32 << 12)
-        | (0b100_u32 << 13))
+    Ok(0b10_u32 | (encdec_reg(rs2).val << 2) | (encdec_reg(rsd).val << 7) | (0b1001_u32 << 12))
 }
 fn encode_c_addi(imm: BitVector<6>, rsd: regidx) -> crate::Result<u32> {
     Ok(0b01_u32
@@ -14748,18 +14734,14 @@ fn encode_c_addw(rsd: cregidx, rs2: cregidx) -> crate::Result<u32> {
         | (encdec_creg(rs2).val << 2)
         | (0b01_u32 << 5)
         | (encdec_creg(rsd).val << 7)
-        | (0b11_u32 << 10)
-        | (0b1_u32 << 12)
-        | (0b100_u32 << 13))
+        | (0b100111_u32 << 10))
 }
 fn encode_c_and(rsd: cregidx, rs2: cregidx) -> crate::Result<u32> {
     Ok(0b01_u32
         | (encdec_creg(rs2).val << 2)
         | (0b11_u32 << 5)
         | (encdec_creg(rsd).val << 7)
-        | (0b11_u32 << 10)
-        | (0b0_u32 << 12)
-        | (0b100_u32 << 13))
+        | (0b100011_u32 << 10))
 }
 fn encode_c_andi(imm: BitVector<6>, rsd: cregidx) -> crate::Result<u32> {
     Ok(0b01_u32
@@ -14790,7 +14772,7 @@ fn encode_c_bnez(imm: BitVector<8>, rs: cregidx) -> crate::Result<u32> {
         | (0b111_u32 << 13))
 }
 fn encode_c_ebreak() -> crate::Result<u32> {
-    Ok(0b10_u32 | (0b0000000000_u32 << 2) | (0b1001_u32 << 12))
+    Ok(0b1001000000000010_u32)
 }
 fn encode_c_fld(uimm: BitVector<5>, rs1: cregidx, rd: cfregidx) -> crate::Result<u32> {
     Ok(0b00_u32
@@ -14884,18 +14866,10 @@ fn encode_c_jal(imm: BitVector<11>) -> crate::Result<u32> {
         | (0b001_u32 << 13))
 }
 fn encode_c_jalr(rs1: regidx) -> crate::Result<u32> {
-    Ok(0b10_u32
-        | (0b00000_u32 << 2)
-        | (encdec_reg(rs1).val << 7)
-        | (0b1_u32 << 12)
-        | (0b100_u32 << 13))
+    Ok(0b0000010_u32 | (encdec_reg(rs1).val << 7) | (0b1001_u32 << 12))
 }
 fn encode_c_jr(rs1: regidx) -> crate::Result<u32> {
-    Ok(0b10_u32
-        | (0b00000_u32 << 2)
-        | (encdec_reg(rs1).val << 7)
-        | (0b0_u32 << 12)
-        | (0b100_u32 << 13))
+    Ok(0b0000010_u32 | (encdec_reg(rs1).val << 7) | (0b1000_u32 << 12))
 }
 fn encode_c_lbu(uimm: BitVector<2>, rdc: cregidx, rsc1: cregidx) -> crate::Result<u32> {
     Ok(0b00_u32
@@ -14903,8 +14877,7 @@ fn encode_c_lbu(uimm: BitVector<2>, rdc: cregidx, rsc1: cregidx) -> crate::Resul
         | (((uimm.val >> 1) & 0b1) << 5)
         | (((uimm.val >> 0) & 0b1) << 6)
         | (encdec_creg(rsc1).val << 7)
-        | (0b000_u32 << 10)
-        | (0b100_u32 << 13))
+        | (0b100000_u32 << 10))
 }
 fn encode_c_ld(uimm: BitVector<5>, rs1: cregidx, rd: cregidx) -> crate::Result<u32> {
     Ok(0b00_u32
@@ -14934,8 +14907,7 @@ fn encode_c_lh(arg0: BitVector<2>, rdc: cregidx, rsc1: cregidx) -> crate::Result
         | (uimm1.val << 5)
         | (0b1_u32 << 6)
         | (encdec_creg(rsc1).val << 7)
-        | (0b001_u32 << 10)
-        | (0b100_u32 << 13))
+        | (0b100001_u32 << 10))
 }
 fn encode_c_lhu(arg0: BitVector<2>, rdc: cregidx, rsc1: cregidx) -> crate::Result<u32> {
     let actual = BitVector::<1>::from_subword(arg0.val);
@@ -14949,8 +14921,7 @@ fn encode_c_lhu(arg0: BitVector<2>, rdc: cregidx, rsc1: cregidx) -> crate::Resul
         | (uimm1.val << 5)
         | (0b0_u32 << 6)
         | (encdec_creg(rsc1).val << 7)
-        | (0b001_u32 << 10)
-        | (0b100_u32 << 13))
+        | (0b100001_u32 << 10))
 }
 fn encode_c_li(imm: BitVector<6>, rd: regidx) -> crate::Result<u32> {
     Ok(0b01_u32
@@ -14984,22 +14955,17 @@ fn encode_c_lwsp(uimm: BitVector<6>, rd: regidx) -> crate::Result<u32> {
         | (0b010_u32 << 13))
 }
 fn encode_zcmop(mop: BitVector<3>) -> crate::Result<u32> {
-    Ok(0b01_u32 | (0b100000_u32 << 2) | (mop.val << 8) | (0b01100_u32 << 11))
+    Ok(0b10000001_u32 | (mop.val << 8) | (0b01100_u32 << 11))
 }
 fn encode_c_mul(rsdc: cregidx, rsc2: cregidx) -> crate::Result<u32> {
     Ok(0b01_u32
         | (encdec_creg(rsc2).val << 2)
         | (0b10_u32 << 5)
         | (encdec_creg(rsdc).val << 7)
-        | (0b111_u32 << 10)
-        | (0b100_u32 << 13))
+        | (0b100111_u32 << 10))
 }
 fn encode_c_mv(rd: regidx, rs2: regidx) -> crate::Result<u32> {
-    Ok(0b10_u32
-        | (encdec_reg(rs2).val << 2)
-        | (encdec_reg(rd).val << 7)
-        | (0b0_u32 << 12)
-        | (0b100_u32 << 13))
+    Ok(0b10_u32 | (encdec_reg(rs2).val << 2) | (encdec_reg(rd).val << 7) | (0b1000_u32 << 12))
 }
 fn encode_c_nop(imm: BitVector<6>) -> crate::Result<u32> {
     Ok(0b01_u32
@@ -15009,28 +14975,17 @@ fn encode_c_nop(imm: BitVector<6>) -> crate::Result<u32> {
         | (0b000_u32 << 13))
 }
 fn encode_c_not(rsdc: cregidx) -> crate::Result<u32> {
-    Ok(0b01_u32
-        | (0b101_u32 << 2)
-        | (0b11_u32 << 5)
-        | (encdec_creg(rsdc).val << 7)
-        | (0b111_u32 << 10)
-        | (0b100_u32 << 13))
+    Ok(0b1110101_u32 | (encdec_creg(rsdc).val << 7) | (0b100111_u32 << 10))
 }
 fn encode_c_ntl(op: ntl_type) -> crate::Result<u32> {
-    Ok(0b10_u32
-        | (encdec_ntl(op).val << 2)
-        | (0b00000_u32 << 7)
-        | (0b1_u32 << 12)
-        | (0b100_u32 << 13))
+    Ok(0b10_u32 | (encdec_ntl(op).val << 2) | (0b100100000_u32 << 7))
 }
 fn encode_c_or(rsd: cregidx, rs2: cregidx) -> crate::Result<u32> {
     Ok(0b01_u32
         | (encdec_creg(rs2).val << 2)
         | (0b10_u32 << 5)
         | (encdec_creg(rsd).val << 7)
-        | (0b11_u32 << 10)
-        | (0b0_u32 << 12)
-        | (0b100_u32 << 13))
+        | (0b100011_u32 << 10))
 }
 fn encode_c_sb(uimm: BitVector<2>, rsc1: cregidx, rsc2: cregidx) -> crate::Result<u32> {
     Ok(0b00_u32
@@ -15038,8 +14993,7 @@ fn encode_c_sb(uimm: BitVector<2>, rsc1: cregidx, rsc2: cregidx) -> crate::Resul
         | (((uimm.val >> 1) & 0b1) << 5)
         | (((uimm.val >> 0) & 0b1) << 6)
         | (encdec_creg(rsc1).val << 7)
-        | (0b010_u32 << 10)
-        | (0b100_u32 << 13))
+        | (0b100010_u32 << 10))
 }
 fn encode_c_sd(uimm: BitVector<5>, rs1: cregidx, rs2: cregidx) -> crate::Result<u32> {
     Ok(0b00_u32
@@ -15057,20 +15011,10 @@ fn encode_c_sdsp(uimm: BitVector<6>, rs2: regidx) -> crate::Result<u32> {
         | (0b111_u32 << 13))
 }
 fn encode_c_sext_b(rsdc: cregidx) -> crate::Result<u32> {
-    Ok(0b01_u32
-        | (0b001_u32 << 2)
-        | (0b11_u32 << 5)
-        | (encdec_creg(rsdc).val << 7)
-        | (0b111_u32 << 10)
-        | (0b100_u32 << 13))
+    Ok(0b1100101_u32 | (encdec_creg(rsdc).val << 7) | (0b100111_u32 << 10))
 }
 fn encode_c_sext_h(rsdc: cregidx) -> crate::Result<u32> {
-    Ok(0b01_u32
-        | (0b011_u32 << 2)
-        | (0b11_u32 << 5)
-        | (encdec_creg(rsdc).val << 7)
-        | (0b111_u32 << 10)
-        | (0b100_u32 << 13))
+    Ok(0b1101101_u32 | (encdec_creg(rsdc).val << 7) | (0b100111_u32 << 10))
 }
 fn encode_c_sh(arg0: BitVector<2>, rsc1: cregidx, rsc2: cregidx) -> crate::Result<u32> {
     let actual = BitVector::<1>::from_subword(arg0.val);
@@ -15084,8 +15028,7 @@ fn encode_c_sh(arg0: BitVector<2>, rsc1: cregidx, rsc2: cregidx) -> crate::Resul
         | (uimm1.val << 5)
         | (0b0_u32 << 6)
         | (encdec_creg(rsc1).val << 7)
-        | (0b011_u32 << 10)
-        | (0b100_u32 << 13))
+        | (0b100011_u32 << 10))
 }
 fn encode_c_slli(shamt: BitVector<6>, rsd: regidx) -> crate::Result<u32> {
     Ok(0b10_u32
@@ -15111,40 +15054,24 @@ fn encode_c_srli(shamt: BitVector<6>, rsd: cregidx) -> crate::Result<u32> {
         | (0b100_u32 << 13))
 }
 fn encode_c_sspopchk() -> crate::Result<u32> {
-    Ok(0b01_u32
-        | (0b00000_u32 << 2)
-        | (0b1_u32 << 7)
-        | (0b010_u32 << 8)
-        | (0b0_u32 << 11)
-        | (0b0_u32 << 12)
-        | (0b011_u32 << 13))
+    Ok(0b0110001010000001_u32)
 }
 fn encode_c_sspush() -> crate::Result<u32> {
-    Ok(0b01_u32
-        | (0b00000_u32 << 2)
-        | (0b1_u32 << 7)
-        | (0b000_u32 << 8)
-        | (0b0_u32 << 11)
-        | (0b0_u32 << 12)
-        | (0b011_u32 << 13))
+    Ok(0b0110000010000001_u32)
 }
 fn encode_c_sub(rsd: cregidx, rs2: cregidx) -> crate::Result<u32> {
     Ok(0b01_u32
         | (encdec_creg(rs2).val << 2)
         | (0b00_u32 << 5)
         | (encdec_creg(rsd).val << 7)
-        | (0b11_u32 << 10)
-        | (0b0_u32 << 12)
-        | (0b100_u32 << 13))
+        | (0b100011_u32 << 10))
 }
 fn encode_c_subw(rsd: cregidx, rs2: cregidx) -> crate::Result<u32> {
     Ok(0b01_u32
         | (encdec_creg(rs2).val << 2)
         | (0b00_u32 << 5)
         | (encdec_creg(rsd).val << 7)
-        | (0b11_u32 << 10)
-        | (0b1_u32 << 12)
-        | (0b100_u32 << 13))
+        | (0b100111_u32 << 10))
 }
 fn encode_c_sw(uimm: BitVector<5>, rs1: cregidx, rs2: cregidx) -> crate::Result<u32> {
     Ok(0b00_u32
@@ -15167,47 +15094,22 @@ fn encode_c_xor(rsd: cregidx, rs2: cregidx) -> crate::Result<u32> {
         | (encdec_creg(rs2).val << 2)
         | (0b01_u32 << 5)
         | (encdec_creg(rsd).val << 7)
-        | (0b11_u32 << 10)
-        | (0b0_u32 << 12)
-        | (0b100_u32 << 13))
+        | (0b100011_u32 << 10))
 }
 fn encode_c_zext_b(rsdc: cregidx) -> crate::Result<u32> {
-    Ok(0b01_u32
-        | (0b000_u32 << 2)
-        | (0b11_u32 << 5)
-        | (encdec_creg(rsdc).val << 7)
-        | (0b111_u32 << 10)
-        | (0b100_u32 << 13))
+    Ok(0b1100001_u32 | (encdec_creg(rsdc).val << 7) | (0b100111_u32 << 10))
 }
 fn encode_c_zext_h(rsdc: cregidx) -> crate::Result<u32> {
-    Ok(0b01_u32
-        | (0b010_u32 << 2)
-        | (0b11_u32 << 5)
-        | (encdec_creg(rsdc).val << 7)
-        | (0b111_u32 << 10)
-        | (0b100_u32 << 13))
+    Ok(0b1101001_u32 | (encdec_creg(rsdc).val << 7) | (0b100111_u32 << 10))
 }
 fn encode_c_zext_w(rsdc: cregidx) -> crate::Result<u32> {
-    Ok(0b01_u32
-        | (0b100_u32 << 2)
-        | (0b11_u32 << 5)
-        | (encdec_creg(rsdc).val << 7)
-        | (0b111_u32 << 10)
-        | (0b100_u32 << 13))
+    Ok(0b1110001_u32 | (encdec_creg(rsdc).val << 7) | (0b100111_u32 << 10))
 }
 fn encode_zicbom(cbop: cbop_zicbom, rs1: regidx) -> crate::Result<u32> {
-    Ok(0b0001111_u32
-        | (0b00000_u32 << 7)
-        | (0b010_u32 << 12)
-        | (encdec_reg(rs1).val << 15)
-        | (encdec_cbop(cbop).val << 20))
+    Ok(0b010000000001111_u32 | (encdec_reg(rs1).val << 15) | (encdec_cbop(cbop).val << 20))
 }
 fn encode_zicboz(rs1: regidx) -> crate::Result<u32> {
-    Ok(0b0001111_u32
-        | (0b00000_u32 << 7)
-        | (0b010_u32 << 12)
-        | (encdec_reg(rs1).val << 15)
-        | (0b000000000100_u32 << 20))
+    Ok(0b010000000001111_u32 | (encdec_reg(rs1).val << 15) | (0b000000000100_u32 << 20))
 }
 fn encode_clmul(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0110011_u32
@@ -15238,32 +15140,28 @@ fn encode_clz(rs1: regidx, rd: regidx) -> crate::Result<u32> {
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00000_u32 << 20)
-        | (0b0110000_u32 << 25))
+        | (0b011000000000_u32 << 20))
 }
 fn encode_clzw(rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0011011_u32
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00000_u32 << 20)
-        | (0b0110000_u32 << 25))
+        | (0b011000000000_u32 << 20))
 }
 fn encode_cpop(rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00010_u32 << 20)
-        | (0b0110000_u32 << 25))
+        | (0b011000000010_u32 << 20))
 }
 fn encode_cpopw(rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0011011_u32
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00010_u32 << 20)
-        | (0b0110000_u32 << 25))
+        | (0b011000000010_u32 << 20))
 }
 fn encode_csrreg(csr: csreg, rs1: regidx, rd: regidx, op: csrop) -> crate::Result<u32> {
     Ok(0b1110011_u32
@@ -15286,16 +15184,14 @@ fn encode_ctz(rs1: regidx, rd: regidx) -> crate::Result<u32> {
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00001_u32 << 20)
-        | (0b0110000_u32 << 25))
+        | (0b011000000001_u32 << 20))
 }
 fn encode_ctzw(rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0011011_u32
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00001_u32 << 20)
-        | (0b0110000_u32 << 25))
+        | (0b011000000001_u32 << 20))
 }
 fn encode_zicond_rtype(rs2: regidx, rs1: regidx, rd: regidx, op: zicondop) -> crate::Result<u32> {
     Ok(0b0110011_u32
@@ -15324,18 +15220,10 @@ fn encode_divw(rs2: regidx, rs1: regidx, rd: regidx, is_unsigned: bool) -> crate
         | (0b0000001_u32 << 25))
 }
 fn encode_ebreak() -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
-        | (0b00000_u32 << 15)
-        | (0b000000000001_u32 << 20))
+    Ok(0b00000000000100000000000001110011_u32)
 }
 fn encode_ecall() -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
-        | (0b00000_u32 << 15)
-        | (0b000000000000_u32 << 20))
+    Ok(0b00000000000000000000000001110011_u32)
 }
 fn encode_f_bin_f_type_d(
     rs2: fregidx,
@@ -15740,8 +15628,7 @@ fn encode_f_un_x_type_d(
                 | (encdec_reg(rd).val << 7)
                 | (0b001_u32 << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00000_u32 << 20)
-                | (0b1110001_u32 << 25))
+                | (0b111000100000_u32 << 20))
         }
         f_un_x_op_D::FMV_X_D => {
             if !(ctx.extensions.Ext_D) {
@@ -15755,8 +15642,7 @@ fn encode_f_un_x_type_d(
                 | (encdec_reg(rd).val << 7)
                 | (0b000_u32 << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00000_u32 << 20)
-                | (0b1110001_u32 << 25))
+                | (0b111000100000_u32 << 20))
         }
     }
 }
@@ -15776,8 +15662,7 @@ fn encode_f_un_x_type_h(
                 | (encdec_reg(rd).val << 7)
                 | (0b001_u32 << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00000_u32 << 20)
-                | (0b1110010_u32 << 25))
+                | (0b111001000000_u32 << 20))
         }
         f_un_x_op_H::FMV_X_H => {
             if !(ctx.extensions.Ext_Zfhmin || ctx.extensions.Ext_Zfbfmin) {
@@ -15790,8 +15675,7 @@ fn encode_f_un_x_type_h(
                 | (encdec_reg(rd).val << 7)
                 | (0b000_u32 << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00000_u32 << 20)
-                | (0b1110010_u32 << 25))
+                | (0b111001000000_u32 << 20))
         }
     }
 }
@@ -15811,8 +15695,7 @@ fn encode_f_un_type_x_s(
                 | (encdec_reg(rd).val << 7)
                 | (0b001_u32 << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00000_u32 << 20)
-                | (0b1110000_u32 << 25))
+                | (0b111000000000_u32 << 20))
         }
         f_un_op_x_S::FMV_X_W => {
             if !(ctx.extensions.Ext_F) {
@@ -15823,8 +15706,7 @@ fn encode_f_un_type_x_s(
                 | (encdec_reg(rd).val << 7)
                 | (0b000_u32 << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00000_u32 << 20)
-                | (0b1110000_u32 << 25))
+                | (0b111000000000_u32 << 20))
         }
     }
 }
@@ -15833,9 +15715,7 @@ fn encode_fcvt_bf16_s(rs1: fregidx, rm: rounding_mode, rd: fregidx) -> crate::Re
         | (encdec_freg(rd).val << 7)
         | (encdec_rounding_mode(rm).val << 12)
         | (encdec_freg(rs1).val << 15)
-        | (0b01000_u32 << 20)
-        | (0b10_u32 << 25)
-        | (0b01000_u32 << 27))
+        | (0b010001001000_u32 << 20))
 }
 fn encode_f_un_rm_ff_type_h(
     rs1: fregidx,
@@ -15854,8 +15734,7 @@ fn encode_f_un_rm_ff_type_h(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00000_u32 << 20)
-                | (0b0101110_u32 << 25))
+                | (0b010111000000_u32 << 20))
         }
         f_un_rm_ff_op_H::FCVT_H_S => {
             if !(ctx.extensions.Ext_Zfh
@@ -15870,8 +15749,7 @@ fn encode_f_un_rm_ff_type_h(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00000_u32 << 20)
-                | (0b0100010_u32 << 25))
+                | (0b010001000000_u32 << 20))
         }
         f_un_rm_ff_op_H::FCVT_H_D => {
             if !(ctx.extensions.Ext_Zfh
@@ -15886,8 +15764,7 @@ fn encode_f_un_rm_ff_type_h(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00001_u32 << 20)
-                | (0b0100010_u32 << 25))
+                | (0b010001000001_u32 << 20))
         }
         f_un_rm_ff_op_H::FCVT_S_H => {
             if !(ctx.extensions.Ext_Zfh
@@ -15902,8 +15779,7 @@ fn encode_f_un_rm_ff_type_h(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00010_u32 << 20)
-                | (0b0100000_u32 << 25))
+                | (0b010000000010_u32 << 20))
         }
         f_un_rm_ff_op_H::FCVT_D_H => {
             if !(ctx.extensions.Ext_Zfh
@@ -15918,8 +15794,7 @@ fn encode_f_un_rm_ff_type_h(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00010_u32 << 20)
-                | (0b0100001_u32 << 25))
+                | (0b010000100010_u32 << 20))
         }
     }
 }
@@ -15940,8 +15815,7 @@ fn encode_f_un_rm_xf_type_d(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_reg(rs1).val << 15)
-                | (0b00000_u32 << 20)
-                | (0b1101001_u32 << 25))
+                | (0b110100100000_u32 << 20))
         }
         f_un_rm_xf_op_D::FCVT_D_WU => {
             if !(ctx.extensions.Ext_D || ctx.extensions.Ext_Zdinx) {
@@ -15952,8 +15826,7 @@ fn encode_f_un_rm_xf_type_d(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_reg(rs1).val << 15)
-                | (0b00001_u32 << 20)
-                | (0b1101001_u32 << 25))
+                | (0b110100100001_u32 << 20))
         }
         f_un_rm_xf_op_D::FCVT_D_L => {
             if !(ctx.extensions.Ext_D || ctx.extensions.Ext_Zdinx) {
@@ -15967,8 +15840,7 @@ fn encode_f_un_rm_xf_type_d(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_reg(rs1).val << 15)
-                | (0b00010_u32 << 20)
-                | (0b1101001_u32 << 25))
+                | (0b110100100010_u32 << 20))
         }
         f_un_rm_xf_op_D::FCVT_D_LU => {
             if !(ctx.extensions.Ext_D || ctx.extensions.Ext_Zdinx) {
@@ -15982,8 +15854,7 @@ fn encode_f_un_rm_xf_type_d(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_reg(rs1).val << 15)
-                | (0b00011_u32 << 20)
-                | (0b1101001_u32 << 25))
+                | (0b110100100011_u32 << 20))
         }
     }
 }
@@ -16004,8 +15875,7 @@ fn encode_f_un_rm_ff_type_d(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00000_u32 << 20)
-                | (0b0101101_u32 << 25))
+                | (0b010110100000_u32 << 20))
         }
         f_un_rm_ff_op_D::FCVT_S_D => {
             if !(ctx.extensions.Ext_D || ctx.extensions.Ext_Zdinx) {
@@ -16016,8 +15886,7 @@ fn encode_f_un_rm_ff_type_d(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00001_u32 << 20)
-                | (0b0100000_u32 << 25))
+                | (0b010000000001_u32 << 20))
         }
         f_un_rm_ff_op_D::FCVT_D_S => {
             if !(ctx.extensions.Ext_D || ctx.extensions.Ext_Zdinx) {
@@ -16028,8 +15897,7 @@ fn encode_f_un_rm_ff_type_d(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00000_u32 << 20)
-                | (0b0100001_u32 << 25))
+                | (0b010000100000_u32 << 20))
         }
     }
 }
@@ -16050,8 +15918,7 @@ fn encode_f_un_rm_xf_type_h(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_reg(rs1).val << 15)
-                | (0b00000_u32 << 20)
-                | (0b1101010_u32 << 25))
+                | (0b110101000000_u32 << 20))
         }
         f_un_rm_xf_op_H::FCVT_H_WU => {
             if !(ctx.extensions.Ext_Zfh || ctx.extensions.Ext_Zhinx) {
@@ -16062,8 +15929,7 @@ fn encode_f_un_rm_xf_type_h(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_reg(rs1).val << 15)
-                | (0b00001_u32 << 20)
-                | (0b1101010_u32 << 25))
+                | (0b110101000001_u32 << 20))
         }
         f_un_rm_xf_op_H::FCVT_H_L => {
             if !(ctx.extensions.Ext_Zfh || ctx.extensions.Ext_Zhinx) {
@@ -16077,8 +15943,7 @@ fn encode_f_un_rm_xf_type_h(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_reg(rs1).val << 15)
-                | (0b00010_u32 << 20)
-                | (0b1101010_u32 << 25))
+                | (0b110101000010_u32 << 20))
         }
         f_un_rm_xf_op_H::FCVT_H_LU => {
             if !(ctx.extensions.Ext_Zfh || ctx.extensions.Ext_Zhinx) {
@@ -16092,8 +15957,7 @@ fn encode_f_un_rm_xf_type_h(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_reg(rs1).val << 15)
-                | (0b00011_u32 << 20)
-                | (0b1101010_u32 << 25))
+                | (0b110101000011_u32 << 20))
         }
     }
 }
@@ -16114,8 +15978,7 @@ fn encode_f_un_rm_fx_type_d(
                 | (encdec_reg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00000_u32 << 20)
-                | (0b1100001_u32 << 25))
+                | (0b110000100000_u32 << 20))
         }
         f_un_rm_fx_op_D::FCVT_WU_D => {
             if !(ctx.extensions.Ext_D || ctx.extensions.Ext_Zdinx) {
@@ -16126,8 +15989,7 @@ fn encode_f_un_rm_fx_type_d(
                 | (encdec_reg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00001_u32 << 20)
-                | (0b1100001_u32 << 25))
+                | (0b110000100001_u32 << 20))
         }
         f_un_rm_fx_op_D::FCVT_L_D => {
             if !(ctx.extensions.Ext_D || ctx.extensions.Ext_Zdinx) {
@@ -16141,8 +16003,7 @@ fn encode_f_un_rm_fx_type_d(
                 | (encdec_reg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00010_u32 << 20)
-                | (0b1100001_u32 << 25))
+                | (0b110000100010_u32 << 20))
         }
         f_un_rm_fx_op_D::FCVT_LU_D => {
             if !(ctx.extensions.Ext_D || ctx.extensions.Ext_Zdinx) {
@@ -16156,8 +16017,7 @@ fn encode_f_un_rm_fx_type_d(
                 | (encdec_reg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00011_u32 << 20)
-                | (0b1100001_u32 << 25))
+                | (0b110000100011_u32 << 20))
         }
     }
 }
@@ -16178,8 +16038,7 @@ fn encode_f_un_rm_fx_type_h(
                 | (encdec_reg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00000_u32 << 20)
-                | (0b1100010_u32 << 25))
+                | (0b110001000000_u32 << 20))
         }
         f_un_rm_fx_op_H::FCVT_WU_H => {
             if !(ctx.extensions.Ext_Zfh || ctx.extensions.Ext_Zhinx) {
@@ -16190,8 +16049,7 @@ fn encode_f_un_rm_fx_type_h(
                 | (encdec_reg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00001_u32 << 20)
-                | (0b1100010_u32 << 25))
+                | (0b110001000001_u32 << 20))
         }
         f_un_rm_fx_op_H::FCVT_L_H => {
             if !(ctx.extensions.Ext_Zfh || ctx.extensions.Ext_Zhinx) {
@@ -16205,8 +16063,7 @@ fn encode_f_un_rm_fx_type_h(
                 | (encdec_reg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00010_u32 << 20)
-                | (0b1100010_u32 << 25))
+                | (0b110001000010_u32 << 20))
         }
         f_un_rm_fx_op_H::FCVT_LU_H => {
             if !(ctx.extensions.Ext_Zfh || ctx.extensions.Ext_Zhinx) {
@@ -16220,8 +16077,7 @@ fn encode_f_un_rm_fx_type_h(
                 | (encdec_reg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00011_u32 << 20)
-                | (0b1100010_u32 << 25))
+                | (0b110001000011_u32 << 20))
         }
     }
 }
@@ -16242,8 +16098,7 @@ fn encode_f_un_rm_fx_type_s(
                 | (encdec_reg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00000_u32 << 20)
-                | (0b1100000_u32 << 25))
+                | (0b110000000000_u32 << 20))
         }
         f_un_rm_fx_op_S::FCVT_WU_S => {
             if !(ctx.extensions.Ext_F || ctx.extensions.Ext_Zfinx) {
@@ -16254,8 +16109,7 @@ fn encode_f_un_rm_fx_type_s(
                 | (encdec_reg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00001_u32 << 20)
-                | (0b1100000_u32 << 25))
+                | (0b110000000001_u32 << 20))
         }
         f_un_rm_fx_op_S::FCVT_L_S => {
             if !(ctx.extensions.Ext_F || ctx.extensions.Ext_Zfinx) {
@@ -16269,8 +16123,7 @@ fn encode_f_un_rm_fx_type_s(
                 | (encdec_reg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00010_u32 << 20)
-                | (0b1100000_u32 << 25))
+                | (0b110000000010_u32 << 20))
         }
         f_un_rm_fx_op_S::FCVT_LU_S => {
             if !(ctx.extensions.Ext_F || ctx.extensions.Ext_Zfinx) {
@@ -16284,8 +16137,7 @@ fn encode_f_un_rm_fx_type_s(
                 | (encdec_reg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_freg(rs1).val << 15)
-                | (0b00011_u32 << 20)
-                | (0b1100000_u32 << 25))
+                | (0b110000000011_u32 << 20))
         }
     }
 }
@@ -16294,9 +16146,7 @@ fn encode_fcvt_s_bf16(rs1: fregidx, rm: rounding_mode, rd: fregidx) -> crate::Re
         | (encdec_freg(rd).val << 7)
         | (encdec_rounding_mode(rm).val << 12)
         | (encdec_freg(rs1).val << 15)
-        | (0b00110_u32 << 20)
-        | (0b00_u32 << 25)
-        | (0b01000_u32 << 27))
+        | (0b010000000110_u32 << 20))
 }
 fn encode_f_un_rm_xf_type_s(
     rs1: regidx,
@@ -16315,8 +16165,7 @@ fn encode_f_un_rm_xf_type_s(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_reg(rs1).val << 15)
-                | (0b00000_u32 << 20)
-                | (0b1101000_u32 << 25))
+                | (0b110100000000_u32 << 20))
         }
         f_un_rm_xf_op_S::FCVT_S_WU => {
             if !(ctx.extensions.Ext_F || ctx.extensions.Ext_Zfinx) {
@@ -16327,8 +16176,7 @@ fn encode_f_un_rm_xf_type_s(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_reg(rs1).val << 15)
-                | (0b00001_u32 << 20)
-                | (0b1101000_u32 << 25))
+                | (0b110100000001_u32 << 20))
         }
         f_un_rm_xf_op_S::FCVT_S_L => {
             if !(ctx.extensions.Ext_F || ctx.extensions.Ext_Zfinx) {
@@ -16342,8 +16190,7 @@ fn encode_f_un_rm_xf_type_s(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_reg(rs1).val << 15)
-                | (0b00010_u32 << 20)
-                | (0b1101000_u32 << 25))
+                | (0b110100000010_u32 << 20))
         }
         f_un_rm_xf_op_S::FCVT_S_LU => {
             if !(ctx.extensions.Ext_F || ctx.extensions.Ext_Zfinx) {
@@ -16357,8 +16204,7 @@ fn encode_f_un_rm_xf_type_s(
                 | (encdec_freg(rd).val << 7)
                 | (encdec_rounding_mode(rm).val << 12)
                 | (encdec_reg(rs1).val << 15)
-                | (0b00011_u32 << 20)
-                | (0b1101000_u32 << 25))
+                | (0b110100000011_u32 << 20))
         }
     }
 }
@@ -16367,8 +16213,7 @@ fn encode_fcvtmod_w_d(rs1: fregidx, rd: regidx) -> crate::Result<u32> {
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_freg(rs1).val << 15)
-        | (0b01000_u32 << 20)
-        | (0b1100001_u32 << 25))
+        | (0b110000101000_u32 << 20))
 }
 fn encode_fence(
     fm: BitVector<4>,
@@ -16386,13 +16231,7 @@ fn encode_fence(
         | (fm.val << 28))
 }
 fn encode_fence_tso() -> crate::Result<u32> {
-    Ok(0b0001111_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
-        | (0b00000_u32 << 15)
-        | (0b0011_u32 << 20)
-        | (0b0011_u32 << 24)
-        | (0b1000_u32 << 28))
+    Ok(0b10000011001100000000000000001111_u32)
 }
 fn encode_f_bin_x_type_d(
     rs2: fregidx,
@@ -16574,24 +16413,21 @@ fn encode_fli_d(constantidx: BitVector<5>, rd: fregidx) -> crate::Result<u32> {
         | (encdec_freg(rd).val << 7)
         | (0b000_u32 << 12)
         | (constantidx.val << 15)
-        | (0b00001_u32 << 20)
-        | (0b1111001_u32 << 25))
+        | (0b111100100001_u32 << 20))
 }
 fn encode_fli_h(constantidx: BitVector<5>, rd: fregidx) -> crate::Result<u32> {
     Ok(0b1010011_u32
         | (encdec_freg(rd).val << 7)
         | (0b000_u32 << 12)
         | (constantidx.val << 15)
-        | (0b00001_u32 << 20)
-        | (0b1111010_u32 << 25))
+        | (0b111101000001_u32 << 20))
 }
 fn encode_fli_s(constantidx: BitVector<5>, rd: fregidx) -> crate::Result<u32> {
     Ok(0b1010011_u32
         | (encdec_freg(rd).val << 7)
         | (0b000_u32 << 12)
         | (constantidx.val << 15)
-        | (0b00001_u32 << 20)
-        | (0b1111000_u32 << 25))
+        | (0b111100000001_u32 << 20))
 }
 fn encode_fltq_d(rs2: fregidx, rs1: fregidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b1010011_u32
@@ -16862,32 +16698,28 @@ fn encode_f_un_f_type_d(rs1: regidx, rd: fregidx, arg2: f_un_f_op_D) -> crate::R
         | (encdec_freg(rd).val << 7)
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00000_u32 << 20)
-        | (0b1111001_u32 << 25))
+        | (0b111100100000_u32 << 20))
 }
 fn encode_f_un_f_type_h(rs1: regidx, rd: fregidx, arg2: f_un_f_op_H) -> crate::Result<u32> {
     Ok(0b1010011_u32
         | (encdec_freg(rd).val << 7)
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00000_u32 << 20)
-        | (0b1111010_u32 << 25))
+        | (0b111101000000_u32 << 20))
 }
 fn encode_f_un_type_f_s(rs1: regidx, rd: fregidx, arg2: f_un_op_f_S) -> crate::Result<u32> {
     Ok(0b1010011_u32
         | (encdec_freg(rd).val << 7)
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00000_u32 << 20)
-        | (0b1111000_u32 << 25))
+        | (0b111100000000_u32 << 20))
 }
 fn encode_fmvh_x_d(rs1: fregidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b1010011_u32
         | (encdec_reg(rd).val << 7)
         | (0b000_u32 << 12)
         | (encdec_freg(rs1).val << 15)
-        | (0b00001_u32 << 20)
-        | (0b1110001_u32 << 25))
+        | (0b111000100001_u32 << 20))
 }
 fn encode_fmvp_d_x(rs2: regidx, rs1: regidx, rd: fregidx) -> crate::Result<u32> {
     Ok(0b1010011_u32
@@ -16902,48 +16734,42 @@ fn encode_fround_d(rs1: fregidx, rm: rounding_mode, rd: fregidx) -> crate::Resul
         | (encdec_freg(rd).val << 7)
         | (encdec_rounding_mode(rm).val << 12)
         | (encdec_freg(rs1).val << 15)
-        | (0b00100_u32 << 20)
-        | (0b0100001_u32 << 25))
+        | (0b010000100100_u32 << 20))
 }
 fn encode_fround_h(rs1: fregidx, rm: rounding_mode, rd: fregidx) -> crate::Result<u32> {
     Ok(0b1010011_u32
         | (encdec_freg(rd).val << 7)
         | (encdec_rounding_mode(rm).val << 12)
         | (encdec_freg(rs1).val << 15)
-        | (0b00100_u32 << 20)
-        | (0b0100010_u32 << 25))
+        | (0b010001000100_u32 << 20))
 }
 fn encode_fround_s(rs1: fregidx, rm: rounding_mode, rd: fregidx) -> crate::Result<u32> {
     Ok(0b1010011_u32
         | (encdec_freg(rd).val << 7)
         | (encdec_rounding_mode(rm).val << 12)
         | (encdec_freg(rs1).val << 15)
-        | (0b00100_u32 << 20)
-        | (0b0100000_u32 << 25))
+        | (0b010000000100_u32 << 20))
 }
 fn encode_froundnx_d(rs1: fregidx, rm: rounding_mode, rd: fregidx) -> crate::Result<u32> {
     Ok(0b1010011_u32
         | (encdec_freg(rd).val << 7)
         | (encdec_rounding_mode(rm).val << 12)
         | (encdec_freg(rs1).val << 15)
-        | (0b00101_u32 << 20)
-        | (0b0100001_u32 << 25))
+        | (0b010000100101_u32 << 20))
 }
 fn encode_froundnx_h(rs1: fregidx, rm: rounding_mode, rd: fregidx) -> crate::Result<u32> {
     Ok(0b1010011_u32
         | (encdec_freg(rd).val << 7)
         | (encdec_rounding_mode(rm).val << 12)
         | (encdec_freg(rs1).val << 15)
-        | (0b00101_u32 << 20)
-        | (0b0100010_u32 << 25))
+        | (0b010001000101_u32 << 20))
 }
 fn encode_froundnx_s(rs1: fregidx, rm: rounding_mode, rd: fregidx) -> crate::Result<u32> {
     Ok(0b1010011_u32
         | (encdec_freg(rd).val << 7)
         | (encdec_rounding_mode(rm).val << 12)
         | (encdec_freg(rs1).val << 15)
-        | (0b00101_u32 << 20)
-        | (0b0100000_u32 << 25))
+        | (0b010000000101_u32 << 20))
 }
 fn encode_store_fp(
     imm: BitVector<12>,
@@ -16969,37 +16795,28 @@ fn encode_f_un_rm_ff_type_s(
         | (encdec_freg(rd).val << 7)
         | (encdec_rounding_mode(rm).val << 12)
         | (encdec_freg(rs1).val << 15)
-        | (0b00000_u32 << 20)
-        | (0b0101100_u32 << 25))
+        | (0b010110000000_u32 << 20))
 }
 fn encode_hfence_gvma(rs1: regidx, rs2: regidx) -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
+    Ok(0b000000001110011_u32
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
         | (0b0110001_u32 << 25))
 }
 fn encode_hfence_vvma(rs1: regidx, rs2: regidx) -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
+    Ok(0b000000001110011_u32
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
         | (0b0010001_u32 << 25))
 }
 fn encode_hinval_gvma(rs1: regidx, rs2: regidx) -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
+    Ok(0b000000001110011_u32
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
         | (0b0110011_u32 << 25))
 }
 fn encode_hinval_vvma(rs1: regidx, rs2: regidx) -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
+    Ok(0b000000001110011_u32
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
         | (0b0010011_u32 << 25))
@@ -17044,9 +16861,7 @@ fn encode_hlvtype(
     }
 }
 fn encode_hsv(width: word_width, rs1: regidx, rs2: regidx) -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b100_u32 << 12)
+    Ok(0b100000001110011_u32
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
         | (0b1_u32 << 25)
@@ -17092,7 +16907,7 @@ fn encode_load(
         | (imm.val << 20))
 }
 fn encode_lpad(lpl: BitVector<20>) -> crate::Result<u32> {
-    Ok(0b0010111_u32 | (0b00000_u32 << 7) | (lpl.val << 12))
+    Ok(0b000000010111_u32 | (lpl.val << 12))
 }
 fn encode_loadres(
     aq: bool,
@@ -17163,12 +16978,7 @@ fn encode_zimop_mop_rr(
         | (0b1_u32 << 31))
 }
 fn encode_mret() -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
-        | (0b00000_u32 << 15)
-        | (0b00010_u32 << 20)
-        | (0b0011000_u32 << 25))
+    Ok(0b00110000001000000000000001110011_u32)
 }
 fn encode_mul(rs2: regidx, rs1: regidx, rd: regidx, mul_op: mul_op) -> crate::Result<u32> {
     Ok(0b0110011_u32
@@ -17187,12 +16997,7 @@ fn encode_mulw(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
         | (0b0000001_u32 << 25))
 }
 fn encode_ntl(op: ntl_type) -> crate::Result<u32> {
-    Ok(0b0110011_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
-        | (0b00000_u32 << 15)
-        | (encdec_ntl(op).val << 20)
-        | (0b0000000_u32 << 25))
+    Ok(0b00000000000000110011_u32 | (encdec_ntl(op).val << 20) | (0b0000000_u32 << 25))
 }
 fn encode_orcb(rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0010011_u32
@@ -17244,13 +17049,7 @@ fn encode_zbkb_packw(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32>
         | (0b0000100_u32 << 25))
 }
 fn encode_pause() -> crate::Result<u32> {
-    Ok(0b0001111_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
-        | (0b00000_u32 << 15)
-        | (0b0000_u32 << 20)
-        | (0b0001_u32 << 24)
-        | (0b0000_u32 << 28))
+    Ok(0b00000001000000000000000000001111_u32)
 }
 fn encode_zicbop(cbop: cbop_zicbop, rs1: regidx, arg2: BitVector<12>) -> crate::Result<u32> {
     let actual = BitVector::<5>::from_subword(arg2.val);
@@ -17259,9 +17058,7 @@ fn encode_zicbop(cbop: cbop_zicbop, rs1: regidx, arg2: BitVector<12>) -> crate::
         return err!("bits [4:0] have to be 0b00000, got 0b{:05b}", actual.val);
     }
     let offset11_5 = BitVector::<7>::from_subword(arg2.val >> 5);
-    Ok(0b0010011_u32
-        | (0b00000_u32 << 7)
-        | (0b110_u32 << 12)
+    Ok(0b110000000010011_u32
         | (encdec_reg(rs1).val << 15)
         | (encdec_cbop_zicbop(cbop).val << 20)
         | (offset11_5.val << 25))
@@ -17393,8 +17190,7 @@ fn encode_zbb_extop(rs1: regidx, rd: regidx, arg2: extop_zbb, ctx: &Context) -> 
             | (encdec_reg(rd).val << 7)
             | (0b001_u32 << 12)
             | (encdec_reg(rs1).val << 15)
-            | (0b00100_u32 << 20)
-            | (0b0110000_u32 << 25));
+            | (0b011000000100_u32 << 20));
     }
     if matches!(arg2, extop_zbb::SEXTH) {
         if !(ctx.extensions.Ext_Zbb) {
@@ -17405,8 +17201,7 @@ fn encode_zbb_extop(rs1: regidx, rd: regidx, arg2: extop_zbb, ctx: &Context) -> 
             | (encdec_reg(rd).val << 7)
             | (0b001_u32 << 12)
             | (encdec_reg(rs1).val << 15)
-            | (0b00101_u32 << 20)
-            | (0b0110000_u32 << 25));
+            | (0b011000000101_u32 << 20));
     }
     if matches!(arg2, extop_zbb::ZEXTH) {
         if !(ctx.extensions.Ext_Zbb) {
@@ -17420,8 +17215,7 @@ fn encode_zbb_extop(rs1: regidx, rd: regidx, arg2: extop_zbb, ctx: &Context) -> 
             | (encdec_reg(rd).val << 7)
             | (0b100_u32 << 12)
             | (encdec_reg(rs1).val << 15)
-            | (0b00000_u32 << 20)
-            | (0b0000100_u32 << 25));
+            | (0b000010000000_u32 << 20));
     }
     if matches!(arg2, extop_zbb::ZEXTH) {
         if !(ctx.extensions.Ext_Zbb) {
@@ -17435,34 +17229,21 @@ fn encode_zbb_extop(rs1: regidx, rd: regidx, arg2: extop_zbb, ctx: &Context) -> 
             | (encdec_reg(rd).val << 7)
             | (0b100_u32 << 12)
             | (encdec_reg(rs1).val << 15)
-            | (0b00000_u32 << 20)
-            | (0b0000100_u32 << 25));
+            | (0b000010000000_u32 << 20));
     }
     err!("invalid encoding")
 }
 fn encode_sfence_inval_ir() -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
-        | (0b00000_u32 << 15)
-        | (0b00001_u32 << 20)
-        | (0b0001100_u32 << 25))
+    Ok(0b00011000000100000000000001110011_u32)
 }
 fn encode_sfence_vma(rs1: regidx, rs2: regidx) -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
+    Ok(0b000000001110011_u32
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
         | (0b0001001_u32 << 25))
 }
 fn encode_sfence_w_inval() -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
-        | (0b00000_u32 << 15)
-        | (0b00000_u32 << 20)
-        | (0b0001100_u32 << 25))
+    Ok(0b00011000000000000000000001110011_u32)
 }
 fn encode_zba_rtype(rs2: regidx, rs1: regidx, rd: regidx, shamt: shamt_zba) -> crate::Result<u32> {
     Ok(0b0110011_u32
@@ -17478,45 +17259,35 @@ fn encode_sha256sig0(rs1: regidx, rd: regidx) -> crate::Result<u32> {
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00010_u32 << 20)
-        | (0b01000_u32 << 25)
-        | (0b00_u32 << 30))
+        | (0b000100000010_u32 << 20))
 }
 fn encode_sha256sig1(rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00011_u32 << 20)
-        | (0b01000_u32 << 25)
-        | (0b00_u32 << 30))
+        | (0b000100000011_u32 << 20))
 }
 fn encode_sha256sum0(rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00000_u32 << 20)
-        | (0b01000_u32 << 25)
-        | (0b00_u32 << 30))
+        | (0b000100000000_u32 << 20))
 }
 fn encode_sha256sum1(rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00001_u32 << 20)
-        | (0b01000_u32 << 25)
-        | (0b00_u32 << 30))
+        | (0b000100000001_u32 << 20))
 }
 fn encode_sha512sig0(rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00110_u32 << 20)
-        | (0b01000_u32 << 25)
-        | (0b00_u32 << 30))
+        | (0b000100000110_u32 << 20))
 }
 fn encode_sha512sig0h(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0110011_u32
@@ -17524,8 +17295,7 @@ fn encode_sha512sig0h(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
-        | (0b01110_u32 << 25)
-        | (0b01_u32 << 30))
+        | (0b0101110_u32 << 25))
 }
 fn encode_sha512sig0l(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0110011_u32
@@ -17533,17 +17303,14 @@ fn encode_sha512sig0l(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
-        | (0b01010_u32 << 25)
-        | (0b01_u32 << 30))
+        | (0b0101010_u32 << 25))
 }
 fn encode_sha512sig1(rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00111_u32 << 20)
-        | (0b01000_u32 << 25)
-        | (0b00_u32 << 30))
+        | (0b000100000111_u32 << 20))
 }
 fn encode_sha512sig1h(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0110011_u32
@@ -17551,8 +17318,7 @@ fn encode_sha512sig1h(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
-        | (0b01111_u32 << 25)
-        | (0b01_u32 << 30))
+        | (0b0101111_u32 << 25))
 }
 fn encode_sha512sig1l(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0110011_u32
@@ -17560,17 +17326,14 @@ fn encode_sha512sig1l(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
-        | (0b01011_u32 << 25)
-        | (0b01_u32 << 30))
+        | (0b0101011_u32 << 25))
 }
 fn encode_sha512sum0(rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00100_u32 << 20)
-        | (0b01000_u32 << 25)
-        | (0b00_u32 << 30))
+        | (0b000100000100_u32 << 20))
 }
 fn encode_sha512sum0r(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0110011_u32
@@ -17578,17 +17341,14 @@ fn encode_sha512sum0r(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
-        | (0b01000_u32 << 25)
-        | (0b01_u32 << 30))
+        | (0b0101000_u32 << 25))
 }
 fn encode_sha512sum1(rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00101_u32 << 20)
-        | (0b01000_u32 << 25)
-        | (0b00_u32 << 30))
+        | (0b000100000101_u32 << 20))
 }
 fn encode_sha512sum1r(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0110011_u32
@@ -17596,13 +17356,10 @@ fn encode_sha512sum1r(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
-        | (0b01001_u32 << 25)
-        | (0b01_u32 << 30))
+        | (0b0101001_u32 << 25))
 }
 fn encode_sinval_vma(rs1: regidx, rs2: regidx) -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
+    Ok(0b000000001110011_u32
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
         | (0b0001011_u32 << 25))
@@ -17712,18 +17469,14 @@ fn encode_sm3p0(rs1: regidx, rd: regidx) -> crate::Result<u32> {
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b01000_u32 << 20)
-        | (0b01000_u32 << 25)
-        | (0b00_u32 << 30))
+        | (0b000100001000_u32 << 20))
 }
 fn encode_sm3p1(rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b01001_u32 << 20)
-        | (0b01000_u32 << 25)
-        | (0b00_u32 << 30))
+        | (0b000100001001_u32 << 20))
 }
 fn encode_sm4ed(bs: BitVector<2>, rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0110011_u32
@@ -17744,12 +17497,7 @@ fn encode_sm4ks(bs: BitVector<2>, rs2: regidx, rs1: regidx, rd: regidx) -> crate
         | (bs.val << 30))
 }
 fn encode_sret() -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
-        | (0b00000_u32 << 15)
-        | (0b00010_u32 << 20)
-        | (0b0001000_u32 << 25))
+    Ok(0b00010000001000000000000001110011_u32)
 }
 fn encode_ssamoswap(
     aq: bool,
@@ -17770,26 +17518,13 @@ fn encode_ssamoswap(
         | (0b01001_u32 << 27))
 }
 fn encode_sspopchk(rs1: regidx) -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b100_u32 << 12)
-        | (encdec_reg(rs1).val << 15)
-        | (0b110011011100_u32 << 20))
+    Ok(0b100000001110011_u32 | (encdec_reg(rs1).val << 15) | (0b110011011100_u32 << 20))
 }
 fn encode_sspush(rs2: regidx) -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b100_u32 << 12)
-        | (0b00000_u32 << 15)
-        | (encdec_reg(rs2).val << 20)
-        | (0b1100111_u32 << 25))
+    Ok(0b00000100000001110011_u32 | (encdec_reg(rs2).val << 20) | (0b1100111_u32 << 25))
 }
 fn encode_ssrdp(rd: regidx) -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (encdec_reg(rd).val << 7)
-        | (0b100_u32 << 12)
-        | (0b00000_u32 << 15)
-        | (0b110011011100_u32 << 20))
+    Ok(0b1110011_u32 | (encdec_reg(rd).val << 7) | (0b11001101110000000100_u32 << 12))
 }
 fn encode_unzip(rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0010011_u32
@@ -17948,8 +17683,7 @@ fn encode_vxtype(
 fn encode_vaesdf(funct6: zvk_vaesdf_funct6, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1110111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b00001_u32 << 15)
+        | (0b00001010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (0b1_u32 << 25)
         | (encdec_vaesdf(funct6).val << 26))
@@ -17957,8 +17691,7 @@ fn encode_vaesdf(funct6: zvk_vaesdf_funct6, vs2: vregidx, vd: vregidx) -> crate:
 fn encode_vaesdm(funct6: zvk_vaesdm_funct6, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1110111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b00000_u32 << 15)
+        | (0b00000010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (0b1_u32 << 25)
         | (encdec_vaesdm(funct6).val << 26))
@@ -17966,8 +17699,7 @@ fn encode_vaesdm(funct6: zvk_vaesdm_funct6, vs2: vregidx, vd: vregidx) -> crate:
 fn encode_vaesef(funct6: zvk_vaesef_funct6, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1110111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b00011_u32 << 15)
+        | (0b00011010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (0b1_u32 << 25)
         | (encdec_vaesef(funct6).val << 26))
@@ -17975,8 +17707,7 @@ fn encode_vaesef(funct6: zvk_vaesef_funct6, vs2: vregidx, vd: vregidx) -> crate:
 fn encode_vaesem(funct6: zvk_vaesem_funct6, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1110111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b00010_u32 << 15)
+        | (0b00010010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (0b1_u32 << 25)
         | (encdec_vaesem(funct6).val << 26))
@@ -17995,17 +17726,14 @@ fn encode_vaeskf2_vi(vs2: vregidx, rnd: BitVector<5>, vd: vregidx) -> crate::Res
         | (0b010_u32 << 12)
         | (rnd.val << 15)
         | (encdec_vreg(vs2).val << 20)
-        | (0b1_u32 << 25)
-        | (0b101010_u32 << 26))
+        | (0b1010101_u32 << 25))
 }
 fn encode_vaesz_vs(vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1110111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b00111_u32 << 15)
+        | (0b00111010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
-        | (0b1_u32 << 25)
-        | (0b101001_u32 << 26))
+        | (0b1010011_u32 << 25))
 }
 fn encode_vandn_vv(
     vm: BitVector<1>,
@@ -18033,8 +17761,7 @@ fn encode_vandn_vx(vm: BitVector<1>, vs2: vregidx, rs1: regidx, vd: vregidx) -> 
 fn encode_vbrev_v(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b01010_u32 << 15)
+        | (0b01010010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (vm.val << 25)
         | (0b010010_u32 << 26))
@@ -18042,8 +17769,7 @@ fn encode_vbrev_v(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<
 fn encode_vbrev8_v(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b01000_u32 << 15)
+        | (0b01000010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (vm.val << 25)
         | (0b010010_u32 << 26))
@@ -18107,8 +17833,7 @@ fn encode_vclmulh_vx(
 fn encode_vclz_v(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b01100_u32 << 15)
+        | (0b01100010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (vm.val << 25)
         | (0b010010_u32 << 26))
@@ -18119,14 +17844,12 @@ fn encode_mvvcompress(vs2: vregidx, vs1: vregidx, vd: vregidx) -> crate::Result<
         | (0b010_u32 << 12)
         | (encdec_vreg(vs1).val << 15)
         | (encdec_vreg(vs2).val << 20)
-        | (0b1_u32 << 25)
-        | (0b010111_u32 << 26))
+        | (0b0101111_u32 << 25))
 }
 fn encode_vcpop_m(vm: BitVector<1>, vs2: vregidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_reg(rd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b10000_u32 << 15)
+        | (0b10000010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (vm.val << 25)
         | (0b010000_u32 << 26))
@@ -18134,8 +17857,7 @@ fn encode_vcpop_m(vm: BitVector<1>, vs2: vregidx, rd: regidx) -> crate::Result<u
 fn encode_vcpop_v(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b01110_u32 << 15)
+        | (0b01110010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (vm.val << 25)
         | (0b010010_u32 << 26))
@@ -18143,8 +17865,7 @@ fn encode_vcpop_v(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<
 fn encode_vctz_v(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b01101_u32 << 15)
+        | (0b01101010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (vm.val << 25)
         | (0b010010_u32 << 26))
@@ -18210,8 +17931,7 @@ fn encode_vfunary0(
 fn encode_vfirst_m(vm: BitVector<1>, vs2: vregidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_reg(rd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b10001_u32 << 15)
+        | (0b10001010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (vm.val << 25)
         | (0b010000_u32 << 26))
@@ -18252,35 +17972,28 @@ fn encode_vfmerge(vs2: vregidx, rs1: fregidx, vd: vregidx) -> crate::Result<u32>
         | (0b101_u32 << 12)
         | (encdec_freg(rs1).val << 15)
         | (encdec_vreg(vs2).val << 20)
-        | (0b0_u32 << 25)
-        | (0b010111_u32 << 26))
+        | (0b0101110_u32 << 25))
 }
 fn encode_vfmvfs(vs2: vregidx, rd: fregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_freg(rd).val << 7)
-        | (0b001_u32 << 12)
-        | (0b00000_u32 << 15)
+        | (0b00000001_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
-        | (0b1_u32 << 25)
-        | (0b010000_u32 << 26))
+        | (0b0100001_u32 << 25))
 }
 fn encode_vfmvsf(rs1: fregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b101_u32 << 12)
         | (encdec_freg(rs1).val << 15)
-        | (0b00000_u32 << 20)
-        | (0b1_u32 << 25)
-        | (0b010000_u32 << 26))
+        | (0b010000100000_u32 << 20))
 }
 fn encode_vfmv(rs1: fregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b101_u32 << 12)
         | (encdec_freg(rs1).val << 15)
-        | (0b00000_u32 << 20)
-        | (0b1_u32 << 25)
-        | (0b010111_u32 << 26))
+        | (0b010111100000_u32 << 20))
 }
 fn encode_vfnunary0(
     vm: BitVector<1>,
@@ -18299,8 +18012,7 @@ fn encode_vfnunary0(
 fn encode_vfncvtbf16_f_f_w(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b001_u32 << 12)
-        | (0b11101_u32 << 15)
+        | (0b11101001_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (vm.val << 25)
         | (0b010010_u32 << 26))
@@ -18397,8 +18109,7 @@ fn encode_vfwunary0(
 fn encode_vfwcvtbf16_f_f_v(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b001_u32 << 12)
-        | (0b01101_u32 << 15)
+        | (0b01101001_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (vm.val << 25)
         | (0b010010_u32 << 26))
@@ -18487,25 +18198,21 @@ fn encode_vghsh_vv(vs2: vregidx, vs1: vregidx, vd: vregidx) -> crate::Result<u32
 fn encode_vgmul_vv(vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1110111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b10001_u32 << 15)
+        | (0b10001010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (0b1010001_u32 << 25))
 }
 fn encode_vid_v(vm: BitVector<1>, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b10001_u32 << 15)
-        | (0b00000_u32 << 20)
+        | (0b0000010001010_u32 << 12)
         | (vm.val << 25)
         | (0b010100_u32 << 26))
 }
 fn encode_viota_m(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b10000_u32 << 15)
+        | (0b10000010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (vm.val << 25)
         | (0b010100_u32 << 26))
@@ -18520,10 +18227,7 @@ fn encode_vlretype(
         | (encdec_vreg(vd).val << 7)
         | (encdec_vlewidth(width).val << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b01000_u32 << 20)
-        | (0b1_u32 << 25)
-        | (0b00_u32 << 26)
-        | (0b0_u32 << 28)
+        | (0b000101000_u32 << 20)
         | (encdec_nfields_pow2(nf).val << 29))
 }
 fn encode_vlsegtype(
@@ -18539,8 +18243,7 @@ fn encode_vlsegtype(
         | (encdec_reg(rs1).val << 15)
         | (0b00000_u32 << 20)
         | (vm.val << 25)
-        | (0b00_u32 << 26)
-        | (0b0_u32 << 28)
+        | (0b000_u32 << 26)
         | (encdec_nfields(nf).val << 29))
 }
 fn encode_vlsegfftype(
@@ -18556,8 +18259,7 @@ fn encode_vlsegfftype(
         | (encdec_reg(rs1).val << 15)
         | (0b10000_u32 << 20)
         | (vm.val << 25)
-        | (0b00_u32 << 26)
-        | (0b0_u32 << 28)
+        | (0b000_u32 << 26)
         | (encdec_nfields(nf).val << 29))
 }
 fn encode_vmtype(rs1: regidx, vd_or_vs3: vregidx, op: vmlsop) -> crate::Result<u32> {
@@ -18565,11 +18267,7 @@ fn encode_vmtype(rs1: regidx, vd_or_vs3: vregidx, op: vmlsop) -> crate::Result<u
         | (encdec_vreg(vd_or_vs3).val << 7)
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b01011_u32 << 20)
-        | (0b1_u32 << 25)
-        | (0b00_u32 << 26)
-        | (0b0_u32 << 28)
-        | (0b000_u32 << 29))
+        | (0b000000101011_u32 << 20))
 }
 fn encode_vlxsegtype(
     nf: nfields,
@@ -18604,8 +18302,7 @@ fn encode_vlssegtype(
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
         | (vm.val << 25)
-        | (0b10_u32 << 26)
-        | (0b0_u32 << 28)
+        | (0b010_u32 << 26)
         | (encdec_nfields(nf).val << 29))
 }
 fn encode_mvvmatype(
@@ -18732,8 +18429,7 @@ fn encode_masktypei(vs2: vregidx, simm: BitVector<5>, vd: vregidx) -> crate::Res
         | (0b011_u32 << 12)
         | (simm.val << 15)
         | (encdec_vreg(vs2).val << 20)
-        | (0b0_u32 << 25)
-        | (0b010111_u32 << 26))
+        | (0b0101110_u32 << 25))
 }
 fn encode_masktypev(vs2: vregidx, vs1: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
@@ -18741,8 +18437,7 @@ fn encode_masktypev(vs2: vregidx, vs1: vregidx, vd: vregidx) -> crate::Result<u3
         | (0b000_u32 << 12)
         | (encdec_vreg(vs1).val << 15)
         | (encdec_vreg(vs2).val << 20)
-        | (0b0_u32 << 25)
-        | (0b010111_u32 << 26))
+        | (0b0101110_u32 << 25))
 }
 fn encode_masktypex(vs2: vregidx, rs1: regidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
@@ -18750,8 +18445,7 @@ fn encode_masktypex(vs2: vregidx, rs1: regidx, vd: vregidx) -> crate::Result<u32
         | (0b100_u32 << 12)
         | (encdec_reg(rs1).val << 15)
         | (encdec_vreg(vs2).val << 20)
-        | (0b0_u32 << 25)
-        | (0b010111_u32 << 26))
+        | (0b0101110_u32 << 25))
 }
 fn encode_fvfmtype(
     funct6: fvfmfunct6,
@@ -18786,8 +18480,7 @@ fn encode_fvvmtype(
 fn encode_vmsbf_m(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b00001_u32 << 15)
+        | (0b00001010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (vm.val << 25)
         | (0b010100_u32 << 26))
@@ -18840,8 +18533,7 @@ fn encode_vxcmptype(
 fn encode_vmsif_m(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b00011_u32 << 15)
+        | (0b00011010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (vm.val << 25)
         | (0b010100_u32 << 26))
@@ -18849,8 +18541,7 @@ fn encode_vmsif_m(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<
 fn encode_vmsof_m(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b00010_u32 << 15)
+        | (0b00010010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (vm.val << 25)
         | (0b010100_u32 << 26))
@@ -18860,45 +18551,35 @@ fn encode_vmvsx(rs1: regidx, vd: vregidx) -> crate::Result<u32> {
         | (encdec_vreg(vd).val << 7)
         | (0b110_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00000_u32 << 20)
-        | (0b1_u32 << 25)
-        | (0b010000_u32 << 26))
+        | (0b010000100000_u32 << 20))
 }
 fn encode_movetypei(vd: vregidx, simm: BitVector<5>) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b011_u32 << 12)
         | (simm.val << 15)
-        | (0b00000_u32 << 20)
-        | (0b1_u32 << 25)
-        | (0b010111_u32 << 26))
+        | (0b010111100000_u32 << 20))
 }
 fn encode_movetypev(vs1: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b000_u32 << 12)
         | (encdec_vreg(vs1).val << 15)
-        | (0b00000_u32 << 20)
-        | (0b1_u32 << 25)
-        | (0b010111_u32 << 26))
+        | (0b010111100000_u32 << 20))
 }
 fn encode_movetypex(rs1: regidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b100_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b00000_u32 << 20)
-        | (0b1_u32 << 25)
-        | (0b010111_u32 << 26))
+        | (0b010111100000_u32 << 20))
 }
 fn encode_vmvxs(vs2: vregidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_reg(rd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b00000_u32 << 15)
+        | (0b00000010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
-        | (0b1_u32 << 25)
-        | (0b010000_u32 << 26))
+        | (0b0100001_u32 << 25))
 }
 fn encode_vmvrtype(vs2: vregidx, nreg: usize, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
@@ -18906,8 +18587,7 @@ fn encode_vmvrtype(vs2: vregidx, nreg: usize, vd: vregidx) -> crate::Result<u32>
         | (0b011_u32 << 12)
         | (encdec_nreg(nreg).val << 15)
         | (encdec_vreg(vs2).val << 20)
-        | (0b1_u32 << 25)
-        | (0b100111_u32 << 26))
+        | (0b1001111_u32 << 25))
 }
 fn encode_nitype(
     funct6: nifunct6,
@@ -19017,8 +18697,7 @@ fn encode_rmvvtype(
 fn encode_vrev8_v(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
-        | (0b010_u32 << 12)
-        | (0b01001_u32 << 15)
+        | (0b01001010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (vm.val << 25)
         | (0b010010_u32 << 26))
@@ -19109,10 +18788,7 @@ fn encode_vsretype(nf: nfields_pow2, rs1: regidx, vs3: vregidx) -> crate::Result
         | (encdec_vreg(vs3).val << 7)
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
-        | (0b01000_u32 << 20)
-        | (0b1_u32 << 25)
-        | (0b00_u32 << 26)
-        | (0b0_u32 << 28)
+        | (0b000101000_u32 << 20)
         | (encdec_nfields_pow2(nf).val << 29))
 }
 fn encode_vssegtype(
@@ -19128,8 +18804,7 @@ fn encode_vssegtype(
         | (encdec_reg(rs1).val << 15)
         | (0b00000_u32 << 20)
         | (vm.val << 25)
-        | (0b00_u32 << 26)
-        | (0b0_u32 << 28)
+        | (0b000_u32 << 26)
         | (encdec_nfields(nf).val << 29))
 }
 fn encode_vsetivli(
@@ -19220,8 +18895,7 @@ fn encode_vsha2ms_vv(vs2: vregidx, vs1: vregidx, vd: vregidx) -> crate::Result<u
         | (0b010_u32 << 12)
         | (encdec_vreg(vs1).val << 15)
         | (encdec_vreg(vs2).val << 20)
-        | (0b1_u32 << 25)
-        | (0b101101_u32 << 26))
+        | (0b1011011_u32 << 25))
 }
 fn encode_vsm3c_vi(vs2: vregidx, uimm: BitVector<5>, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1110111_u32
@@ -19237,8 +18911,7 @@ fn encode_vsm3me_vv(vs2: vregidx, vs1: vregidx, vd: vregidx) -> crate::Result<u3
         | (0b010_u32 << 12)
         | (encdec_vreg(vs1).val << 15)
         | (encdec_vreg(vs2).val << 20)
-        | (0b1_u32 << 25)
-        | (0b100000_u32 << 26))
+        | (0b1000001_u32 << 25))
 }
 fn encode_vsm4k_vi(vs2: vregidx, uimm: BitVector<5>, vd: vregidx) -> crate::Result<u32> {
     Ok(0b1110111_u32
@@ -19246,8 +18919,7 @@ fn encode_vsm4k_vi(vs2: vregidx, uimm: BitVector<5>, vd: vregidx) -> crate::Resu
         | (0b010_u32 << 12)
         | (uimm.val << 15)
         | (encdec_vreg(vs2).val << 20)
-        | (0b1_u32 << 25)
-        | (0b100001_u32 << 26))
+        | (0b1000011_u32 << 25))
 }
 fn encode_zvksm4rtype(
     arg0: zvk_vsm4r_funct6,
@@ -19263,11 +18935,9 @@ fn encode_zvksm4rtype(
 
             Ok(0b1110111_u32
                 | (encdec_vreg(vd).val << 7)
-                | (0b010_u32 << 12)
-                | (0b10000_u32 << 15)
+                | (0b10000010_u32 << 12)
                 | (encdec_vreg(vs2).val << 20)
-                | (0b1_u32 << 25)
-                | (0b101000_u32 << 26))
+                | (0b1010001_u32 << 25))
         }
         zvk_vsm4r_funct6::ZVK_VSM4R_VS => {
             if !(ctx.extensions.Ext_Zvksed) {
@@ -19276,11 +18946,9 @@ fn encode_zvksm4rtype(
 
             Ok(0b1110111_u32
                 | (encdec_vreg(vd).val << 7)
-                | (0b010_u32 << 12)
-                | (0b10000_u32 << 15)
+                | (0b10000010_u32 << 12)
                 | (encdec_vreg(vs2).val << 20)
-                | (0b1_u32 << 25)
-                | (0b101001_u32 << 26))
+                | (0b1010011_u32 << 25))
         }
     }
 }
@@ -19317,8 +18985,7 @@ fn encode_vsssegtype(
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
         | (vm.val << 25)
-        | (0b10_u32 << 26)
-        | (0b0_u32 << 28)
+        | (0b010_u32 << 26)
         | (encdec_nfields(nf).val << 29))
 }
 fn encode_zvwabda_vv(
@@ -19494,18 +19161,10 @@ fn encode_vwsll_vx(vm: BitVector<1>, vs2: vregidx, rs1: regidx, vd: vregidx) -> 
         | (0b110101_u32 << 26))
 }
 fn encode_wfi() -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
-        | (0b00000_u32 << 15)
-        | (0b000100000101_u32 << 20))
+    Ok(0b00010000010100000000000001110011_u32)
 }
 fn encode_wrs(op: wrsop) -> crate::Result<u32> {
-    Ok(0b1110011_u32
-        | (0b00000_u32 << 7)
-        | (0b000_u32 << 12)
-        | (0b00000_u32 << 15)
-        | (encdec_wrsop(op).val << 20))
+    Ok(0b00000000000001110011_u32 | (encdec_wrsop(op).val << 20))
 }
 fn encode_xperm4(rs2: regidx, rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b0110011_u32

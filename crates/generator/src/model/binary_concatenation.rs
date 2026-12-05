@@ -25,6 +25,17 @@ impl BinaryConcatenation {
         Ok(new)
     }
 
+    /// Replaces each run of adjacent constant bit vectors with a single one.
+    pub fn join_constants(&mut self) {
+        self.0.dedup_by(|next, prev| match (prev, next) {
+            (Value::BitVector(hi), Value::BitVector(lo)) => {
+                *hi = hi.join(lo);
+                true
+            }
+            _ => false,
+        });
+    }
+
     pub fn total_width(&self) -> Option<usize> {
         let mut total = 0_usize;
         for val in self.0.iter() {
@@ -107,6 +118,32 @@ mod test {
 
     fn sym(s: &str) -> Box<Value> {
         Box::new(Value::Symbol(s.into()))
+    }
+
+    #[test]
+    fn test_join_constants() {
+        let symbol = Value::Cast(sym("x"), Type::BitVector(7));
+        let mut concat = BinaryConcatenation(vec![
+            bitvector(0b1, 1),
+            bitvector(0b00, 2),
+            bitvector(0b11, 2),
+            symbol.clone(),
+            bitvector(0b010, 3),
+            symbol.clone(),
+            bitvector(0b0, 1),
+            bitvector(0b1, 1),
+        ]);
+
+        concat.join_constants();
+
+        let want = BinaryConcatenation(vec![
+            bitvector(0b10011, 5),
+            symbol.clone(),
+            bitvector(0b010, 3),
+            symbol,
+            bitvector(0b01, 2),
+        ]);
+        assert_eq!(concat, want);
     }
 
     #[test]

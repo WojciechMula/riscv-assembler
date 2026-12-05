@@ -44,7 +44,12 @@ pub fn generate(input: &Path, pseudoinstr: &Path, output: &Path) -> crate::Resul
     let mut sail = Sail::new(contents);
     let mut types = TypesRepository::default();
 
-    let (signatures, mut map_string, map_binary) = initialize(&mut sail, &mut types)?;
+    let (signatures, mut map_string, mut map_binary) = initialize(&mut sail, &mut types)?;
+
+    info!("Joining constants in binary converters");
+    for mapping in map_binary.iter_mut() {
+        join_constants(mapping);
+    }
 
     info!("Patching some definitions");
     for mapping in map_string.iter_mut() {
@@ -220,6 +225,14 @@ fn initialize(
     }
 
     Ok((instructions, map_string, map_binary))
+}
+
+fn join_constants(mapping: &mut Mapping) {
+    for pair in mapping.pairs.iter_mut() {
+        if let Value::BinaryConcatenation(bc) = &mut pair.rhs {
+            bc.join_constants();
+        }
+    }
 }
 
 fn collect_mappings(
