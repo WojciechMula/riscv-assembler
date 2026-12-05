@@ -1,4 +1,3 @@
-use crate::err;
 use crate::model::Mapping;
 use crate::model::MappingSignature;
 use crate::model::Pair;
@@ -58,7 +57,7 @@ impl Parser<'_> {
         // a condition may be given on just one side
         let cond = match (lhs_cond, rhs_cond) {
             (Some(lhs), Some(rhs)) if lhs != rhs => {
-                return err!("different conditions on both sides: {lhs:?} and {rhs:?}");
+                return fail!("different conditions on both sides: {lhs:?} and {rhs:?}");
             }
             (lhs, rhs) => lhs.or(rhs),
         };

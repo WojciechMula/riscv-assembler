@@ -1,7 +1,5 @@
 use super::Token;
-use crate::err;
 use logos::Span;
-use std::ops::Range;
 
 pub struct Parser<'a> {
     pub tokens: &'a [(Token, Span)],
@@ -24,7 +22,7 @@ impl<'a> Parser<'a> {
             self.consume();
             Ok(())
         } else {
-            err!("expected {token:?}, got {curr:?}")
+            fail!("expected {token:?}, got {curr:?}")
         }
     }
 
@@ -36,7 +34,7 @@ impl<'a> Parser<'a> {
 
             Ok(val)
         } else {
-            err!("expected number, got {curr:?}")
+            fail!("expected number, got {curr:?}")
         }
     }
 
@@ -48,7 +46,7 @@ impl<'a> Parser<'a> {
 
             Ok(val)
         } else {
-            err!("expected identifier, got {curr:?}")
+            fail!("expected identifier, got {curr:?}")
         }
     }
 
@@ -111,7 +109,7 @@ impl<'a> Parser<'a> {
         let mut level = 1;
         while level > 0 {
             match self.peek() {
-                Token::None => return err!("unexpected end of input"),
+                Token::None => return fail!("unexpected end of input"),
                 Token::OpenCurlyParen => level += 1,
                 Token::CloseCurlyParen => level -= 1,
                 _ => (),
@@ -128,7 +126,7 @@ impl<'a> Parser<'a> {
         let mut level = 1;
         while level > 0 {
             match self.peek() {
-                Token::None => return err!("unexpected end of input"),
+                Token::None => return fail!("unexpected end of input"),
                 Token::OpenParen => level += 1,
                 Token::CloseParen => level -= 1,
                 _ => (),
@@ -138,14 +136,6 @@ impl<'a> Parser<'a> {
         }
 
         Ok(())
-    }
-
-    pub fn current_pos(&self) -> Option<&Range<usize>> {
-        // past the end, point at the last token
-        self.tokens
-            .get(self.current)
-            .or_else(|| self.tokens.last())
-            .map(|(_, span)| span)
     }
 }
 

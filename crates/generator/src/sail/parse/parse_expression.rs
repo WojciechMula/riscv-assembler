@@ -1,4 +1,3 @@
-use crate::err;
 use crate::model::BinaryConcatenation;
 use crate::model::BitVector;
 use crate::model::Builtin;
@@ -49,7 +48,7 @@ impl Parser<'_> {
     fn single_expression(&mut self) -> crate::Result<Value> {
         let token = self.peek();
         match token {
-            Token::None => err!("unexpected end of input"),
+            Token::None => fail!("unexpected end of input"),
             Token::Unit => {
                 self.consume();
                 Ok(Value::Unit)
@@ -140,7 +139,7 @@ impl Parser<'_> {
                 Ok(Value::Tuple(array))
             }
             _ => {
-                err!("while parsing expression: unexpected token {token:?}")
+                fail!("while parsing expression: unexpected token {token:?}")
             }
         }
     }
@@ -148,11 +147,11 @@ impl Parser<'_> {
 
 fn convert_to_binvector(token: &Token) -> crate::Result<Value> {
     let Token::Binary(bin_image) = token else {
-        return err!("expected binary token, got `{token:?}`");
+        return fail!("expected binary token, got `{token:?}`");
     };
 
     let Some(bits) = bin_image.strip_prefix("0b") else {
-        return err!("`{token:?}` does not contain valid string");
+        return fail!("`{token:?}` does not contain valid string");
     };
 
     let mut bit_width = 0;
@@ -170,7 +169,7 @@ fn convert_to_binvector(token: &Token) -> crate::Result<Value> {
             }
             b'_' => (),
             _ => {
-                return err!("`{bits}` is not a valid binary number");
+                return fail!("`{bits}` is not a valid binary number");
             }
         }
     }

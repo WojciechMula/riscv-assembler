@@ -1,3 +1,10 @@
+/// A parse error. Its location is added by `Sail`.
+macro_rules! fail {
+    ($($args:tt)*) => {
+        Err(crate::Error::from(format!($($args)*)))
+    };
+}
+
 mod index;
 mod parser;
 mod sail;

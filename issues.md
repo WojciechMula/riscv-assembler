@@ -53,11 +53,6 @@ wrong function still compiles.
 
 `get_enum` and the mapping getters parse the definition again on every call.
 
-### Line numbers
-
-`find_line` counts lines from 0, so errors logged by `Sail::error` are off by
-one. `error_at` counts from 1.
-
 ## Code hygiene
 
 - `test_join_bitvectors` (`model/bitvector_utils.rs`) lacks `#[test]`, it never

@@ -3,7 +3,6 @@ use super::Token;
 use super::index::Definitions;
 use super::index::Index;
 use super::utils::error_at;
-use super::utils::find_line;
 use crate::err;
 use crate::model::Enum;
 use crate::model::Mapping;
@@ -12,7 +11,6 @@ use crate::model::StringMapping;
 use crate::model::StructSignature;
 use crate::model::Type;
 use crate::model::Union;
-use log::error;
 use logos::Logos;
 use logos::Span;
 
@@ -49,6 +47,7 @@ impl Sail {
     }
 
     /// Parses the definition of `name`, the whole definition must be consumed.
+    /// All errors refer to the line of Sail code where parsing stopped.
     fn parse_definition<T>(
         &self,
         definitions: &Definitions,
@@ -63,15 +62,20 @@ impl Sail {
         // the parser must not go past the end of the definition
         let mut p = Parser::new(&self.tokens[..range.end], range.start);
 
-        let result = parse(&mut p).map_err(|err| self.error(&p, err.to_string()))?;
+        let result = parse(&mut p).and_then(|result| {
+            if p.current < range.end {
+                fail!("unexpected {:?}", p.peek())
+            } else {
+                Ok(result)
+            }
+        });
 
-        if p.current < range.end {
-            let msg = format!("{kind} `{name}`: unexpected {:?}", p.peek());
+        result.map_err(|err| {
+            // a definition has at least its name
+            let (_, span) = &self.tokens[p.current.min(range.end - 1)];
 
-            return Err(self.error(&p, msg));
-        }
-
-        Ok(result)
+            error_at(&self.input, span, &format!("{kind} `{name}`: {err}"))
+        })
     }
 
     pub fn get_enum(&self, name: &str) -> crate::Result<Enum> {
@@ -79,7 +83,7 @@ impl Sail {
     }
 
     pub fn get_struct(&self, name: &str) -> crate::Result<StructSignature> {
-        self.parse_definition(&self.index.structs, "structure", name, |p| {
+        self.parse_definition(&self.index.structs, "struct", name, |p| {
             p.struct_signature()
         })
     }
@@ -89,7 +93,7 @@ impl Sail {
     }
 
     pub fn get_alias(&self, name: &str) -> crate::Result<Type> {
-        self.parse_definition(&self.index.aliases, "alias", name, |p| {
+        self.parse_definition(&self.index.aliases, "type", name, |p| {
             // syntax:
             //
             // type alias_name = type
@@ -113,29 +117,8 @@ impl Sail {
         self.mapping(name)?.try_into()
     }
 
-    fn error(&self, parser: &Parser, msg: String) -> crate::Error {
-        let Some(range) = parser.current_pos() else {
-            return msg.into();
-        };
-
-        let Some(res) = find_line(&self.input, range.start) else {
-            return msg.into();
-        };
-
-        error!("line {}: {}", res.lineno, res.line);
-
-        let space = " ".repeat(range.start - res.offset);
-        let underline = "^".repeat(range.end - range.start);
-        error!("line {}: {}{}", res.lineno, space, underline);
-        error!("line {}: {}", res.lineno, msg);
-
-        msg.into()
-    }
-
     pub fn mapping_signature(&self, name: &str) -> crate::Result<MappingSignature> {
-        self.parse_definition(&self.index.vals, "signature for", name, |p| {
-            p.mapping_signature()
-        })
+        self.parse_definition(&self.index.vals, "val", name, |p| p.mapping_signature())
     }
 
     pub fn is_mapping(&self, name: &str) -> bool {
@@ -182,7 +165,19 @@ mod test {
 
         let err = sail.get_alias("t").unwrap_err();
 
-        assert_eq!(err.to_string(), "alias `t`: unexpected ForwardArrow");
+        assert_eq!(err.to_string(), "line 1: type `t`: unexpected ForwardArrow");
+    }
+
+    #[test]
+    fn test_parse_error_location() {
+        let sail = Sail::new("\nenum e = {\n  A,\n  1\n}".to_owned()).unwrap();
+
+        let err = sail.get_enum("e").unwrap_err();
+
+        assert_eq!(
+            err.to_string(),
+            "line 4: enum `e`: expected identifier, got Number(1)"
+        );
     }
 
     #[test]

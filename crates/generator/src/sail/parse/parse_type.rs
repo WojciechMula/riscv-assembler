@@ -1,4 +1,3 @@
-use crate::err;
 use crate::model::Type;
 use crate::sail::Parser;
 use crate::sail::Token;
@@ -69,7 +68,7 @@ impl Parser<'_> {
 
                 Ok(Type::Integer)
             }
-            _ => err!("unexpected token `{token:?}`"),
+            _ => fail!("unexpected token `{token:?}`"),
         }
     }
 }
