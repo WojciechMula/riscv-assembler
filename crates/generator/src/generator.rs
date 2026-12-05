@@ -100,6 +100,11 @@ pub fn generate(input: &Path, pseudoinstr: &Path, output: &Path) -> crate::Resul
         resolve_bitvector_enums(&mut types, mapping, &sail)?;
     }
 
+    info!("Folding constants in string converters");
+    for instr in expanded.iter_mut() {
+        fold_constants(instr, &sail)?;
+    }
+
     info!("Building list of instruction constructors");
     let constructors = binary_constructor_map(&map_binary, &signatures, &sail)?;
     info!("... found {} constructors", constructors.len());
@@ -181,7 +186,7 @@ fn initialize(
         }
 
         signature.rhs.is_string()
-    });
+    })?;
 
     if map_string.is_empty() {
         error!("No mappings found");
@@ -203,7 +208,7 @@ fn initialize(
         }
 
         signature.rhs.is_bitvector()
-    });
+    })?;
 
     if map_binary.is_empty() {
         error!("No mappings found");
@@ -217,7 +222,10 @@ fn initialize(
     Ok((instructions, map_string, map_binary))
 }
 
-fn collect_mappings(sail: &Sail, pred: impl Fn(&MappingSignature) -> bool) -> Vec<Mapping> {
+fn collect_mappings(
+    sail: &Sail,
+    pred: impl Fn(&MappingSignature) -> bool,
+) -> crate::Result<Vec<Mapping>> {
     let mut res = Vec::<Mapping>::new();
     for name in sail.mappings.keys() {
         let Ok(sig) = sail.mapping_signature(name) else {
@@ -228,14 +236,11 @@ fn collect_mappings(sail: &Sail, pred: impl Fn(&MappingSignature) -> bool) -> Ve
             continue;
         }
 
-        let Ok(mapping) = sail.mapping(name) else {
-            continue;
-        };
-
+        let mapping = sail.mapping(name)?;
         res.push(mapping);
     }
 
-    res
+    Ok(res)
 }
 
 fn binary_constructor_map(
@@ -387,9 +392,89 @@ fn match_opcodes(
     Ok(())
 }
 
+fn fold_constants(instr: &mut Instruction, sail: &Sail) -> crate::Result<()> {
+    for arg in instr.string.args.iter_mut() {
+        if let Value::FunctionInvocation(fi) = arg {
+            if let Some(val) = fold_composed_mapping(fi, sail)? {
+                *arg = val;
+            }
+        }
+    }
+
+    Ok(())
+}
+
+/// Folds `outer(inner(const))` if `outer` has an entry `inner(x) <-> raw(x)`,
+/// then the result is `raw(const)`.
+///
+/// For instance, `reg_name(encdec_reg(0b00101))` becomes `reg_abi_name_raw(0b00101)`,
+/// which is `"t0"`.
+fn fold_composed_mapping(fi: &FunctionInvocation, sail: &Sail) -> crate::Result<Option<Value>> {
+    let [Value::FunctionInvocation(inner)] = fi.args.as_slice() else {
+        return Ok(None);
+    };
+
+    let [arg @ Value::BitVector(_)] = inner.args.as_slice() else {
+        return Ok(None);
+    };
+
+    if !sail.is_mapping(&fi.name) {
+        return Ok(None);
+    }
+
+    for pair in sail.mapping(&fi.name)?.pairs {
+        let (Value::FunctionInvocation(lhs), Value::FunctionInvocation(rhs)) = (pair.lhs, pair.rhs)
+        else {
+            continue;
+        };
+
+        let binds_symbol = matches!(lhs.args.as_slice(), [Value::Symbol(_)]);
+        if lhs.name == inner.name && binds_symbol && lhs.args == rhs.args {
+            // The first matching entry wins; for `reg_name` it's the ABI name.
+            return Ok(Some(sail.mapping(&rhs.name)?.evaluate(arg)?));
+        }
+    }
+
+    Ok(None)
+}
+
 #[cfg(test)]
 mod test {
     use super::*;
+
+    #[test]
+    fn test_fold_composed_mapping() {
+        // given
+        let code = r#"
+            val reg_abi_name_raw : bitvector(5) <-> string
+            mapping reg_abi_name_raw = {
+              0b00001 <-> "ra",
+              0b00101 <-> "t0"
+            }
+
+            val reg_name : regidx <-> string
+            mapping reg_name = {
+              encdec_reg(i) <-> reg_abi_name_raw(i)
+            }
+        "#;
+        let sail = Sail::new(code.to_owned());
+
+        let bv = Value::BitVector(crate::model::BitVector::try_new(0b00101, 5).unwrap());
+        let inner = Value::FunctionInvocation(FunctionInvocation {
+            name: "encdec_reg".to_owned(),
+            args: vec![bv],
+        });
+        let outer = FunctionInvocation {
+            name: "reg_name".to_owned(),
+            args: vec![inner],
+        };
+
+        // when
+        let got = fold_composed_mapping(&outer, &sail).unwrap();
+
+        // then
+        assert_eq!(got, Some(Value::String("t0".to_owned())));
+    }
 
     #[test]
     fn test_fixup() {

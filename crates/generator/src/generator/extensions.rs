@@ -36,7 +36,7 @@ impl Extensions {
             }
 
             signature.rhs.is_string()
-        });
+        })?;
 
         let n = mappings.len();
         if n != 1 {

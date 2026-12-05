@@ -211,8 +211,12 @@ impl Sail {
         }
     }
 
+    pub fn is_mapping(&self, name: &str) -> bool {
+        self.mappings.contains_key(name)
+    }
+
     pub fn what_is(&self, name: &str) -> IdentifierKind {
-        if self.mappings.contains_key(name) {
+        if self.is_mapping(name) {
             return IdentifierKind::Mapping;
         }
 

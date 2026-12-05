@@ -31,7 +31,10 @@ pub fn parse_mapping(p: &mut Parser, sig: MappingSignature) -> crate::Result<Map
 
         let mut lhs_cond = Value::Unit;
         if p.try_consume(Token::If) {
-            lhs_cond = parse_expression(p)?;
+            let braced = skip_braced_expr(p)?;
+            if !braced {
+                lhs_cond = parse_expression(p)?;
+            }
         }
 
         p.expect(separator.clone())?;
@@ -40,7 +43,10 @@ pub fn parse_mapping(p: &mut Parser, sig: MappingSignature) -> crate::Result<Map
 
         let mut rhs_cond = Value::Unit;
         if p.try_consume(Token::If) {
-            rhs_cond = parse_expression(p)?;
+            let braced = skip_braced_expr(p)?;
+            if !braced {
+                rhs_cond = parse_expression(p)?;
+            }
         }
 
         let cond = if !lhs_cond.is_unit() && !rhs_cond.is_unit() {
@@ -75,4 +81,30 @@ pub fn parse_mapping(p: &mut Parser, sig: MappingSignature) -> crate::Result<Map
     }
 
     Ok(result)
+}
+
+fn skip_braced_expr(p: &mut Parser) -> crate::Result<bool> {
+    if !p.try_consume(Token::OpenCurlyParen) {
+        return Ok(false);
+    }
+
+    let mut level = 1;
+
+    while level > 0 {
+        let token = p.peek();
+        match token {
+            Token::None => return err!("unexpected end of input"),
+            Token::OpenCurlyParen => {
+                level += 1;
+            }
+            Token::CloseCurlyParen => {
+                level -= 1;
+            }
+            _ => (),
+        }
+
+        p.consume();
+    }
+
+    Ok(true)
 }

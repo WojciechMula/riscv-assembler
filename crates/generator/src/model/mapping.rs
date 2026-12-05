@@ -1,5 +1,7 @@
 use super::Pair;
+use crate::err;
 use crate::model::MappingSignature;
+use crate::model::Value;
 use crate::sail::Parser;
 use crate::sail::parse::parse_mapping;
 
@@ -32,5 +34,36 @@ impl Mapping {
         }
 
         Ok(mapping)
+    }
+
+    pub fn evaluate(&self, v: &Value) -> crate::Result<Value> {
+        match v {
+            Value::BitVector(_) => {
+                if self.signature.lhs.is_bitvector() {
+                    if let Some(p) = self.pairs.iter().find(|p| p.lhs == *v) {
+                        Ok(p.rhs.clone())
+                    } else {
+                        err!(
+                            "{}.evaluate({:?}): cannot find argument value",
+                            self.name,
+                            v
+                        )
+                    }
+                } else if self.signature.rhs.is_bitvector() {
+                    if let Some(p) = self.pairs.iter().find(|p| p.rhs == *v) {
+                        Ok(p.lhs.clone())
+                    } else {
+                        err!(
+                            "{}.evaluate({:?}): cannot find argument value",
+                            self.name,
+                            v
+                        )
+                    }
+                } else {
+                    err!("{} type {:?}: no bitvector type", self.name, self.signature)
+                }
+            }
+            _ => err!("{}: cannot evaluate mapping for value {:?}", self.name, v),
+        }
     }
 }

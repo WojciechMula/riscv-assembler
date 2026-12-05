@@ -100,7 +100,6 @@ pub fn resolve_string_enums(
     let mut seen = BTreeSet::<String>::new();
 
     for instr in instructions {
-        debug!("checking {}", instr.mnemonic);
         for item in &instr.string.args {
             let Ok(FunctionInvocation {
                 name: mapping_name, ..
