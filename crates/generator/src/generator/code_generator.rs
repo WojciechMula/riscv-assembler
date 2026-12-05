@@ -60,6 +60,7 @@ pub struct CodeGenerator {
     structs: Vec<RustCode>,
     enums: Vec<RustCode>,
     common_parsers: BTreeMap<ParserSignature, CommonParser>,
+    common_parser_bodies: BTreeMap<RustName, RustCode>,
     parsers: Vec<RustCode>,
     encoder_names: HashSet<RustName>,
     encoders: Vec<RustCode>,
@@ -71,7 +72,6 @@ pub struct CodeGenerator {
 }
 
 struct CommonParser {
-    body: RustCode,
     needs_label: bool,
     invocation: RustCode,
 }
@@ -350,8 +350,8 @@ impl CodeGenerator {
             f.write_all(code.as_bytes())?;
         }
 
-        for code in self.common_parsers.values() {
-            f.write_all(code.body.as_bytes())?;
+        for body in self.common_parser_bodies.values() {
+            f.write_all(body.as_bytes())?;
         }
 
         for code in &self.parsers {
@@ -637,7 +637,6 @@ impl CodeGenerator {
             }
         }
 
-        let fn_name = format!("parse_case_{}", self.common_parsers.len() + 1);
         let mut args = vec!["parser: &mut Parser".to_string()];
         if needs_label {
             args.push("l: &mut dyn LabelResolverTrait".into());
@@ -649,19 +648,32 @@ impl CodeGenerator {
         let ret_type = bindings.return_type();
         let ret_val = bindings.return_value();
 
-        let mut body = String::new();
-        w!(body, "fn {fn_name}({args}) -> crate::Result<{ret_type}> {{");
-        w!(body, "{f}");
-        w!(body, "");
-        w!(body, "Ok({ret_val})");
-        w!(body, "}}");
+        // everything but the function name
+        let mut definition = String::new();
+        w!(definition, "({args}) -> crate::Result<{ret_type}> {{");
+        w!(definition, "{f}");
+        w!(definition, "");
+        w!(definition, "Ok({ret_val})");
+        w!(definition, "}}");
+
+        let fn_name = common_parser_name(&bindings, &definition);
+        let body = format!("fn {fn_name}{definition}");
 
         let invocation = format!("let {ret_val} = {fn_name}({invocation_args})?;");
+
+        // different arguments might result in the same code, which is fine
+        if let Some(previous) = self
+            .common_parser_bodies
+            .insert(fn_name.clone(), body.clone())
+        {
+            if previous != body {
+                return err!("two different parsers are named `{fn_name}`");
+            }
+        }
 
         self.common_parsers.insert(
             id,
             CommonParser {
-                body,
                 invocation: invocation.clone(),
                 needs_label,
             },
@@ -1104,6 +1116,28 @@ impl ParserBindings {
     }
 }
 
+/// Returns a name that depends only on the parser itself, not on the other
+/// parsers. It lists the bound values, followed by a hash of the code, as many
+/// parsers bind values of the same names.
+fn common_parser_name(bindings: &ParserBindings, definition: &str) -> RustName {
+    let mut name = "parse_args".to_string();
+    // `tmp` is an internal variable, its name carries no information
+    for item in bindings.0.iter().filter(|item| item.binding != "tmp") {
+        name += "_";
+        name += &item.binding;
+    }
+
+    format!("{name}_{:08x}", fnv1a(definition.as_bytes()))
+}
+
+/// The 32-bit FNV-1a hash. Unlike the hashers from the standard library, it is
+/// guaranteed to give the same results in all versions of Rust.
+fn fnv1a(bytes: &[u8]) -> u32 {
+    bytes.iter().fold(0x811c_9dc5, |hash, byte| {
+        (hash ^ u32::from(*byte)).wrapping_mul(0x0100_0193)
+    })
+}
+
 fn mk_rust_signature(
     constructors: &[BinaryConstructor],
     sail_type: &Type,
@@ -1358,5 +1392,33 @@ fn nonstring_type_of_mapping(mapping: &MappingSignature) -> crate::Result<&Type>
         (false, true) => Ok(&mapping.lhs),
         (true, false) => Ok(&mapping.rhs),
         _ => err!("cannot infer non-string type from mapping {mapping:?}"),
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn test_fnv1a() {
+        assert_eq!(fnv1a(b""), 0x811c_9dc5);
+        assert_eq!(fnv1a(b"a"), 0xe40c_292c);
+        assert_eq!(fnv1a(b"foobar"), 0xbf9c_f968);
+    }
+
+    #[test]
+    fn test_common_parser_name() {
+        let mut bindings = ParserBindings::default();
+        bindings.add("rd", &Type::BitVector(5));
+        bindings.add("rs1", &Type::BitVector(5));
+
+        assert_eq!(
+            common_parser_name(&bindings, "a"),
+            "parse_args_rd_rs1_e40c292c"
+        );
+        assert_eq!(
+            common_parser_name(&ParserBindings::default(), "a"),
+            "parse_args_e40c292c"
+        );
     }
 }

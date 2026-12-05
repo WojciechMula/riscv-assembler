@@ -3246,21 +3246,54 @@ pub(crate) struct mul_op {
     pub(crate) signed_rs1: Signedness,
     pub(crate) signed_rs2: Signedness,
 }
-fn parse_case_53(parser: &mut Parser) -> crate::Result<(BitVector<12>, BitVector<5>)> {
+fn parse_args_204e9809(parser: &mut Parser) -> crate::Result<()> {
+    parser.expect("t0")?;
+
+    Ok(())
+}
+fn parse_args_25f640a8(parser: &mut Parser) -> crate::Result<()> {
+    parser.expect("ra")?;
+
+    Ok(())
+}
+fn parse_args_csr_imm_b547c2a4(
+    parser: &mut Parser,
+) -> crate::Result<(BitVector<12>, BitVector<5>)> {
     let csr = csr_name_map(parser)?;
     parser.expect_comma()?;
     let imm = parser.expect_unsigned_immediate::<5>()?;
 
     Ok((csr, imm))
 }
-fn parse_case_52(parser: &mut Parser) -> crate::Result<(BitVector<12>, regidx)> {
+fn parse_args_csr_rs_e918f372(parser: &mut Parser) -> crate::Result<(BitVector<12>, regidx)> {
     let csr = csr_name_map(parser)?;
     parser.expect_comma()?;
     let rs = reg_name(parser)?;
 
     Ok((csr, rs))
 }
-fn parse_case_85(
+fn parse_args_imm_294a9662(parser: &mut Parser) -> crate::Result<BitVector<6>> {
+    let imm = parser.optional_unsigned_nonzero::<6>()?;
+
+    Ok(imm)
+}
+fn parse_args_imm_806b0516(parser: &mut Parser) -> crate::Result<(BitVector<12>, BitVector<11>)> {
+    let tmp = parser.expect_signed_immediate::<12>()?;
+    let actual = BitVector::<1>::from_subword(tmp.val);
+    let expected = BitVector::<1>::new(0b0);
+    if actual != expected {
+        return err!("bit #0 has to be 0b0, got 0b{:01b}", actual.val);
+    }
+    let imm = BitVector::<11>::from_subword(tmp.val >> 1);
+
+    Ok((tmp, imm))
+}
+fn parse_args_imm_a73595bb(parser: &mut Parser) -> crate::Result<BitVector<5>> {
+    let imm = parser.expect_unsigned_immediate::<5>()?;
+
+    Ok(imm)
+}
+fn parse_args_imm_aceed4a0(
     parser: &mut Parser,
     l: &mut dyn LabelResolverTrait,
 ) -> crate::Result<BitVector<21>> {
@@ -3268,12 +3301,7 @@ fn parse_case_85(
 
     Ok(imm)
 }
-fn parse_case_40(parser: &mut Parser) -> crate::Result<BitVector<6>> {
-    let imm = parser.optional_unsigned_nonzero::<6>()?;
-
-    Ok(imm)
-}
-fn parse_case_16(parser: &mut Parser) -> crate::Result<(BitVector<10>, BitVector<6>)> {
+fn parse_args_imm_cb3b157e(parser: &mut Parser) -> crate::Result<(BitVector<10>, BitVector<6>)> {
     sp_reg_name(parser)?;
     parser.expect_comma()?;
     let tmp = parser.expect_signed_immediate::<10>()?;
@@ -3286,263 +3314,82 @@ fn parse_case_16(parser: &mut Parser) -> crate::Result<(BitVector<10>, BitVector
 
     Ok((tmp, imm))
 }
-fn parse_case_23(
-    parser: &mut Parser,
-) -> crate::Result<(cfregidx, BitVector<7>, BitVector<5>, cregidx)> {
-    let rdc = cfreg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<7>()?;
-    let actual = BitVector::<2>::from_subword(tmp.val);
-    let expected = BitVector::<2>::new(0b00);
-    if actual != expected {
-        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
-    }
-    let uimm = BitVector::<5>::from_subword(tmp.val >> 2);
+fn parse_args_imm_rs1_99e6a5d2(parser: &mut Parser) -> crate::Result<(BitVector<12>, regidx)> {
+    let imm = parser.expect_signed_immediate::<12>()?;
     parser.expect("(")?;
-    let rsc = creg_name(parser)?;
+    let rs1 = reg_name(parser)?;
     parser.expect(")")?;
 
-    Ok((rdc, tmp, uimm, rsc))
+    Ok((imm, rs1))
 }
-fn parse_case_21(
-    parser: &mut Parser,
-) -> crate::Result<(cfregidx, BitVector<8>, BitVector<5>, cregidx)> {
-    let rdc = cfreg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<8>()?;
-    let actual = BitVector::<3>::from_subword(tmp.val);
-    let expected = BitVector::<3>::new(0b000);
-    if actual != expected {
-        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
-    }
-    let uimm = BitVector::<5>::from_subword(tmp.val >> 3);
-    parser.expect("(")?;
-    let rsc = creg_name(parser)?;
-    parser.expect(")")?;
+fn parse_args_lpl_3aab3a89(parser: &mut Parser) -> crate::Result<BitVector<20>> {
+    let lpl = parser.expect_unsigned_immediate::<20>()?;
 
-    Ok((rdc, tmp, uimm, rsc))
+    Ok(lpl)
 }
-fn parse_case_27(
-    parser: &mut Parser,
-) -> crate::Result<(cfregidx, BitVector<7>, BitVector<5>, cregidx)> {
-    let rsc2 = cfreg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<7>()?;
-    let actual = BitVector::<2>::from_subword(tmp.val);
-    let expected = BitVector::<2>::new(0b00);
-    if actual != expected {
-        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
-    }
-    let uimm = BitVector::<5>::from_subword(tmp.val >> 2);
-    parser.expect("(")?;
-    let rsc1 = creg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rsc2, tmp, uimm, rsc1))
-}
-fn parse_case_25(
-    parser: &mut Parser,
-) -> crate::Result<(cfregidx, BitVector<8>, BitVector<5>, cregidx)> {
-    let rsc2 = cfreg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<8>()?;
-    let actual = BitVector::<3>::from_subword(tmp.val);
-    let expected = BitVector::<3>::new(0b000);
-    if actual != expected {
-        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
-    }
-    let uimm = BitVector::<5>::from_subword(tmp.val >> 3);
-    parser.expect("(")?;
-    let rsc1 = creg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rsc2, tmp, uimm, rsc1))
-}
-fn parse_case_17(parser: &mut Parser) -> crate::Result<(cregidx, BitVector<10>, BitVector<8>)> {
-    let rdc = creg_name(parser)?;
-    parser.expect_comma()?;
-    sp_reg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<10>()?;
-    let actual = BitVector::<2>::from_subword(tmp.val);
-    let expected = BitVector::<2>::new(0b00);
-    if actual != expected {
-        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
-    }
-    let nzimm = BitVector::<8>::from_subword(tmp.val >> 2);
-
-    Ok((rdc, tmp, nzimm))
-}
-fn parse_case_32(parser: &mut Parser) -> crate::Result<(cregidx, BitVector<2>, cregidx)> {
-    let rdc = creg_name(parser)?;
-    parser.expect_comma()?;
-    let uimm = parser.expect_unsigned_immediate::<2>()?;
-    parser.skip_ws();
+fn parse_args_offset_rs1_1f06b07f(parser: &mut Parser) -> crate::Result<(BitVector<12>, regidx)> {
+    let offset = parser.expect_unsigned_immediate::<12>()?;
     parser.expect("(")?;
     parser.skip_ws();
-    let rsc1 = creg_name(parser)?;
+    let rs1 = reg_name(parser)?;
     parser.skip_ws();
     parser.expect(")")?;
 
-    Ok((rdc, uimm, rsc1))
+    Ok((offset, rs1))
 }
-fn parse_case_36(
+fn parse_args_rd_ca79dd03(parser: &mut Parser) -> crate::Result<regidx> {
+    let rd = reg_name(parser)?;
+
+    Ok(rd)
+}
+fn parse_args_rd_constantidx_6f4aea1d(
     parser: &mut Parser,
-) -> crate::Result<(cregidx, BitVector<7>, BitVector<5>, cregidx)> {
-    let rdc = creg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<7>()?;
-    let actual = BitVector::<2>::from_subword(tmp.val);
-    let expected = BitVector::<2>::new(0b00);
-    if actual != expected {
-        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
-    }
-    let uimm = BitVector::<5>::from_subword(tmp.val >> 2);
-    parser.expect("(")?;
-    let rsc = creg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rdc, tmp, uimm, rsc))
-}
-fn parse_case_33(
-    parser: &mut Parser,
-) -> crate::Result<(cregidx, BitVector<8>, BitVector<5>, cregidx)> {
-    let rdc = creg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<8>()?;
-    let actual = BitVector::<3>::from_subword(tmp.val);
-    let expected = BitVector::<3>::new(0b000);
-    if actual != expected {
-        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
-    }
-    let uimm = BitVector::<5>::from_subword(tmp.val >> 3);
-    parser.expect("(")?;
-    let rsc = creg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rdc, tmp, uimm, rsc))
-}
-fn parse_case_20(parser: &mut Parser) -> crate::Result<(cregidx, BitVector<9>, BitVector<8>)> {
-    let rs = creg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_signed_immediate::<9>()?;
-    let actual = BitVector::<1>::from_subword(tmp.val);
-    let expected = BitVector::<1>::new(0b0);
-    if actual != expected {
-        return err!("bit #0 has to be 0b0, got 0b{:01b}", actual.val);
-    }
-    let imm = BitVector::<8>::from_subword(tmp.val >> 1);
-
-    Ok((rs, tmp, imm))
-}
-fn parse_case_42(parser: &mut Parser) -> crate::Result<(cregidx, BitVector<2>, cregidx)> {
-    let rsc2 = creg_name(parser)?;
-    parser.expect_comma()?;
-    let uimm = parser.expect_unsigned_immediate::<2>()?;
-    parser.skip_ws();
-    parser.expect("(")?;
-    parser.skip_ws();
-    let rsc1 = creg_name(parser)?;
-    parser.skip_ws();
-    parser.expect(")")?;
-
-    Ok((rsc2, uimm, rsc1))
-}
-fn parse_case_49(
-    parser: &mut Parser,
-) -> crate::Result<(cregidx, BitVector<7>, BitVector<5>, cregidx)> {
-    let rsc2 = creg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<7>()?;
-    let actual = BitVector::<2>::from_subword(tmp.val);
-    let expected = BitVector::<2>::new(0b00);
-    if actual != expected {
-        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
-    }
-    let uimm = BitVector::<5>::from_subword(tmp.val >> 2);
-    parser.expect("(")?;
-    let rsc1 = creg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rsc2, tmp, uimm, rsc1))
-}
-fn parse_case_43(
-    parser: &mut Parser,
-) -> crate::Result<(cregidx, BitVector<8>, BitVector<5>, cregidx)> {
-    let rsc2 = creg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<8>()?;
-    let actual = BitVector::<3>::from_subword(tmp.val);
-    let expected = BitVector::<3>::new(0b000);
-    if actual != expected {
-        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
-    }
-    let uimm = BitVector::<5>::from_subword(tmp.val >> 3);
-    parser.expect("(")?;
-    let rsc1 = creg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rsc2, tmp, uimm, rsc1))
-}
-fn parse_case_18(parser: &mut Parser) -> crate::Result<(cregidx, cregidx)> {
-    let rsd = creg_name(parser)?;
-    parser.expect_comma()?;
-    let rs2 = creg_name(parser)?;
-
-    Ok((rsd, rs2))
-}
-fn parse_case_46(parser: &mut Parser) -> crate::Result<(cregidx, BitVector<6>)> {
-    let rsd = creg_name(parser)?;
-    parser.expect_comma()?;
-    let shamt = parser.expect_unsigned_immediate::<6>()?;
-
-    Ok((rsd, shamt))
-}
-fn parse_case_19(parser: &mut Parser) -> crate::Result<(cregidx, BitVector<6>)> {
-    let rsd = creg_name(parser)?;
-    parser.expect_comma()?;
-    let imm = parser.expect_signed_immediate::<6>()?;
-
-    Ok((rsd, imm))
-}
-fn parse_case_38(parser: &mut Parser) -> crate::Result<(cregidx, cregidx)> {
-    let rsdc = creg_name(parser)?;
-    parser.expect_comma()?;
-    let rsc2 = creg_name(parser)?;
-
-    Ok((rsdc, rsc2))
-}
-fn parse_case_41(parser: &mut Parser) -> crate::Result<cregidx> {
-    let rsdc = creg_name(parser)?;
-
-    Ok(rsdc)
-}
-fn parse_case_71(parser: &mut Parser) -> crate::Result<(fregidx, fregidx, fregidx)> {
-    let rd = freg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = freg_name(parser)?;
-    parser.expect_comma()?;
-    let rs2 = freg_name(parser)?;
-
-    Ok((rd, rs1, rs2))
-}
-fn parse_case_60(parser: &mut Parser) -> crate::Result<(fregidx, fregidx, rounding_mode)> {
-    let rd = freg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = freg_name(parser)?;
-    parser.expect_comma()?;
-    let rm = frm_mnemonic(parser)?;
-
-    Ok((rd, rs1, rm))
-}
-fn parse_case_68(parser: &mut Parser) -> crate::Result<(fregidx, BitVector<5>)> {
+) -> crate::Result<(fregidx, BitVector<5>)> {
     let rd = freg_name(parser)?;
     parser.expect_comma()?;
     let constantidx = parser.expect_unsigned_immediate::<5>()?;
 
     Ok((rd, constantidx))
 }
-fn parse_case_24(parser: &mut Parser) -> crate::Result<(fregidx, BitVector<8>, BitVector<6>)> {
+fn parse_args_rd_csr_750750f0(parser: &mut Parser) -> crate::Result<(regidx, BitVector<12>)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let csr = csr_name_map(parser)?;
+
+    Ok((rd, csr))
+}
+fn parse_args_rd_csr_imm_5ec70538(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, BitVector<12>, BitVector<5>)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let csr = csr_name_map(parser)?;
+    parser.expect_comma()?;
+    let imm = parser.expect_unsigned_immediate::<5>()?;
+
+    Ok((rd, csr, imm))
+}
+fn parse_args_rd_csr_rs1_3c628826(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, BitVector<12>, regidx)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let csr = csr_name_map(parser)?;
+    parser.expect_comma()?;
+    let rs1 = reg_name(parser)?;
+
+    Ok((rd, csr, rs1))
+}
+fn parse_args_rd_imm_3fb31d75(parser: &mut Parser) -> crate::Result<(regidx, BitVector<5>)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let imm = parser.expect_unsigned_immediate::<5>()?;
+
+    Ok((rd, imm))
+}
+fn parse_args_rd_imm_49e39aed(
+    parser: &mut Parser,
+) -> crate::Result<(fregidx, BitVector<8>, BitVector<6>)> {
     let rd = freg_name(parser)?;
     parser.expect_comma()?;
     let tmp = parser.expect_unsigned_immediate::<8>()?;
@@ -3558,23 +3405,30 @@ fn parse_case_24(parser: &mut Parser) -> crate::Result<(fregidx, BitVector<8>, B
 
     Ok((rd, tmp, imm))
 }
-fn parse_case_22(parser: &mut Parser) -> crate::Result<(fregidx, BitVector<9>, BitVector<6>)> {
-    let rd = freg_name(parser)?;
+fn parse_args_rd_imm_50eace7a(parser: &mut Parser) -> crate::Result<(regidx, BitVector<6>)> {
+    let rd = reg_name(parser)?;
     parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<9>()?;
-    let actual = BitVector::<3>::from_subword(tmp.val);
-    let expected = BitVector::<3>::new(0b000);
-    if actual != expected {
-        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
-    }
-    let uimm = BitVector::<6>::from_subword(tmp.val >> 3);
-    parser.expect("(")?;
-    sp_reg_name(parser)?;
-    parser.expect(")")?;
+    let imm = parser.expect_signed_immediate::<6>()?;
 
-    Ok((rd, tmp, uimm))
+    Ok((rd, imm))
 }
-fn parse_case_66(parser: &mut Parser) -> crate::Result<(fregidx, BitVector<12>, regidx)> {
+fn parse_args_rd_imm_8a044d0a(parser: &mut Parser) -> crate::Result<(regidx, BitVector<21>)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let imm = parser.expect_signed_immediate::<21>()?;
+
+    Ok((rd, imm))
+}
+fn parse_args_rd_imm_ff66023c(parser: &mut Parser) -> crate::Result<(regidx, BitVector<20>)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let imm = parser.expect_signed_immediate::<20>()?;
+
+    Ok((rd, imm))
+}
+fn parse_args_rd_imm_rs1_16887f73(
+    parser: &mut Parser,
+) -> crate::Result<(fregidx, BitVector<12>, regidx)> {
     let rd = freg_name(parser)?;
     parser.expect_comma()?;
     let imm = parser.expect_signed_immediate::<12>()?;
@@ -3587,209 +3441,9 @@ fn parse_case_66(parser: &mut Parser) -> crate::Result<(fregidx, BitVector<12>, 
 
     Ok((rd, imm, rs1))
 }
-fn parse_case_74(parser: &mut Parser) -> crate::Result<(fregidx, regidx, regidx)> {
-    let rd = freg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs2 = reg_name(parser)?;
-
-    Ok((rd, rs1, rs2))
-}
-fn parse_case_72(parser: &mut Parser) -> crate::Result<(fregidx, regidx)> {
-    let rd = freg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = reg_name(parser)?;
-
-    Ok((rd, rs1))
-}
-fn parse_case_113(parser: &mut Parser) -> crate::Result<(fregidx, vregidx)> {
-    let rd = freg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-
-    Ok((rd, vs2))
-}
-fn parse_case_28(parser: &mut Parser) -> crate::Result<(fregidx, BitVector<8>, BitVector<6>)> {
-    let rs2 = freg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<8>()?;
-    let actual = BitVector::<2>::from_subword(tmp.val);
-    let expected = BitVector::<2>::new(0b00);
-    if actual != expected {
-        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
-    }
-    let uimm = BitVector::<6>::from_subword(tmp.val >> 2);
-    parser.expect("(")?;
-    sp_reg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rs2, tmp, uimm))
-}
-fn parse_case_26(parser: &mut Parser) -> crate::Result<(fregidx, BitVector<9>, BitVector<6>)> {
-    let rs2 = freg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<9>()?;
-    let actual = BitVector::<3>::from_subword(tmp.val);
-    let expected = BitVector::<3>::new(0b000);
-    if actual != expected {
-        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
-    }
-    let uimm = BitVector::<6>::from_subword(tmp.val >> 3);
-    parser.expect("(")?;
-    sp_reg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rs2, tmp, uimm))
-}
-fn parse_case_76(parser: &mut Parser) -> crate::Result<(fregidx, BitVector<12>, regidx)> {
-    let rs2 = freg_name(parser)?;
-    parser.expect_comma()?;
-    let imm = parser.expect_signed_immediate::<12>()?;
-    parser.skip_ws();
-    parser.expect("(")?;
-    parser.skip_ws();
-    let rs1 = reg_name(parser)?;
-    parser.skip_ws();
-    parser.expect(")")?;
-
-    Ok((rs2, imm, rs1))
-}
-fn parse_case_57(parser: &mut Parser) -> crate::Result<(fregidx, fregidx)> {
-    let rd = freg_or_reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs = freg_or_reg_name(parser)?;
-
-    Ok((rd, rs))
-}
-fn parse_case_69(
+fn parse_args_rd_imm_rs1_2414fcc1(
     parser: &mut Parser,
-) -> crate::Result<(fregidx, fregidx, fregidx, fregidx, rounding_mode)> {
-    let rd = freg_or_reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = freg_or_reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs2 = freg_or_reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs3 = freg_or_reg_name(parser)?;
-    parser.expect_comma()?;
-    let rm = frm_mnemonic(parser)?;
-
-    Ok((rd, rs1, rs2, rs3, rm))
-}
-fn parse_case_58(parser: &mut Parser) -> crate::Result<(fregidx, fregidx, fregidx, rounding_mode)> {
-    let rd = freg_or_reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = freg_or_reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs2 = freg_or_reg_name(parser)?;
-    parser.expect_comma()?;
-    let rm = frm_mnemonic(parser)?;
-
-    Ok((rd, rs1, rs2, rm))
-}
-fn parse_case_70(parser: &mut Parser) -> crate::Result<(fregidx, fregidx, fregidx)> {
-    let rd = freg_or_reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = freg_or_reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs2 = freg_or_reg_name(parser)?;
-
-    Ok((rd, rs1, rs2))
-}
-fn parse_case_61(parser: &mut Parser) -> crate::Result<(fregidx, fregidx, rounding_mode)> {
-    let rd = freg_or_reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = freg_or_reg_name(parser)?;
-    parser.expect_comma()?;
-    let rm = frm_mnemonic(parser)?;
-
-    Ok((rd, rs1, rm))
-}
-fn parse_case_62(parser: &mut Parser) -> crate::Result<(fregidx, regidx, rounding_mode)> {
-    let rd = freg_or_reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = reg_name(parser)?;
-    parser.expect_comma()?;
-    let rm = frm_mnemonic(parser)?;
-
-    Ok((rd, rs1, rm))
-}
-fn parse_case_92(parser: &mut Parser) -> crate::Result<(BitVector<12>, regidx)> {
-    let offset = parser.expect_unsigned_immediate::<12>()?;
-    parser.expect("(")?;
-    parser.skip_ws();
-    let rs1 = reg_name(parser)?;
-    parser.skip_ws();
-    parser.expect(")")?;
-
-    Ok((offset, rs1))
-}
-fn parse_case_29(parser: &mut Parser) -> crate::Result<BitVector<16>> {
-    let s = parser.expect_unsigned_immediate::<16>()?;
-
-    Ok(s)
-}
-fn parse_case_90(parser: &mut Parser) -> crate::Result<BitVector<20>> {
-    let lpl = parser.expect_unsigned_immediate::<20>()?;
-
-    Ok(lpl)
-}
-fn parse_case_84(parser: &mut Parser) -> crate::Result<BitVector<32>> {
-    let s = parser.expect_unsigned_immediate::<32>()?;
-
-    Ok(s)
-}
-fn parse_case_80(parser: &mut Parser) -> crate::Result<BitVector<5>> {
-    let imm = parser.expect_unsigned_immediate::<5>()?;
-
-    Ok(imm)
-}
-fn parse_case_30(parser: &mut Parser) -> crate::Result<(BitVector<12>, BitVector<11>)> {
-    let tmp = parser.expect_signed_immediate::<12>()?;
-    let actual = BitVector::<1>::from_subword(tmp.val);
-    let expected = BitVector::<1>::new(0b0);
-    if actual != expected {
-        return err!("bit #0 has to be 0b0, got 0b{:01b}", actual.val);
-    }
-    let imm = BitVector::<11>::from_subword(tmp.val >> 1);
-
-    Ok((tmp, imm))
-}
-fn parse_case_88(parser: &mut Parser) -> crate::Result<(BitVector<12>, regidx)> {
-    let imm = parser.expect_signed_immediate::<12>()?;
-    parser.expect("(")?;
-    let rs1 = reg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((imm, rs1))
-}
-fn parse_case_56(parser: &mut Parser) -> crate::Result<(regidx, BitVector<12>, BitVector<5>)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let csr = csr_name_map(parser)?;
-    parser.expect_comma()?;
-    let imm = parser.expect_unsigned_immediate::<5>()?;
-
-    Ok((rd, csr, imm))
-}
-fn parse_case_55(parser: &mut Parser) -> crate::Result<(regidx, BitVector<12>, regidx)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let csr = csr_name_map(parser)?;
-    parser.expect_comma()?;
-    let rs1 = reg_name(parser)?;
-
-    Ok((rd, csr, rs1))
-}
-fn parse_case_54(parser: &mut Parser) -> crate::Result<(regidx, BitVector<12>)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let csr = csr_name_map(parser)?;
-
-    Ok((rd, csr))
-}
-fn parse_case_89(parser: &mut Parser) -> crate::Result<(regidx, BitVector<12>, regidx)> {
+) -> crate::Result<(regidx, BitVector<12>, regidx)> {
     let rd = reg_name(parser)?;
     parser.expect_comma()?;
     let imm = parser.optional_signed::<12>()?;
@@ -3799,125 +3453,9 @@ fn parse_case_89(parser: &mut Parser) -> crate::Result<(regidx, BitVector<12>, r
 
     Ok((rd, imm, rs1))
 }
-fn parse_case_67(parser: &mut Parser) -> crate::Result<(regidx, fregidx, fregidx)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = freg_name(parser)?;
-    parser.expect_comma()?;
-    let rs2 = freg_name(parser)?;
-
-    Ok((rd, rs1, rs2))
-}
-fn parse_case_64(parser: &mut Parser) -> crate::Result<(regidx, fregidx)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = freg_name(parser)?;
-    parser.expect_comma()?;
-    parser.expect("rtz")?;
-
-    Ok((rd, rs1))
-}
-fn parse_case_73(parser: &mut Parser) -> crate::Result<(regidx, fregidx)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = freg_name(parser)?;
-
-    Ok((rd, rs1))
-}
-fn parse_case_65(parser: &mut Parser) -> crate::Result<(regidx, fregidx, fregidx)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = freg_or_reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs2 = freg_or_reg_name(parser)?;
-
-    Ok((rd, rs1, rs2))
-}
-fn parse_case_63(parser: &mut Parser) -> crate::Result<(regidx, fregidx, rounding_mode)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = freg_or_reg_name(parser)?;
-    parser.expect_comma()?;
-    let rm = frm_mnemonic(parser)?;
-
-    Ok((rd, rs1, rm))
-}
-fn parse_case_59(parser: &mut Parser) -> crate::Result<(regidx, fregidx)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = freg_or_reg_name(parser)?;
-
-    Ok((rd, rs1))
-}
-fn parse_case_79(parser: &mut Parser) -> crate::Result<(regidx, BitVector<5>)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let imm = parser.expect_unsigned_immediate::<5>()?;
-
-    Ok((rd, imm))
-}
-fn parse_case_138(
+fn parse_args_rd_imm_rs1_3022a2ce(
     parser: &mut Parser,
-) -> crate::Result<(
-    regidx,
-    BitVector<5>,
-    BitVector<3>,
-    BitVector<3>,
-    BitVector<1>,
-    BitVector<1>,
-    BitVector<3>,
-)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let uimm = parser.expect_unsigned_immediate::<5>()?;
-    parser.expect_comma()?;
-    let tmp = vtype_assembly(parser)?;
-    let val = (tmp >> 0) & ((1 << 3) - 1);
-    let lmul = BitVector::<3>::new(val);
-    let val = (tmp >> 3) & ((1 << 3) - 1);
-    let sew = BitVector::<3>::new(val);
-    let val = (tmp >> 6) & ((1 << 1) - 1);
-    let ta = BitVector::<1>::new(val);
-    let val = (tmp >> 7) & ((1 << 1) - 1);
-    let ma = BitVector::<1>::new(val);
-    let val = (tmp >> 8) & ((1 << 3) - 1);
-    let vtr = BitVector::<3>::new(val);
-
-    Ok((rd, uimm, lmul, sew, ta, ma, vtr))
-}
-fn parse_case_37(parser: &mut Parser) -> crate::Result<(regidx, BitVector<8>, BitVector<6>)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<8>()?;
-    let actual = BitVector::<2>::from_subword(tmp.val);
-    let expected = BitVector::<2>::new(0b00);
-    if actual != expected {
-        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
-    }
-    let uimm = BitVector::<6>::from_subword(tmp.val >> 2);
-    parser.expect("(")?;
-    sp_reg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rd, tmp, uimm))
-}
-fn parse_case_34(parser: &mut Parser) -> crate::Result<(regidx, BitVector<9>, BitVector<6>)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<9>()?;
-    let actual = BitVector::<3>::from_subword(tmp.val);
-    let expected = BitVector::<3>::new(0b000);
-    if actual != expected {
-        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
-    }
-    let uimm = BitVector::<6>::from_subword(tmp.val >> 3);
-    parser.expect("(")?;
-    sp_reg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rd, tmp, uimm))
-}
-fn parse_case_87(parser: &mut Parser) -> crate::Result<(regidx, BitVector<12>, regidx)> {
+) -> crate::Result<(regidx, BitVector<12>, regidx)> {
     let rd = reg_name(parser)?;
     parser.expect_comma()?;
     let imm = parser.expect_signed_immediate::<12>()?;
@@ -3927,62 +3465,55 @@ fn parse_case_87(parser: &mut Parser) -> crate::Result<(regidx, BitVector<12>, r
 
     Ok((rd, imm, rs1))
 }
-fn parse_case_7(parser: &mut Parser) -> crate::Result<(regidx, BitVector<20>)> {
+fn parse_args_rd_rs1_04133c6f(parser: &mut Parser) -> crate::Result<(regidx, fregidx)> {
     let rd = reg_name(parser)?;
     parser.expect_comma()?;
-    let imm = parser.expect_signed_immediate::<20>()?;
+    let rs1 = freg_name(parser)?;
 
-    Ok((rd, imm))
+    Ok((rd, rs1))
 }
-fn parse_case_86(parser: &mut Parser) -> crate::Result<(regidx, BitVector<21>)> {
+fn parse_args_rd_rs1_7483269e(parser: &mut Parser) -> crate::Result<(regidx, fregidx)> {
     let rd = reg_name(parser)?;
     parser.expect_comma()?;
-    let imm = parser.expect_signed_immediate::<21>()?;
+    let rs1 = freg_or_reg_name(parser)?;
 
-    Ok((rd, imm))
+    Ok((rd, rs1))
 }
-fn parse_case_35(parser: &mut Parser) -> crate::Result<(regidx, BitVector<6>)> {
+fn parse_args_rd_rs1_84977612(parser: &mut Parser) -> crate::Result<(regidx, regidx)> {
     let rd = reg_name(parser)?;
     parser.expect_comma()?;
-    let imm = parser.expect_signed_immediate::<6>()?;
+    parser.expect("(")?;
+    let rs1 = reg_name(parser)?;
+    parser.expect(")")?;
 
-    Ok((rd, imm))
+    Ok((rd, rs1))
 }
-fn parse_case_77(parser: &mut Parser) -> crate::Result<(regidx, regidx)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs = reg_name(parser)?;
-
-    Ok((rd, rs))
-}
-fn parse_case_5(parser: &mut Parser) -> crate::Result<(regidx, regidx, BitVector<4>)> {
+fn parse_args_rd_rs1_984cfac3(parser: &mut Parser) -> crate::Result<(regidx, regidx)> {
     let rd = reg_name(parser)?;
     parser.expect_comma()?;
     let rs1 = reg_name(parser)?;
-    parser.expect_comma()?;
-    let rnum = parser.expect_unsigned_immediate::<4>()?;
 
-    Ok((rd, rs1, rnum))
+    Ok((rd, rs1))
 }
-fn parse_case_93(parser: &mut Parser) -> crate::Result<(regidx, regidx, BitVector<5>)> {
+fn parse_args_rd_rs1_c25c4735(parser: &mut Parser) -> crate::Result<(regidx, fregidx)> {
     let rd = reg_name(parser)?;
     parser.expect_comma()?;
-    let rs1 = reg_name(parser)?;
+    let rs1 = freg_name(parser)?;
     parser.expect_comma()?;
-    let shamt = parser.expect_unsigned_immediate::<5>()?;
+    parser.expect("rtz")?;
 
-    Ok((rd, rs1, shamt))
+    Ok((rd, rs1))
 }
-fn parse_case_8(parser: &mut Parser) -> crate::Result<(regidx, regidx, BitVector<6>)> {
-    let rd = reg_name(parser)?;
+fn parse_args_rd_rs1_f204398b(parser: &mut Parser) -> crate::Result<(fregidx, regidx)> {
+    let rd = freg_name(parser)?;
     parser.expect_comma()?;
     let rs1 = reg_name(parser)?;
-    parser.expect_comma()?;
-    let shamt = parser.expect_unsigned_immediate::<6>()?;
 
-    Ok((rd, rs1, shamt))
+    Ok((rd, rs1))
 }
-fn parse_case_2(parser: &mut Parser) -> crate::Result<(regidx, regidx, BitVector<12>)> {
+fn parse_args_rd_rs1_imm_1c80fe56(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, regidx, BitVector<12>)> {
     let rd = reg_name(parser)?;
     parser.expect_comma()?;
     let rs1 = reg_name(parser)?;
@@ -3991,27 +3522,7 @@ fn parse_case_2(parser: &mut Parser) -> crate::Result<(regidx, regidx, BitVector
 
     Ok((rd, rs1, imm))
 }
-fn parse_case_3(parser: &mut Parser) -> crate::Result<(regidx, regidx, regidx, BitVector<2>)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs2 = reg_name(parser)?;
-    parser.expect_comma()?;
-    let bs = parser.expect_unsigned_immediate::<2>()?;
-
-    Ok((rd, rs1, rs2, bs))
-}
-fn parse_case_1(parser: &mut Parser) -> crate::Result<(regidx, regidx, regidx)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = reg_name(parser)?;
-    parser.expect_comma()?;
-    let rs2 = reg_name(parser)?;
-
-    Ok((rd, rs1, rs2))
-}
-fn parse_case_139(
+fn parse_args_rd_rs1_lmul_sew_ta_ma_vtr_1379185f(
     parser: &mut Parser,
 ) -> crate::Result<(
     regidx,
@@ -4040,45 +3551,342 @@ fn parse_case_139(
 
     Ok((rd, rs1, lmul, sew, ta, ma, vtr))
 }
-fn parse_case_4(parser: &mut Parser) -> crate::Result<(regidx, regidx)> {
+fn parse_args_rd_rs1_rm_335d92d8(
+    parser: &mut Parser,
+) -> crate::Result<(fregidx, fregidx, rounding_mode)> {
+    let rd = freg_or_reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = freg_or_reg_name(parser)?;
+    parser.expect_comma()?;
+    let rm = frm_mnemonic(parser)?;
+
+    Ok((rd, rs1, rm))
+}
+fn parse_args_rd_rs1_rm_3b23622c(
+    parser: &mut Parser,
+) -> crate::Result<(fregidx, fregidx, rounding_mode)> {
+    let rd = freg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = freg_name(parser)?;
+    parser.expect_comma()?;
+    let rm = frm_mnemonic(parser)?;
+
+    Ok((rd, rs1, rm))
+}
+fn parse_args_rd_rs1_rm_a031c5b9(
+    parser: &mut Parser,
+) -> crate::Result<(fregidx, regidx, rounding_mode)> {
+    let rd = freg_or_reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = reg_name(parser)?;
+    parser.expect_comma()?;
+    let rm = frm_mnemonic(parser)?;
+
+    Ok((rd, rs1, rm))
+}
+fn parse_args_rd_rs1_rm_e7b3b911(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, fregidx, rounding_mode)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = freg_or_reg_name(parser)?;
+    parser.expect_comma()?;
+    let rm = frm_mnemonic(parser)?;
+
+    Ok((rd, rs1, rm))
+}
+fn parse_args_rd_rs1_rnum_71f61861(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, regidx, BitVector<4>)> {
     let rd = reg_name(parser)?;
     parser.expect_comma()?;
     let rs1 = reg_name(parser)?;
+    parser.expect_comma()?;
+    let rnum = parser.expect_unsigned_immediate::<4>()?;
 
-    Ok((rd, rs1))
+    Ok((rd, rs1, rnum))
 }
-fn parse_case_95(parser: &mut Parser) -> crate::Result<(regidx, regidx, regidx)> {
+fn parse_args_rd_rs1_rs2_4f61ca95(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, fregidx, fregidx)> {
     let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = freg_or_reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs2 = freg_or_reg_name(parser)?;
+
+    Ok((rd, rs1, rs2))
+}
+fn parse_args_rd_rs1_rs2_51e2ff6f(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, fregidx, fregidx)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = freg_name(parser)?;
+    parser.expect_comma()?;
+    let rs2 = freg_name(parser)?;
+
+    Ok((rd, rs1, rs2))
+}
+fn parse_args_rd_rs1_rs2_5fa6234c(
+    parser: &mut Parser,
+) -> crate::Result<(fregidx, fregidx, fregidx)> {
+    let rd = freg_or_reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = freg_or_reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs2 = freg_or_reg_name(parser)?;
+
+    Ok((rd, rs1, rs2))
+}
+fn parse_args_rd_rs1_rs2_9cfcb551(
+    parser: &mut Parser,
+) -> crate::Result<(fregidx, fregidx, fregidx)> {
+    let rd = freg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = freg_name(parser)?;
+    parser.expect_comma()?;
+    let rs2 = freg_name(parser)?;
+
+    Ok((rd, rs1, rs2))
+}
+fn parse_args_rd_rs1_rs2_bs_84afafa3(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, regidx, regidx, BitVector<2>)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = reg_name(parser)?;
     parser.expect_comma()?;
     let rs2 = reg_name(parser)?;
     parser.expect_comma()?;
-    parser.expect("(")?;
-    parser.skip_ws();
-    let rs1 = reg_name(parser)?;
-    parser.skip_ws();
-    parser.expect(")")?;
+    let bs = parser.expect_unsigned_immediate::<2>()?;
 
-    Ok((rd, rs2, rs1))
+    Ok((rd, rs1, rs2, bs))
 }
-fn parse_case_6(parser: &mut Parser) -> crate::Result<(regidx, regidx, regidx)> {
+fn parse_args_rd_rs1_rs2_cd5dd5fd(parser: &mut Parser) -> crate::Result<(regidx, regidx, regidx)> {
     let rd = reg_name(parser)?;
     parser.expect_comma()?;
-    let rs2 = reg_name(parser)?;
-    parser.expect_comma()?;
-    parser.expect("(")?;
     let rs1 = reg_name(parser)?;
-    parser.expect(")")?;
+    parser.expect_comma()?;
+    let rs2 = reg_name(parser)?;
 
-    Ok((rd, rs2, rs1))
+    Ok((rd, rs1, rs2))
 }
-fn parse_case_39(parser: &mut Parser) -> crate::Result<(regidx, regidx)> {
+fn parse_args_rd_rs1_rs2_dfbb2157(parser: &mut Parser) -> crate::Result<(fregidx, regidx, regidx)> {
+    let rd = freg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs2 = reg_name(parser)?;
+
+    Ok((rd, rs1, rs2))
+}
+fn parse_args_rd_rs1_rs2_rm_24c37419(
+    parser: &mut Parser,
+) -> crate::Result<(fregidx, fregidx, fregidx, rounding_mode)> {
+    let rd = freg_or_reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = freg_or_reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs2 = freg_or_reg_name(parser)?;
+    parser.expect_comma()?;
+    let rm = frm_mnemonic(parser)?;
+
+    Ok((rd, rs1, rs2, rm))
+}
+fn parse_args_rd_rs1_rs2_rs3_rm_b86a3bdc(
+    parser: &mut Parser,
+) -> crate::Result<(fregidx, fregidx, fregidx, fregidx, rounding_mode)> {
+    let rd = freg_or_reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = freg_or_reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs2 = freg_or_reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs3 = freg_or_reg_name(parser)?;
+    parser.expect_comma()?;
+    let rm = frm_mnemonic(parser)?;
+
+    Ok((rd, rs1, rs2, rs3, rm))
+}
+fn parse_args_rd_rs1_shamt_79e330b7(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, regidx, BitVector<6>)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = reg_name(parser)?;
+    parser.expect_comma()?;
+    let shamt = parser.expect_unsigned_immediate::<6>()?;
+
+    Ok((rd, rs1, shamt))
+}
+fn parse_args_rd_rs1_shamt_c8f51dc1(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, regidx, BitVector<5>)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = reg_name(parser)?;
+    parser.expect_comma()?;
+    let shamt = parser.expect_unsigned_immediate::<5>()?;
+
+    Ok((rd, rs1, shamt))
+}
+fn parse_args_rd_rs2_965afe91(parser: &mut Parser) -> crate::Result<(regidx, regidx)> {
     let rd = reg_name(parser)?;
     parser.expect_comma()?;
     let rs2 = reg_name(parser)?;
 
     Ok((rd, rs2))
 }
-fn parse_case_107(parser: &mut Parser) -> crate::Result<(regidx, vregidx, BitVector<1>)> {
+fn parse_args_rd_rs2_rs1_004f032e(parser: &mut Parser) -> crate::Result<(regidx, regidx, regidx)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    parser.expect("(")?;
+    let rs2 = reg_name(parser)?;
+    parser.expect(")")?;
+    parser.expect_comma()?;
+    let rs1 = reg_name(parser)?;
+
+    Ok((rd, rs2, rs1))
+}
+fn parse_args_rd_rs2_rs1_216d5388(parser: &mut Parser) -> crate::Result<(regidx, regidx, regidx)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs2 = reg_name(parser)?;
+    parser.expect_comma()?;
+    parser.expect("(")?;
+    parser.skip_ws();
+    let rs1 = reg_name(parser)?;
+    parser.skip_ws();
+    parser.expect(")")?;
+
+    Ok((rd, rs2, rs1))
+}
+fn parse_args_rd_rs2_rs1_f5f311ce(parser: &mut Parser) -> crate::Result<(regidx, regidx, regidx)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs2 = reg_name(parser)?;
+    parser.expect_comma()?;
+    parser.expect("(")?;
+    let rs1 = reg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rd, rs2, rs1))
+}
+fn parse_args_rd_rs_6208a3e1(parser: &mut Parser) -> crate::Result<(regidx, regidx)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs = reg_name(parser)?;
+
+    Ok((rd, rs))
+}
+fn parse_args_rd_rs_acbae58f(parser: &mut Parser) -> crate::Result<(fregidx, fregidx)> {
+    let rd = freg_or_reg_name(parser)?;
+    parser.expect_comma()?;
+    let rs = freg_or_reg_name(parser)?;
+
+    Ok((rd, rs))
+}
+fn parse_args_rd_uimm_22a29c11(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, BitVector<8>, BitVector<6>)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<8>()?;
+    let actual = BitVector::<2>::from_subword(tmp.val);
+    let expected = BitVector::<2>::new(0b00);
+    if actual != expected {
+        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
+    }
+    let uimm = BitVector::<6>::from_subword(tmp.val >> 2);
+    parser.expect("(")?;
+    sp_reg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rd, tmp, uimm))
+}
+fn parse_args_rd_uimm_8c8e5338(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, BitVector<9>, BitVector<6>)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<9>()?;
+    let actual = BitVector::<3>::from_subword(tmp.val);
+    let expected = BitVector::<3>::new(0b000);
+    if actual != expected {
+        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
+    }
+    let uimm = BitVector::<6>::from_subword(tmp.val >> 3);
+    parser.expect("(")?;
+    sp_reg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rd, tmp, uimm))
+}
+fn parse_args_rd_uimm_93dd2840(
+    parser: &mut Parser,
+) -> crate::Result<(fregidx, BitVector<9>, BitVector<6>)> {
+    let rd = freg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<9>()?;
+    let actual = BitVector::<3>::from_subword(tmp.val);
+    let expected = BitVector::<3>::new(0b000);
+    if actual != expected {
+        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
+    }
+    let uimm = BitVector::<6>::from_subword(tmp.val >> 3);
+    parser.expect("(")?;
+    sp_reg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rd, tmp, uimm))
+}
+fn parse_args_rd_uimm_lmul_sew_ta_ma_vtr_50d8a503(
+    parser: &mut Parser,
+) -> crate::Result<(
+    regidx,
+    BitVector<5>,
+    BitVector<3>,
+    BitVector<3>,
+    BitVector<1>,
+    BitVector<1>,
+    BitVector<3>,
+)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let uimm = parser.expect_unsigned_immediate::<5>()?;
+    parser.expect_comma()?;
+    let tmp = vtype_assembly(parser)?;
+    let val = (tmp >> 0) & ((1 << 3) - 1);
+    let lmul = BitVector::<3>::new(val);
+    let val = (tmp >> 3) & ((1 << 3) - 1);
+    let sew = BitVector::<3>::new(val);
+    let val = (tmp >> 6) & ((1 << 1) - 1);
+    let ta = BitVector::<1>::new(val);
+    let val = (tmp >> 7) & ((1 << 1) - 1);
+    let ma = BitVector::<1>::new(val);
+    let val = (tmp >> 8) & ((1 << 3) - 1);
+    let vtr = BitVector::<3>::new(val);
+
+    Ok((rd, uimm, lmul, sew, ta, ma, vtr))
+}
+fn parse_args_rd_vs2_9b7e63a7(parser: &mut Parser) -> crate::Result<(regidx, vregidx)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+
+    Ok((rd, vs2))
+}
+fn parse_args_rd_vs2_a946be07(parser: &mut Parser) -> crate::Result<(fregidx, vregidx)> {
+    let rd = freg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+
+    Ok((rd, vs2))
+}
+fn parse_args_rd_vs2_vm_8faadf27(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, vregidx, BitVector<1>)> {
     let rd = reg_name(parser)?;
     parser.expect_comma()?;
     let vs2 = vreg_name(parser)?;
@@ -4086,44 +3894,145 @@ fn parse_case_107(parser: &mut Parser) -> crate::Result<(regidx, vregidx, BitVec
 
     Ok((rd, vs2, vm))
 }
-fn parse_case_133(parser: &mut Parser) -> crate::Result<(regidx, vregidx)> {
-    let rd = reg_name(parser)?;
+fn parse_args_rdc_nzimm_272e6eab(
+    parser: &mut Parser,
+) -> crate::Result<(cregidx, BitVector<10>, BitVector<8>)> {
+    let rdc = creg_name(parser)?;
     parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
+    sp_reg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<10>()?;
+    let actual = BitVector::<2>::from_subword(tmp.val);
+    let expected = BitVector::<2>::new(0b00);
+    if actual != expected {
+        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
+    }
+    let nzimm = BitVector::<8>::from_subword(tmp.val >> 2);
 
-    Ok((rd, vs2))
+    Ok((rdc, tmp, nzimm))
 }
-fn parse_case_82(parser: &mut Parser) -> crate::Result<(regidx, regidx)> {
-    let rd = reg_name(parser)?;
+fn parse_args_rdc_uimm_rsc1_0232b286(
+    parser: &mut Parser,
+) -> crate::Result<(cregidx, BitVector<2>, cregidx)> {
+    let rdc = creg_name(parser)?;
     parser.expect_comma()?;
+    let uimm = parser.expect_unsigned_immediate::<2>()?;
+    parser.skip_ws();
     parser.expect("(")?;
-    let rs1 = reg_name(parser)?;
+    parser.skip_ws();
+    let rsc1 = creg_name(parser)?;
+    parser.skip_ws();
     parser.expect(")")?;
 
-    Ok((rd, rs1))
+    Ok((rdc, uimm, rsc1))
 }
-fn parse_case_91(parser: &mut Parser) -> crate::Result<(regidx, regidx, regidx)> {
-    let rd = reg_name(parser)?;
+fn parse_args_rdc_uimm_rsc_16a652f3(
+    parser: &mut Parser,
+) -> crate::Result<(cfregidx, BitVector<8>, BitVector<5>, cregidx)> {
+    let rdc = cfreg_name(parser)?;
     parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<8>()?;
+    let actual = BitVector::<3>::from_subword(tmp.val);
+    let expected = BitVector::<3>::new(0b000);
+    if actual != expected {
+        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
+    }
+    let uimm = BitVector::<5>::from_subword(tmp.val >> 3);
     parser.expect("(")?;
-    let rs2 = reg_name(parser)?;
+    let rsc = creg_name(parser)?;
     parser.expect(")")?;
+
+    Ok((rdc, tmp, uimm, rsc))
+}
+fn parse_args_rdc_uimm_rsc_4b9b7b47(
+    parser: &mut Parser,
+) -> crate::Result<(cregidx, BitVector<8>, BitVector<5>, cregidx)> {
+    let rdc = creg_name(parser)?;
     parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<8>()?;
+    let actual = BitVector::<3>::from_subword(tmp.val);
+    let expected = BitVector::<3>::new(0b000);
+    if actual != expected {
+        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
+    }
+    let uimm = BitVector::<5>::from_subword(tmp.val >> 3);
+    parser.expect("(")?;
+    let rsc = creg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rdc, tmp, uimm, rsc))
+}
+fn parse_args_rdc_uimm_rsc_5c083792(
+    parser: &mut Parser,
+) -> crate::Result<(cfregidx, BitVector<7>, BitVector<5>, cregidx)> {
+    let rdc = cfreg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<7>()?;
+    let actual = BitVector::<2>::from_subword(tmp.val);
+    let expected = BitVector::<2>::new(0b00);
+    if actual != expected {
+        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
+    }
+    let uimm = BitVector::<5>::from_subword(tmp.val >> 2);
+    parser.expect("(")?;
+    let rsc = creg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rdc, tmp, uimm, rsc))
+}
+fn parse_args_rdc_uimm_rsc_be89e2f0(
+    parser: &mut Parser,
+) -> crate::Result<(cregidx, BitVector<7>, BitVector<5>, cregidx)> {
+    let rdc = creg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<7>()?;
+    let actual = BitVector::<2>::from_subword(tmp.val);
+    let expected = BitVector::<2>::new(0b00);
+    if actual != expected {
+        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
+    }
+    let uimm = BitVector::<5>::from_subword(tmp.val >> 2);
+    parser.expect("(")?;
+    let rsc = creg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rdc, tmp, uimm, rsc))
+}
+fn parse_args_rs1_82fddff6(parser: &mut Parser) -> crate::Result<regidx> {
+    parser.expect("(")?;
+    parser.skip_ws();
+    let rs1 = reg_name(parser)?;
+    parser.skip_ws();
+    parser.expect(")")?;
+
+    Ok(rs1)
+}
+fn parse_args_rs1_cimm_imm_0c5971a6(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, BitVector<5>, BitVector<13>)> {
+    let rs1 = reg_name(parser)?;
+    parser.expect_comma()?;
+    let cimm = parser.expect_unsigned_immediate::<5>()?;
+    parser.expect_comma()?;
+    let imm = parser.expect_signed_immediate::<13>()?;
+
+    Ok((rs1, cimm, imm))
+}
+fn parse_args_rs1_e7303f65(parser: &mut Parser) -> crate::Result<regidx> {
     let rs1 = reg_name(parser)?;
 
-    Ok((rd, rs2, rs1))
+    Ok(rs1)
 }
-fn parse_case_75(parser: &mut Parser) -> crate::Result<regidx> {
-    let rd = reg_name(parser)?;
+fn parse_args_rs1_imm_183acda4(parser: &mut Parser) -> crate::Result<(regidx, BitVector<13>)> {
+    let rs1 = reg_name(parser)?;
+    parser.expect_comma()?;
+    parser.expect("-1")?;
+    parser.expect_comma()?;
+    let imm = parser.expect_signed_immediate::<13>()?;
 
-    Ok(rd)
+    Ok((rs1, imm))
 }
-fn parse_case_78(parser: &mut Parser) -> crate::Result<regidx> {
-    let rs = reg_name(parser)?;
-
-    Ok(rs)
-}
-fn parse_case_12(
+fn parse_args_rs1_imm_3500444a(
     parser: &mut Parser,
     l: &mut dyn LabelResolverTrait,
 ) -> crate::Result<(regidx, BitVector<13>)> {
@@ -4133,16 +4042,14 @@ fn parse_case_12(
 
     Ok((rs1, imm))
 }
-fn parse_case_11(parser: &mut Parser) -> crate::Result<(regidx, BitVector<5>, BitVector<13>)> {
+fn parse_args_rs1_rs2_46939d4f(parser: &mut Parser) -> crate::Result<(regidx, regidx)> {
     let rs1 = reg_name(parser)?;
     parser.expect_comma()?;
-    let cimm = parser.expect_unsigned_immediate::<5>()?;
-    parser.expect_comma()?;
-    let imm = parser.expect_signed_immediate::<13>()?;
+    let rs2 = reg_name(parser)?;
 
-    Ok((rs1, cimm, imm))
+    Ok((rs1, rs2))
 }
-fn parse_case_13(
+fn parse_args_rs1_rs2_imm_3c67471e(
     parser: &mut Parser,
     l: &mut dyn LabelResolverTrait,
 ) -> crate::Result<(regidx, regidx, BitVector<13>)> {
@@ -4154,7 +4061,9 @@ fn parse_case_13(
 
     Ok((rs1, rs2, imm))
 }
-fn parse_case_9(parser: &mut Parser) -> crate::Result<(regidx, regidx, BitVector<13>)> {
+fn parse_args_rs1_rs2_imm_f064d3f0(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, regidx, BitVector<13>)> {
     let rs1 = reg_name(parser)?;
     parser.expect_comma()?;
     let rs2 = reg_name(parser)?;
@@ -4163,29 +4072,54 @@ fn parse_case_9(parser: &mut Parser) -> crate::Result<(regidx, regidx, BitVector
 
     Ok((rs1, rs2, imm))
 }
-fn parse_case_81(parser: &mut Parser) -> crate::Result<(regidx, regidx)> {
-    let rs1 = reg_name(parser)?;
-    parser.expect_comma()?;
+fn parse_args_rs2_550f771d(parser: &mut Parser) -> crate::Result<regidx> {
     let rs2 = reg_name(parser)?;
 
-    Ok((rs1, rs2))
+    Ok(rs2)
 }
-fn parse_case_10(parser: &mut Parser) -> crate::Result<(regidx, BitVector<13>)> {
-    let rs1 = reg_name(parser)?;
+fn parse_args_rs2_imm_rs1_0709d1a3(
+    parser: &mut Parser,
+) -> crate::Result<(fregidx, BitVector<12>, regidx)> {
+    let rs2 = freg_name(parser)?;
     parser.expect_comma()?;
-    parser.expect("-1")?;
-    parser.expect_comma()?;
-    let imm = parser.expect_signed_immediate::<13>()?;
-
-    Ok((rs1, imm))
-}
-fn parse_case_31(parser: &mut Parser) -> crate::Result<regidx> {
+    let imm = parser.expect_signed_immediate::<12>()?;
+    parser.skip_ws();
+    parser.expect("(")?;
+    parser.skip_ws();
     let rs1 = reg_name(parser)?;
+    parser.skip_ws();
+    parser.expect(")")?;
 
-    Ok(rs1)
+    Ok((rs2, imm, rs1))
 }
-fn parse_case_50(parser: &mut Parser) -> crate::Result<(regidx, BitVector<8>, BitVector<6>)> {
+fn parse_args_rs2_imm_rs1_8b3bed3b(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, BitVector<12>, regidx)> {
     let rs2 = reg_name(parser)?;
+    parser.expect_comma()?;
+    let imm = parser.expect_signed_immediate::<12>()?;
+    parser.skip_ws();
+    parser.expect("(")?;
+    parser.skip_ws();
+    let rs1 = reg_name(parser)?;
+    parser.skip_ws();
+    parser.expect(")")?;
+
+    Ok((rs2, imm, rs1))
+}
+fn parse_args_rs2_rs1_e89edcc4(parser: &mut Parser) -> crate::Result<(regidx, regidx)> {
+    let rs2 = reg_name(parser)?;
+    parser.expect_comma()?;
+    parser.expect("(")?;
+    let rs1 = reg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rs2, rs1))
+}
+fn parse_args_rs2_uimm_043503f7(
+    parser: &mut Parser,
+) -> crate::Result<(fregidx, BitVector<8>, BitVector<6>)> {
+    let rs2 = freg_name(parser)?;
     parser.expect_comma()?;
     let tmp = parser.expect_unsigned_immediate::<8>()?;
     let actual = BitVector::<2>::from_subword(tmp.val);
@@ -4200,7 +4134,27 @@ fn parse_case_50(parser: &mut Parser) -> crate::Result<(regidx, BitVector<8>, Bi
 
     Ok((rs2, tmp, uimm))
 }
-fn parse_case_44(parser: &mut Parser) -> crate::Result<(regidx, BitVector<9>, BitVector<6>)> {
+fn parse_args_rs2_uimm_838d2e2c(
+    parser: &mut Parser,
+) -> crate::Result<(fregidx, BitVector<9>, BitVector<6>)> {
+    let rs2 = freg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<9>()?;
+    let actual = BitVector::<3>::from_subword(tmp.val);
+    let expected = BitVector::<3>::new(0b000);
+    if actual != expected {
+        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
+    }
+    let uimm = BitVector::<6>::from_subword(tmp.val >> 3);
+    parser.expect("(")?;
+    sp_reg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rs2, tmp, uimm))
+}
+fn parse_args_rs2_uimm_8dbdea9e(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, BitVector<9>, BitVector<6>)> {
     let rs2 = reg_name(parser)?;
     parser.expect_comma()?;
     let tmp = parser.expect_unsigned_immediate::<9>()?;
@@ -4216,339 +4170,235 @@ fn parse_case_44(parser: &mut Parser) -> crate::Result<(regidx, BitVector<9>, Bi
 
     Ok((rs2, tmp, uimm))
 }
-fn parse_case_94(parser: &mut Parser) -> crate::Result<(regidx, BitVector<12>, regidx)> {
+fn parse_args_rs2_uimm_e3318a8f(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, BitVector<8>, BitVector<6>)> {
     let rs2 = reg_name(parser)?;
     parser.expect_comma()?;
-    let imm = parser.expect_signed_immediate::<12>()?;
+    let tmp = parser.expect_unsigned_immediate::<8>()?;
+    let actual = BitVector::<2>::from_subword(tmp.val);
+    let expected = BitVector::<2>::new(0b00);
+    if actual != expected {
+        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
+    }
+    let uimm = BitVector::<6>::from_subword(tmp.val >> 2);
+    parser.expect("(")?;
+    sp_reg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rs2, tmp, uimm))
+}
+fn parse_args_rs_3854e33d(parser: &mut Parser) -> crate::Result<regidx> {
+    let rs = reg_name(parser)?;
+
+    Ok(rs)
+}
+fn parse_args_rs_imm_c7be5558(
+    parser: &mut Parser,
+) -> crate::Result<(cregidx, BitVector<9>, BitVector<8>)> {
+    let rs = creg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_signed_immediate::<9>()?;
+    let actual = BitVector::<1>::from_subword(tmp.val);
+    let expected = BitVector::<1>::new(0b0);
+    if actual != expected {
+        return err!("bit #0 has to be 0b0, got 0b{:01b}", actual.val);
+    }
+    let imm = BitVector::<8>::from_subword(tmp.val >> 1);
+
+    Ok((rs, tmp, imm))
+}
+fn parse_args_rsc2_uimm_rsc1_07aea572(
+    parser: &mut Parser,
+) -> crate::Result<(cregidx, BitVector<2>, cregidx)> {
+    let rsc2 = creg_name(parser)?;
+    parser.expect_comma()?;
+    let uimm = parser.expect_unsigned_immediate::<2>()?;
     parser.skip_ws();
     parser.expect("(")?;
     parser.skip_ws();
-    let rs1 = reg_name(parser)?;
+    let rsc1 = creg_name(parser)?;
     parser.skip_ws();
     parser.expect(")")?;
 
-    Ok((rs2, imm, rs1))
+    Ok((rsc2, uimm, rsc1))
 }
-fn parse_case_83(parser: &mut Parser) -> crate::Result<(regidx, regidx)> {
-    let rs2 = reg_name(parser)?;
+fn parse_args_rsc2_uimm_rsc1_086e9db4(
+    parser: &mut Parser,
+) -> crate::Result<(cregidx, BitVector<7>, BitVector<5>, cregidx)> {
+    let rsc2 = creg_name(parser)?;
     parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<7>()?;
+    let actual = BitVector::<2>::from_subword(tmp.val);
+    let expected = BitVector::<2>::new(0b00);
+    if actual != expected {
+        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
+    }
+    let uimm = BitVector::<5>::from_subword(tmp.val >> 2);
     parser.expect("(")?;
-    let rs1 = reg_name(parser)?;
+    let rsc1 = creg_name(parser)?;
     parser.expect(")")?;
 
-    Ok((rs2, rs1))
+    Ok((rsc2, tmp, uimm, rsc1))
 }
-fn parse_case_96(parser: &mut Parser) -> crate::Result<regidx> {
-    let rs2 = reg_name(parser)?;
-
-    Ok(rs2)
-}
-fn parse_case_45(parser: &mut Parser) -> crate::Result<(regidx, BitVector<6>)> {
-    let rsd = reg_name(parser)?;
+fn parse_args_rsc2_uimm_rsc1_1b0d54af(
+    parser: &mut Parser,
+) -> crate::Result<(cregidx, BitVector<8>, BitVector<5>, cregidx)> {
+    let rsc2 = creg_name(parser)?;
     parser.expect_comma()?;
-    let shamt = parser.expect_unsigned_immediate::<6>()?;
+    let tmp = parser.expect_unsigned_immediate::<8>()?;
+    let actual = BitVector::<3>::from_subword(tmp.val);
+    let expected = BitVector::<3>::new(0b000);
+    if actual != expected {
+        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
+    }
+    let uimm = BitVector::<5>::from_subword(tmp.val >> 3);
+    parser.expect("(")?;
+    let rsc1 = creg_name(parser)?;
+    parser.expect(")")?;
 
-    Ok((rsd, shamt))
+    Ok((rsc2, tmp, uimm, rsc1))
 }
-fn parse_case_15(parser: &mut Parser) -> crate::Result<(regidx, BitVector<6>)> {
+fn parse_args_rsc2_uimm_rsc1_c59030e5(
+    parser: &mut Parser,
+) -> crate::Result<(cfregidx, BitVector<8>, BitVector<5>, cregidx)> {
+    let rsc2 = cfreg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<8>()?;
+    let actual = BitVector::<3>::from_subword(tmp.val);
+    let expected = BitVector::<3>::new(0b000);
+    if actual != expected {
+        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
+    }
+    let uimm = BitVector::<5>::from_subword(tmp.val >> 3);
+    parser.expect("(")?;
+    let rsc1 = creg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rsc2, tmp, uimm, rsc1))
+}
+fn parse_args_rsc2_uimm_rsc1_d4c85438(
+    parser: &mut Parser,
+) -> crate::Result<(cfregidx, BitVector<7>, BitVector<5>, cregidx)> {
+    let rsc2 = cfreg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<7>()?;
+    let actual = BitVector::<2>::from_subword(tmp.val);
+    let expected = BitVector::<2>::new(0b00);
+    if actual != expected {
+        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
+    }
+    let uimm = BitVector::<5>::from_subword(tmp.val >> 2);
+    parser.expect("(")?;
+    let rsc1 = creg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rsc2, tmp, uimm, rsc1))
+}
+fn parse_args_rsd_imm_0b425806(parser: &mut Parser) -> crate::Result<(regidx, BitVector<6>)> {
     let rsd = reg_name(parser)?;
     parser.expect_comma()?;
     let imm = parser.expect_signed_immediate::<6>()?;
 
     Ok((rsd, imm))
 }
-fn parse_case_14(parser: &mut Parser) -> crate::Result<(regidx, regidx)> {
+fn parse_args_rsd_imm_ebee7622(parser: &mut Parser) -> crate::Result<(cregidx, BitVector<6>)> {
+    let rsd = creg_name(parser)?;
+    parser.expect_comma()?;
+    let imm = parser.expect_signed_immediate::<6>()?;
+
+    Ok((rsd, imm))
+}
+fn parse_args_rsd_rs2_454927f3(parser: &mut Parser) -> crate::Result<(regidx, regidx)> {
     let rsd = reg_name(parser)?;
     parser.expect_comma()?;
     let rs2 = reg_name(parser)?;
 
     Ok((rsd, rs2))
 }
-fn parse_case_110(parser: &mut Parser) -> crate::Result<(vregidx, fregidx, vregidx, BitVector<1>)> {
+fn parse_args_rsd_rs2_bd64bd6f(parser: &mut Parser) -> crate::Result<(cregidx, cregidx)> {
+    let rsd = creg_name(parser)?;
+    parser.expect_comma()?;
+    let rs2 = creg_name(parser)?;
+
+    Ok((rsd, rs2))
+}
+fn parse_args_rsd_shamt_1703cc57(parser: &mut Parser) -> crate::Result<(cregidx, BitVector<6>)> {
+    let rsd = creg_name(parser)?;
+    parser.expect_comma()?;
+    let shamt = parser.expect_unsigned_immediate::<6>()?;
+
+    Ok((rsd, shamt))
+}
+fn parse_args_rsd_shamt_63ba927b(parser: &mut Parser) -> crate::Result<(regidx, BitVector<6>)> {
+    let rsd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let shamt = parser.expect_unsigned_immediate::<6>()?;
+
+    Ok((rsd, shamt))
+}
+fn parse_args_rsdc_2a19964f(parser: &mut Parser) -> crate::Result<cregidx> {
+    let rsdc = creg_name(parser)?;
+
+    Ok(rsdc)
+}
+fn parse_args_rsdc_rsc2_772e2769(parser: &mut Parser) -> crate::Result<(cregidx, cregidx)> {
+    let rsdc = creg_name(parser)?;
+    parser.expect_comma()?;
+    let rsc2 = creg_name(parser)?;
+
+    Ok((rsdc, rsc2))
+}
+fn parse_args_s_cab775bd(parser: &mut Parser) -> crate::Result<BitVector<16>> {
+    let s = parser.expect_unsigned_immediate::<16>()?;
+
+    Ok(s)
+}
+fn parse_args_s_fe5320e1(parser: &mut Parser) -> crate::Result<BitVector<32>> {
+    let s = parser.expect_unsigned_immediate::<32>()?;
+
+    Ok(s)
+}
+fn parse_args_vd_2c53eadb(parser: &mut Parser) -> crate::Result<vregidx> {
+    let vd = vreg_name(parser)?;
+
+    Ok(vd)
+}
+fn parse_args_vd_or_vs3_rs1_85cfb63e(parser: &mut Parser) -> crate::Result<(vregidx, regidx)> {
+    let vd_or_vs3 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    parser.expect("(")?;
+    let rs1 = reg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((vd_or_vs3, rs1))
+}
+fn parse_args_vd_rs1_5cfad8ca(parser: &mut Parser) -> crate::Result<(vregidx, regidx)> {
     let vd = vreg_name(parser)?;
     parser.expect_comma()?;
-    let rs1 = freg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    let vm = maybe_vmask(parser)?;
+    parser.expect("(")?;
+    let rs1 = reg_name(parser)?;
+    parser.expect(")")?;
 
-    Ok((vd, rs1, vs2, vm))
+    Ok((vd, rs1))
 }
-fn parse_case_114(parser: &mut Parser) -> crate::Result<(vregidx, fregidx)> {
+fn parse_args_vd_rs1_a316f36f(parser: &mut Parser) -> crate::Result<(vregidx, fregidx)> {
     let vd = vreg_name(parser)?;
     parser.expect_comma()?;
     let rs1 = freg_name(parser)?;
 
     Ok((vd, rs1))
 }
-fn parse_case_116(parser: &mut Parser) -> crate::Result<(vregidx, fregidx, vregidx, BitVector<1>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs1 = freg_name(parser)?;
-    parser.skip_ws();
-    let vs2 = vreg_name(parser)?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vd, vs1, vs2, vm))
-}
-fn parse_case_131(parser: &mut Parser) -> crate::Result<(vregidx, BitVector<5>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let simm = parser.expect_signed_immediate::<5>()?;
-
-    Ok((vd, simm))
-}
-fn parse_case_124(parser: &mut Parser) -> crate::Result<(vregidx, regidx, vregidx, BitVector<1>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = reg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vd, rs1, vs2, vm))
-}
-fn parse_case_130(parser: &mut Parser) -> crate::Result<(vregidx, regidx)> {
+fn parse_args_vd_rs1_b453ba13(parser: &mut Parser) -> crate::Result<(vregidx, regidx)> {
     let vd = vreg_name(parser)?;
     parser.expect_comma()?;
     let rs1 = reg_name(parser)?;
 
     Ok((vd, rs1))
 }
-fn parse_case_108(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, BitVector<1>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs = vreg_name(parser)?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vd, vs, vm))
-}
-fn parse_case_128(parser: &mut Parser) -> crate::Result<(vregidx, vregidx)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs = vreg_name(parser)?;
-
-    Ok((vd, vs))
-}
-fn parse_case_111(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, vregidx, BitVector<1>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs1 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vd, vs1, vs2, vm))
-}
-fn parse_case_117(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, vregidx, BitVector<1>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs1 = vreg_name(parser)?;
-    parser.skip_ws();
-    let vs2 = vreg_name(parser)?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vd, vs1, vs2, vm))
-}
-fn parse_case_132(parser: &mut Parser) -> crate::Result<(vregidx, vregidx)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs1 = vreg_name(parser)?;
-
-    Ok((vd, vs1))
-}
-fn parse_case_129(
+fn parse_args_vd_rs1_rs2_vm_f7692d14(
     parser: &mut Parser,
-) -> crate::Result<(vregidx, vregidx, BitVector<5>, BitVector<1>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let simm = parser.simm5_plus_1()?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vd, vs2, simm, vm))
-}
-fn parse_case_112(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, fregidx)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = freg_name(parser)?;
-    parser.expect_comma()?;
-    parser.expect("v0")?;
-
-    Ok((vd, vs2, rs1))
-}
-fn parse_case_109(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, fregidx, BitVector<1>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = freg_name(parser)?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vd, vs2, rs1, vm))
-}
-fn parse_case_104(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, BitVector<5>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let rnd = parser.expect_unsigned_immediate::<5>()?;
-
-    Ok((vd, vs2, rnd))
-}
-fn parse_case_134(
-    parser: &mut Parser,
-) -> crate::Result<(vregidx, vregidx, BitVector<5>, BitVector<1>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let uimm = parser.expect_unsigned_immediate::<5>()?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vd, vs2, uimm, vm))
-}
-fn parse_case_140(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, BitVector<5>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let uimm = parser.expect_unsigned_immediate::<5>()?;
-
-    Ok((vd, vs2, uimm))
-}
-fn parse_case_135(
-    parser: &mut Parser,
-) -> crate::Result<(vregidx, vregidx, BitVector<6>, BitVector<1>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let uimm = parser.expect_unsigned_immediate::<6>()?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vd, vs2, uimm, vm))
-}
-fn parse_case_99(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, BitVector<5>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let simm = parser.expect_signed_immediate::<5>()?;
-    parser.expect_comma()?;
-    parser.expect("v0")?;
-
-    Ok((vd, vs2, simm))
-}
-fn parse_case_102(
-    parser: &mut Parser,
-) -> crate::Result<(vregidx, vregidx, BitVector<5>, BitVector<1>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let simm = parser.expect_signed_immediate::<5>()?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vd, vs2, simm, vm))
-}
-fn parse_case_125(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, BitVector<5>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let simm = parser.expect_signed_immediate::<5>()?;
-
-    Ok((vd, vs2, simm))
-}
-fn parse_case_115(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, BitVector<1>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vd, vs2, vm))
-}
-fn parse_case_101(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, regidx)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = reg_name(parser)?;
-    parser.expect_comma()?;
-    parser.expect("v0")?;
-
-    Ok((vd, vs2, rs1))
-}
-fn parse_case_98(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, regidx, BitVector<1>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = reg_name(parser)?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vd, vs2, rs1, vm))
-}
-fn parse_case_126(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, regidx)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let rs1 = reg_name(parser)?;
-
-    Ok((vd, vs2, rs1))
-}
-fn parse_case_100(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, vregidx)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs1 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    parser.expect("v0")?;
-
-    Ok((vd, vs2, vs1))
-}
-fn parse_case_97(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, vregidx, BitVector<1>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs1 = vreg_name(parser)?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vd, vs2, vs1, vm))
-}
-fn parse_case_106(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, vregidx)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs1 = vreg_name(parser)?;
-
-    Ok((vd, vs2, vs1))
-}
-fn parse_case_105(parser: &mut Parser) -> crate::Result<(vregidx, vregidx, BitVector<1>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vd, vs2, vm))
-}
-fn parse_case_103(parser: &mut Parser) -> crate::Result<(vregidx, vregidx)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-
-    Ok((vd, vs2))
-}
-fn parse_case_123(parser: &mut Parser) -> crate::Result<(vregidx, regidx, regidx, BitVector<1>)> {
+) -> crate::Result<(vregidx, regidx, regidx, BitVector<1>)> {
     let vd = vreg_name(parser)?;
     parser.expect_comma()?;
     parser.expect("(")?;
@@ -4560,7 +4410,45 @@ fn parse_case_123(parser: &mut Parser) -> crate::Result<(vregidx, regidx, regidx
 
     Ok((vd, rs1, rs2, vm))
 }
-fn parse_case_122(parser: &mut Parser) -> crate::Result<(vregidx, regidx, vregidx, BitVector<1>)> {
+fn parse_args_vd_rs1_vm_7b28efc2(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, regidx, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    parser.expect("(")?;
+    let rs1 = reg_name(parser)?;
+    parser.expect(")")?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, rs1, vm))
+}
+fn parse_args_vd_rs1_vs2_vm_22595415(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, fregidx, vregidx, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = freg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, rs1, vs2, vm))
+}
+fn parse_args_vd_rs1_vs2_vm_4f263889(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, regidx, vregidx, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = reg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, rs1, vs2, vm))
+}
+fn parse_args_vd_rs1_vs2_vm_83a18584(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, regidx, vregidx, BitVector<1>)> {
     let vd = vreg_name(parser)?;
     parser.expect_comma()?;
     parser.expect("(")?;
@@ -4572,46 +4460,310 @@ fn parse_case_122(parser: &mut Parser) -> crate::Result<(vregidx, regidx, vregid
 
     Ok((vd, rs1, vs2, vm))
 }
-fn parse_case_120(parser: &mut Parser) -> crate::Result<(vregidx, regidx, BitVector<1>)> {
+fn parse_args_vd_simm_c8b433ee(parser: &mut Parser) -> crate::Result<(vregidx, BitVector<5>)> {
     let vd = vreg_name(parser)?;
     parser.expect_comma()?;
-    parser.expect("(")?;
-    let rs1 = reg_name(parser)?;
-    parser.expect(")")?;
-    let vm = maybe_vmask(parser)?;
+    let simm = parser.expect_signed_immediate::<5>()?;
 
-    Ok((vd, rs1, vm))
+    Ok((vd, simm))
 }
-fn parse_case_119(parser: &mut Parser) -> crate::Result<(vregidx, regidx)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    parser.expect("(")?;
-    let rs1 = reg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((vd, rs1))
-}
-fn parse_case_118(parser: &mut Parser) -> crate::Result<(vregidx, BitVector<1>)> {
+fn parse_args_vd_vm_2ea5624f(parser: &mut Parser) -> crate::Result<(vregidx, BitVector<1>)> {
     let vd = vreg_name(parser)?;
     let vm = maybe_vmask(parser)?;
 
     Ok((vd, vm))
 }
-fn parse_case_127(parser: &mut Parser) -> crate::Result<vregidx> {
+fn parse_args_vd_vs1_7f41c887(parser: &mut Parser) -> crate::Result<(vregidx, vregidx)> {
     let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs1 = vreg_name(parser)?;
 
-    Ok(vd)
+    Ok((vd, vs1))
 }
-fn parse_case_121(parser: &mut Parser) -> crate::Result<(vregidx, regidx)> {
-    let vd_or_vs3 = vreg_name(parser)?;
+fn parse_args_vd_vs1_vs2_vm_3ab9f14d(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, vregidx, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs1 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, vs1, vs2, vm))
+}
+fn parse_args_vd_vs1_vs2_vm_3c926b8b(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, vregidx, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs1 = vreg_name(parser)?;
+    parser.skip_ws();
+    let vs2 = vreg_name(parser)?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, vs1, vs2, vm))
+}
+fn parse_args_vd_vs1_vs2_vm_e362aeeb(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, fregidx, vregidx, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs1 = freg_name(parser)?;
+    parser.skip_ws();
+    let vs2 = vreg_name(parser)?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, vs1, vs2, vm))
+}
+fn parse_args_vd_vs2_d682cb3f(parser: &mut Parser) -> crate::Result<(vregidx, vregidx)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+
+    Ok((vd, vs2))
+}
+fn parse_args_vd_vs2_rnd_174e71b7(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, BitVector<5>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let rnd = parser.expect_unsigned_immediate::<5>()?;
+
+    Ok((vd, vs2, rnd))
+}
+fn parse_args_vd_vs2_rs1_50585687(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, regidx)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = reg_name(parser)?;
+
+    Ok((vd, vs2, rs1))
+}
+fn parse_args_vd_vs2_rs1_51e5dc29(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, regidx)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = reg_name(parser)?;
+    parser.expect_comma()?;
+    parser.expect("v0")?;
+
+    Ok((vd, vs2, rs1))
+}
+fn parse_args_vd_vs2_rs1_c9614039(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, fregidx)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = freg_name(parser)?;
+    parser.expect_comma()?;
+    parser.expect("v0")?;
+
+    Ok((vd, vs2, rs1))
+}
+fn parse_args_vd_vs2_rs1_vm_728a0987(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, fregidx, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = freg_name(parser)?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, vs2, rs1, vm))
+}
+fn parse_args_vd_vs2_rs1_vm_85f1ac59(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, regidx, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let rs1 = reg_name(parser)?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, vs2, rs1, vm))
+}
+fn parse_args_vd_vs2_simm_0379f2c0(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, BitVector<5>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let simm = parser.expect_signed_immediate::<5>()?;
+
+    Ok((vd, vs2, simm))
+}
+fn parse_args_vd_vs2_simm_979d819e(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, BitVector<5>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let simm = parser.expect_signed_immediate::<5>()?;
+    parser.expect_comma()?;
+    parser.expect("v0")?;
+
+    Ok((vd, vs2, simm))
+}
+fn parse_args_vd_vs2_simm_vm_7f3f291f(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, BitVector<5>, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let simm = parser.simm5_plus_1()?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, vs2, simm, vm))
+}
+fn parse_args_vd_vs2_simm_vm_9f5b0b6a(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, BitVector<5>, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let simm = parser.expect_signed_immediate::<5>()?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, vs2, simm, vm))
+}
+fn parse_args_vd_vs2_uimm_6b44fb9b(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, BitVector<5>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let uimm = parser.expect_unsigned_immediate::<5>()?;
+
+    Ok((vd, vs2, uimm))
+}
+fn parse_args_vd_vs2_uimm_vm_a78ec3c7(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, BitVector<5>, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let uimm = parser.expect_unsigned_immediate::<5>()?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, vs2, uimm, vm))
+}
+fn parse_args_vd_vs2_uimm_vm_ecdca8cf(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, BitVector<6>, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let uimm = parser.expect_unsigned_immediate::<6>()?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, vs2, uimm, vm))
+}
+fn parse_args_vd_vs2_vm_ed04b69d(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, vs2, vm))
+}
+fn parse_args_vd_vs2_vm_f728cd50(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, vs2, vm))
+}
+fn parse_args_vd_vs2_vs1_2b7a91a7(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, vregidx)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs1 = vreg_name(parser)?;
+
+    Ok((vd, vs2, vs1))
+}
+fn parse_args_vd_vs2_vs1_5af518e9(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, vregidx)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs1 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    parser.expect("v0")?;
+
+    Ok((vd, vs2, vs1))
+}
+fn parse_args_vd_vs2_vs1_vm_92cc597f(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, vregidx, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs1 = vreg_name(parser)?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, vs2, vs1, vm))
+}
+fn parse_args_vd_vs_f9d1d59f(parser: &mut Parser) -> crate::Result<(vregidx, vregidx)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs = vreg_name(parser)?;
+
+    Ok((vd, vs))
+}
+fn parse_args_vd_vs_vm_84d93fd5(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs = vreg_name(parser)?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, vs, vm))
+}
+fn parse_args_vs3_rs1_7b0543f8(parser: &mut Parser) -> crate::Result<(vregidx, regidx)> {
+    let vs3 = vreg_name(parser)?;
     parser.expect_comma()?;
     parser.expect("(")?;
     let rs1 = reg_name(parser)?;
     parser.expect(")")?;
 
-    Ok((vd_or_vs3, rs1))
+    Ok((vs3, rs1))
 }
-fn parse_case_142(parser: &mut Parser) -> crate::Result<(vregidx, regidx, regidx, BitVector<1>)> {
+fn parse_args_vs3_rs1_rs2_vm_3ab2468e(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, regidx, regidx, BitVector<1>)> {
     let vs3 = vreg_name(parser)?;
     parser.expect_comma()?;
     parser.expect("(")?;
@@ -4623,7 +4775,21 @@ fn parse_case_142(parser: &mut Parser) -> crate::Result<(vregidx, regidx, regidx
 
     Ok((vs3, rs1, rs2, vm))
 }
-fn parse_case_141(parser: &mut Parser) -> crate::Result<(vregidx, regidx, vregidx, BitVector<1>)> {
+fn parse_args_vs3_rs1_vm_7dd4e828(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, regidx, BitVector<1>)> {
+    let vs3 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    parser.expect("(")?;
+    let rs1 = reg_name(parser)?;
+    parser.expect(")")?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vs3, rs1, vm))
+}
+fn parse_args_vs3_rs1_vs2_vm_c6a03b5e(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, regidx, vregidx, BitVector<1>)> {
     let vs3 = vreg_name(parser)?;
     parser.expect_comma()?;
     parser.expect("(")?;
@@ -4635,61 +4801,23 @@ fn parse_case_141(parser: &mut Parser) -> crate::Result<(vregidx, regidx, vregid
 
     Ok((vs3, rs1, vs2, vm))
 }
-fn parse_case_137(parser: &mut Parser) -> crate::Result<(vregidx, regidx, BitVector<1>)> {
-    let vs3 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    parser.expect("(")?;
-    let rs1 = reg_name(parser)?;
-    parser.expect(")")?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vs3, rs1, vm))
-}
-fn parse_case_136(parser: &mut Parser) -> crate::Result<(vregidx, regidx)> {
-    let vs3 = vreg_name(parser)?;
-    parser.expect_comma()?;
-    parser.expect("(")?;
-    let rs1 = reg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((vs3, rs1))
-}
-fn parse_case_51(parser: &mut Parser) -> crate::Result<regidx> {
-    parser.expect("(")?;
-    parser.skip_ws();
-    let rs1 = reg_name(parser)?;
-    parser.skip_ws();
-    parser.expect(")")?;
-
-    Ok(rs1)
-}
-fn parse_case_48(parser: &mut Parser) -> crate::Result<()> {
-    parser.expect("ra")?;
-
-    Ok(())
-}
-fn parse_case_47(parser: &mut Parser) -> crate::Result<()> {
-    parser.expect("t0")?;
-
-    Ok(())
-}
 fn parse_add(parser: &mut Parser) -> crate::Result<u32> {
     let op = rop::ADD;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rtype(rs2, rs1, rd, op)
 }
 fn parse_add_uw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let shamt = BitVector::<2>::new(0b00);
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zba_rtypeuw(rs2, rs1, rd, shamt, ctx)
 }
 fn parse_addi(parser: &mut Parser) -> crate::Result<u32> {
     let op = iop::ADDI;
-    let (rd, rs1, imm) = parse_case_2(parser)?;
+    let (rd, rs1, imm) = parse_args_rd_rs1_imm_1c80fe56(parser)?;
     encode_itype(imm, rs1, rd, op)
 }
 fn parse_addiw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs1, imm) = parse_case_2(parser)?;
+    let (rd, rs1, imm) = parse_args_rd_rs1_imm_1c80fe56(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -4698,7 +4826,7 @@ fn parse_addiw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_addw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = ropw::ADDW;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -4706,47 +4834,47 @@ fn parse_addw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_rtypew(rs2, rs1, rd, op, ctx)
 }
 fn parse_aes32dsi(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2, bs) = parse_case_3(parser)?;
+    let (rd, rs1, rs2, bs) = parse_args_rd_rs1_rs2_bs_84afafa3(parser)?;
     encode_aes32dsi(bs, rs2, rs1, rd)
 }
 fn parse_aes32dsmi(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2, bs) = parse_case_3(parser)?;
+    let (rd, rs1, rs2, bs) = parse_args_rd_rs1_rs2_bs_84afafa3(parser)?;
     encode_aes32dsmi(bs, rs2, rs1, rd)
 }
 fn parse_aes32esi(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2, bs) = parse_case_3(parser)?;
+    let (rd, rs1, rs2, bs) = parse_args_rd_rs1_rs2_bs_84afafa3(parser)?;
     encode_aes32esi(bs, rs2, rs1, rd)
 }
 fn parse_aes32esmi(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2, bs) = parse_case_3(parser)?;
+    let (rd, rs1, rs2, bs) = parse_args_rd_rs1_rs2_bs_84afafa3(parser)?;
     encode_aes32esmi(bs, rs2, rs1, rd)
 }
 fn parse_aes64ds(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_aes64ds(rs2, rs1, rd)
 }
 fn parse_aes64dsm(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_aes64dsm(rs2, rs1, rd)
 }
 fn parse_aes64es(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_aes64es(rs2, rs1, rd)
 }
 fn parse_aes64esm(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_aes64esm(rs2, rs1, rd)
 }
 fn parse_aes64im(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_aes64im(rs1, rd)
 }
 fn parse_aes64ks1i(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rnum) = parse_case_5(parser)?;
+    let (rd, rs1, rnum) = parse_args_rd_rs1_rnum_71f61861(parser)?;
     encode_aes64ks1i(rnum, rs1, rd)
 }
 fn parse_aes64ks2(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_aes64ks2(rs2, rs1, rd)
 }
 fn parse_amoadd_b(parser: &mut Parser) -> crate::Result<u32> {
@@ -4754,7 +4882,7 @@ fn parse_amoadd_b(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_b_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -4762,7 +4890,7 @@ fn parse_amoadd_b_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -4770,7 +4898,7 @@ fn parse_amoadd_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_b_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -4778,7 +4906,7 @@ fn parse_amoadd_b_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_d(parser: &mut Parser) -> crate::Result<u32> {
@@ -4786,7 +4914,7 @@ fn parse_amoadd_d(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_d_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -4794,7 +4922,7 @@ fn parse_amoadd_d_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -4802,7 +4930,7 @@ fn parse_amoadd_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_d_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -4810,7 +4938,7 @@ fn parse_amoadd_d_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_h(parser: &mut Parser) -> crate::Result<u32> {
@@ -4818,7 +4946,7 @@ fn parse_amoadd_h(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_h_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -4826,7 +4954,7 @@ fn parse_amoadd_h_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -4834,7 +4962,7 @@ fn parse_amoadd_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_h_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -4842,7 +4970,7 @@ fn parse_amoadd_h_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_q(parser: &mut Parser) -> crate::Result<u32> {
@@ -4850,7 +4978,7 @@ fn parse_amoadd_q(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_q_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -4858,7 +4986,7 @@ fn parse_amoadd_q_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -4866,7 +4994,7 @@ fn parse_amoadd_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_q_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -4874,7 +5002,7 @@ fn parse_amoadd_q_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_w(parser: &mut Parser) -> crate::Result<u32> {
@@ -4882,7 +5010,7 @@ fn parse_amoadd_w(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_w_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -4890,7 +5018,7 @@ fn parse_amoadd_w_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -4898,7 +5026,7 @@ fn parse_amoadd_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoadd_w_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -4906,7 +5034,7 @@ fn parse_amoadd_w_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOADD;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_b(parser: &mut Parser) -> crate::Result<u32> {
@@ -4914,7 +5042,7 @@ fn parse_amoand_b(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_b_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -4922,7 +5050,7 @@ fn parse_amoand_b_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -4930,7 +5058,7 @@ fn parse_amoand_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_b_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -4938,7 +5066,7 @@ fn parse_amoand_b_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_d(parser: &mut Parser) -> crate::Result<u32> {
@@ -4946,7 +5074,7 @@ fn parse_amoand_d(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_d_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -4954,7 +5082,7 @@ fn parse_amoand_d_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -4962,7 +5090,7 @@ fn parse_amoand_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_d_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -4970,7 +5098,7 @@ fn parse_amoand_d_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_h(parser: &mut Parser) -> crate::Result<u32> {
@@ -4978,7 +5106,7 @@ fn parse_amoand_h(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_h_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -4986,7 +5114,7 @@ fn parse_amoand_h_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -4994,7 +5122,7 @@ fn parse_amoand_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_h_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5002,7 +5130,7 @@ fn parse_amoand_h_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_q(parser: &mut Parser) -> crate::Result<u32> {
@@ -5010,7 +5138,7 @@ fn parse_amoand_q(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_q_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5018,7 +5146,7 @@ fn parse_amoand_q_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5026,7 +5154,7 @@ fn parse_amoand_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_q_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5034,7 +5162,7 @@ fn parse_amoand_q_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_w(parser: &mut Parser) -> crate::Result<u32> {
@@ -5042,7 +5170,7 @@ fn parse_amoand_w(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_w_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5050,7 +5178,7 @@ fn parse_amoand_w_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5058,7 +5186,7 @@ fn parse_amoand_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoand_w_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5066,7 +5194,7 @@ fn parse_amoand_w_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOAND;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_b(parser: &mut Parser) -> crate::Result<u32> {
@@ -5074,7 +5202,7 @@ fn parse_amocas_b(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_b_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5082,7 +5210,7 @@ fn parse_amocas_b_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5090,7 +5218,7 @@ fn parse_amocas_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_b_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5098,7 +5226,7 @@ fn parse_amocas_b_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_d(parser: &mut Parser) -> crate::Result<u32> {
@@ -5106,7 +5234,7 @@ fn parse_amocas_d(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_d_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5114,7 +5242,7 @@ fn parse_amocas_d_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5122,7 +5250,7 @@ fn parse_amocas_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_d_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5130,7 +5258,7 @@ fn parse_amocas_d_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_h(parser: &mut Parser) -> crate::Result<u32> {
@@ -5138,7 +5266,7 @@ fn parse_amocas_h(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_h_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5146,7 +5274,7 @@ fn parse_amocas_h_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5154,7 +5282,7 @@ fn parse_amocas_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_h_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5162,7 +5290,7 @@ fn parse_amocas_h_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_q(parser: &mut Parser) -> crate::Result<u32> {
@@ -5170,7 +5298,7 @@ fn parse_amocas_q(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_q_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5178,7 +5306,7 @@ fn parse_amocas_q_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5186,7 +5314,7 @@ fn parse_amocas_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_q_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5194,7 +5322,7 @@ fn parse_amocas_q_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_w(parser: &mut Parser) -> crate::Result<u32> {
@@ -5202,7 +5330,7 @@ fn parse_amocas_w(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_w_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5210,7 +5338,7 @@ fn parse_amocas_w_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5218,7 +5346,7 @@ fn parse_amocas_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amocas_w_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5226,7 +5354,7 @@ fn parse_amocas_w_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_b(parser: &mut Parser) -> crate::Result<u32> {
@@ -5234,7 +5362,7 @@ fn parse_amomax_b(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_b_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5242,7 +5370,7 @@ fn parse_amomax_b_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5250,7 +5378,7 @@ fn parse_amomax_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_b_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5258,7 +5386,7 @@ fn parse_amomax_b_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_d(parser: &mut Parser) -> crate::Result<u32> {
@@ -5266,7 +5394,7 @@ fn parse_amomax_d(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_d_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5274,7 +5402,7 @@ fn parse_amomax_d_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5282,7 +5410,7 @@ fn parse_amomax_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_d_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5290,7 +5418,7 @@ fn parse_amomax_d_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_h(parser: &mut Parser) -> crate::Result<u32> {
@@ -5298,7 +5426,7 @@ fn parse_amomax_h(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_h_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5306,7 +5434,7 @@ fn parse_amomax_h_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5314,7 +5442,7 @@ fn parse_amomax_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_h_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5322,7 +5450,7 @@ fn parse_amomax_h_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_q(parser: &mut Parser) -> crate::Result<u32> {
@@ -5330,7 +5458,7 @@ fn parse_amomax_q(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_q_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5338,7 +5466,7 @@ fn parse_amomax_q_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5346,7 +5474,7 @@ fn parse_amomax_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_q_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5354,7 +5482,7 @@ fn parse_amomax_q_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_w(parser: &mut Parser) -> crate::Result<u32> {
@@ -5362,7 +5490,7 @@ fn parse_amomax_w(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_w_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5370,7 +5498,7 @@ fn parse_amomax_w_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5378,7 +5506,7 @@ fn parse_amomax_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomax_w_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5386,7 +5514,7 @@ fn parse_amomax_w_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_b(parser: &mut Parser) -> crate::Result<u32> {
@@ -5394,7 +5522,7 @@ fn parse_amomaxu_b(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_b_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5402,7 +5530,7 @@ fn parse_amomaxu_b_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5410,7 +5538,7 @@ fn parse_amomaxu_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_b_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5418,7 +5546,7 @@ fn parse_amomaxu_b_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_d(parser: &mut Parser) -> crate::Result<u32> {
@@ -5426,7 +5554,7 @@ fn parse_amomaxu_d(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_d_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5434,7 +5562,7 @@ fn parse_amomaxu_d_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5442,7 +5570,7 @@ fn parse_amomaxu_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_d_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5450,7 +5578,7 @@ fn parse_amomaxu_d_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_h(parser: &mut Parser) -> crate::Result<u32> {
@@ -5458,7 +5586,7 @@ fn parse_amomaxu_h(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_h_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5466,7 +5594,7 @@ fn parse_amomaxu_h_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5474,7 +5602,7 @@ fn parse_amomaxu_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_h_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5482,7 +5610,7 @@ fn parse_amomaxu_h_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_q(parser: &mut Parser) -> crate::Result<u32> {
@@ -5490,7 +5618,7 @@ fn parse_amomaxu_q(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_q_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5498,7 +5626,7 @@ fn parse_amomaxu_q_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5506,7 +5634,7 @@ fn parse_amomaxu_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_q_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5514,7 +5642,7 @@ fn parse_amomaxu_q_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_w(parser: &mut Parser) -> crate::Result<u32> {
@@ -5522,7 +5650,7 @@ fn parse_amomaxu_w(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_w_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5530,7 +5658,7 @@ fn parse_amomaxu_w_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5538,7 +5666,7 @@ fn parse_amomaxu_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomaxu_w_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5546,7 +5674,7 @@ fn parse_amomaxu_w_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_b(parser: &mut Parser) -> crate::Result<u32> {
@@ -5554,7 +5682,7 @@ fn parse_amomin_b(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_b_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5562,7 +5690,7 @@ fn parse_amomin_b_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5570,7 +5698,7 @@ fn parse_amomin_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_b_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5578,7 +5706,7 @@ fn parse_amomin_b_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_d(parser: &mut Parser) -> crate::Result<u32> {
@@ -5586,7 +5714,7 @@ fn parse_amomin_d(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_d_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5594,7 +5722,7 @@ fn parse_amomin_d_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5602,7 +5730,7 @@ fn parse_amomin_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_d_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5610,7 +5738,7 @@ fn parse_amomin_d_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_h(parser: &mut Parser) -> crate::Result<u32> {
@@ -5618,7 +5746,7 @@ fn parse_amomin_h(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_h_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5626,7 +5754,7 @@ fn parse_amomin_h_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5634,7 +5762,7 @@ fn parse_amomin_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_h_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5642,7 +5770,7 @@ fn parse_amomin_h_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_q(parser: &mut Parser) -> crate::Result<u32> {
@@ -5650,7 +5778,7 @@ fn parse_amomin_q(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_q_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5658,7 +5786,7 @@ fn parse_amomin_q_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5666,7 +5794,7 @@ fn parse_amomin_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_q_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5674,7 +5802,7 @@ fn parse_amomin_q_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_w(parser: &mut Parser) -> crate::Result<u32> {
@@ -5682,7 +5810,7 @@ fn parse_amomin_w(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_w_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5690,7 +5818,7 @@ fn parse_amomin_w_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5698,7 +5826,7 @@ fn parse_amomin_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amomin_w_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5706,7 +5834,7 @@ fn parse_amomin_w_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_b(parser: &mut Parser) -> crate::Result<u32> {
@@ -5714,7 +5842,7 @@ fn parse_amominu_b(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_b_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5722,7 +5850,7 @@ fn parse_amominu_b_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5730,7 +5858,7 @@ fn parse_amominu_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_b_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5738,7 +5866,7 @@ fn parse_amominu_b_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_d(parser: &mut Parser) -> crate::Result<u32> {
@@ -5746,7 +5874,7 @@ fn parse_amominu_d(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_d_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5754,7 +5882,7 @@ fn parse_amominu_d_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5762,7 +5890,7 @@ fn parse_amominu_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_d_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5770,7 +5898,7 @@ fn parse_amominu_d_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_h(parser: &mut Parser) -> crate::Result<u32> {
@@ -5778,7 +5906,7 @@ fn parse_amominu_h(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_h_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5786,7 +5914,7 @@ fn parse_amominu_h_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5794,7 +5922,7 @@ fn parse_amominu_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_h_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5802,7 +5930,7 @@ fn parse_amominu_h_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_q(parser: &mut Parser) -> crate::Result<u32> {
@@ -5810,7 +5938,7 @@ fn parse_amominu_q(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_q_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5818,7 +5946,7 @@ fn parse_amominu_q_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5826,7 +5954,7 @@ fn parse_amominu_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_q_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5834,7 +5962,7 @@ fn parse_amominu_q_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_w(parser: &mut Parser) -> crate::Result<u32> {
@@ -5842,7 +5970,7 @@ fn parse_amominu_w(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_w_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5850,7 +5978,7 @@ fn parse_amominu_w_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5858,7 +5986,7 @@ fn parse_amominu_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amominu_w_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5866,7 +5994,7 @@ fn parse_amominu_w_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_b(parser: &mut Parser) -> crate::Result<u32> {
@@ -5874,7 +6002,7 @@ fn parse_amoor_b(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_b_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5882,7 +6010,7 @@ fn parse_amoor_b_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5890,7 +6018,7 @@ fn parse_amoor_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_b_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5898,7 +6026,7 @@ fn parse_amoor_b_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_d(parser: &mut Parser) -> crate::Result<u32> {
@@ -5906,7 +6034,7 @@ fn parse_amoor_d(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_d_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5914,7 +6042,7 @@ fn parse_amoor_d_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5922,7 +6050,7 @@ fn parse_amoor_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_d_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5930,7 +6058,7 @@ fn parse_amoor_d_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_h(parser: &mut Parser) -> crate::Result<u32> {
@@ -5938,7 +6066,7 @@ fn parse_amoor_h(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_h_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5946,7 +6074,7 @@ fn parse_amoor_h_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5954,7 +6082,7 @@ fn parse_amoor_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_h_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5962,7 +6090,7 @@ fn parse_amoor_h_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_q(parser: &mut Parser) -> crate::Result<u32> {
@@ -5970,7 +6098,7 @@ fn parse_amoor_q(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_q_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -5978,7 +6106,7 @@ fn parse_amoor_q_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5986,7 +6114,7 @@ fn parse_amoor_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_q_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -5994,7 +6122,7 @@ fn parse_amoor_q_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_w(parser: &mut Parser) -> crate::Result<u32> {
@@ -6002,7 +6130,7 @@ fn parse_amoor_w(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_w_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -6010,7 +6138,7 @@ fn parse_amoor_w_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6018,7 +6146,7 @@ fn parse_amoor_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoor_w_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6026,7 +6154,7 @@ fn parse_amoor_w_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOOR;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_b(parser: &mut Parser) -> crate::Result<u32> {
@@ -6034,7 +6162,7 @@ fn parse_amoswap_b(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_b_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -6042,7 +6170,7 @@ fn parse_amoswap_b_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6050,7 +6178,7 @@ fn parse_amoswap_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_b_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6058,7 +6186,7 @@ fn parse_amoswap_b_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_d(parser: &mut Parser) -> crate::Result<u32> {
@@ -6066,7 +6194,7 @@ fn parse_amoswap_d(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_d_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -6074,7 +6202,7 @@ fn parse_amoswap_d_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6082,7 +6210,7 @@ fn parse_amoswap_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_d_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6090,7 +6218,7 @@ fn parse_amoswap_d_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_h(parser: &mut Parser) -> crate::Result<u32> {
@@ -6098,7 +6226,7 @@ fn parse_amoswap_h(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_h_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -6106,7 +6234,7 @@ fn parse_amoswap_h_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6114,7 +6242,7 @@ fn parse_amoswap_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_h_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6122,7 +6250,7 @@ fn parse_amoswap_h_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_q(parser: &mut Parser) -> crate::Result<u32> {
@@ -6130,7 +6258,7 @@ fn parse_amoswap_q(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_q_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -6138,7 +6266,7 @@ fn parse_amoswap_q_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6146,7 +6274,7 @@ fn parse_amoswap_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_q_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6154,7 +6282,7 @@ fn parse_amoswap_q_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_w(parser: &mut Parser) -> crate::Result<u32> {
@@ -6162,7 +6290,7 @@ fn parse_amoswap_w(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_w_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -6170,7 +6298,7 @@ fn parse_amoswap_w_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6178,7 +6306,7 @@ fn parse_amoswap_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoswap_w_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6186,7 +6314,7 @@ fn parse_amoswap_w_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_b(parser: &mut Parser) -> crate::Result<u32> {
@@ -6194,7 +6322,7 @@ fn parse_amoxor_b(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_b_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -6202,7 +6330,7 @@ fn parse_amoxor_b_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6210,7 +6338,7 @@ fn parse_amoxor_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_b_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6218,7 +6346,7 @@ fn parse_amoxor_b_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_d(parser: &mut Parser) -> crate::Result<u32> {
@@ -6226,7 +6354,7 @@ fn parse_amoxor_d(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_d_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -6234,7 +6362,7 @@ fn parse_amoxor_d_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6242,7 +6370,7 @@ fn parse_amoxor_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_d_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6250,7 +6378,7 @@ fn parse_amoxor_d_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_h(parser: &mut Parser) -> crate::Result<u32> {
@@ -6258,7 +6386,7 @@ fn parse_amoxor_h(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_h_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -6266,7 +6394,7 @@ fn parse_amoxor_h_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6274,7 +6402,7 @@ fn parse_amoxor_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_h_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6282,7 +6410,7 @@ fn parse_amoxor_h_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_q(parser: &mut Parser) -> crate::Result<u32> {
@@ -6290,7 +6418,7 @@ fn parse_amoxor_q(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_q_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -6298,7 +6426,7 @@ fn parse_amoxor_q_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6306,7 +6434,7 @@ fn parse_amoxor_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_q_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6314,7 +6442,7 @@ fn parse_amoxor_q_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 16;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_w(parser: &mut Parser) -> crate::Result<u32> {
@@ -6322,7 +6450,7 @@ fn parse_amoxor_w(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_w_aq(parser: &mut Parser) -> crate::Result<u32> {
@@ -6330,7 +6458,7 @@ fn parse_amoxor_w_aq(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6338,7 +6466,7 @@ fn parse_amoxor_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_amoxor_w_rl(parser: &mut Parser) -> crate::Result<u32> {
@@ -6346,52 +6474,52 @@ fn parse_amoxor_w_rl(parser: &mut Parser) -> crate::Result<u32> {
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_amo(op, aq, rl, rs2, rs1, width, rd)
 }
 fn parse_and(parser: &mut Parser) -> crate::Result<u32> {
     let op = rop::AND;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rtype(rs2, rs1, rd, op)
 }
 fn parse_andi(parser: &mut Parser) -> crate::Result<u32> {
     let op = iop::ANDI;
-    let (rd, rs1, imm) = parse_case_2(parser)?;
+    let (rd, rs1, imm) = parse_args_rd_rs1_imm_1c80fe56(parser)?;
     encode_itype(imm, rs1, rd, op)
 }
 fn parse_andn(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = brop_zbb::ANDN;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbb_rtype(rs2, rs1, rd, op, ctx)
 }
 fn parse_auipc(parser: &mut Parser) -> crate::Result<u32> {
     let op = uop::AUIPC;
-    let (rd, imm) = parse_case_7(parser)?;
+    let (rd, imm) = parse_args_rd_imm_ff66023c(parser)?;
     encode_utype(imm, rd, op)
 }
 fn parse_bclr(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = brop_zbs::BCLR;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbs_rtype(rs2, rs1, rd, op, ctx)
 }
 fn parse_bclri(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = biop_zbs::BCLRI;
-    let (rd, rs1, shamt) = parse_case_8(parser)?;
+    let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
     encode_zbs_iop(shamt, rs1, rd, op, ctx)
 }
 fn parse_beq(parser: &mut Parser) -> crate::Result<u32> {
     let op = bop::BEQ;
-    let (rs1, rs2, imm) = parse_case_9(parser)?;
+    let (rs1, rs2, imm) = parse_args_rs1_rs2_imm_f064d3f0(parser)?;
     encode_btype(imm, rs2, rs1, op)
 }
 fn parse_beqi_case0(parser: &mut Parser) -> crate::Result<u32> {
     let op = biop::BEQI;
-    let (rs1, imm) = parse_case_10(parser)?;
+    let (rs1, imm) = parse_args_rs1_imm_183acda4(parser)?;
     encode_bitype(imm, BitVector::<5>::new(0b00000), rs1, op)
 }
 fn parse_beqi_case1(parser: &mut Parser) -> crate::Result<u32> {
     let op = biop::BEQI;
-    let (rs1, cimm, imm) = parse_case_11(parser)?;
+    let (rs1, cimm, imm) = parse_args_rs1_cimm_imm_0c5971a6(parser)?;
     if !(cimm != BitVector::<5>::new(0b00000)) {
         return err!("argument `cimm` must not be equal 0b00000");
     }
@@ -6414,94 +6542,94 @@ fn parse_beqi(parser: &mut Parser) -> crate::Result<u32> {
     err!("invalid syntax")
 }
 fn parse_beqz(parser: &mut Parser, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
-    let (rs1, imm) = parse_case_12(parser, l)?;
+    let (rs1, imm) = parse_args_rs1_imm_3500444a(parser, l)?;
     encode_btype(imm, x0, rs1, bop::BEQ)
 }
 fn parse_bext(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = brop_zbs::BEXT;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbs_rtype(rs2, rs1, rd, op, ctx)
 }
 fn parse_bexti(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = biop_zbs::BEXTI;
-    let (rd, rs1, shamt) = parse_case_8(parser)?;
+    let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
     encode_zbs_iop(shamt, rs1, rd, op, ctx)
 }
 fn parse_bge(parser: &mut Parser) -> crate::Result<u32> {
     let op = bop::BGE;
-    let (rs1, rs2, imm) = parse_case_9(parser)?;
+    let (rs1, rs2, imm) = parse_args_rs1_rs2_imm_f064d3f0(parser)?;
     encode_btype(imm, rs2, rs1, op)
 }
 fn parse_bgeu(parser: &mut Parser) -> crate::Result<u32> {
     let op = bop::BGEU;
-    let (rs1, rs2, imm) = parse_case_9(parser)?;
+    let (rs1, rs2, imm) = parse_args_rs1_rs2_imm_f064d3f0(parser)?;
     encode_btype(imm, rs2, rs1, op)
 }
 fn parse_bgez(parser: &mut Parser, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
-    let (rs1, imm) = parse_case_12(parser, l)?;
+    let (rs1, imm) = parse_args_rs1_imm_3500444a(parser, l)?;
     encode_btype(imm, x0, rs1, bop::BGE)
 }
 fn parse_bgt(parser: &mut Parser, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
-    let (rs1, rs2, imm) = parse_case_13(parser, l)?;
+    let (rs1, rs2, imm) = parse_args_rs1_rs2_imm_3c67471e(parser, l)?;
     encode_btype(imm, rs1, rs2, bop::BLT)
 }
 fn parse_bgtu(parser: &mut Parser, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
-    let (rs1, rs2, imm) = parse_case_13(parser, l)?;
+    let (rs1, rs2, imm) = parse_args_rs1_rs2_imm_3c67471e(parser, l)?;
     encode_btype(imm, rs1, rs2, bop::BLTU)
 }
 fn parse_bgtz(parser: &mut Parser, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
-    let (rs1, imm) = parse_case_12(parser, l)?;
+    let (rs1, imm) = parse_args_rs1_imm_3500444a(parser, l)?;
     encode_btype(imm, rs1, x0, bop::BLT)
 }
 fn parse_binv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = brop_zbs::BINV;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbs_rtype(rs2, rs1, rd, op, ctx)
 }
 fn parse_binvi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = biop_zbs::BINVI;
-    let (rd, rs1, shamt) = parse_case_8(parser)?;
+    let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
     encode_zbs_iop(shamt, rs1, rd, op, ctx)
 }
 fn parse_ble(parser: &mut Parser, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
-    let (rs1, rs2, imm) = parse_case_13(parser, l)?;
+    let (rs1, rs2, imm) = parse_args_rs1_rs2_imm_3c67471e(parser, l)?;
     encode_btype(imm, rs1, rs2, bop::BGE)
 }
 fn parse_bleu(parser: &mut Parser, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
-    let (rs1, rs2, imm) = parse_case_13(parser, l)?;
+    let (rs1, rs2, imm) = parse_args_rs1_rs2_imm_3c67471e(parser, l)?;
     encode_btype(imm, rs1, rs2, bop::BGEU)
 }
 fn parse_blez(parser: &mut Parser, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
-    let (rs1, imm) = parse_case_12(parser, l)?;
+    let (rs1, imm) = parse_args_rs1_imm_3500444a(parser, l)?;
     encode_btype(imm, rs1, x0, bop::BGE)
 }
 fn parse_blt(parser: &mut Parser) -> crate::Result<u32> {
     let op = bop::BLT;
-    let (rs1, rs2, imm) = parse_case_9(parser)?;
+    let (rs1, rs2, imm) = parse_args_rs1_rs2_imm_f064d3f0(parser)?;
     encode_btype(imm, rs2, rs1, op)
 }
 fn parse_bltu(parser: &mut Parser) -> crate::Result<u32> {
     let op = bop::BLTU;
-    let (rs1, rs2, imm) = parse_case_9(parser)?;
+    let (rs1, rs2, imm) = parse_args_rs1_rs2_imm_f064d3f0(parser)?;
     encode_btype(imm, rs2, rs1, op)
 }
 fn parse_bltz(parser: &mut Parser, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
-    let (rs1, imm) = parse_case_12(parser, l)?;
+    let (rs1, imm) = parse_args_rs1_imm_3500444a(parser, l)?;
     encode_btype(imm, x0, rs1, bop::BLT)
 }
 fn parse_bne(parser: &mut Parser) -> crate::Result<u32> {
     let op = bop::BNE;
-    let (rs1, rs2, imm) = parse_case_9(parser)?;
+    let (rs1, rs2, imm) = parse_args_rs1_rs2_imm_f064d3f0(parser)?;
     encode_btype(imm, rs2, rs1, op)
 }
 fn parse_bnei_case0(parser: &mut Parser) -> crate::Result<u32> {
     let op = biop::BNEI;
-    let (rs1, imm) = parse_case_10(parser)?;
+    let (rs1, imm) = parse_args_rs1_imm_183acda4(parser)?;
     encode_bitype(imm, BitVector::<5>::new(0b00000), rs1, op)
 }
 fn parse_bnei_case1(parser: &mut Parser) -> crate::Result<u32> {
     let op = biop::BNEI;
-    let (rs1, cimm, imm) = parse_case_11(parser)?;
+    let (rs1, cimm, imm) = parse_args_rs1_cimm_imm_0c5971a6(parser)?;
     if !(cimm != BitVector::<5>::new(0b00000)) {
         return err!("argument `cimm` must not be equal 0b00000");
     }
@@ -6524,25 +6652,25 @@ fn parse_bnei(parser: &mut Parser) -> crate::Result<u32> {
     err!("invalid syntax")
 }
 fn parse_bnez(parser: &mut Parser, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
-    let (rs1, imm) = parse_case_12(parser, l)?;
+    let (rs1, imm) = parse_args_rs1_imm_3500444a(parser, l)?;
     encode_btype(imm, x0, rs1, bop::BNE)
 }
 fn parse_brev8(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_brev8(rs1, rd)
 }
 fn parse_bset(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = brop_zbs::BSET;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbs_rtype(rs2, rs1, rd, op, ctx)
 }
 fn parse_bseti(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = biop_zbs::BSETI;
-    let (rd, rs1, shamt) = parse_case_8(parser)?;
+    let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
     encode_zbs_iop(shamt, rs1, rd, op, ctx)
 }
 fn parse_c_add(parser: &mut Parser) -> crate::Result<u32> {
-    let (rsd, rs2) = parse_case_14(parser)?;
+    let (rsd, rs2) = parse_args_rsd_rs2_454927f3(parser)?;
     if !(rs2 != zreg) {
         return err!("argument `rs2` must not be equal x0");
     }
@@ -6550,7 +6678,7 @@ fn parse_c_add(parser: &mut Parser) -> crate::Result<u32> {
     encode_c_add(rsd, rs2)
 }
 fn parse_c_addi(parser: &mut Parser) -> crate::Result<u32> {
-    let (rsd, imm) = parse_case_15(parser)?;
+    let (rsd, imm) = parse_args_rsd_imm_0b425806(parser)?;
     if !(rsd != zreg) {
         return err!("argument `rsd` must not be equal x0");
     }
@@ -6558,7 +6686,7 @@ fn parse_c_addi(parser: &mut Parser) -> crate::Result<u32> {
     encode_c_addi(imm, rsd)
 }
 fn parse_c_addi16sp(parser: &mut Parser) -> crate::Result<u32> {
-    let (tmp, imm) = parse_case_16(parser)?;
+    let (tmp, imm) = parse_args_imm_cb3b157e(parser)?;
     if !(imm != BitVector::<6>::new(0b000000)) {
         return err!("argument `imm` must not be equal 0b000000");
     }
@@ -6566,7 +6694,7 @@ fn parse_c_addi16sp(parser: &mut Parser) -> crate::Result<u32> {
     encode_c_addi16sp(imm)
 }
 fn parse_c_addi4spn(parser: &mut Parser) -> crate::Result<u32> {
-    let (rdc, tmp, nzimm) = parse_case_17(parser)?;
+    let (rdc, tmp, nzimm) = parse_args_rdc_nzimm_272e6eab(parser)?;
     if !(nzimm != BitVector::<8>::new(0b00000000)) {
         return err!("argument `nzimm` must not be equal 0b00000000");
     }
@@ -6574,7 +6702,7 @@ fn parse_c_addi4spn(parser: &mut Parser) -> crate::Result<u32> {
     encode_c_addi4spn(rdc, nzimm)
 }
 fn parse_c_addiw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rsd, imm) = parse_case_15(parser)?;
+    let (rsd, imm) = parse_args_rsd_imm_0b425806(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -6582,7 +6710,7 @@ fn parse_c_addiw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_addiw(imm, rsd)
 }
 fn parse_c_addw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rsd, rs2) = parse_case_18(parser)?;
+    let (rsd, rs2) = parse_args_rsd_rs2_bd64bd6f(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -6590,34 +6718,34 @@ fn parse_c_addw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_addw(rsd, rs2)
 }
 fn parse_c_and(parser: &mut Parser) -> crate::Result<u32> {
-    let (rsd, rs2) = parse_case_18(parser)?;
+    let (rsd, rs2) = parse_args_rsd_rs2_bd64bd6f(parser)?;
     encode_c_and(rsd, rs2)
 }
 fn parse_c_andi(parser: &mut Parser) -> crate::Result<u32> {
-    let (rsd, imm) = parse_case_19(parser)?;
+    let (rsd, imm) = parse_args_rsd_imm_ebee7622(parser)?;
     encode_c_andi(imm, rsd)
 }
 fn parse_c_beqz(parser: &mut Parser) -> crate::Result<u32> {
-    let (rs, tmp, imm) = parse_case_20(parser)?;
+    let (rs, tmp, imm) = parse_args_rs_imm_c7be5558(parser)?;
     encode_c_beqz(imm, rs)
 }
 fn parse_c_bnez(parser: &mut Parser) -> crate::Result<u32> {
-    let (rs, tmp, imm) = parse_case_20(parser)?;
+    let (rs, tmp, imm) = parse_args_rs_imm_c7be5558(parser)?;
     encode_c_bnez(imm, rs)
 }
 fn parse_c_ebreak() -> crate::Result<u32> {
     encode_c_ebreak()
 }
 fn parse_c_fld(parser: &mut Parser) -> crate::Result<u32> {
-    let (rdc, tmp, uimm, rsc) = parse_case_21(parser)?;
+    let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_16a652f3(parser)?;
     encode_c_fld(uimm, rsc, rdc)
 }
 fn parse_c_fldsp(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, tmp, uimm) = parse_case_22(parser)?;
+    let (rd, tmp, uimm) = parse_args_rd_uimm_93dd2840(parser)?;
     encode_c_fldsp(uimm, rd)
 }
 fn parse_c_flw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rdc, tmp, uimm, rsc) = parse_case_23(parser)?;
+    let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_5c083792(parser)?;
     if !(ctx.is_32bit()) {
         return err!("available only in 32-bit mode");
     }
@@ -6625,7 +6753,7 @@ fn parse_c_flw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_flw(uimm, rsc, rdc)
 }
 fn parse_c_flwsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, tmp, imm) = parse_case_24(parser)?;
+    let (rd, tmp, imm) = parse_args_rd_imm_49e39aed(parser)?;
     if !(ctx.is_32bit()) {
         return err!("available only in 32-bit mode");
     }
@@ -6633,15 +6761,15 @@ fn parse_c_flwsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_flwsp(imm, rd)
 }
 fn parse_c_fsd(parser: &mut Parser) -> crate::Result<u32> {
-    let (rsc2, tmp, uimm, rsc1) = parse_case_25(parser)?;
+    let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_c59030e5(parser)?;
     encode_c_fsd(uimm, rsc1, rsc2)
 }
 fn parse_c_fsdsp(parser: &mut Parser) -> crate::Result<u32> {
-    let (rs2, tmp, uimm) = parse_case_26(parser)?;
+    let (rs2, tmp, uimm) = parse_args_rs2_uimm_838d2e2c(parser)?;
     encode_c_fsdsp(uimm, rs2)
 }
 fn parse_c_fsw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rsc2, tmp, uimm, rsc1) = parse_case_27(parser)?;
+    let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_d4c85438(parser)?;
     if !(ctx.is_32bit()) {
         return err!("available only in 32-bit mode");
     }
@@ -6649,7 +6777,7 @@ fn parse_c_fsw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_fsw(uimm, rsc1, rsc2)
 }
 fn parse_c_fswsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rs2, tmp, uimm) = parse_case_28(parser)?;
+    let (rs2, tmp, uimm) = parse_args_rs2_uimm_043503f7(parser)?;
     if !(ctx.is_32bit()) {
         return err!("available only in 32-bit mode");
     }
@@ -6657,15 +6785,15 @@ fn parse_c_fswsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_fswsp(uimm, rs2)
 }
 fn parse_c_illegal(parser: &mut Parser) -> crate::Result<u32> {
-    let s = parse_case_29(parser)?;
+    let s = parse_args_s_cab775bd(parser)?;
     encode_c_illegal(s)
 }
 fn parse_c_j(parser: &mut Parser) -> crate::Result<u32> {
-    let (tmp, imm) = parse_case_30(parser)?;
+    let (tmp, imm) = parse_args_imm_806b0516(parser)?;
     encode_c_j(imm)
 }
 fn parse_c_jal(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (tmp, imm) = parse_case_30(parser)?;
+    let (tmp, imm) = parse_args_imm_806b0516(parser)?;
     if !(ctx.is_32bit()) {
         return err!("available only in 32-bit mode");
     }
@@ -6673,7 +6801,7 @@ fn parse_c_jal(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_jal(imm)
 }
 fn parse_c_jalr(parser: &mut Parser) -> crate::Result<u32> {
-    let rs1 = parse_case_31(parser)?;
+    let rs1 = parse_args_rs1_e7303f65(parser)?;
     if !(rs1 != zreg) {
         return err!("argument `rs1` must not be equal x0");
     }
@@ -6681,7 +6809,7 @@ fn parse_c_jalr(parser: &mut Parser) -> crate::Result<u32> {
     encode_c_jalr(rs1)
 }
 fn parse_c_jr(parser: &mut Parser) -> crate::Result<u32> {
-    let rs1 = parse_case_31(parser)?;
+    let rs1 = parse_args_rs1_e7303f65(parser)?;
     if !(rs1 != zreg) {
         return err!("argument `rs1` must not be equal x0");
     }
@@ -6689,11 +6817,11 @@ fn parse_c_jr(parser: &mut Parser) -> crate::Result<u32> {
     encode_c_jr(rs1)
 }
 fn parse_c_lbu(parser: &mut Parser) -> crate::Result<u32> {
-    let (rdc, uimm, rsc1) = parse_case_32(parser)?;
+    let (rdc, uimm, rsc1) = parse_args_rdc_uimm_rsc1_0232b286(parser)?;
     encode_c_lbu(uimm, rdc, rsc1)
 }
 fn parse_c_ld(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rdc, tmp, uimm, rsc) = parse_case_33(parser)?;
+    let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_4b9b7b47(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -6701,7 +6829,7 @@ fn parse_c_ld(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_ld(uimm, rsc, rdc)
 }
 fn parse_c_ldsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, tmp, uimm) = parse_case_34(parser)?;
+    let (rd, tmp, uimm) = parse_args_rd_uimm_8c8e5338(parser)?;
     if !(rd != zreg) {
         return err!("argument `rd` must not be equal x0");
     }
@@ -6712,19 +6840,19 @@ fn parse_c_ldsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_ldsp(uimm, rd)
 }
 fn parse_c_lh(parser: &mut Parser) -> crate::Result<u32> {
-    let (rdc, uimm, rsc1) = parse_case_32(parser)?;
+    let (rdc, uimm, rsc1) = parse_args_rdc_uimm_rsc1_0232b286(parser)?;
     encode_c_lh(uimm, rdc, rsc1)
 }
 fn parse_c_lhu(parser: &mut Parser) -> crate::Result<u32> {
-    let (rdc, uimm, rsc1) = parse_case_32(parser)?;
+    let (rdc, uimm, rsc1) = parse_args_rdc_uimm_rsc1_0232b286(parser)?;
     encode_c_lhu(uimm, rdc, rsc1)
 }
 fn parse_c_li(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, imm) = parse_case_35(parser)?;
+    let (rd, imm) = parse_args_rd_imm_50eace7a(parser)?;
     encode_c_li(imm, rd)
 }
 fn parse_c_lui(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, imm) = parse_case_35(parser)?;
+    let (rd, imm) = parse_args_rd_imm_50eace7a(parser)?;
     if !(rd != sp) {
         return err!("argument `rd` must not be equal sp");
     }
@@ -6735,11 +6863,11 @@ fn parse_c_lui(parser: &mut Parser) -> crate::Result<u32> {
     encode_c_lui(imm, rd)
 }
 fn parse_c_lw(parser: &mut Parser) -> crate::Result<u32> {
-    let (rdc, tmp, uimm, rsc) = parse_case_36(parser)?;
+    let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_be89e2f0(parser)?;
     encode_c_lw(uimm, rsc, rdc)
 }
 fn parse_c_lwsp(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, tmp, uimm) = parse_case_37(parser)?;
+    let (rd, tmp, uimm) = parse_args_rd_uimm_22a29c11(parser)?;
     if !(rd != zreg) {
         return err!("argument `rd` must not be equal x0");
     }
@@ -6779,11 +6907,11 @@ fn parse_c_mop_9() -> crate::Result<u32> {
     encode_zcmop(mop)
 }
 fn parse_c_mul(parser: &mut Parser) -> crate::Result<u32> {
-    let (rsdc, rsc2) = parse_case_38(parser)?;
+    let (rsdc, rsc2) = parse_args_rsdc_rsc2_772e2769(parser)?;
     encode_c_mul(rsdc, rsc2)
 }
 fn parse_c_mv(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs2) = parse_case_39(parser)?;
+    let (rd, rs2) = parse_args_rd_rs2_965afe91(parser)?;
     if !(rs2 != zreg) {
         return err!("argument `rs2` must not be equal x0");
     }
@@ -6791,11 +6919,11 @@ fn parse_c_mv(parser: &mut Parser) -> crate::Result<u32> {
     encode_c_mv(rd, rs2)
 }
 fn parse_c_nop(parser: &mut Parser) -> crate::Result<u32> {
-    let imm = parse_case_40(parser)?;
+    let imm = parse_args_imm_294a9662(parser)?;
     encode_c_nop(imm)
 }
 fn parse_c_not(parser: &mut Parser) -> crate::Result<u32> {
-    let rsdc = parse_case_41(parser)?;
+    let rsdc = parse_args_rsdc_2a19964f(parser)?;
     encode_c_not(rsdc)
 }
 fn parse_c_ntl_all() -> crate::Result<u32> {
@@ -6815,15 +6943,15 @@ fn parse_c_ntl_s1() -> crate::Result<u32> {
     encode_c_ntl(op)
 }
 fn parse_c_or(parser: &mut Parser) -> crate::Result<u32> {
-    let (rsd, rs2) = parse_case_18(parser)?;
+    let (rsd, rs2) = parse_args_rsd_rs2_bd64bd6f(parser)?;
     encode_c_or(rsd, rs2)
 }
 fn parse_c_sb(parser: &mut Parser) -> crate::Result<u32> {
-    let (rsc2, uimm, rsc1) = parse_case_42(parser)?;
+    let (rsc2, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_07aea572(parser)?;
     encode_c_sb(uimm, rsc1, rsc2)
 }
 fn parse_c_sd(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rsc2, tmp, uimm, rsc1) = parse_case_43(parser)?;
+    let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_1b0d54af(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -6831,7 +6959,7 @@ fn parse_c_sd(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_sd(uimm, rsc1, rsc2)
 }
 fn parse_c_sdsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rs2, tmp, uimm) = parse_case_44(parser)?;
+    let (rs2, tmp, uimm) = parse_args_rs2_uimm_8dbdea9e(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -6839,43 +6967,43 @@ fn parse_c_sdsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_sdsp(uimm, rs2)
 }
 fn parse_c_sext_b(parser: &mut Parser) -> crate::Result<u32> {
-    let rsdc = parse_case_41(parser)?;
+    let rsdc = parse_args_rsdc_2a19964f(parser)?;
     encode_c_sext_b(rsdc)
 }
 fn parse_c_sext_h(parser: &mut Parser) -> crate::Result<u32> {
-    let rsdc = parse_case_41(parser)?;
+    let rsdc = parse_args_rsdc_2a19964f(parser)?;
     encode_c_sext_h(rsdc)
 }
 fn parse_c_sh(parser: &mut Parser) -> crate::Result<u32> {
-    let (rsc2, uimm, rsc1) = parse_case_42(parser)?;
+    let (rsc2, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_07aea572(parser)?;
     encode_c_sh(uimm, rsc1, rsc2)
 }
 fn parse_c_slli(parser: &mut Parser) -> crate::Result<u32> {
-    let (rsd, shamt) = parse_case_45(parser)?;
+    let (rsd, shamt) = parse_args_rsd_shamt_63ba927b(parser)?;
     encode_c_slli(shamt, rsd)
 }
 fn parse_c_srai(parser: &mut Parser) -> crate::Result<u32> {
-    let (rsd, shamt) = parse_case_46(parser)?;
+    let (rsd, shamt) = parse_args_rsd_shamt_1703cc57(parser)?;
     encode_c_srai(shamt, rsd)
 }
 fn parse_c_srli(parser: &mut Parser) -> crate::Result<u32> {
-    let (rsd, shamt) = parse_case_46(parser)?;
+    let (rsd, shamt) = parse_args_rsd_shamt_1703cc57(parser)?;
     encode_c_srli(shamt, rsd)
 }
 fn parse_c_sspopchk(parser: &mut Parser) -> crate::Result<u32> {
-    let () = parse_case_47(parser)?;
+    let () = parse_args_204e9809(parser)?;
     encode_c_sspopchk()
 }
 fn parse_c_sspush(parser: &mut Parser) -> crate::Result<u32> {
-    let () = parse_case_48(parser)?;
+    let () = parse_args_25f640a8(parser)?;
     encode_c_sspush()
 }
 fn parse_c_sub(parser: &mut Parser) -> crate::Result<u32> {
-    let (rsd, rs2) = parse_case_18(parser)?;
+    let (rsd, rs2) = parse_args_rsd_rs2_bd64bd6f(parser)?;
     encode_c_sub(rsd, rs2)
 }
 fn parse_c_subw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rsd, rs2) = parse_case_18(parser)?;
+    let (rsd, rs2) = parse_args_rsd_rs2_bd64bd6f(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -6883,165 +7011,165 @@ fn parse_c_subw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_subw(rsd, rs2)
 }
 fn parse_c_sw(parser: &mut Parser) -> crate::Result<u32> {
-    let (rsc2, tmp, uimm, rsc1) = parse_case_49(parser)?;
+    let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_086e9db4(parser)?;
     encode_c_sw(uimm, rsc1, rsc2)
 }
 fn parse_c_swsp(parser: &mut Parser) -> crate::Result<u32> {
-    let (rs2, tmp, uimm) = parse_case_50(parser)?;
+    let (rs2, tmp, uimm) = parse_args_rs2_uimm_e3318a8f(parser)?;
     encode_c_swsp(uimm, rs2)
 }
 fn parse_c_xor(parser: &mut Parser) -> crate::Result<u32> {
-    let (rsd, rs2) = parse_case_18(parser)?;
+    let (rsd, rs2) = parse_args_rsd_rs2_bd64bd6f(parser)?;
     encode_c_xor(rsd, rs2)
 }
 fn parse_c_zext_b(parser: &mut Parser) -> crate::Result<u32> {
-    let rsdc = parse_case_41(parser)?;
+    let rsdc = parse_args_rsdc_2a19964f(parser)?;
     encode_c_zext_b(rsdc)
 }
 fn parse_c_zext_h(parser: &mut Parser) -> crate::Result<u32> {
-    let rsdc = parse_case_41(parser)?;
+    let rsdc = parse_args_rsdc_2a19964f(parser)?;
     encode_c_zext_h(rsdc)
 }
 fn parse_c_zext_w(parser: &mut Parser) -> crate::Result<u32> {
-    let rsdc = parse_case_41(parser)?;
+    let rsdc = parse_args_rsdc_2a19964f(parser)?;
     encode_c_zext_w(rsdc)
 }
 fn parse_cbo_clean(parser: &mut Parser) -> crate::Result<u32> {
     let cbop = cbop_zicbom::CBO_CLEAN;
-    let rs1 = parse_case_51(parser)?;
+    let rs1 = parse_args_rs1_82fddff6(parser)?;
     encode_zicbom(cbop, rs1)
 }
 fn parse_cbo_flush(parser: &mut Parser) -> crate::Result<u32> {
     let cbop = cbop_zicbom::CBO_FLUSH;
-    let rs1 = parse_case_51(parser)?;
+    let rs1 = parse_args_rs1_82fddff6(parser)?;
     encode_zicbom(cbop, rs1)
 }
 fn parse_cbo_inval(parser: &mut Parser) -> crate::Result<u32> {
     let cbop = cbop_zicbom::CBO_INVAL;
-    let rs1 = parse_case_51(parser)?;
+    let rs1 = parse_args_rs1_82fddff6(parser)?;
     encode_zicbom(cbop, rs1)
 }
 fn parse_cbo_zero(parser: &mut Parser) -> crate::Result<u32> {
-    let rs1 = parse_case_51(parser)?;
+    let rs1 = parse_args_rs1_82fddff6(parser)?;
     encode_zicboz(rs1)
 }
 fn parse_clmul(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_clmul(rs2, rs1, rd)
 }
 fn parse_clmulh(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_clmulh(rs2, rs1, rd)
 }
 fn parse_clmulr(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_clmulr(rs2, rs1, rd)
 }
 fn parse_clz(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_clz(rs1, rd)
 }
 fn parse_clzw(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_clzw(rs1, rd)
 }
 fn parse_cpop(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_cpop(rs1, rd)
 }
 fn parse_cpopw(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_cpopw(rs1, rd)
 }
 fn parse_csrc(parser: &mut Parser) -> crate::Result<u32> {
-    let (csr, rs) = parse_case_52(parser)?;
+    let (csr, rs) = parse_args_csr_rs_e918f372(parser)?;
     encode_csrreg(csr, x0, rs, csrop::CSRRC)
 }
 fn parse_csrci(parser: &mut Parser) -> crate::Result<u32> {
-    let (csr, imm) = parse_case_53(parser)?;
+    let (csr, imm) = parse_args_csr_imm_b547c2a4(parser)?;
     encode_csrimm(csr, imm, x0, csrop::CSRRC)
 }
 fn parse_csrr(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, csr) = parse_case_54(parser)?;
+    let (rd, csr) = parse_args_rd_csr_750750f0(parser)?;
     encode_csrreg(csr, x0, rd, csrop::CSRRS)
 }
 fn parse_csrrc(parser: &mut Parser) -> crate::Result<u32> {
     let op = csrop::CSRRC;
-    let (rd, csr, rs1) = parse_case_55(parser)?;
+    let (rd, csr, rs1) = parse_args_rd_csr_rs1_3c628826(parser)?;
     encode_csrreg(csr, rs1, rd, op)
 }
 fn parse_csrrci(parser: &mut Parser) -> crate::Result<u32> {
     let op = csrop::CSRRC;
-    let (rd, csr, imm) = parse_case_56(parser)?;
+    let (rd, csr, imm) = parse_args_rd_csr_imm_5ec70538(parser)?;
     encode_csrimm(csr, imm, rd, op)
 }
 fn parse_csrrs(parser: &mut Parser) -> crate::Result<u32> {
     let op = csrop::CSRRS;
-    let (rd, csr, rs1) = parse_case_55(parser)?;
+    let (rd, csr, rs1) = parse_args_rd_csr_rs1_3c628826(parser)?;
     encode_csrreg(csr, rs1, rd, op)
 }
 fn parse_csrrsi(parser: &mut Parser) -> crate::Result<u32> {
     let op = csrop::CSRRS;
-    let (rd, csr, imm) = parse_case_56(parser)?;
+    let (rd, csr, imm) = parse_args_rd_csr_imm_5ec70538(parser)?;
     encode_csrimm(csr, imm, rd, op)
 }
 fn parse_csrrw(parser: &mut Parser) -> crate::Result<u32> {
     let op = csrop::CSRRW;
-    let (rd, csr, rs1) = parse_case_55(parser)?;
+    let (rd, csr, rs1) = parse_args_rd_csr_rs1_3c628826(parser)?;
     encode_csrreg(csr, rs1, rd, op)
 }
 fn parse_csrrwi(parser: &mut Parser) -> crate::Result<u32> {
     let op = csrop::CSRRW;
-    let (rd, csr, imm) = parse_case_56(parser)?;
+    let (rd, csr, imm) = parse_args_rd_csr_imm_5ec70538(parser)?;
     encode_csrimm(csr, imm, rd, op)
 }
 fn parse_csrs(parser: &mut Parser) -> crate::Result<u32> {
-    let (csr, rs) = parse_case_52(parser)?;
+    let (csr, rs) = parse_args_csr_rs_e918f372(parser)?;
     encode_csrreg(csr, x0, rs, csrop::CSRRS)
 }
 fn parse_csrsi(parser: &mut Parser) -> crate::Result<u32> {
-    let (csr, imm) = parse_case_53(parser)?;
+    let (csr, imm) = parse_args_csr_imm_b547c2a4(parser)?;
     encode_csrimm(csr, imm, x0, csrop::CSRRS)
 }
 fn parse_csrw(parser: &mut Parser) -> crate::Result<u32> {
-    let (csr, rs) = parse_case_52(parser)?;
+    let (csr, rs) = parse_args_csr_rs_e918f372(parser)?;
     encode_csrreg(csr, rs, x0, csrop::CSRRW)
 }
 fn parse_csrwi(parser: &mut Parser) -> crate::Result<u32> {
-    let (csr, imm) = parse_case_53(parser)?;
+    let (csr, imm) = parse_args_csr_imm_b547c2a4(parser)?;
     encode_csrimm(csr, imm, x0, csrop::CSRRW)
 }
 fn parse_ctz(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_ctz(rs1, rd)
 }
 fn parse_ctzw(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_ctzw(rs1, rd)
 }
 fn parse_czero_eqz(parser: &mut Parser) -> crate::Result<u32> {
     let op = zicondop::CZERO_EQZ;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zicond_rtype(rs2, rs1, rd, op)
 }
 fn parse_czero_nez(parser: &mut Parser) -> crate::Result<u32> {
     let op = zicondop::CZERO_NEZ;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zicond_rtype(rs2, rs1, rd, op)
 }
 fn parse_div(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_div(rs2, rs1, rd, is_unsigned)
 }
 fn parse_divu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_div(rs2, rs1, rd, is_unsigned)
 }
 fn parse_divuw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = true;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -7050,7 +7178,7 @@ fn parse_divuw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_divw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -7064,222 +7192,222 @@ fn parse_ecall() -> crate::Result<u32> {
     encode_ecall()
 }
 fn parse_fabs_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_57(parser)?;
+    let (rd, rs) = parse_args_rd_rs_acbae58f(parser)?;
     encode_f_bin_f_type_d(rs, rs, rd, f_bin_f_op_D::FSGNJX_D, ctx)
 }
 fn parse_fabs_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_57(parser)?;
+    let (rd, rs) = parse_args_rd_rs_acbae58f(parser)?;
     encode_f_bin_f_type_h(rs, rs, rd, f_bin_f_op_H::FSGNJX_H, ctx)
 }
 fn parse_fabs_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_57(parser)?;
+    let (rd, rs) = parse_args_rd_rs_acbae58f(parser)?;
     encode_f_bin_type_f_s(rs, rs, rd, f_bin_op_f_S::FSGNJX_S, ctx)
 }
 fn parse_fadd_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_rm_op_D::FADD_D;
-    let (rd, rs1, rs2, rm) = parse_case_58(parser)?;
+    let (rd, rs1, rs2, rm) = parse_args_rd_rs1_rs2_rm_24c37419(parser)?;
     encode_f_bin_rm_type_d(rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fadd_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_rm_op_H::FADD_H;
-    let (rd, rs1, rs2, rm) = parse_case_58(parser)?;
+    let (rd, rs1, rs2, rm) = parse_args_rd_rs1_rs2_rm_24c37419(parser)?;
     encode_f_bin_rm_type_h(rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fadd_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_rm_op_S::FADD_S;
-    let (rd, rs1, rs2, rm) = parse_case_58(parser)?;
+    let (rd, rs1, rs2, rm) = parse_args_rd_rs1_rs2_rm_24c37419(parser)?;
     encode_f_bin_rm_type_s(rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fclass_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_x_op_D::FCLASS_D;
-    let (rd, rs1) = parse_case_59(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_7483269e(parser)?;
     encode_f_un_x_type_d(rs1, rd, op, ctx)
 }
 fn parse_fclass_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_x_op_H::FCLASS_H;
-    let (rd, rs1) = parse_case_59(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_7483269e(parser)?;
     encode_f_un_x_type_h(rs1, rd, op, ctx)
 }
 fn parse_fclass_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_op_x_S::FCLASS_S;
-    let (rd, rs1) = parse_case_59(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_7483269e(parser)?;
     encode_f_un_type_x_s(rs1, rd, op, ctx)
 }
 fn parse_fcvt_bf16_s(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rm) = parse_case_60(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_3b23622c(parser)?;
     encode_fcvt_bf16_s(rs1, rm, rd)
 }
 fn parse_fcvt_d_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_ff_op_H::FCVT_D_H;
-    let (rd, rs1, rm) = parse_case_61(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_335d92d8(parser)?;
     encode_f_un_rm_ff_type_h(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_d_l(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_xf_op_D::FCVT_D_L;
-    let (rd, rs1, rm) = parse_case_62(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_a031c5b9(parser)?;
     encode_f_un_rm_xf_type_d(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_d_lu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_xf_op_D::FCVT_D_LU;
-    let (rd, rs1, rm) = parse_case_62(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_a031c5b9(parser)?;
     encode_f_un_rm_xf_type_d(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_d_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_ff_op_D::FCVT_D_S;
-    let (rd, rs1, rm) = parse_case_61(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_335d92d8(parser)?;
     encode_f_un_rm_ff_type_d(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_d_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_xf_op_D::FCVT_D_W;
-    let (rd, rs1, rm) = parse_case_62(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_a031c5b9(parser)?;
     encode_f_un_rm_xf_type_d(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_d_wu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_xf_op_D::FCVT_D_WU;
-    let (rd, rs1, rm) = parse_case_62(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_a031c5b9(parser)?;
     encode_f_un_rm_xf_type_d(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_h_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_ff_op_H::FCVT_H_D;
-    let (rd, rs1, rm) = parse_case_61(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_335d92d8(parser)?;
     encode_f_un_rm_ff_type_h(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_h_l(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_xf_op_H::FCVT_H_L;
-    let (rd, rs1, rm) = parse_case_62(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_a031c5b9(parser)?;
     encode_f_un_rm_xf_type_h(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_h_lu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_xf_op_H::FCVT_H_LU;
-    let (rd, rs1, rm) = parse_case_62(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_a031c5b9(parser)?;
     encode_f_un_rm_xf_type_h(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_h_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_ff_op_H::FCVT_H_S;
-    let (rd, rs1, rm) = parse_case_61(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_335d92d8(parser)?;
     encode_f_un_rm_ff_type_h(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_h_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_xf_op_H::FCVT_H_W;
-    let (rd, rs1, rm) = parse_case_62(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_a031c5b9(parser)?;
     encode_f_un_rm_xf_type_h(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_h_wu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_xf_op_H::FCVT_H_WU;
-    let (rd, rs1, rm) = parse_case_62(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_a031c5b9(parser)?;
     encode_f_un_rm_xf_type_h(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_l_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_fx_op_D::FCVT_L_D;
-    let (rd, rs1, rm) = parse_case_63(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_e7b3b911(parser)?;
     encode_f_un_rm_fx_type_d(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_l_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_fx_op_H::FCVT_L_H;
-    let (rd, rs1, rm) = parse_case_63(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_e7b3b911(parser)?;
     encode_f_un_rm_fx_type_h(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_l_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_fx_op_S::FCVT_L_S;
-    let (rd, rs1, rm) = parse_case_63(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_e7b3b911(parser)?;
     encode_f_un_rm_fx_type_s(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_lu_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_fx_op_D::FCVT_LU_D;
-    let (rd, rs1, rm) = parse_case_63(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_e7b3b911(parser)?;
     encode_f_un_rm_fx_type_d(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_lu_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_fx_op_H::FCVT_LU_H;
-    let (rd, rs1, rm) = parse_case_63(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_e7b3b911(parser)?;
     encode_f_un_rm_fx_type_h(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_lu_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_fx_op_S::FCVT_LU_S;
-    let (rd, rs1, rm) = parse_case_63(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_e7b3b911(parser)?;
     encode_f_un_rm_fx_type_s(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_s_bf16(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rm) = parse_case_60(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_3b23622c(parser)?;
     encode_fcvt_s_bf16(rs1, rm, rd)
 }
 fn parse_fcvt_s_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_ff_op_D::FCVT_S_D;
-    let (rd, rs1, rm) = parse_case_61(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_335d92d8(parser)?;
     encode_f_un_rm_ff_type_d(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_s_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_ff_op_H::FCVT_S_H;
-    let (rd, rs1, rm) = parse_case_61(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_335d92d8(parser)?;
     encode_f_un_rm_ff_type_h(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_s_l(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_xf_op_S::FCVT_S_L;
-    let (rd, rs1, rm) = parse_case_62(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_a031c5b9(parser)?;
     encode_f_un_rm_xf_type_s(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_s_lu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_xf_op_S::FCVT_S_LU;
-    let (rd, rs1, rm) = parse_case_62(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_a031c5b9(parser)?;
     encode_f_un_rm_xf_type_s(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_s_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_xf_op_S::FCVT_S_W;
-    let (rd, rs1, rm) = parse_case_62(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_a031c5b9(parser)?;
     encode_f_un_rm_xf_type_s(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_s_wu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_xf_op_S::FCVT_S_WU;
-    let (rd, rs1, rm) = parse_case_62(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_a031c5b9(parser)?;
     encode_f_un_rm_xf_type_s(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_w_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_fx_op_D::FCVT_W_D;
-    let (rd, rs1, rm) = parse_case_63(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_e7b3b911(parser)?;
     encode_f_un_rm_fx_type_d(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_w_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_fx_op_H::FCVT_W_H;
-    let (rd, rs1, rm) = parse_case_63(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_e7b3b911(parser)?;
     encode_f_un_rm_fx_type_h(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_w_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_fx_op_S::FCVT_W_S;
-    let (rd, rs1, rm) = parse_case_63(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_e7b3b911(parser)?;
     encode_f_un_rm_fx_type_s(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_wu_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_fx_op_D::FCVT_WU_D;
-    let (rd, rs1, rm) = parse_case_63(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_e7b3b911(parser)?;
     encode_f_un_rm_fx_type_d(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_wu_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_fx_op_H::FCVT_WU_H;
-    let (rd, rs1, rm) = parse_case_63(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_e7b3b911(parser)?;
     encode_f_un_rm_fx_type_h(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvt_wu_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_fx_op_S::FCVT_WU_S;
-    let (rd, rs1, rm) = parse_case_63(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_e7b3b911(parser)?;
     encode_f_un_rm_fx_type_s(rs1, rm, rd, op, ctx)
 }
 fn parse_fcvtmod_w_d(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_64(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_c25c4735(parser)?;
     encode_fcvtmod_w_d(rs1, rd)
 }
 fn parse_fdiv_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_rm_op_D::FDIV_D;
-    let (rd, rs1, rs2, rm) = parse_case_58(parser)?;
+    let (rd, rs1, rs2, rm) = parse_args_rd_rs1_rs2_rm_24c37419(parser)?;
     encode_f_bin_rm_type_d(rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fdiv_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_rm_op_H::FDIV_H;
-    let (rd, rs1, rs2, rm) = parse_case_58(parser)?;
+    let (rd, rs1, rs2, rm) = parse_args_rd_rs1_rs2_rm_24c37419(parser)?;
     encode_f_bin_rm_type_h(rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fdiv_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_rm_op_S::FDIV_S;
-    let (rd, rs1, rs2, rm) = parse_case_58(parser)?;
+    let (rd, rs1, rs2, rm) = parse_args_rd_rs1_rs2_rm_24c37419(parser)?;
     encode_f_bin_rm_type_s(rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fence() -> crate::Result<u32> {
@@ -7296,367 +7424,367 @@ fn parse_fence_tso() -> crate::Result<u32> {
 }
 fn parse_feq_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_x_op_D::FEQ_D;
-    let (rd, rs1, rs2) = parse_case_65(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_4f61ca95(parser)?;
     encode_f_bin_x_type_d(rs2, rs1, rd, op, ctx)
 }
 fn parse_feq_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_x_op_H::FEQ_H;
-    let (rd, rs1, rs2) = parse_case_65(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_4f61ca95(parser)?;
     encode_f_bin_x_type_h(rs2, rs1, rd, op, ctx)
 }
 fn parse_feq_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_op_x_S::FEQ_S;
-    let (rd, rs1, rs2) = parse_case_65(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_4f61ca95(parser)?;
     encode_f_bin_type_x_s(rs2, rs1, rd, op, ctx)
 }
 fn parse_fge_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_65(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_4f61ca95(parser)?;
     encode_f_bin_x_type_d(rs1, rs2, rd, f_bin_x_op_D::FLE_D, ctx)
 }
 fn parse_fge_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_65(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_4f61ca95(parser)?;
     encode_f_bin_x_type_h(rs1, rs2, rd, f_bin_x_op_H::FLE_H, ctx)
 }
 fn parse_fge_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_65(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_4f61ca95(parser)?;
     encode_f_bin_type_x_s(rs1, rs2, rd, f_bin_op_x_S::FLE_S, ctx)
 }
 fn parse_fgt_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_65(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_4f61ca95(parser)?;
     encode_f_bin_x_type_d(rs1, rs2, rd, f_bin_x_op_D::FLT_D, ctx)
 }
 fn parse_fgt_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_65(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_4f61ca95(parser)?;
     encode_f_bin_x_type_h(rs1, rs2, rd, f_bin_x_op_H::FLT_H, ctx)
 }
 fn parse_fgt_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_65(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_4f61ca95(parser)?;
     encode_f_bin_type_x_s(rs1, rs2, rd, f_bin_op_x_S::FLT_S, ctx)
 }
 fn parse_flb(parser: &mut Parser) -> crate::Result<u32> {
     let width = 1;
-    let (rd, imm, rs1) = parse_case_66(parser)?;
+    let (rd, imm, rs1) = parse_args_rd_imm_rs1_16887f73(parser)?;
     encode_load_fp(imm, rs1, rd, width)
 }
 fn parse_fld(parser: &mut Parser) -> crate::Result<u32> {
     let width = 8;
-    let (rd, imm, rs1) = parse_case_66(parser)?;
+    let (rd, imm, rs1) = parse_args_rd_imm_rs1_16887f73(parser)?;
     encode_load_fp(imm, rs1, rd, width)
 }
 fn parse_fle_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_x_op_D::FLE_D;
-    let (rd, rs1, rs2) = parse_case_65(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_4f61ca95(parser)?;
     encode_f_bin_x_type_d(rs2, rs1, rd, op, ctx)
 }
 fn parse_fle_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_x_op_H::FLE_H;
-    let (rd, rs1, rs2) = parse_case_65(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_4f61ca95(parser)?;
     encode_f_bin_x_type_h(rs2, rs1, rd, op, ctx)
 }
 fn parse_fle_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_op_x_S::FLE_S;
-    let (rd, rs1, rs2) = parse_case_65(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_4f61ca95(parser)?;
     encode_f_bin_type_x_s(rs2, rs1, rd, op, ctx)
 }
 fn parse_fleq_d(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_67(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_51e2ff6f(parser)?;
     encode_fleq_d(rs2, rs1, rd)
 }
 fn parse_fleq_h(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_67(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_51e2ff6f(parser)?;
     encode_fleq_h(rs2, rs1, rd)
 }
 fn parse_fleq_s(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_67(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_51e2ff6f(parser)?;
     encode_fleq_s(rs2, rs1, rd)
 }
 fn parse_flh(parser: &mut Parser) -> crate::Result<u32> {
     let width = 2;
-    let (rd, imm, rs1) = parse_case_66(parser)?;
+    let (rd, imm, rs1) = parse_args_rd_imm_rs1_16887f73(parser)?;
     encode_load_fp(imm, rs1, rd, width)
 }
 fn parse_fli_d(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, constantidx) = parse_case_68(parser)?;
+    let (rd, constantidx) = parse_args_rd_constantidx_6f4aea1d(parser)?;
     encode_fli_d(constantidx, rd)
 }
 fn parse_fli_h(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, constantidx) = parse_case_68(parser)?;
+    let (rd, constantidx) = parse_args_rd_constantidx_6f4aea1d(parser)?;
     encode_fli_h(constantidx, rd)
 }
 fn parse_fli_s(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, constantidx) = parse_case_68(parser)?;
+    let (rd, constantidx) = parse_args_rd_constantidx_6f4aea1d(parser)?;
     encode_fli_s(constantidx, rd)
 }
 fn parse_flt_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_x_op_D::FLT_D;
-    let (rd, rs1, rs2) = parse_case_65(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_4f61ca95(parser)?;
     encode_f_bin_x_type_d(rs2, rs1, rd, op, ctx)
 }
 fn parse_flt_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_x_op_H::FLT_H;
-    let (rd, rs1, rs2) = parse_case_65(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_4f61ca95(parser)?;
     encode_f_bin_x_type_h(rs2, rs1, rd, op, ctx)
 }
 fn parse_flt_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_op_x_S::FLT_S;
-    let (rd, rs1, rs2) = parse_case_65(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_4f61ca95(parser)?;
     encode_f_bin_type_x_s(rs2, rs1, rd, op, ctx)
 }
 fn parse_fltq_d(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_67(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_51e2ff6f(parser)?;
     encode_fltq_d(rs2, rs1, rd)
 }
 fn parse_fltq_h(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_67(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_51e2ff6f(parser)?;
     encode_fltq_h(rs2, rs1, rd)
 }
 fn parse_fltq_s(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_67(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_51e2ff6f(parser)?;
     encode_fltq_s(rs2, rs1, rd)
 }
 fn parse_flw(parser: &mut Parser) -> crate::Result<u32> {
     let width = 4;
-    let (rd, imm, rs1) = parse_case_66(parser)?;
+    let (rd, imm, rs1) = parse_args_rd_imm_rs1_16887f73(parser)?;
     encode_load_fp(imm, rs1, rd, width)
 }
 fn parse_fmadd_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_madd_op_D::FMADD_D;
-    let (rd, rs1, rs2, rs3, rm) = parse_case_69(parser)?;
+    let (rd, rs1, rs2, rs3, rm) = parse_args_rd_rs1_rs2_rs3_rm_b86a3bdc(parser)?;
     encode_f_madd_type_d(rs3, rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fmadd_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_madd_op_H::FMADD_H;
-    let (rd, rs1, rs2, rs3, rm) = parse_case_69(parser)?;
+    let (rd, rs1, rs2, rs3, rm) = parse_args_rd_rs1_rs2_rs3_rm_b86a3bdc(parser)?;
     encode_f_madd_type_h(rs3, rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fmadd_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_madd_op_S::FMADD_S;
-    let (rd, rs1, rs2, rs3, rm) = parse_case_69(parser)?;
+    let (rd, rs1, rs2, rs3, rm) = parse_args_rd_rs1_rs2_rs3_rm_b86a3bdc(parser)?;
     encode_f_madd_type_s(rs3, rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fmax_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_f_op_D::FMAX_D;
-    let (rd, rs1, rs2) = parse_case_70(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_5fa6234c(parser)?;
     encode_f_bin_f_type_d(rs2, rs1, rd, op, ctx)
 }
 fn parse_fmax_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_f_op_H::FMAX_H;
-    let (rd, rs1, rs2) = parse_case_70(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_5fa6234c(parser)?;
     encode_f_bin_f_type_h(rs2, rs1, rd, op, ctx)
 }
 fn parse_fmax_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_op_f_S::FMAX_S;
-    let (rd, rs1, rs2) = parse_case_70(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_5fa6234c(parser)?;
     encode_f_bin_type_f_s(rs2, rs1, rd, op, ctx)
 }
 fn parse_fmaxm_d(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_71(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_9cfcb551(parser)?;
     encode_fmaxm_d(rs2, rs1, rd)
 }
 fn parse_fmaxm_h(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_71(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_9cfcb551(parser)?;
     encode_fmaxm_h(rs2, rs1, rd)
 }
 fn parse_fmaxm_s(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_71(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_9cfcb551(parser)?;
     encode_fmaxm_s(rs2, rs1, rd)
 }
 fn parse_fmin_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_f_op_D::FMIN_D;
-    let (rd, rs1, rs2) = parse_case_70(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_5fa6234c(parser)?;
     encode_f_bin_f_type_d(rs2, rs1, rd, op, ctx)
 }
 fn parse_fmin_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_f_op_H::FMIN_H;
-    let (rd, rs1, rs2) = parse_case_70(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_5fa6234c(parser)?;
     encode_f_bin_f_type_h(rs2, rs1, rd, op, ctx)
 }
 fn parse_fmin_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_op_f_S::FMIN_S;
-    let (rd, rs1, rs2) = parse_case_70(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_5fa6234c(parser)?;
     encode_f_bin_type_f_s(rs2, rs1, rd, op, ctx)
 }
 fn parse_fminm_d(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_71(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_9cfcb551(parser)?;
     encode_fminm_d(rs2, rs1, rd)
 }
 fn parse_fminm_h(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_71(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_9cfcb551(parser)?;
     encode_fminm_h(rs2, rs1, rd)
 }
 fn parse_fminm_s(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_71(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_9cfcb551(parser)?;
     encode_fminm_s(rs2, rs1, rd)
 }
 fn parse_fmsub_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_madd_op_D::FMSUB_D;
-    let (rd, rs1, rs2, rs3, rm) = parse_case_69(parser)?;
+    let (rd, rs1, rs2, rs3, rm) = parse_args_rd_rs1_rs2_rs3_rm_b86a3bdc(parser)?;
     encode_f_madd_type_d(rs3, rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fmsub_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_madd_op_H::FMSUB_H;
-    let (rd, rs1, rs2, rs3, rm) = parse_case_69(parser)?;
+    let (rd, rs1, rs2, rs3, rm) = parse_args_rd_rs1_rs2_rs3_rm_b86a3bdc(parser)?;
     encode_f_madd_type_h(rs3, rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fmsub_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_madd_op_S::FMSUB_S;
-    let (rd, rs1, rs2, rs3, rm) = parse_case_69(parser)?;
+    let (rd, rs1, rs2, rs3, rm) = parse_args_rd_rs1_rs2_rs3_rm_b86a3bdc(parser)?;
     encode_f_madd_type_s(rs3, rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fmul_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_rm_op_D::FMUL_D;
-    let (rd, rs1, rs2, rm) = parse_case_58(parser)?;
+    let (rd, rs1, rs2, rm) = parse_args_rd_rs1_rs2_rm_24c37419(parser)?;
     encode_f_bin_rm_type_d(rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fmul_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_rm_op_H::FMUL_H;
-    let (rd, rs1, rs2, rm) = parse_case_58(parser)?;
+    let (rd, rs1, rs2, rm) = parse_args_rd_rs1_rs2_rm_24c37419(parser)?;
     encode_f_bin_rm_type_h(rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fmul_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_rm_op_S::FMUL_S;
-    let (rd, rs1, rs2, rm) = parse_case_58(parser)?;
+    let (rd, rs1, rs2, rm) = parse_args_rd_rs1_rs2_rm_24c37419(parser)?;
     encode_f_bin_rm_type_s(rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fmv_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_57(parser)?;
+    let (rd, rs) = parse_args_rd_rs_acbae58f(parser)?;
     encode_f_bin_f_type_d(rs, rs, rd, f_bin_f_op_D::FSGNJ_D, ctx)
 }
 fn parse_fmv_d_x(parser: &mut Parser) -> crate::Result<u32> {
     let op = f_un_f_op_D::FMV_D_X;
-    let (rd, rs1) = parse_case_72(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_f204398b(parser)?;
     encode_f_un_f_type_d(rs1, rd, op)
 }
 fn parse_fmv_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_57(parser)?;
+    let (rd, rs) = parse_args_rd_rs_acbae58f(parser)?;
     encode_f_bin_f_type_h(rs, rs, rd, f_bin_f_op_H::FSGNJ_H, ctx)
 }
 fn parse_fmv_h_x(parser: &mut Parser) -> crate::Result<u32> {
     let op = f_un_f_op_H::FMV_H_X;
-    let (rd, rs1) = parse_case_72(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_f204398b(parser)?;
     encode_f_un_f_type_h(rs1, rd, op)
 }
 fn parse_fmv_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_57(parser)?;
+    let (rd, rs) = parse_args_rd_rs_acbae58f(parser)?;
     encode_f_bin_type_f_s(rs, rs, rd, f_bin_op_f_S::FSGNJ_S, ctx)
 }
 fn parse_fmv_w_x(parser: &mut Parser) -> crate::Result<u32> {
     let op = f_un_op_f_S::FMV_W_X;
-    let (rd, rs1) = parse_case_72(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_f204398b(parser)?;
     encode_f_un_type_f_s(rs1, rd, op)
 }
 fn parse_fmv_x_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_x_op_D::FMV_X_D;
-    let (rd, rs1) = parse_case_59(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_7483269e(parser)?;
     encode_f_un_x_type_d(rs1, rd, op, ctx)
 }
 fn parse_fmv_x_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_x_op_H::FMV_X_H;
-    let (rd, rs1) = parse_case_59(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_7483269e(parser)?;
     encode_f_un_x_type_h(rs1, rd, op, ctx)
 }
 fn parse_fmv_x_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_op_x_S::FMV_X_W;
-    let (rd, rs1) = parse_case_59(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_7483269e(parser)?;
     encode_f_un_type_x_s(rs1, rd, op, ctx)
 }
 fn parse_fmvh_x_d(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_73(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_04133c6f(parser)?;
     encode_fmvh_x_d(rs1, rd)
 }
 fn parse_fmvp_d_x(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_74(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_dfbb2157(parser)?;
     encode_fmvp_d_x(rs2, rs1, rd)
 }
 fn parse_fneg_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_57(parser)?;
+    let (rd, rs) = parse_args_rd_rs_acbae58f(parser)?;
     encode_f_bin_f_type_d(rs, rs, rd, f_bin_f_op_D::FSGNJN_D, ctx)
 }
 fn parse_fneg_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_57(parser)?;
+    let (rd, rs) = parse_args_rd_rs_acbae58f(parser)?;
     encode_f_bin_f_type_h(rs, rs, rd, f_bin_f_op_H::FSGNJN_H, ctx)
 }
 fn parse_fneg_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_57(parser)?;
+    let (rd, rs) = parse_args_rd_rs_acbae58f(parser)?;
     encode_f_bin_type_f_s(rs, rs, rd, f_bin_op_f_S::FSGNJN_S, ctx)
 }
 fn parse_fnmadd_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_madd_op_D::FNMADD_D;
-    let (rd, rs1, rs2, rs3, rm) = parse_case_69(parser)?;
+    let (rd, rs1, rs2, rs3, rm) = parse_args_rd_rs1_rs2_rs3_rm_b86a3bdc(parser)?;
     encode_f_madd_type_d(rs3, rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fnmadd_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_madd_op_H::FNMADD_H;
-    let (rd, rs1, rs2, rs3, rm) = parse_case_69(parser)?;
+    let (rd, rs1, rs2, rs3, rm) = parse_args_rd_rs1_rs2_rs3_rm_b86a3bdc(parser)?;
     encode_f_madd_type_h(rs3, rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fnmadd_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_madd_op_S::FNMADD_S;
-    let (rd, rs1, rs2, rs3, rm) = parse_case_69(parser)?;
+    let (rd, rs1, rs2, rs3, rm) = parse_args_rd_rs1_rs2_rs3_rm_b86a3bdc(parser)?;
     encode_f_madd_type_s(rs3, rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fnmsub_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_madd_op_D::FNMSUB_D;
-    let (rd, rs1, rs2, rs3, rm) = parse_case_69(parser)?;
+    let (rd, rs1, rs2, rs3, rm) = parse_args_rd_rs1_rs2_rs3_rm_b86a3bdc(parser)?;
     encode_f_madd_type_d(rs3, rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fnmsub_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_madd_op_H::FNMSUB_H;
-    let (rd, rs1, rs2, rs3, rm) = parse_case_69(parser)?;
+    let (rd, rs1, rs2, rs3, rm) = parse_args_rd_rs1_rs2_rs3_rm_b86a3bdc(parser)?;
     encode_f_madd_type_h(rs3, rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fnmsub_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_madd_op_S::FNMSUB_S;
-    let (rd, rs1, rs2, rs3, rm) = parse_case_69(parser)?;
+    let (rd, rs1, rs2, rs3, rm) = parse_args_rd_rs1_rs2_rs3_rm_b86a3bdc(parser)?;
     encode_f_madd_type_s(rs3, rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_frcsr(parser: &mut Parser) -> crate::Result<u32> {
-    let rd = parse_case_75(parser)?;
+    let rd = parse_args_rd_ca79dd03(parser)?;
     encode_csrreg(fcsr, x0, rd, csrop::CSRRS)
 }
 fn parse_frflags(parser: &mut Parser) -> crate::Result<u32> {
-    let rd = parse_case_75(parser)?;
+    let rd = parse_args_rd_ca79dd03(parser)?;
     encode_csrreg(fflags, x0, rd, csrop::CSRRS)
 }
 fn parse_fround_d(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rm) = parse_case_60(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_3b23622c(parser)?;
     encode_fround_d(rs1, rm, rd)
 }
 fn parse_fround_h(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rm) = parse_case_60(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_3b23622c(parser)?;
     encode_fround_h(rs1, rm, rd)
 }
 fn parse_fround_s(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rm) = parse_case_60(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_3b23622c(parser)?;
     encode_fround_s(rs1, rm, rd)
 }
 fn parse_froundnx_d(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rm) = parse_case_60(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_3b23622c(parser)?;
     encode_froundnx_d(rs1, rm, rd)
 }
 fn parse_froundnx_h(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rm) = parse_case_60(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_3b23622c(parser)?;
     encode_froundnx_h(rs1, rm, rd)
 }
 fn parse_froundnx_s(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rm) = parse_case_60(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_3b23622c(parser)?;
     encode_froundnx_s(rs1, rm, rd)
 }
 fn parse_frrm(parser: &mut Parser) -> crate::Result<u32> {
-    let rd = parse_case_75(parser)?;
+    let rd = parse_args_rd_ca79dd03(parser)?;
     encode_csrreg(frm, x0, rd, csrop::CSRRS)
 }
 fn parse_fsb(parser: &mut Parser) -> crate::Result<u32> {
     let width = 1;
-    let (rs2, imm, rs1) = parse_case_76(parser)?;
+    let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_0709d1a3(parser)?;
     encode_store_fp(imm, rs2, rs1, width)
 }
 fn parse_fscsr_case0(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_77(parser)?;
+    let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
     encode_csrreg(fcsr, rs, rd, csrop::CSRRW)
 }
 fn parse_fscsr_case1(parser: &mut Parser) -> crate::Result<u32> {
-    let rs = parse_case_78(parser)?;
+    let rs = parse_args_rs_3854e33d(parser)?;
     encode_csrreg(fcsr, rs, x0, csrop::CSRRW)
 }
 fn parse_fscsr(parser: &mut Parser) -> crate::Result<u32> {
@@ -7676,15 +7804,15 @@ fn parse_fscsr(parser: &mut Parser) -> crate::Result<u32> {
 }
 fn parse_fsd(parser: &mut Parser) -> crate::Result<u32> {
     let width = 8;
-    let (rs2, imm, rs1) = parse_case_76(parser)?;
+    let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_0709d1a3(parser)?;
     encode_store_fp(imm, rs2, rs1, width)
 }
 fn parse_fsflags_case0(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_77(parser)?;
+    let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
     encode_csrreg(fflags, rs, rd, csrop::CSRRW)
 }
 fn parse_fsflags_case1(parser: &mut Parser) -> crate::Result<u32> {
-    let rs = parse_case_78(parser)?;
+    let rs = parse_args_rs_3854e33d(parser)?;
     encode_csrreg(fflags, rs, x0, csrop::CSRRW)
 }
 fn parse_fsflags(parser: &mut Parser) -> crate::Result<u32> {
@@ -7703,11 +7831,11 @@ fn parse_fsflags(parser: &mut Parser) -> crate::Result<u32> {
     err!("invalid syntax")
 }
 fn parse_fsflagsi_case0(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, imm) = parse_case_79(parser)?;
+    let (rd, imm) = parse_args_rd_imm_3fb31d75(parser)?;
     encode_csrimm(fflags, imm, rd, csrop::CSRRW)
 }
 fn parse_fsflagsi_case1(parser: &mut Parser) -> crate::Result<u32> {
-    let imm = parse_case_80(parser)?;
+    let imm = parse_args_imm_a73595bb(parser)?;
     encode_csrimm(fflags, imm, x0, csrop::CSRRW)
 }
 fn parse_fsflagsi(parser: &mut Parser) -> crate::Result<u32> {
@@ -7727,74 +7855,74 @@ fn parse_fsflagsi(parser: &mut Parser) -> crate::Result<u32> {
 }
 fn parse_fsgnj_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_f_op_D::FSGNJ_D;
-    let (rd, rs1, rs2) = parse_case_70(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_5fa6234c(parser)?;
     encode_f_bin_f_type_d(rs2, rs1, rd, op, ctx)
 }
 fn parse_fsgnj_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_f_op_H::FSGNJ_H;
-    let (rd, rs1, rs2) = parse_case_70(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_5fa6234c(parser)?;
     encode_f_bin_f_type_h(rs2, rs1, rd, op, ctx)
 }
 fn parse_fsgnj_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_op_f_S::FSGNJ_S;
-    let (rd, rs1, rs2) = parse_case_70(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_5fa6234c(parser)?;
     encode_f_bin_type_f_s(rs2, rs1, rd, op, ctx)
 }
 fn parse_fsgnjn_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_f_op_D::FSGNJN_D;
-    let (rd, rs1, rs2) = parse_case_70(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_5fa6234c(parser)?;
     encode_f_bin_f_type_d(rs2, rs1, rd, op, ctx)
 }
 fn parse_fsgnjn_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_f_op_H::FSGNJN_H;
-    let (rd, rs1, rs2) = parse_case_70(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_5fa6234c(parser)?;
     encode_f_bin_f_type_h(rs2, rs1, rd, op, ctx)
 }
 fn parse_fsgnjn_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_op_f_S::FSGNJN_S;
-    let (rd, rs1, rs2) = parse_case_70(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_5fa6234c(parser)?;
     encode_f_bin_type_f_s(rs2, rs1, rd, op, ctx)
 }
 fn parse_fsgnjx_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_f_op_D::FSGNJX_D;
-    let (rd, rs1, rs2) = parse_case_70(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_5fa6234c(parser)?;
     encode_f_bin_f_type_d(rs2, rs1, rd, op, ctx)
 }
 fn parse_fsgnjx_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_f_op_H::FSGNJX_H;
-    let (rd, rs1, rs2) = parse_case_70(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_5fa6234c(parser)?;
     encode_f_bin_f_type_h(rs2, rs1, rd, op, ctx)
 }
 fn parse_fsgnjx_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_op_f_S::FSGNJX_S;
-    let (rd, rs1, rs2) = parse_case_70(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_5fa6234c(parser)?;
     encode_f_bin_type_f_s(rs2, rs1, rd, op, ctx)
 }
 fn parse_fsh(parser: &mut Parser) -> crate::Result<u32> {
     let width = 2;
-    let (rs2, imm, rs1) = parse_case_76(parser)?;
+    let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_0709d1a3(parser)?;
     encode_store_fp(imm, rs2, rs1, width)
 }
 fn parse_fsqrt_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_ff_op_D::FSQRT_D;
-    let (rd, rs1, rm) = parse_case_61(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_335d92d8(parser)?;
     encode_f_un_rm_ff_type_d(rs1, rm, rd, op, ctx)
 }
 fn parse_fsqrt_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_ff_op_H::FSQRT_H;
-    let (rd, rs1, rm) = parse_case_61(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_335d92d8(parser)?;
     encode_f_un_rm_ff_type_h(rs1, rm, rd, op, ctx)
 }
 fn parse_fsqrt_s(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rm) = parse_case_61(parser)?;
+    let (rd, rs1, rm) = parse_args_rd_rs1_rm_335d92d8(parser)?;
     encode_f_un_rm_ff_type_s(rs1, rm, rd, f_un_rm_ff_op_S::FSQRT_S)
 }
 fn parse_fsrm_case0(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_77(parser)?;
+    let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
     encode_csrreg(frm, rs, rd, csrop::CSRRW)
 }
 fn parse_fsrm_case1(parser: &mut Parser) -> crate::Result<u32> {
-    let rs = parse_case_78(parser)?;
+    let rs = parse_args_rs_3854e33d(parser)?;
     encode_csrreg(frm, rs, x0, csrop::CSRRW)
 }
 fn parse_fsrm(parser: &mut Parser) -> crate::Result<u32> {
@@ -7813,11 +7941,11 @@ fn parse_fsrm(parser: &mut Parser) -> crate::Result<u32> {
     err!("invalid syntax")
 }
 fn parse_fsrmi_case0(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, imm) = parse_case_79(parser)?;
+    let (rd, imm) = parse_args_rd_imm_3fb31d75(parser)?;
     encode_csrimm(frm, imm, rd, csrop::CSRRW)
 }
 fn parse_fsrmi_case1(parser: &mut Parser) -> crate::Result<u32> {
-    let imm = parse_case_80(parser)?;
+    let imm = parse_args_imm_a73595bb(parser)?;
     encode_csrimm(frm, imm, x0, csrop::CSRRW)
 }
 fn parse_fsrmi(parser: &mut Parser) -> crate::Result<u32> {
@@ -7837,366 +7965,366 @@ fn parse_fsrmi(parser: &mut Parser) -> crate::Result<u32> {
 }
 fn parse_fsub_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_rm_op_D::FSUB_D;
-    let (rd, rs1, rs2, rm) = parse_case_58(parser)?;
+    let (rd, rs1, rs2, rm) = parse_args_rd_rs1_rs2_rm_24c37419(parser)?;
     encode_f_bin_rm_type_d(rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fsub_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_rm_op_H::FSUB_H;
-    let (rd, rs1, rs2, rm) = parse_case_58(parser)?;
+    let (rd, rs1, rs2, rm) = parse_args_rd_rs1_rs2_rm_24c37419(parser)?;
     encode_f_bin_rm_type_h(rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fsub_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_rm_op_S::FSUB_S;
-    let (rd, rs1, rs2, rm) = parse_case_58(parser)?;
+    let (rd, rs1, rs2, rm) = parse_args_rd_rs1_rs2_rm_24c37419(parser)?;
     encode_f_bin_rm_type_s(rs2, rs1, rm, rd, op, ctx)
 }
 fn parse_fsw(parser: &mut Parser) -> crate::Result<u32> {
     let width = 4;
-    let (rs2, imm, rs1) = parse_case_76(parser)?;
+    let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_0709d1a3(parser)?;
     encode_store_fp(imm, rs2, rs1, width)
 }
 fn parse_hfence_gvma(parser: &mut Parser) -> crate::Result<u32> {
-    let (rs1, rs2) = parse_case_81(parser)?;
+    let (rs1, rs2) = parse_args_rs1_rs2_46939d4f(parser)?;
     encode_hfence_gvma(rs1, rs2)
 }
 fn parse_hfence_vvma(parser: &mut Parser) -> crate::Result<u32> {
-    let (rs1, rs2) = parse_case_81(parser)?;
+    let (rs1, rs2) = parse_args_rs1_rs2_46939d4f(parser)?;
     encode_hfence_vvma(rs1, rs2)
 }
 fn parse_hinval_gvma(parser: &mut Parser) -> crate::Result<u32> {
-    let (rs1, rs2) = parse_case_81(parser)?;
+    let (rs1, rs2) = parse_args_rs1_rs2_46939d4f(parser)?;
     encode_hinval_gvma(rs1, rs2)
 }
 fn parse_hinval_vvma(parser: &mut Parser) -> crate::Result<u32> {
-    let (rs1, rs2) = parse_case_81(parser)?;
+    let (rs1, rs2) = parse_args_rs1_rs2_46939d4f(parser)?;
     encode_hinval_vvma(rs1, rs2)
 }
 fn parse_hlv_b(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
     let op = hlvop::HLV;
     let width = 1;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_hlvtype(width, op, is_unsigned, rs1, rd, ctx)
 }
 fn parse_hlv_bu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = true;
     let op = hlvop::HLV;
     let width = 1;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_hlvtype(width, op, is_unsigned, rs1, rd, ctx)
 }
 fn parse_hlv_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
     let op = hlvop::HLV;
     let width = 8;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_hlvtype(width, op, is_unsigned, rs1, rd, ctx)
 }
 fn parse_hlv_du(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = true;
     let op = hlvop::HLV;
     let width = 8;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_hlvtype(width, op, is_unsigned, rs1, rd, ctx)
 }
 fn parse_hlv_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
     let op = hlvop::HLV;
     let width = 2;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_hlvtype(width, op, is_unsigned, rs1, rd, ctx)
 }
 fn parse_hlv_hu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = true;
     let op = hlvop::HLV;
     let width = 2;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_hlvtype(width, op, is_unsigned, rs1, rd, ctx)
 }
 fn parse_hlv_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
     let op = hlvop::HLV;
     let width = 4;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_hlvtype(width, op, is_unsigned, rs1, rd, ctx)
 }
 fn parse_hlv_wu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = true;
     let op = hlvop::HLV;
     let width = 4;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_hlvtype(width, op, is_unsigned, rs1, rd, ctx)
 }
 fn parse_hlvx_b(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
     let op = hlvop::HLVX;
     let width = 1;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_hlvtype(width, op, is_unsigned, rs1, rd, ctx)
 }
 fn parse_hlvx_bu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = true;
     let op = hlvop::HLVX;
     let width = 1;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_hlvtype(width, op, is_unsigned, rs1, rd, ctx)
 }
 fn parse_hlvx_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
     let op = hlvop::HLVX;
     let width = 8;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_hlvtype(width, op, is_unsigned, rs1, rd, ctx)
 }
 fn parse_hlvx_du(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = true;
     let op = hlvop::HLVX;
     let width = 8;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_hlvtype(width, op, is_unsigned, rs1, rd, ctx)
 }
 fn parse_hlvx_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
     let op = hlvop::HLVX;
     let width = 2;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_hlvtype(width, op, is_unsigned, rs1, rd, ctx)
 }
 fn parse_hlvx_hu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = true;
     let op = hlvop::HLVX;
     let width = 2;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_hlvtype(width, op, is_unsigned, rs1, rd, ctx)
 }
 fn parse_hlvx_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
     let op = hlvop::HLVX;
     let width = 4;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_hlvtype(width, op, is_unsigned, rs1, rd, ctx)
 }
 fn parse_hlvx_wu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = true;
     let op = hlvop::HLVX;
     let width = 4;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_hlvtype(width, op, is_unsigned, rs1, rd, ctx)
 }
 fn parse_hsv_b(parser: &mut Parser) -> crate::Result<u32> {
     let width = 1;
-    let (rs2, rs1) = parse_case_83(parser)?;
+    let (rs2, rs1) = parse_args_rs2_rs1_e89edcc4(parser)?;
     encode_hsv(width, rs1, rs2)
 }
 fn parse_hsv_d(parser: &mut Parser) -> crate::Result<u32> {
     let width = 8;
-    let (rs2, rs1) = parse_case_83(parser)?;
+    let (rs2, rs1) = parse_args_rs2_rs1_e89edcc4(parser)?;
     encode_hsv(width, rs1, rs2)
 }
 fn parse_hsv_h(parser: &mut Parser) -> crate::Result<u32> {
     let width = 2;
-    let (rs2, rs1) = parse_case_83(parser)?;
+    let (rs2, rs1) = parse_args_rs2_rs1_e89edcc4(parser)?;
     encode_hsv(width, rs1, rs2)
 }
 fn parse_hsv_w(parser: &mut Parser) -> crate::Result<u32> {
     let width = 4;
-    let (rs2, rs1) = parse_case_83(parser)?;
+    let (rs2, rs1) = parse_args_rs2_rs1_e89edcc4(parser)?;
     encode_hsv(width, rs1, rs2)
 }
 fn parse_illegal(parser: &mut Parser) -> crate::Result<u32> {
-    let s = parse_case_84(parser)?;
+    let s = parse_args_s_fe5320e1(parser)?;
     encode_illegal(s)
 }
 fn parse_j(parser: &mut Parser, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
-    let imm = parse_case_85(parser, l)?;
+    let imm = parse_args_imm_aceed4a0(parser, l)?;
     encode_jal(imm, x0)
 }
 fn parse_jal(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, imm) = parse_case_86(parser)?;
+    let (rd, imm) = parse_args_rd_imm_8a044d0a(parser)?;
     encode_jal(imm, rd)
 }
 fn parse_jalr(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, imm, rs1) = parse_case_87(parser)?;
+    let (rd, imm, rs1) = parse_args_rd_imm_rs1_3022a2ce(parser)?;
     encode_jalr(imm, rs1, rd)
 }
 fn parse_jr(parser: &mut Parser) -> crate::Result<u32> {
-    let (imm, rs1) = parse_case_88(parser)?;
+    let (imm, rs1) = parse_args_imm_rs1_99e6a5d2(parser)?;
     encode_jalr(imm, rs1, x0)
 }
 fn parse_lb(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
     let width = 1;
-    let (rd, imm, rs1) = parse_case_89(parser)?;
+    let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
     encode_load(imm, rs1, rd, is_unsigned, width)
 }
 fn parse_lbu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
     let width = 1;
-    let (rd, imm, rs1) = parse_case_89(parser)?;
+    let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
     encode_load(imm, rs1, rd, is_unsigned, width)
 }
 fn parse_ld(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
     let width = 8;
-    let (rd, imm, rs1) = parse_case_89(parser)?;
+    let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
     encode_load(imm, rs1, rd, is_unsigned, width)
 }
 fn parse_ldu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
     let width = 8;
-    let (rd, imm, rs1) = parse_case_89(parser)?;
+    let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
     encode_load(imm, rs1, rd, is_unsigned, width)
 }
 fn parse_lh(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
     let width = 2;
-    let (rd, imm, rs1) = parse_case_89(parser)?;
+    let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
     encode_load(imm, rs1, rd, is_unsigned, width)
 }
 fn parse_lhu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
     let width = 2;
-    let (rd, imm, rs1) = parse_case_89(parser)?;
+    let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
     encode_load(imm, rs1, rd, is_unsigned, width)
 }
 fn parse_lpad(parser: &mut Parser) -> crate::Result<u32> {
-    let lpl = parse_case_90(parser)?;
+    let lpl = parse_args_lpl_3aab3a89(parser)?;
     encode_lpad(lpl)
 }
 fn parse_lr_b(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = false;
     let width = 1;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_loadres(aq, rl, rs1, width, rd)
 }
 fn parse_lr_b_aq(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = false;
     let width = 1;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_loadres(aq, rl, rs1, width, rd)
 }
 fn parse_lr_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = true;
     let width = 1;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_loadres(aq, rl, rs1, width, rd)
 }
 fn parse_lr_b_rl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = true;
     let width = 1;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_loadres(aq, rl, rs1, width, rd)
 }
 fn parse_lr_d(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = false;
     let width = 8;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_loadres(aq, rl, rs1, width, rd)
 }
 fn parse_lr_d_aq(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = false;
     let width = 8;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_loadres(aq, rl, rs1, width, rd)
 }
 fn parse_lr_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = true;
     let width = 8;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_loadres(aq, rl, rs1, width, rd)
 }
 fn parse_lr_d_rl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = true;
     let width = 8;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_loadres(aq, rl, rs1, width, rd)
 }
 fn parse_lr_h(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = false;
     let width = 2;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_loadres(aq, rl, rs1, width, rd)
 }
 fn parse_lr_h_aq(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = false;
     let width = 2;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_loadres(aq, rl, rs1, width, rd)
 }
 fn parse_lr_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = true;
     let width = 2;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_loadres(aq, rl, rs1, width, rd)
 }
 fn parse_lr_h_rl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = true;
     let width = 2;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_loadres(aq, rl, rs1, width, rd)
 }
 fn parse_lr_w(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = false;
     let width = 4;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_loadres(aq, rl, rs1, width, rd)
 }
 fn parse_lr_w_aq(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = false;
     let width = 4;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_loadres(aq, rl, rs1, width, rd)
 }
 fn parse_lr_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = true;
     let width = 4;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_loadres(aq, rl, rs1, width, rd)
 }
 fn parse_lr_w_rl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = true;
     let width = 4;
-    let (rd, rs1) = parse_case_82(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_84977612(parser)?;
     encode_loadres(aq, rl, rs1, width, rd)
 }
 fn parse_lui(parser: &mut Parser) -> crate::Result<u32> {
     let op = uop::LUI;
-    let (rd, imm) = parse_case_7(parser)?;
+    let (rd, imm) = parse_args_rd_imm_ff66023c(parser)?;
     encode_utype(imm, rd, op)
 }
 fn parse_lw(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
     let width = 4;
-    let (rd, imm, rs1) = parse_case_89(parser)?;
+    let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
     encode_load(imm, rs1, rd, is_unsigned, width)
 }
 fn parse_lwu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
     let width = 4;
-    let (rd, imm, rs1) = parse_case_89(parser)?;
+    let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
     encode_load(imm, rs1, rd, is_unsigned, width)
 }
 fn parse_lxb(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
     let mode = zilx_mode::ZILX_UNSCALED;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8204,7 +8332,7 @@ fn parse_lxbu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
     let mode = zilx_mode::ZILX_UNSCALED;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8212,7 +8340,7 @@ fn parse_lxd(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
     let mode = zilx_mode::ZILX_UNSCALED;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8220,7 +8348,7 @@ fn parse_lxdu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
     let mode = zilx_mode::ZILX_UNSCALED;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8228,7 +8356,7 @@ fn parse_lxh(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
     let mode = zilx_mode::ZILX_UNSCALED;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8236,7 +8364,7 @@ fn parse_lxhu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
     let mode = zilx_mode::ZILX_UNSCALED;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8244,7 +8372,7 @@ fn parse_lxsb(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
     let mode = zilx_mode::ZILX_SCALED;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8252,7 +8380,7 @@ fn parse_lxsbu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
     let mode = zilx_mode::ZILX_SCALED;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8260,7 +8388,7 @@ fn parse_lxsd(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
     let mode = zilx_mode::ZILX_SCALED;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8268,7 +8396,7 @@ fn parse_lxsdu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
     let mode = zilx_mode::ZILX_SCALED;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8276,7 +8404,7 @@ fn parse_lxsh(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
     let mode = zilx_mode::ZILX_SCALED;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8284,7 +8412,7 @@ fn parse_lxshu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
     let mode = zilx_mode::ZILX_SCALED;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8292,7 +8420,7 @@ fn parse_lxsuwb(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
     let mode = zilx_mode::ZILX_SCALED_UW;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8300,7 +8428,7 @@ fn parse_lxsuwbu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
     let mode = zilx_mode::ZILX_SCALED_UW;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8308,7 +8436,7 @@ fn parse_lxsuwd(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
     let mode = zilx_mode::ZILX_SCALED_UW;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8316,7 +8444,7 @@ fn parse_lxsuwdu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
     let mode = zilx_mode::ZILX_SCALED_UW;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8324,7 +8452,7 @@ fn parse_lxsuwh(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
     let mode = zilx_mode::ZILX_SCALED_UW;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8332,7 +8460,7 @@ fn parse_lxsuwhu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
     let mode = zilx_mode::ZILX_SCALED_UW;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8340,7 +8468,7 @@ fn parse_lxsuww(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
     let mode = zilx_mode::ZILX_SCALED_UW;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8348,7 +8476,7 @@ fn parse_lxsuwwu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
     let mode = zilx_mode::ZILX_SCALED_UW;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8356,7 +8484,7 @@ fn parse_lxsw(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
     let mode = zilx_mode::ZILX_SCALED;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8364,7 +8492,7 @@ fn parse_lxswu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
     let mode = zilx_mode::ZILX_SCALED;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8372,7 +8500,7 @@ fn parse_lxw(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
     let mode = zilx_mode::ZILX_UNSCALED;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
@@ -8380,228 +8508,228 @@ fn parse_lxwu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
     let mode = zilx_mode::ZILX_UNSCALED;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_91(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd)
 }
 fn parse_max(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = brop_zbb::MAX;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbb_rtype(rs2, rs1, rd, op, ctx)
 }
 fn parse_maxu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = brop_zbb::MAXU;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbb_rtype(rs2, rs1, rd, op, ctx)
 }
 fn parse_min(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = brop_zbb::MIN;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbb_rtype(rs2, rs1, rd, op, ctx)
 }
 fn parse_minu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = brop_zbb::MINU;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbb_rtype(rs2, rs1, rd, op, ctx)
 }
 fn parse_mop_r_0(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b00000);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_1(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b00001);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_10(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b01010);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_11(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b01011);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_12(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b01100);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_13(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b01101);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_14(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b01110);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_15(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b01111);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_16(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b10000);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_17(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b10001);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_18(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b10010);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_19(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b10011);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_2(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b00010);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_20(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b10100);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_21(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b10101);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_22(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b10110);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_23(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b10111);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_24(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b11000);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_25(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b11001);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_26(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b11010);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_27(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b11011);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_28(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b11100);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_29(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b11101);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_3(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b00011);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_30(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b11110);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_31(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b11111);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_4(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b00100);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_5(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b00101);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_6(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b00110);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_7(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b00111);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_8(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b01000);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_r_9(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<5>::new(0b01001);
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zimop_mop_r(mop, rs1, rd)
 }
 fn parse_mop_rr_0(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<3>::new(0b000);
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zimop_mop_rr(mop, rs2, rs1, rd)
 }
 fn parse_mop_rr_1(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<3>::new(0b001);
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zimop_mop_rr(mop, rs2, rs1, rd)
 }
 fn parse_mop_rr_2(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<3>::new(0b010);
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zimop_mop_rr(mop, rs2, rs1, rd)
 }
 fn parse_mop_rr_3(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<3>::new(0b011);
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zimop_mop_rr(mop, rs2, rs1, rd)
 }
 fn parse_mop_rr_4(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<3>::new(0b100);
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zimop_mop_rr(mop, rs2, rs1, rd)
 }
 fn parse_mop_rr_5(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<3>::new(0b101);
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zimop_mop_rr(mop, rs2, rs1, rd)
 }
 fn parse_mop_rr_6(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<3>::new(0b110);
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zimop_mop_rr(mop, rs2, rs1, rd)
 }
 fn parse_mop_rr_7(parser: &mut Parser) -> crate::Result<u32> {
     let mop = BitVector::<3>::new(0b111);
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zimop_mop_rr(mop, rs2, rs1, rd)
 }
 fn parse_mret() -> crate::Result<u32> {
@@ -8613,7 +8741,7 @@ fn parse_mul(parser: &mut Parser) -> crate::Result<u32> {
         signed_rs1: Signedness::Signed,
         signed_rs2: Signedness::Signed,
     };
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_mul(rs2, rs1, rd, mul_op)
 }
 fn parse_mulh(parser: &mut Parser) -> crate::Result<u32> {
@@ -8622,7 +8750,7 @@ fn parse_mulh(parser: &mut Parser) -> crate::Result<u32> {
         signed_rs1: Signedness::Signed,
         signed_rs2: Signedness::Signed,
     };
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_mul(rs2, rs1, rd, mul_op)
 }
 fn parse_mulhsu(parser: &mut Parser) -> crate::Result<u32> {
@@ -8631,7 +8759,7 @@ fn parse_mulhsu(parser: &mut Parser) -> crate::Result<u32> {
         signed_rs1: Signedness::Signed,
         signed_rs2: Signedness::Unsigned,
     };
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_mul(rs2, rs1, rd, mul_op)
 }
 fn parse_mulhu(parser: &mut Parser) -> crate::Result<u32> {
@@ -8640,11 +8768,11 @@ fn parse_mulhu(parser: &mut Parser) -> crate::Result<u32> {
         signed_rs1: Signedness::Unsigned,
         signed_rs2: Signedness::Unsigned,
     };
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_mul(rs2, rs1, rd, mul_op)
 }
 fn parse_mulw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -8652,15 +8780,15 @@ fn parse_mulw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_mulw(rs2, rs1, rd)
 }
 fn parse_mv(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_77(parser)?;
+    let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
     encode_itype(BitVector::<12>::new_safe(0b000000000000), rs, rd, iop::ADDI)
 }
 fn parse_neg(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_77(parser)?;
+    let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
     encode_rtype(rs, x0, rd, rop::SUB)
 }
 fn parse_negw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_77(parser)?;
+    let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -8671,7 +8799,7 @@ fn parse_nop() -> crate::Result<u32> {
     encode_itype(BitVector::<12>::new_safe(0b000000000000), x0, x0, iop::ADDI)
 }
 fn parse_not(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_77(parser)?;
+    let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
     encode_itype(BitVector::<12>::new_safe(0b111111111111), rs, rd, iop::XORI)
 }
 fn parse_ntl_all() -> crate::Result<u32> {
@@ -8692,35 +8820,35 @@ fn parse_ntl_s1() -> crate::Result<u32> {
 }
 fn parse_or(parser: &mut Parser) -> crate::Result<u32> {
     let op = rop::OR;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rtype(rs2, rs1, rd, op)
 }
 fn parse_orc_b(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_orcb(rs1, rd)
 }
 fn parse_ori(parser: &mut Parser) -> crate::Result<u32> {
     let op = iop::ORI;
-    let (rd, rs1, imm) = parse_case_2(parser)?;
+    let (rd, rs1, imm) = parse_args_rd_rs1_imm_1c80fe56(parser)?;
     encode_itype(imm, rs1, rd, op)
 }
 fn parse_orn(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = brop_zbb::ORN;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbb_rtype(rs2, rs1, rd, op, ctx)
 }
 fn parse_pack(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = brop_zbkb::PACK;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbkb_rtype(rs2, rs1, rd, op, ctx)
 }
 fn parse_packh(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = brop_zbkb::PACKH;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbkb_rtype(rs2, rs1, rd, op, ctx)
 }
 fn parse_packw(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbkb_packw(rs2, rs1, rd)
 }
 fn parse_pause() -> crate::Result<u32> {
@@ -8728,32 +8856,32 @@ fn parse_pause() -> crate::Result<u32> {
 }
 fn parse_prefetch_i(parser: &mut Parser) -> crate::Result<u32> {
     let cbop = cbop_zicbop::PREFETCH_I;
-    let (offset, rs1) = parse_case_92(parser)?;
+    let (offset, rs1) = parse_args_offset_rs1_1f06b07f(parser)?;
     encode_zicbop(cbop, rs1, offset)
 }
 fn parse_prefetch_r(parser: &mut Parser) -> crate::Result<u32> {
     let cbop = cbop_zicbop::PREFETCH_R;
-    let (offset, rs1) = parse_case_92(parser)?;
+    let (offset, rs1) = parse_args_offset_rs1_1f06b07f(parser)?;
     encode_zicbop(cbop, rs1, offset)
 }
 fn parse_prefetch_w(parser: &mut Parser) -> crate::Result<u32> {
     let cbop = cbop_zicbop::PREFETCH_W;
-    let (offset, rs1) = parse_case_92(parser)?;
+    let (offset, rs1) = parse_args_offset_rs1_1f06b07f(parser)?;
     encode_zicbop(cbop, rs1, offset)
 }
 fn parse_rem(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = false;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rem(rs2, rs1, rd, is_unsigned)
 }
 fn parse_remu(parser: &mut Parser) -> crate::Result<u32> {
     let is_unsigned = true;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rem(rs2, rs1, rd, is_unsigned)
 }
 fn parse_remuw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = true;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -8762,7 +8890,7 @@ fn parse_remuw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_remw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -8773,161 +8901,161 @@ fn parse_ret() -> crate::Result<u32> {
     encode_jalr(BitVector::<12>::new_safe(0b000000000000), x1, x0)
 }
 fn parse_rev8(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_rev8(rs1, rd, ctx)
 }
 fn parse_rol(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = brop_zbb::ROL;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbb_rtype(rs2, rs1, rd, op, ctx)
 }
 fn parse_rolw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = bropw_zbb::ROLW;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbb_rtypew(rs2, rs1, rd, op, ctx)
 }
 fn parse_ror(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = brop_zbb::ROR;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbb_rtype(rs2, rs1, rd, op, ctx)
 }
 fn parse_rori(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, shamt) = parse_case_8(parser)?;
+    let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
     encode_rori(shamt, rs1, rd)
 }
 fn parse_roriw(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, shamt) = parse_case_93(parser)?;
+    let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_c8f51dc1(parser)?;
     encode_roriw(shamt, rs1, rd)
 }
 fn parse_rorw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = bropw_zbb::RORW;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbb_rtypew(rs2, rs1, rd, op, ctx)
 }
 fn parse_sb(parser: &mut Parser) -> crate::Result<u32> {
     let width = 1;
-    let (rs2, imm, rs1) = parse_case_94(parser)?;
+    let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_8b3bed3b(parser)?;
     encode_store(imm, rs2, rs1, width)
 }
 fn parse_sc_b(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sc_b_aq(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sc_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sc_b_rl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sc_d(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sc_d_aq(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sc_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sc_d_rl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sc_h(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sc_h_aq(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sc_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sc_h_rl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sc_w(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sc_w_aq(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sc_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sc_w_rl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_6(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sd(parser: &mut Parser) -> crate::Result<u32> {
     let width = 8;
-    let (rs2, imm, rs1) = parse_case_94(parser)?;
+    let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_8b3bed3b(parser)?;
     encode_store(imm, rs2, rs1, width)
 }
 fn parse_seqz(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_77(parser)?;
+    let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
     encode_itype(
         BitVector::<12>::new_safe(0b000000000001),
         rs,
@@ -8937,144 +9065,144 @@ fn parse_seqz(parser: &mut Parser) -> crate::Result<u32> {
 }
 fn parse_sext_b(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = extop_zbb::SEXTB;
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zbb_extop(rs1, rd, op, ctx)
 }
 fn parse_sext_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = extop_zbb::SEXTH;
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zbb_extop(rs1, rd, op, ctx)
 }
 fn parse_sext_w(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_addiw(BitVector::<12>::new_safe(0b000000000000), rs1, rd)
 }
 fn parse_sfence_inval_ir() -> crate::Result<u32> {
     encode_sfence_inval_ir()
 }
 fn parse_sfence_vma(parser: &mut Parser) -> crate::Result<u32> {
-    let (rs1, rs2) = parse_case_81(parser)?;
+    let (rs1, rs2) = parse_args_rs1_rs2_46939d4f(parser)?;
     encode_sfence_vma(rs1, rs2)
 }
 fn parse_sfence_w_inval() -> crate::Result<u32> {
     encode_sfence_w_inval()
 }
 fn parse_sgtz(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_77(parser)?;
+    let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
     encode_rtype(rs, x0, rd, rop::SLT)
 }
 fn parse_sh(parser: &mut Parser) -> crate::Result<u32> {
     let width = 2;
-    let (rs2, imm, rs1) = parse_case_94(parser)?;
+    let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_8b3bed3b(parser)?;
     encode_store(imm, rs2, rs1, width)
 }
 fn parse_sh1add(parser: &mut Parser) -> crate::Result<u32> {
     let shamt = BitVector::<2>::new(0b01);
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zba_rtype(rs2, rs1, rd, shamt)
 }
 fn parse_sh1add_uw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let shamt = BitVector::<2>::new(0b01);
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zba_rtypeuw(rs2, rs1, rd, shamt, ctx)
 }
 fn parse_sh2add(parser: &mut Parser) -> crate::Result<u32> {
     let shamt = BitVector::<2>::new(0b10);
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zba_rtype(rs2, rs1, rd, shamt)
 }
 fn parse_sh2add_uw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let shamt = BitVector::<2>::new(0b10);
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zba_rtypeuw(rs2, rs1, rd, shamt, ctx)
 }
 fn parse_sh3add(parser: &mut Parser) -> crate::Result<u32> {
     let shamt = BitVector::<2>::new(0b11);
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zba_rtype(rs2, rs1, rd, shamt)
 }
 fn parse_sh3add_uw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let shamt = BitVector::<2>::new(0b11);
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zba_rtypeuw(rs2, rs1, rd, shamt, ctx)
 }
 fn parse_sha256sig0(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_sha256sig0(rs1, rd)
 }
 fn parse_sha256sig1(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_sha256sig1(rs1, rd)
 }
 fn parse_sha256sum0(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_sha256sum0(rs1, rd)
 }
 fn parse_sha256sum1(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_sha256sum1(rs1, rd)
 }
 fn parse_sha512sig0(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_sha512sig0(rs1, rd)
 }
 fn parse_sha512sig0h(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_sha512sig0h(rs2, rs1, rd)
 }
 fn parse_sha512sig0l(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_sha512sig0l(rs2, rs1, rd)
 }
 fn parse_sha512sig1(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_sha512sig1(rs1, rd)
 }
 fn parse_sha512sig1h(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_sha512sig1h(rs2, rs1, rd)
 }
 fn parse_sha512sig1l(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_sha512sig1l(rs2, rs1, rd)
 }
 fn parse_sha512sum0(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_sha512sum0(rs1, rd)
 }
 fn parse_sha512sum0r(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_sha512sum0r(rs2, rs1, rd)
 }
 fn parse_sha512sum1(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_sha512sum1(rs1, rd)
 }
 fn parse_sha512sum1r(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_sha512sum1r(rs2, rs1, rd)
 }
 fn parse_sinval_vma(parser: &mut Parser) -> crate::Result<u32> {
-    let (rs1, rs2) = parse_case_81(parser)?;
+    let (rs1, rs2) = parse_args_rs1_rs2_46939d4f(parser)?;
     encode_sinval_vma(rs1, rs2)
 }
 fn parse_sll(parser: &mut Parser) -> crate::Result<u32> {
     let op = rop::SLL;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rtype(rs2, rs1, rd, op)
 }
 fn parse_slli(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = sop::SLLI;
-    let (rd, rs1, shamt) = parse_case_8(parser)?;
+    let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
     encode_shiftiop(shamt, rs1, rd, op, ctx)
 }
 fn parse_slli_uw(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, shamt) = parse_case_8(parser)?;
+    let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
     encode_slliuw(shamt, rs1, rd)
 }
 fn parse_slliw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = sopw::SLLIW;
-    let (rd, rs1, shamt) = parse_case_93(parser)?;
+    let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_c8f51dc1(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -9083,7 +9211,7 @@ fn parse_slliw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_sllw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = ropw::SLLW;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -9092,61 +9220,61 @@ fn parse_sllw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_slt(parser: &mut Parser) -> crate::Result<u32> {
     let op = rop::SLT;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rtype(rs2, rs1, rd, op)
 }
 fn parse_slti(parser: &mut Parser) -> crate::Result<u32> {
     let op = iop::SLTI;
-    let (rd, rs1, imm) = parse_case_2(parser)?;
+    let (rd, rs1, imm) = parse_args_rd_rs1_imm_1c80fe56(parser)?;
     encode_itype(imm, rs1, rd, op)
 }
 fn parse_sltiu(parser: &mut Parser) -> crate::Result<u32> {
     let op = iop::SLTIU;
-    let (rd, rs1, imm) = parse_case_2(parser)?;
+    let (rd, rs1, imm) = parse_args_rd_rs1_imm_1c80fe56(parser)?;
     encode_itype(imm, rs1, rd, op)
 }
 fn parse_sltu(parser: &mut Parser) -> crate::Result<u32> {
     let op = rop::SLTU;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rtype(rs2, rs1, rd, op)
 }
 fn parse_sltz(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_77(parser)?;
+    let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
     encode_rtype(x0, rs, rd, rop::SLT)
 }
 fn parse_sm3p0(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_sm3p0(rs1, rd)
 }
 fn parse_sm3p1(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_sm3p1(rs1, rd)
 }
 fn parse_sm4ed(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2, bs) = parse_case_3(parser)?;
+    let (rd, rs1, rs2, bs) = parse_args_rd_rs1_rs2_bs_84afafa3(parser)?;
     encode_sm4ed(bs, rs2, rs1, rd)
 }
 fn parse_sm4ks(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2, bs) = parse_case_3(parser)?;
+    let (rd, rs1, rs2, bs) = parse_args_rd_rs1_rs2_bs_84afafa3(parser)?;
     encode_sm4ks(bs, rs2, rs1, rd)
 }
 fn parse_snez(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_77(parser)?;
+    let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
     encode_rtype(x0, rs, rd, rop::SLTU)
 }
 fn parse_sra(parser: &mut Parser) -> crate::Result<u32> {
     let op = rop::SRA;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rtype(rs2, rs1, rd, op)
 }
 fn parse_srai(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = sop::SRAI;
-    let (rd, rs1, shamt) = parse_case_8(parser)?;
+    let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
     encode_shiftiop(shamt, rs1, rd, op, ctx)
 }
 fn parse_sraiw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = sopw::SRAIW;
-    let (rd, rs1, shamt) = parse_case_93(parser)?;
+    let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_c8f51dc1(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -9155,7 +9283,7 @@ fn parse_sraiw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_sraw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = ropw::SRAW;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -9167,17 +9295,17 @@ fn parse_sret() -> crate::Result<u32> {
 }
 fn parse_srl(parser: &mut Parser) -> crate::Result<u32> {
     let op = rop::SRL;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rtype(rs2, rs1, rd, op)
 }
 fn parse_srli(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = sop::SRLI;
-    let (rd, rs1, shamt) = parse_case_8(parser)?;
+    let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
     encode_shiftiop(shamt, rs1, rd, op, ctx)
 }
 fn parse_srliw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = sopw::SRLIW;
-    let (rd, rs1, shamt) = parse_case_93(parser)?;
+    let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_c8f51dc1(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -9186,7 +9314,7 @@ fn parse_srliw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_srlw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = ropw::SRLW;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -9197,7 +9325,7 @@ fn parse_ssamoswap_b(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_95(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd)
 }
@@ -9205,7 +9333,7 @@ fn parse_ssamoswap_b_aq(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = false;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_95(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd)
 }
@@ -9213,7 +9341,7 @@ fn parse_ssamoswap_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_95(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd)
 }
@@ -9221,7 +9349,7 @@ fn parse_ssamoswap_b_rl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = true;
     let width = 1;
-    let (rd, rs2, rs1) = parse_case_95(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd)
 }
@@ -9229,7 +9357,7 @@ fn parse_ssamoswap_d(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_95(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd)
 }
@@ -9237,7 +9365,7 @@ fn parse_ssamoswap_d_aq(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = false;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_95(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd)
 }
@@ -9245,7 +9373,7 @@ fn parse_ssamoswap_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_95(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd)
 }
@@ -9253,7 +9381,7 @@ fn parse_ssamoswap_d_rl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = true;
     let width = 8;
-    let (rd, rs2, rs1) = parse_case_95(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd)
 }
@@ -9261,7 +9389,7 @@ fn parse_ssamoswap_h(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_95(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd)
 }
@@ -9269,7 +9397,7 @@ fn parse_ssamoswap_h_aq(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = false;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_95(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd)
 }
@@ -9277,7 +9405,7 @@ fn parse_ssamoswap_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_95(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd)
 }
@@ -9285,7 +9413,7 @@ fn parse_ssamoswap_h_rl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = true;
     let width = 2;
-    let (rd, rs2, rs1) = parse_case_95(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd)
 }
@@ -9293,7 +9421,7 @@ fn parse_ssamoswap_w(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_95(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd)
 }
@@ -9301,7 +9429,7 @@ fn parse_ssamoswap_w_aq(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = false;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_95(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd)
 }
@@ -9309,7 +9437,7 @@ fn parse_ssamoswap_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = true;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_95(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd)
 }
@@ -9317,30 +9445,30 @@ fn parse_ssamoswap_w_rl(parser: &mut Parser) -> crate::Result<u32> {
     let aq = false;
     let rl = true;
     let width = 4;
-    let (rd, rs2, rs1) = parse_case_95(parser)?;
+    let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd)
 }
 fn parse_sspopchk(parser: &mut Parser) -> crate::Result<u32> {
-    let rs1 = parse_case_31(parser)?;
+    let rs1 = parse_args_rs1_e7303f65(parser)?;
     encode_sspopchk(rs1)
 }
 fn parse_sspush(parser: &mut Parser) -> crate::Result<u32> {
-    let rs2 = parse_case_96(parser)?;
+    let rs2 = parse_args_rs2_550f771d(parser)?;
     encode_sspush(rs2)
 }
 fn parse_ssrdp(parser: &mut Parser) -> crate::Result<u32> {
-    let rd = parse_case_75(parser)?;
+    let rd = parse_args_rd_ca79dd03(parser)?;
     encode_ssrdp(rd)
 }
 fn parse_sub(parser: &mut Parser) -> crate::Result<u32> {
     let op = rop::SUB;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rtype(rs2, rs1, rd, op)
 }
 fn parse_subw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = ropw::SUBW;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -9349,2133 +9477,2133 @@ fn parse_subw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_sw(parser: &mut Parser) -> crate::Result<u32> {
     let width = 4;
-    let (rs2, imm, rs1) = parse_case_94(parser)?;
+    let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_8b3bed3b(parser)?;
     encode_store(imm, rs2, rs1, width)
 }
 fn parse_unzip(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_unzip(rs1, rd)
 }
 fn parse_vaadd_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VAADD;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_mvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vaadd_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VAADD;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_mvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vaaddu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VAADDU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_mvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vaaddu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VAADDU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_mvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vabd_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvabd_vabd_func6::VABD;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_zvabd_vv(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vabd_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvabd_vabd_func6::VABD;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_zvabd_vx(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vabdu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvabd_vabd_func6::VABDU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_zvabd_vv(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vabdu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvabd_vabd_func6::VABDU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_zvabd_vx(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vadc_vim(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vimsfunct6::VIMS_VADC;
-    let (vd, vs2, simm) = parse_case_99(parser)?;
+    let (vd, vs2, simm) = parse_args_vd_vs2_simm_979d819e(parser)?;
     encode_vimstype(funct6, vs2, simm, vd)
 }
 fn parse_vadc_vvm(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvmsfunct6::VVMS_VADC;
-    let (vd, vs2, vs1) = parse_case_100(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_5af518e9(parser)?;
     encode_vvmstype(funct6, vs2, vs1, vd)
 }
 fn parse_vadc_vxm(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxmsfunct6::VXMS_VADC;
-    let (vd, vs2, rs1) = parse_case_101(parser)?;
+    let (vd, vs2, rs1) = parse_args_vd_vs2_rs1_51e5dc29(parser)?;
     encode_vxmstype(funct6, vs2, rs1, vd)
 }
 fn parse_vadd_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VADD;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vadd_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VADD;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vadd_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VADD;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vaesdf_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvk_vaesdf_funct6::ZVK_VAESDF_VS;
-    let (vd, vs2) = parse_case_103(parser)?;
+    let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_vaesdf(funct6, vs2, vd)
 }
 fn parse_vaesdf_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvk_vaesdf_funct6::ZVK_VAESDF_VV;
-    let (vd, vs2) = parse_case_103(parser)?;
+    let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_vaesdf(funct6, vs2, vd)
 }
 fn parse_vaesdm_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvk_vaesdm_funct6::ZVK_VAESDM_VS;
-    let (vd, vs2) = parse_case_103(parser)?;
+    let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_vaesdm(funct6, vs2, vd)
 }
 fn parse_vaesdm_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvk_vaesdm_funct6::ZVK_VAESDM_VV;
-    let (vd, vs2) = parse_case_103(parser)?;
+    let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_vaesdm(funct6, vs2, vd)
 }
 fn parse_vaesef_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvk_vaesef_funct6::ZVK_VAESEF_VS;
-    let (vd, vs2) = parse_case_103(parser)?;
+    let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_vaesef(funct6, vs2, vd)
 }
 fn parse_vaesef_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvk_vaesef_funct6::ZVK_VAESEF_VV;
-    let (vd, vs2) = parse_case_103(parser)?;
+    let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_vaesef(funct6, vs2, vd)
 }
 fn parse_vaesem_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvk_vaesem_funct6::ZVK_VAESEM_VS;
-    let (vd, vs2) = parse_case_103(parser)?;
+    let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_vaesem(funct6, vs2, vd)
 }
 fn parse_vaesem_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvk_vaesem_funct6::ZVK_VAESEM_VV;
-    let (vd, vs2) = parse_case_103(parser)?;
+    let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_vaesem(funct6, vs2, vd)
 }
 fn parse_vaeskf1_vi(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, rnd) = parse_case_104(parser)?;
+    let (vd, vs2, rnd) = parse_args_vd_vs2_rnd_174e71b7(parser)?;
     encode_vaeskf1_vi(vs2, rnd, vd)
 }
 fn parse_vaeskf2_vi(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, rnd) = parse_case_104(parser)?;
+    let (vd, vs2, rnd) = parse_args_vd_vs2_rnd_174e71b7(parser)?;
     encode_vaeskf2_vi(vs2, rnd, vd)
 }
 fn parse_vaesz_vs(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2) = parse_case_103(parser)?;
+    let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_vaesz_vs(vs2, vd)
 }
 fn parse_vand_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VAND;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vand_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VAND;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vand_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VAND;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vandn_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vandn_vv(vm, vs1, vs2, vd)
 }
 fn parse_vandn_vx(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vandn_vx(vm, vs2, rs1, vd)
 }
 fn parse_vasub_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VASUB;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_mvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vasub_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VASUB;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_mvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vasubu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VASUBU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_mvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vasubu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VASUBU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_mvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vbrev_v(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vbrev_v(vm, vs2, vd)
 }
 fn parse_vbrev8_v(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vbrev8_v(vm, vs2, vd)
 }
 fn parse_vclmul_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vclmul_vv(vm, vs2, vs1, vd)
 }
 fn parse_vclmul_vx(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vclmul_vx(vm, vs2, rs1, vd)
 }
 fn parse_vclmulh_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vclmulh_vv(vm, vs2, vs1, vd)
 }
 fn parse_vclmulh_vx(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vclmulh_vx(vm, vs2, rs1, vd)
 }
 fn parse_vclz_v(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vclz_v(vm, vs2, vd)
 }
 fn parse_vcompress_vm(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_mvvcompress(vs2, vs1, vd)
 }
 fn parse_vcpop_m(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, vs2, vm) = parse_case_107(parser)?;
+    let (rd, vs2, vm) = parse_args_rd_vs2_vm_8faadf27(parser)?;
     encode_vcpop_m(vm, vs2, rd)
 }
 fn parse_vcpop_v(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vcpop_v(vm, vs2, vd)
 }
 fn parse_vctz_v(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vctz_v(vm, vs2, vd)
 }
 fn parse_vdiv_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VDIV;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_mvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vdiv_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VDIV;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_mvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vdivu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VDIVU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_mvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vdivu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VDIVU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_mvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfabs_v(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs, vm) = parse_case_108(parser)?;
+    let (vd, vs, vm) = parse_args_vd_vs_vm_84d93fd5(parser)?;
     encode_fvvtype(fvvfunct6::FVV_VSGNJX, vm, vs, vs, vd)
 }
 fn parse_vfadd_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VADD;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfadd_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VADD;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfclass_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfunary1 = vfunary1::FVV_VCLASS;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfunary1(vm, vs2, vfunary1, vd)
 }
 fn parse_vfcvt_f_x_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfunary0 = vfunary0::FV_CVT_F_X;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfunary0(vm, vs2, vfunary0, vd)
 }
 fn parse_vfcvt_f_xu_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfunary0 = vfunary0::FV_CVT_F_XU;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfunary0(vm, vs2, vfunary0, vd)
 }
 fn parse_vfcvt_rtz_x_f_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfunary0 = vfunary0::FV_CVT_RTZ_X_F;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfunary0(vm, vs2, vfunary0, vd)
 }
 fn parse_vfcvt_rtz_xu_f_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfunary0 = vfunary0::FV_CVT_RTZ_XU_F;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfunary0(vm, vs2, vfunary0, vd)
 }
 fn parse_vfcvt_x_f_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfunary0 = vfunary0::FV_CVT_X_F;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfunary0(vm, vs2, vfunary0, vd)
 }
 fn parse_vfcvt_xu_f_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfunary0 = vfunary0::FV_CVT_XU_F;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfunary0(vm, vs2, vfunary0, vd)
 }
 fn parse_vfdiv_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VDIV;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfdiv_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VDIV;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfirst_m(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, vs2, vm) = parse_case_107(parser)?;
+    let (rd, vs2, vm) = parse_args_rd_vs2_vm_8faadf27(parser)?;
     encode_vfirst_m(vm, vs2, rd)
 }
 fn parse_vfmacc_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvfmafunct6::VF_VMACC;
-    let (vd, rs1, vs2, vm) = parse_case_110(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
     encode_fvfmatype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfmacc_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvmafunct6::FVV_VMACC;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_fvvmatype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfmadd_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvfmafunct6::VF_VMADD;
-    let (vd, rs1, vs2, vm) = parse_case_110(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
     encode_fvfmatype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfmadd_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvmafunct6::FVV_VMADD;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_fvvmatype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfmax_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VMAX;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfmax_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VMAX;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfmerge_vfm(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, rs1) = parse_case_112(parser)?;
+    let (vd, vs2, rs1) = parse_args_vd_vs2_rs1_c9614039(parser)?;
     encode_vfmerge(vs2, rs1, vd)
 }
 fn parse_vfmin_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VMIN;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfmin_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VMIN;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfmsac_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvfmafunct6::VF_VMSAC;
-    let (vd, rs1, vs2, vm) = parse_case_110(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
     encode_fvfmatype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfmsac_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvmafunct6::FVV_VMSAC;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_fvvmatype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfmsub_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvfmafunct6::VF_VMSUB;
-    let (vd, rs1, vs2, vm) = parse_case_110(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
     encode_fvfmatype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfmsub_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvmafunct6::FVV_VMSUB;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_fvvmatype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfmul_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VMUL;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfmul_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VMUL;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfmv_f_s(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, vs2) = parse_case_113(parser)?;
+    let (rd, vs2) = parse_args_rd_vs2_a946be07(parser)?;
     encode_vfmvfs(vs2, rd)
 }
 fn parse_vfmv_s_f(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, rs1) = parse_case_114(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_a316f36f(parser)?;
     encode_vfmvsf(rs1, vd)
 }
 fn parse_vfmv_v_f(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, rs1) = parse_case_114(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_a316f36f(parser)?;
     encode_vfmv(rs1, vd)
 }
 fn parse_vfncvt_f_f_w(parser: &mut Parser) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_F_F;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfnunary0(vm, vs2, vfnunary0, vd)
 }
 fn parse_vfncvt_f_x_w(parser: &mut Parser) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_F_X;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfnunary0(vm, vs2, vfnunary0, vd)
 }
 fn parse_vfncvt_f_xu_w(parser: &mut Parser) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_F_XU;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfnunary0(vm, vs2, vfnunary0, vd)
 }
 fn parse_vfncvt_rod_f_f_w(parser: &mut Parser) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_ROD_F_F;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfnunary0(vm, vs2, vfnunary0, vd)
 }
 fn parse_vfncvt_rtz_x_f_w(parser: &mut Parser) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_RTZ_X_F;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfnunary0(vm, vs2, vfnunary0, vd)
 }
 fn parse_vfncvt_rtz_xu_f_w(parser: &mut Parser) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_RTZ_XU_F;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfnunary0(vm, vs2, vfnunary0, vd)
 }
 fn parse_vfncvt_x_f_w(parser: &mut Parser) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_X_F;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfnunary0(vm, vs2, vfnunary0, vd)
 }
 fn parse_vfncvt_xu_f_w(parser: &mut Parser) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_XU_F;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfnunary0(vm, vs2, vfnunary0, vd)
 }
 fn parse_vfncvtbf16_f_f_w(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_115(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_f728cd50(parser)?;
     encode_vfncvtbf16_f_f_w(vm, vs2, vd)
 }
 fn parse_vfneg_v(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs, vm) = parse_case_108(parser)?;
+    let (vd, vs, vm) = parse_args_vd_vs_vm_84d93fd5(parser)?;
     encode_fvvtype(fvvfunct6::FVV_VSGNJN, vm, vs, vs, vd)
 }
 fn parse_vfnmacc_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvfmafunct6::VF_VNMACC;
-    let (vd, rs1, vs2, vm) = parse_case_110(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
     encode_fvfmatype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfnmacc_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvmafunct6::FVV_VNMACC;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_fvvmatype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfnmadd_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvfmafunct6::VF_VNMADD;
-    let (vd, rs1, vs2, vm) = parse_case_110(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
     encode_fvfmatype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfnmadd_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvmafunct6::FVV_VNMADD;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_fvvmatype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfnmsac_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvfmafunct6::VF_VNMSAC;
-    let (vd, rs1, vs2, vm) = parse_case_110(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
     encode_fvfmatype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfnmsac_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvmafunct6::FVV_VNMSAC;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_fvvmatype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfnmsub_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvfmafunct6::VF_VNMSUB;
-    let (vd, rs1, vs2, vm) = parse_case_110(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
     encode_fvfmatype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfnmsub_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvmafunct6::FVV_VNMSUB;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_fvvmatype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfrdiv_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VRDIV;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfrec7_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfunary1 = vfunary1::FVV_VREC7;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfunary1(vm, vs2, vfunary1, vd)
 }
 fn parse_vfredmax_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = rfvvfunct6::FVV_VFREDMAX;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_rfvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfredmin_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = rfvvfunct6::FVV_VFREDMIN;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_rfvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfredosum_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = rfvvfunct6::FVV_VFREDOSUM;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_rfvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfredusum_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = rfvvfunct6::FVV_VFREDUSUM;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_rfvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfrsqrt7_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfunary1 = vfunary1::FVV_VRSQRT7;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfunary1(vm, vs2, vfunary1, vd)
 }
 fn parse_vfrsub_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VRSUB;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfsgnj_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VSGNJ;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfsgnj_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VSGNJ;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfsgnjn_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VSGNJN;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfsgnjn_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VSGNJN;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfsgnjx_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VSGNJX;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfsgnjx_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VSGNJX;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfslide1down_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VSLIDE1DOWN;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfslide1up_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VSLIDE1UP;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfsqrt_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfunary1 = vfunary1::FVV_VSQRT;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfunary1(vm, vs2, vfunary1, vd)
 }
 fn parse_vfsub_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VSUB;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfsub_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VSUB;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfwadd_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwvffunct6::FWVF_VADD;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fwvftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfwadd_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwvvfunct6::FWVV_VADD;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fwvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfwadd_wf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwffunct6::FWF_VADD;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fwftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfwadd_wv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwvfunct6::FWV_VADD;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fwvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfwcvt_f_f_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfwunary0 = vfwunary0::FWV_CVT_F_F;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfwunary0(vm, vs2, vfwunary0, vd)
 }
 fn parse_vfwcvt_f_x_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfwunary0 = vfwunary0::FWV_CVT_F_X;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfwunary0(vm, vs2, vfwunary0, vd)
 }
 fn parse_vfwcvt_f_xu_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfwunary0 = vfwunary0::FWV_CVT_F_XU;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfwunary0(vm, vs2, vfwunary0, vd)
 }
 fn parse_vfwcvt_rtz_x_f_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfwunary0 = vfwunary0::FWV_CVT_RTZ_X_F;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfwunary0(vm, vs2, vfwunary0, vd)
 }
 fn parse_vfwcvt_rtz_xu_f_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfwunary0 = vfwunary0::FWV_CVT_RTZ_XU_F;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfwunary0(vm, vs2, vfwunary0, vd)
 }
 fn parse_vfwcvt_x_f_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfwunary0 = vfwunary0::FWV_CVT_X_F;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfwunary0(vm, vs2, vfwunary0, vd)
 }
 fn parse_vfwcvt_xu_f_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfwunary0 = vfwunary0::FWV_CVT_XU_F;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfwunary0(vm, vs2, vfwunary0, vd)
 }
 fn parse_vfwcvtbf16_f_f_v(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_115(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_f728cd50(parser)?;
     encode_vfwcvtbf16_f_f_v(vm, vs2, vd)
 }
 fn parse_vfwmacc_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwvfmafunct6::FWVF_VMACC;
-    let (vd, rs1, vs2, vm) = parse_case_110(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
     encode_fwvfmatype(funct6, vm, rs1, vs2, vd)
 }
 fn parse_vfwmacc_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwvvmafunct6::FWVV_VMACC;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_fwvvmatype(funct6, vm, vs1, vs2, vd)
 }
 fn parse_vfwmaccbf16_vf(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs1, vs2, vm) = parse_case_116(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_e362aeeb(parser)?;
     encode_vfwmaccbf16_vf(vm, vs2, vs1, vd)
 }
 fn parse_vfwmaccbf16_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs1, vs2, vm) = parse_case_117(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3c926b8b(parser)?;
     encode_vfwmaccbf16_vv(vm, vs2, vs1, vd)
 }
 fn parse_vfwmsac_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwvfmafunct6::FWVF_VMSAC;
-    let (vd, rs1, vs2, vm) = parse_case_110(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
     encode_fwvfmatype(funct6, vm, rs1, vs2, vd)
 }
 fn parse_vfwmsac_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwvvmafunct6::FWVV_VMSAC;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_fwvvmatype(funct6, vm, vs1, vs2, vd)
 }
 fn parse_vfwmul_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwvffunct6::FWVF_VMUL;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fwvftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfwmul_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwvvfunct6::FWVV_VMUL;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fwvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfwnmacc_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwvfmafunct6::FWVF_VNMACC;
-    let (vd, rs1, vs2, vm) = parse_case_110(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
     encode_fwvfmatype(funct6, vm, rs1, vs2, vd)
 }
 fn parse_vfwnmacc_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwvvmafunct6::FWVV_VNMACC;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_fwvvmatype(funct6, vm, vs1, vs2, vd)
 }
 fn parse_vfwnmsac_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwvfmafunct6::FWVF_VNMSAC;
-    let (vd, rs1, vs2, vm) = parse_case_110(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
     encode_fwvfmatype(funct6, vm, rs1, vs2, vd)
 }
 fn parse_vfwnmsac_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwvvmafunct6::FWVV_VNMSAC;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_fwvvmatype(funct6, vm, vs1, vs2, vd)
 }
 fn parse_vfwredosum_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = rfwvvfunct6::FVV_VFWREDOSUM;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_rfwvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfwredusum_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = rfwvvfunct6::FVV_VFWREDUSUM;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_rfwvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfwsub_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwvffunct6::FWVF_VSUB;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fwvftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfwsub_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwvvfunct6::FWVV_VSUB;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fwvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vfwsub_wf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwffunct6::FWF_VSUB;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fwftype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vfwsub_wv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fwvfunct6::FWV_VSUB;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fwvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vghsh_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_vghsh_vv(vs2, vs1, vd)
 }
 fn parse_vgmul_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2) = parse_case_103(parser)?;
+    let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_vgmul_vv(vs2, vd)
 }
 fn parse_vid_v(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vm) = parse_case_118(parser)?;
+    let (vd, vm) = parse_args_vd_vm_2ea5624f(parser)?;
     encode_vid_v(vm, vd)
 }
 fn parse_viota_m(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_viota_m(vm, vs2, vd)
 }
 fn parse_vl1r_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, vlewidth::VLE8, vd)
 }
 fn parse_vl1re16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE16;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, width, vd)
 }
 fn parse_vl1re32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE32;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, width, vd)
 }
 fn parse_vl1re64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE64;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, width, vd)
 }
 fn parse_vl1re8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE8;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, width, vd)
 }
 fn parse_vl2r_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, vlewidth::VLE8, vd)
 }
 fn parse_vl2re16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE16;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, width, vd)
 }
 fn parse_vl2re32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE32;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, width, vd)
 }
 fn parse_vl2re64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE64;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, width, vd)
 }
 fn parse_vl2re8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE8;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, width, vd)
 }
 fn parse_vl4r_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, vlewidth::VLE8, vd)
 }
 fn parse_vl4re16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE16;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, width, vd)
 }
 fn parse_vl4re32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE32;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, width, vd)
 }
 fn parse_vl4re64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE64;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, width, vd)
 }
 fn parse_vl4re8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE8;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, width, vd)
 }
 fn parse_vl8r_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, vlewidth::VLE8, vd)
 }
 fn parse_vl8re16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE16;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, width, vd)
 }
 fn parse_vl8re32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE32;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, width, vd)
 }
 fn parse_vl8re64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE64;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, width, vd)
 }
 fn parse_vl8re8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE8;
-    let (vd, rs1) = parse_case_119(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
     encode_vlretype(nf, rs1, width, vd)
 }
 fn parse_vle16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vle16ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vle32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vle32ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vle64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vle64ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vle8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vle8ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlm_v(parser: &mut Parser) -> crate::Result<u32> {
     let op = vmlsop::VLM;
-    let (vd_or_vs3, rs1) = parse_case_121(parser)?;
+    let (vd_or_vs3, rs1) = parse_args_vd_or_vs3_rs1_85cfb63e(parser)?;
     encode_vmtype(rs1, vd_or_vs3, op)
 }
 fn parse_vloxei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 1;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 1;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 1;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 1;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg2ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 2;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg2ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 2;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg2ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 2;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg2ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 2;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg3ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 3;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg3ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 3;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg3ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 3;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg3ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 3;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg4ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 4;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg4ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 4;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg4ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 4;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg4ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 4;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg5ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 5;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg5ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 5;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg5ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 5;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg5ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 5;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg6ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 6;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg6ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 6;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg6ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 6;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg6ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 6;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg7ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 7;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg7ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 7;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg7ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 7;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg7ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 7;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg8ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 8;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg8ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 8;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg8ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 8;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vloxseg8ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 8;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vlse16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE16;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlse32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE32;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlse64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE64;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlse8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE8;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlseg2e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg2e16ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg2e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg2e32ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg2e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg2e64ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg2e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg2e8ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg3e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg3e16ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg3e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg3e32ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg3e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg3e64ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg3e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg3e8ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg4e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg4e16ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg4e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg4e32ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg4e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg4e64ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg4e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg4e8ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg5e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg5e16ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg5e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg5e32ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg5e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg5e64ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg5e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg5e8ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg6e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg6e16ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg6e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg6e32ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg6e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg6e64ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg6e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg6e8ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg7e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg7e16ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg7e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg7e32ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg7e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg7e64ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg7e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg7e8ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg8e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg8e16ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg8e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg8e32ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg8e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg8e64ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg8e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegtype(nf, vm, rs1, width, vd)
 }
 fn parse_vlseg8e8ff_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vm) = parse_case_120(parser)?;
+    let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
     encode_vlsegfftype(nf, vm, rs1, width, vd)
 }
 fn parse_vlsseg2e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE16;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg2e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE32;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg2e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE64;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg2e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE8;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg3e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE16;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg3e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE32;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg3e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE64;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg3e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE8;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg4e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE16;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg4e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE32;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg4e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE64;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg4e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE8;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg5e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE16;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg5e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE32;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg5e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE64;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg5e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE8;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg6e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE16;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg6e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE32;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg6e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE64;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg6e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE8;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg7e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE16;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg7e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE32;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg7e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE64;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg7e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE8;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg8e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE16;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg8e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE32;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg8e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE64;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vlsseg8e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE8;
-    let (vd, rs1, rs2, vm) = parse_case_123(parser)?;
+    let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
     encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
 }
 fn parse_vluxei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 1;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 1;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 1;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 1;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg2ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 2;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg2ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 2;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg2ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 2;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg2ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 2;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg3ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 3;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg3ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 3;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg3ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 3;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg3ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 3;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg4ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 4;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg4ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 4;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg4ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 4;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg4ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 4;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg5ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 5;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg5ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 5;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg5ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 5;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg5ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 5;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg6ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 6;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg6ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 6;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg6ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 6;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg6ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 6;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg7ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 7;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg7ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 7;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg7ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 7;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg7ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 7;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg8ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 8;
     let width = vlewidth::VLE16;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg8ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 8;
     let width = vlewidth::VLE32;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg8ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 8;
     let width = vlewidth::VLE64;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vluxseg8ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 8;
     let width = vlewidth::VLE8;
-    let (vd, rs1, vs2, vm) = parse_case_122(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop)
 }
 fn parse_vmacc_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvvmafunct6::MVV_VMACC;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_mvvmatype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmacc_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxmafunct6::MVX_VMACC;
-    let (vd, rs1, vs2, vm) = parse_case_124(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_4f263889(parser)?;
     encode_mvxmatype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmadc_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vimcfunct6::VIMC_VMADC;
-    let (vd, vs2, simm) = parse_case_125(parser)?;
+    let (vd, vs2, simm) = parse_args_vd_vs2_simm_0379f2c0(parser)?;
     encode_vimctype(funct6, vs2, simm, vd)
 }
 fn parse_vmadc_vim(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vimfunct6::VIM_VMADC;
-    let (vd, vs2, simm) = parse_case_99(parser)?;
+    let (vd, vs2, simm) = parse_args_vd_vs2_simm_979d819e(parser)?;
     encode_vimtype(funct6, vs2, simm, vd)
 }
 fn parse_vmadc_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvmcfunct6::VVMC_VMADC;
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_vvmctype(funct6, vs2, vs1, vd)
 }
 fn parse_vmadc_vvm(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvmfunct6::VVM_VMADC;
-    let (vd, vs2, vs1) = parse_case_100(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_5af518e9(parser)?;
     encode_vvmtype(funct6, vs2, vs1, vd)
 }
 fn parse_vmadc_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxmcfunct6::VXMC_VMADC;
-    let (vd, vs2, rs1) = parse_case_126(parser)?;
+    let (vd, vs2, rs1) = parse_args_vd_vs2_rs1_50585687(parser)?;
     encode_vxmctype(funct6, vs2, rs1, vd)
 }
 fn parse_vmadc_vxm(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxmfunct6::VXM_VMADC;
-    let (vd, vs2, rs1) = parse_case_101(parser)?;
+    let (vd, vs2, rs1) = parse_args_vd_vs2_rs1_51e5dc29(parser)?;
     encode_vxmtype(funct6, vs2, rs1, vd)
 }
 fn parse_vmadd_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvvmafunct6::MVV_VMADD;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_mvvmatype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmadd_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxmafunct6::MVX_VMADD;
-    let (vd, rs1, vs2, vm) = parse_case_124(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_4f263889(parser)?;
     encode_mvxmatype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmand_mm(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMAND;
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_mmtype(funct6, vs2, vs1, vd)
 }
 fn parse_vmandn_mm(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMANDN;
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_mmtype(funct6, vs2, vs1, vd)
 }
 fn parse_vmax_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VMAX;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmax_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VMAX;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmaxu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VMAXU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmaxu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VMAXU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmclr_m(parser: &mut Parser) -> crate::Result<u32> {
-    let vd = parse_case_127(parser)?;
+    let vd = parse_args_vd_2c53eadb(parser)?;
     encode_mmtype(mmfunct6::MM_VMXOR, vd, vd, vd)
 }
 fn parse_vmerge_vim(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, simm) = parse_case_99(parser)?;
+    let (vd, vs2, simm) = parse_args_vd_vs2_simm_979d819e(parser)?;
     encode_masktypei(vs2, simm, vd)
 }
 fn parse_vmerge_vvm(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1) = parse_case_100(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_5af518e9(parser)?;
     encode_masktypev(vs2, vs1, vd)
 }
 fn parse_vmerge_vxm(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, rs1) = parse_case_101(parser)?;
+    let (vd, vs2, rs1) = parse_args_vd_vs2_rs1_51e5dc29(parser)?;
     encode_masktypex(vs2, rs1, vd)
 }
 fn parse_vmfeq_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvfmfunct6::VFM_VMFEQ;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvfmtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmfeq_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvmfunct6::FVVM_VMFEQ;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fvvmtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmfge_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvfmfunct6::VFM_VMFGE;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvfmtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmfge_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fvvmtype(fvvmfunct6::FVVM_VMFLE, vm, vs1, vs2, vd)
 }
 fn parse_vmfgt_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvfmfunct6::VFM_VMFGT;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvfmtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmfgt_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fvvmtype(fvvmfunct6::FVVM_VMFLT, vm, vs1, vs2, vd)
 }
 fn parse_vmfle_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvfmfunct6::VFM_VMFLE;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvfmtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmfle_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvmfunct6::FVVM_VMFLE;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fvvmtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmflt_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvfmfunct6::VFM_VMFLT;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvfmtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmflt_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvmfunct6::FVVM_VMFLT;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fvvmtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmfne_vf(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvfmfunct6::VFM_VMFNE;
-    let (vd, vs2, rs1, vm) = parse_case_109(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
     encode_fvfmtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmfne_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = fvvmfunct6::FVVM_VMFNE;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fvvmtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmin_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VMIN;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmin_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VMIN;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vminu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VMINU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vminu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VMINU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmmv_m(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs) = parse_case_128(parser)?;
+    let (vd, vs) = parse_args_vd_vs_f9d1d59f(parser)?;
     encode_mmtype(mmfunct6::MM_VMAND, vs, vs, vd)
 }
 fn parse_vmnand_mm(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMNAND;
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_mmtype(funct6, vs2, vs1, vd)
 }
 fn parse_vmnor_mm(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMNOR;
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_mmtype(funct6, vs2, vs1, vd)
 }
 fn parse_vmnot_m(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_mmtype(mmfunct6::MM_VMNAND, vs2, vs1, vd)
 }
 fn parse_vmor_mm(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMOR;
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_mmtype(funct6, vs2, vs1, vd)
 }
 fn parse_vmorn_mm(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMORN;
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_mmtype(funct6, vs2, vs1, vd)
 }
 fn parse_vmsbc_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvmcfunct6::VVMC_VMSBC;
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_vvmctype(funct6, vs2, vs1, vd)
 }
 fn parse_vmsbc_vvm(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvmfunct6::VVM_VMSBC;
-    let (vd, vs2, vs1) = parse_case_100(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_5af518e9(parser)?;
     encode_vvmtype(funct6, vs2, vs1, vd)
 }
 fn parse_vmsbc_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxmcfunct6::VXMC_VMSBC;
-    let (vd, vs2, rs1) = parse_case_126(parser)?;
+    let (vd, vs2, rs1) = parse_args_vd_vs2_rs1_50585687(parser)?;
     encode_vxmctype(funct6, vs2, rs1, vd)
 }
 fn parse_vmsbc_vxm(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxmfunct6::VXM_VMSBC;
-    let (vd, vs2, rs1) = parse_case_101(parser)?;
+    let (vd, vs2, rs1) = parse_args_vd_vs2_rs1_51e5dc29(parser)?;
     encode_vxmtype(funct6, vs2, rs1, vd)
 }
 fn parse_vmsbf_m(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vmsbf_m(vm, vs2, vd)
 }
 fn parse_vmseq_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vicmpfunct6::VICMP_VMSEQ;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vicmptype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vmseq_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvcmpfunct6::VVCMP_VMSEQ;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvcmptype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmseq_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSEQ;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxcmptype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmset_m(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_mmtype(mmfunct6::MM_VMXNOR, vs2, vs1, vd)
 }
 fn parse_vmsge_vi_case0(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, simm, vm) = parse_case_129(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_7f3f291f(parser)?;
     encode_vicmptype(vicmpfunct6::VICMP_VMSGT, vm, vs2, simm, vd)
 }
 fn parse_vmsge_vi_case1(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, simm, vm) = parse_case_129(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_7f3f291f(parser)?;
     encode_vicmptype(vicmpfunct6::VICMP_VMSGTU, vm, vs2, simm, vd)
 }
 fn parse_vmsge_vi(parser: &mut Parser) -> crate::Result<u32> {
@@ -11494,272 +11622,272 @@ fn parse_vmsge_vi(parser: &mut Parser) -> crate::Result<u32> {
     err!("invalid syntax")
 }
 fn parse_vmsge_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLE, vm, vs2, vs1, vd)
 }
 fn parse_vmsgeu_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLEU, vm, vs2, vs1, vd)
 }
 fn parse_vmsgt_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vicmpfunct6::VICMP_VMSGT;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vicmptype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vmsgt_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLT, vm, vs2, vs1, vd)
 }
 fn parse_vmsgt_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSGT;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxcmptype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmsgtu_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vicmpfunct6::VICMP_VMSGTU;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vicmptype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vmsgtu_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLTU, vm, vs2, vs1, vd)
 }
 fn parse_vmsgtu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSGTU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxcmptype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmsif_m(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vmsif_m(vm, vs2, vd)
 }
 fn parse_vmsle_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vicmpfunct6::VICMP_VMSLE;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vicmptype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vmsle_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvcmpfunct6::VVCMP_VMSLE;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvcmptype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmsle_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSLE;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxcmptype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmsleu_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vicmpfunct6::VICMP_VMSLEU;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vicmptype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vmsleu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvcmpfunct6::VVCMP_VMSLEU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvcmptype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmsleu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSLEU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxcmptype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmslt_vi(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, simm, vm) = parse_case_129(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_7f3f291f(parser)?;
     encode_vicmptype(vicmpfunct6::VICMP_VMSLE, vm, vs2, simm, vd)
 }
 fn parse_vmslt_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvcmpfunct6::VVCMP_VMSLT;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvcmptype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmslt_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSLT;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxcmptype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmsltu_vi(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, simm, vm) = parse_case_129(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_7f3f291f(parser)?;
     encode_vicmptype(vicmpfunct6::VICMP_VMSLEU, vm, vs2, simm, vd)
 }
 fn parse_vmsltu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvcmpfunct6::VVCMP_VMSLTU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvcmptype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmsltu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSLTU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxcmptype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmsne_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vicmpfunct6::VICMP_VMSNE;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vicmptype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vmsne_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvcmpfunct6::VVCMP_VMSNE;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvcmptype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmsne_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSNE;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxcmptype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmsof_m(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vmsof_m(vm, vs2, vd)
 }
 fn parse_vmul_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VMUL;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_mvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmul_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VMUL;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_mvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmulh_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VMULH;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_mvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmulh_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VMULH;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_mvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmulhsu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VMULHSU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_mvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmulhsu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VMULHSU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_mvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmulhu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VMULHU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_mvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vmulhu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VMULHU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_mvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vmv_s_x(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, rs1) = parse_case_130(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_b453ba13(parser)?;
     encode_vmvsx(rs1, vd)
 }
 fn parse_vmv_v_i(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, simm) = parse_case_131(parser)?;
+    let (vd, simm) = parse_args_vd_simm_c8b433ee(parser)?;
     encode_movetypei(vd, simm)
 }
 fn parse_vmv_v_v(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs1) = parse_case_132(parser)?;
+    let (vd, vs1) = parse_args_vd_vs1_7f41c887(parser)?;
     encode_movetypev(vs1, vd)
 }
 fn parse_vmv_v_x(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, rs1) = parse_case_130(parser)?;
+    let (vd, rs1) = parse_args_vd_rs1_b453ba13(parser)?;
     encode_movetypex(rs1, vd)
 }
 fn parse_vmv_x_s(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, vs2) = parse_case_133(parser)?;
+    let (rd, vs2) = parse_args_rd_vs2_9b7e63a7(parser)?;
     encode_vmvxs(vs2, rd)
 }
 fn parse_vmv1r_v(parser: &mut Parser) -> crate::Result<u32> {
     let nreg = 1;
-    let (vd, vs2) = parse_case_103(parser)?;
+    let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_vmvrtype(vs2, nreg, vd)
 }
 fn parse_vmv2r_v(parser: &mut Parser) -> crate::Result<u32> {
     let nreg = 2;
-    let (vd, vs2) = parse_case_103(parser)?;
+    let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_vmvrtype(vs2, nreg, vd)
 }
 fn parse_vmv4r_v(parser: &mut Parser) -> crate::Result<u32> {
     let nreg = 4;
-    let (vd, vs2) = parse_case_103(parser)?;
+    let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_vmvrtype(vs2, nreg, vd)
 }
 fn parse_vmv8r_v(parser: &mut Parser) -> crate::Result<u32> {
     let nreg = 8;
-    let (vd, vs2) = parse_case_103(parser)?;
+    let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_vmvrtype(vs2, nreg, vd)
 }
 fn parse_vmxnor_mm(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMXNOR;
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_mmtype(funct6, vs2, vs1, vd)
 }
 fn parse_vmxor_mm(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMXOR;
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_mmtype(funct6, vs2, vs1, vd)
 }
 fn parse_vnclip_wi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = nifunct6::NI_VNCLIP;
-    let (vd, vs2, uimm, vm) = parse_case_134(parser)?;
+    let (vd, vs2, uimm, vm) = parse_args_vd_vs2_uimm_vm_a78ec3c7(parser)?;
     encode_nitype(funct6, vm, vs2, uimm, vd)
 }
 fn parse_vnclip_wv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = nvfunct6::NV_VNCLIP;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_nvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vnclip_wx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = nxfunct6::NX_VNCLIP;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_nxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vnclipu_wi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = nifunct6::NI_VNCLIPU;
-    let (vd, vs2, uimm, vm) = parse_case_134(parser)?;
+    let (vd, vs2, uimm, vm) = parse_args_vd_vs2_uimm_vm_a78ec3c7(parser)?;
     encode_nitype(funct6, vm, vs2, uimm, vd)
 }
 fn parse_vnclipu_wv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = nvfunct6::NV_VNCLIPU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_nvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vnclipu_wx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = nxfunct6::NX_VNCLIPU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_nxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vncvt_x_x_w(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_nxstype(nxsfunct6::NXS_VNSRL, vm, vs2, x0, vd)
 }
 fn parse_vneg_v(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vxtype(vxfunct6::VX_VRSUB, vm, vs2, x0, vd)
 }
 fn parse_vnmsac_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvvmafunct6::MVV_VNMSAC;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_mvvmatype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vnmsac_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxmafunct6::MVX_VNMSAC;
-    let (vd, rs1, vs2, vm) = parse_case_124(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_4f263889(parser)?;
     encode_mvxmatype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vnmsub_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvvmafunct6::MVV_VNMSUB;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_mvvmatype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vnmsub_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxmafunct6::MVX_VNMSUB;
-    let (vd, rs1, vs2, vm) = parse_case_124(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_4f263889(parser)?;
     encode_mvxmatype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vnot_v(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vitype(
         vifunct6::VI_VXOR,
         vm,
@@ -11770,1491 +11898,1492 @@ fn parse_vnot_v(parser: &mut Parser) -> crate::Result<u32> {
 }
 fn parse_vnsra_wi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = nisfunct6::NIS_VNSRA;
-    let (vd, vs2, uimm, vm) = parse_case_134(parser)?;
+    let (vd, vs2, uimm, vm) = parse_args_vd_vs2_uimm_vm_a78ec3c7(parser)?;
     encode_nistype(funct6, vm, vs2, uimm, vd)
 }
 fn parse_vnsra_wv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = nvsfunct6::NVS_VNSRA;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_nvstype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vnsra_wx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = nxsfunct6::NXS_VNSRA;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_nxstype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vnsrl_wi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = nisfunct6::NIS_VNSRL;
-    let (vd, vs2, uimm, vm) = parse_case_134(parser)?;
+    let (vd, vs2, uimm, vm) = parse_args_vd_vs2_uimm_vm_a78ec3c7(parser)?;
     encode_nistype(funct6, vm, vs2, uimm, vd)
 }
 fn parse_vnsrl_wv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = nvsfunct6::NVS_VNSRL;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_nvstype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vnsrl_wx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = nxsfunct6::NXS_VNSRL;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_nxstype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vor_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VOR;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vor_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VOR;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vor_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VOR;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vredand_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = rmvvfunct6::MVV_VREDAND;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_rmvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vredmax_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = rmvvfunct6::MVV_VREDMAX;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_rmvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vredmaxu_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = rmvvfunct6::MVV_VREDMAXU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_rmvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vredmin_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = rmvvfunct6::MVV_VREDMIN;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_rmvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vredminu_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = rmvvfunct6::MVV_VREDMINU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_rmvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vredor_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = rmvvfunct6::MVV_VREDOR;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_rmvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vredsum_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = rmvvfunct6::MVV_VREDSUM;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_rmvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vredxor_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = rmvvfunct6::MVV_VREDXOR;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_rmvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vrem_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VREM;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_mvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vrem_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VREM;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_mvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vremu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VREMU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_mvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vremu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VREMU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_mvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vrev8_v(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vrev8_v(vm, vs2, vd)
 }
 fn parse_vrgather_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = visgfunct6::VI_VRGATHER;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_visg(funct6, vm, vs2, simm, vd)
 }
 fn parse_vrgather_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VRGATHER;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vrgather_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxsgfunct6::VX_VRGATHER;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxsg(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vrgatherei16_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VRGATHEREI16;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vrol_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vrol_vv(vm, vs1, vs2, vd)
 }
 fn parse_vrol_vx(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vrol_vx(vm, vs2, rs1, vd)
 }
 fn parse_vror_vi(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, uimm, vm) = parse_case_135(parser)?;
+    let (vd, vs2, uimm, vm) = parse_args_vd_vs2_uimm_vm_ecdca8cf(parser)?;
     encode_vror_vi(vm, vs2, uimm, vd)
 }
 fn parse_vror_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vror_vv(vm, vs1, vs2, vd)
 }
 fn parse_vror_vx(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vror_vx(vm, vs2, rs1, vd)
 }
 fn parse_vrsub_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VRSUB;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vrsub_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VRSUB;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vs1r_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
-    let (vs3, rs1) = parse_case_136(parser)?;
+    let (vs3, rs1) = parse_args_vs3_rs1_7b0543f8(parser)?;
     encode_vsretype(nf, rs1, vs3)
 }
 fn parse_vs2r_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
-    let (vs3, rs1) = parse_case_136(parser)?;
+    let (vs3, rs1) = parse_args_vs3_rs1_7b0543f8(parser)?;
     encode_vsretype(nf, rs1, vs3)
 }
 fn parse_vs4r_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
-    let (vs3, rs1) = parse_case_136(parser)?;
+    let (vs3, rs1) = parse_args_vs3_rs1_7b0543f8(parser)?;
     encode_vsretype(nf, rs1, vs3)
 }
 fn parse_vs8r_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
-    let (vs3, rs1) = parse_case_136(parser)?;
+    let (vs3, rs1) = parse_args_vs3_rs1_7b0543f8(parser)?;
     encode_vsretype(nf, rs1, vs3)
 }
 fn parse_vsadd_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSADD;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vsadd_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSADD;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vsadd_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSADD;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vsaddu_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSADDU;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vsaddu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSADDU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vsaddu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSADDU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vsbc_vvm(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvmsfunct6::VVMS_VSBC;
-    let (vd, vs2, vs1) = parse_case_100(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_5af518e9(parser)?;
     encode_vvmstype(funct6, vs2, vs1, vd)
 }
 fn parse_vsbc_vxm(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxmsfunct6::VXMS_VSBC;
-    let (vd, vs2, rs1) = parse_case_101(parser)?;
+    let (vd, vs2, rs1) = parse_args_vd_vs2_rs1_51e5dc29(parser)?;
     encode_vxmstype(funct6, vs2, rs1, vd)
 }
 fn parse_vse16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vse32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vse64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vse8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsetivli(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, uimm, lmul, sew, ta, ma, vtr) = parse_case_138(parser)?;
+    let (rd, uimm, lmul, sew, ta, ma, vtr) =
+        parse_args_rd_uimm_lmul_sew_ta_ma_vtr_50d8a503(parser)?;
     encode_vsetivli(vtr, ma, ta, sew, lmul, uimm, rd)
 }
 fn parse_vsetvl(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_vsetvl(rs2, rs1, rd)
 }
 fn parse_vsetvli(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, lmul, sew, ta, ma, vtr) = parse_case_139(parser)?;
+    let (rd, rs1, lmul, sew, ta, ma, vtr) = parse_args_rd_rs1_lmul_sew_ta_ma_vtr_1379185f(parser)?;
     encode_vsetvli(vtr, ma, ta, sew, lmul, rs1, rd)
 }
 fn parse_vsext_vf2(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vextfunct6::VEXT2_SVF2;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vexttype(funct6, vm, vs2, vd)
 }
 fn parse_vsext_vf4(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vextfunct6::VEXT4_SVF4;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vexttype(funct6, vm, vs2, vd)
 }
 fn parse_vsext_vf8(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vextfunct6::VEXT8_SVF8;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vexttype(funct6, vm, vs2, vd)
 }
 fn parse_vsha2ch_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvk_vsha2_funct6::ZVK_VSHA2CH_VV;
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_zvksha2type(funct6, vs2, vs1, vd)
 }
 fn parse_vsha2cl_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvk_vsha2_funct6::ZVK_VSHA2CL_VV;
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_zvksha2type(funct6, vs2, vs1, vd)
 }
 fn parse_vsha2ms_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_vsha2ms_vv(vs2, vs1, vd)
 }
 fn parse_vslide1down_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VSLIDE1DOWN;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_mvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vslide1up_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VSLIDE1UP;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_mvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vslidedown_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = visgfunct6::VI_VSLIDEDOWN;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_visg(funct6, vm, vs2, simm, vd)
 }
 fn parse_vslidedown_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxsgfunct6::VX_VSLIDEDOWN;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxsg(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vslideup_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = visgfunct6::VI_VSLIDEUP;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_visg(funct6, vm, vs2, simm, vd)
 }
 fn parse_vslideup_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxsgfunct6::VX_VSLIDEUP;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxsg(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vsll_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSLL;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vsll_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSLL;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vsll_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSLL;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vsm_v(parser: &mut Parser) -> crate::Result<u32> {
     let op = vmlsop::VSM;
-    let (vd_or_vs3, rs1) = parse_case_121(parser)?;
+    let (vd_or_vs3, rs1) = parse_args_vd_or_vs3_rs1_85cfb63e(parser)?;
     encode_vmtype(rs1, vd_or_vs3, op)
 }
 fn parse_vsm3c_vi(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, uimm) = parse_case_140(parser)?;
+    let (vd, vs2, uimm) = parse_args_vd_vs2_uimm_6b44fb9b(parser)?;
     encode_vsm3c_vi(vs2, uimm, vd)
 }
 fn parse_vsm3me_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1) = parse_case_106(parser)?;
+    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_vsm3me_vv(vs2, vs1, vd)
 }
 fn parse_vsm4k_vi(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, uimm) = parse_case_140(parser)?;
+    let (vd, vs2, uimm) = parse_args_vd_vs2_uimm_6b44fb9b(parser)?;
     encode_vsm4k_vi(vs2, uimm, vd)
 }
 fn parse_vsm4r_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = zvk_vsm4r_funct6::ZVK_VSM4R_VS;
-    let (vd, vs2) = parse_case_103(parser)?;
+    let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_zvksm4rtype(funct6, vs2, vd, ctx)
 }
 fn parse_vsm4r_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = zvk_vsm4r_funct6::ZVK_VSM4R_VV;
-    let (vd, vs2) = parse_case_103(parser)?;
+    let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_zvksm4rtype(funct6, vs2, vd, ctx)
 }
 fn parse_vsmul_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSMUL;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vsmul_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSMUL;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vsoxei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 1;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 1;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 1;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 1;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg2ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 2;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg2ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 2;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg2ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 2;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg2ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 2;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg3ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 3;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg3ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 3;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg3ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 3;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg3ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 3;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg4ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 4;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg4ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 4;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg4ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 4;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg4ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 4;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg5ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 5;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg5ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 5;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg5ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 5;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg5ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 5;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg6ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 6;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg6ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 6;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg6ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 6;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg6ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 6;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg7ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 7;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg7ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 7;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg7ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 7;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg7ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 7;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg8ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 8;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg8ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 8;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg8ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 8;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsoxseg8ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
     let nf = 8;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsra_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSRA;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vsra_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSRA;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vsra_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSRA;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vsrl_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSRL;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vsrl_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSRL;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vsrl_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSRL;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vsse16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vsse32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vsse64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vsse8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vsseg2e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg2e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg2e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg2e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg3e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg3e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg3e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg3e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg4e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg4e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg4e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg4e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg5e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg5e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg5e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg5e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg6e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg6e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg6e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg6e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg7e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg7e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg7e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg7e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg8e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg8e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg8e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vsseg8e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vm) = parse_case_137(parser)?;
+    let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
     encode_vssegtype(nf, vm, rs1, width, vs3)
 }
 fn parse_vssra_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSSRA;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vssra_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSSRA;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vssra_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSSRA;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vssrl_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSSRL;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vssrl_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSSRL;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vssrl_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSSRL;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vssseg2e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg2e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg2e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg2e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg3e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg3e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg3e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg3e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg4e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg4e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg4e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg4e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg5e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg5e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg5e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg5e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg6e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg6e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg6e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg6e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg7e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg7e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg7e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg7e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg8e16_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg8e32_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg8e64_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssseg8e8_v(parser: &mut Parser) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, rs2, vm) = parse_case_142(parser)?;
+    let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
     encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
 }
 fn parse_vssub_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSSUB;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vssub_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSSUB;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vssubu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSSUBU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vssubu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSSUBU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vsub_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSUB;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vsub_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSUB;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vsuxei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 1;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 1;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 1;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 1;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg2ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 2;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg2ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 2;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg2ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 2;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg2ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 2;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg3ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 3;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg3ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 3;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg3ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 3;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg3ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 3;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg4ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 4;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg4ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 4;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg4ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 4;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg4ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 4;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg5ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 5;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg5ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 5;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg5ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 5;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg5ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 5;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg6ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 6;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg6ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 6;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg6ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 6;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg6ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 6;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg7ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 7;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg7ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 7;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg7ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 7;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg7ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 7;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg8ei16_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 8;
     let width = vlewidth::VLE16;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg8ei32_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 8;
     let width = vlewidth::VLE32;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg8ei64_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 8;
     let width = vlewidth::VLE64;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vsuxseg8ei8_v(parser: &mut Parser) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
     let nf = 8;
     let width = vlewidth::VLE8;
-    let (vs3, rs1, vs2, vm) = parse_case_141(parser)?;
+    let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop)
 }
 fn parse_vwabda_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvabd_vwabda_func6::VWABDA;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_zvwabda_vv(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwabda_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvabd_vwabda_func6::VWABDA;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_zvwabda_vx(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vwabdau_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvabd_vwabda_func6::VWABDAU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_zvwabda_vv(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwabdau_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = zvabd_vwabda_func6::VWABDAU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_zvwabda_vx(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vwadd_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvvfunct6::WVV_VADD;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_wvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwadd_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvxfunct6::WVX_VADD;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_wvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vwadd_wv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvfunct6::WV_VADD;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_wvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwadd_wx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wxfunct6::WX_VADD;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_wxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vwaddu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvvfunct6::WVV_VADDU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_wvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwaddu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvxfunct6::WVX_VADDU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_wvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vwaddu_wv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvfunct6::WV_VADDU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_wvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwaddu_wx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wxfunct6::WX_VADDU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_wxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vwcvt_x_x_v(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_wvxtype(wvxfunct6::WVX_VADD, vm, vs2, x0, vd)
 }
 fn parse_vwcvtu_x_x_v(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_wvxtype(wvxfunct6::WVX_VADDU, vm, vs2, x0, vd)
 }
 fn parse_vwmacc_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wmvvfunct6::WMVV_VWMACC;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_wmvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwmacc_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wmvxfunct6::WMVX_VWMACC;
-    let (vd, rs1, vs2, vm) = parse_case_124(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_4f263889(parser)?;
     encode_wmvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vwmaccsu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wmvvfunct6::WMVV_VWMACCSU;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_wmvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwmaccsu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wmvxfunct6::WMVX_VWMACCSU;
-    let (vd, rs1, vs2, vm) = parse_case_124(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_4f263889(parser)?;
     encode_wmvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vwmaccu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wmvvfunct6::WMVV_VWMACCU;
-    let (vd, vs1, vs2, vm) = parse_case_111(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_wmvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwmaccu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wmvxfunct6::WMVX_VWMACCU;
-    let (vd, rs1, vs2, vm) = parse_case_124(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_4f263889(parser)?;
     encode_wmvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vwmaccus_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wmvxfunct6::WMVX_VWMACCUS;
-    let (vd, rs1, vs2, vm) = parse_case_124(parser)?;
+    let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_4f263889(parser)?;
     encode_wmvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vwmul_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvvfunct6::WVV_VWMUL;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_wvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwmul_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvxfunct6::WVX_VWMUL;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_wvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vwmulsu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvvfunct6::WVV_VWMULSU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_wvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwmulsu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvxfunct6::WVX_VWMULSU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_wvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vwmulu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvvfunct6::WVV_VWMULU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_wvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwmulu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvxfunct6::WVX_VWMULU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_wvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vwredsum_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = rivvfunct6::IVV_VWREDSUM;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_rivvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwredsumu_vs(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = rivvfunct6::IVV_VWREDSUMU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_rivvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwsll_vi(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, uimm, vm) = parse_case_134(parser)?;
+    let (vd, vs2, uimm, vm) = parse_args_vd_vs2_uimm_vm_a78ec3c7(parser)?;
     encode_vwsll_vi(vm, vs2, uimm, vd)
 }
 fn parse_vwsll_vv(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vwsll_vv(vm, vs2, vs1, vd)
 }
 fn parse_vwsll_vx(parser: &mut Parser) -> crate::Result<u32> {
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vwsll_vx(vm, vs2, rs1, vd)
 }
 fn parse_vwsub_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvvfunct6::WVV_VSUB;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_wvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwsub_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvxfunct6::WVX_VSUB;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_wvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vwsub_wv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvfunct6::WV_VSUB;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_wvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwsub_wx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wxfunct6::WX_VSUB;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_wxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vwsubu_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvvfunct6::WVV_VSUBU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_wvvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwsubu_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvxfunct6::WVX_VSUBU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_wvxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vwsubu_wv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wvfunct6::WV_VSUBU;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_wvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vwsubu_wx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = wxfunct6::WX_VSUBU;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_wxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vxor_vi(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VXOR;
-    let (vd, vs2, simm, vm) = parse_case_102(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd)
 }
 fn parse_vxor_vv(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VXOR;
-    let (vd, vs2, vs1, vm) = parse_case_97(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvtype(funct6, vm, vs2, vs1, vd)
 }
 fn parse_vxor_vx(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VXOR;
-    let (vd, vs2, rs1, vm) = parse_case_98(parser)?;
+    let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxtype(funct6, vm, vs2, rs1, vd)
 }
 fn parse_vzext_vf2(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vextfunct6::VEXT2_ZVF2;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vexttype(funct6, vm, vs2, vd)
 }
 fn parse_vzext_vf4(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vextfunct6::VEXT4_ZVF4;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vexttype(funct6, vm, vs2, vd)
 }
 fn parse_vzext_vf8(parser: &mut Parser) -> crate::Result<u32> {
     let funct6 = vextfunct6::VEXT8_ZVF8;
-    let (vd, vs2, vm) = parse_case_105(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vexttype(funct6, vm, vs2, vd)
 }
 fn parse_wfi() -> crate::Result<u32> {
@@ -13268,38 +13397,38 @@ fn parse_wrs_sto() -> crate::Result<u32> {
 }
 fn parse_xnor(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = brop_zbb::XNOR;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbb_rtype(rs2, rs1, rd, op, ctx)
 }
 fn parse_xor(parser: &mut Parser) -> crate::Result<u32> {
     let op = rop::XOR;
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rtype(rs2, rs1, rd, op)
 }
 fn parse_xori(parser: &mut Parser) -> crate::Result<u32> {
     let op = iop::XORI;
-    let (rd, rs1, imm) = parse_case_2(parser)?;
+    let (rd, rs1, imm) = parse_args_rd_rs1_imm_1c80fe56(parser)?;
     encode_itype(imm, rs1, rd, op)
 }
 fn parse_xperm4(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_xperm4(rs2, rs1, rd)
 }
 fn parse_xperm8(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1, rs2) = parse_case_1(parser)?;
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_xperm8(rs2, rs1, rd)
 }
 fn parse_zext_b(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs) = parse_case_77(parser)?;
+    let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
     encode_itype(BitVector::<12>::new_safe(0b000011111111), rs, rd, iop::ANDI)
 }
 fn parse_zext_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = extop_zbb::ZEXTH;
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zbb_extop(rs1, rd, op, ctx)
 }
 fn parse_zip(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, rs1) = parse_case_4(parser)?;
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zip(rs1, rd)
 }
 fn encdec_amoop(v: amoop) -> BitVector<5> {
