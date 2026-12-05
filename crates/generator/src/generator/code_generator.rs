@@ -605,7 +605,7 @@ impl CodeGenerator {
 
                     if let Value::Tuple(args) = &args[0] {
                         let fn_sig = sail.mapping_signature(name)?;
-                        let types = fn_sig.rhs.as_tuple()?;
+                        let types = nonstring_type_of_mapping(&fn_sig)?.as_tuple()?;
                         let mut shift = 0;
 
                         if args.len() != types.len() {
