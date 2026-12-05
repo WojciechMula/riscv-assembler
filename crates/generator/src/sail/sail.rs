@@ -34,21 +34,11 @@ impl Sail {
         };
 
         let lex = Token::lexer(&res.input).spanned();
-        let mut annotation = FilterOutAnnotations::default();
-        let mut comment = FilterOutComments::default();
         let mut prev = Token::None;
         for (token, span) in lex {
             let Ok(token) = token else {
                 continue;
             };
-
-            if !comment.check(&token) {
-                continue;
-            }
-
-            if !annotation.check(&token) {
-                continue;
-            }
 
             // `operator <_s` and similar definitions are not needed, drop the keyword
             if matches!(token, Token::Operator) {
@@ -239,73 +229,4 @@ pub enum IdentifierKind {
     Struct,
     Alias,
     Other,
-}
-
-#[derive(Default)]
-struct FilterOutAnnotations {
-    expected: Vec<Token>,
-}
-
-impl FilterOutAnnotations {
-    pub fn check(&mut self, token: &Token) -> bool {
-        if self.expected.is_empty() {
-            if matches!(token, Token::StartAnnotation) {
-                self.expected.push(Token::CloseSquareParen);
-
-                false
-            } else {
-                true
-            }
-        } else {
-            match token {
-                Token::OpenParen => {
-                    self.expected.push(Token::CloseParen);
-                }
-                Token::OpenCurlyParen => {
-                    self.expected.push(Token::CloseCurlyParen);
-                }
-                Token::OpenSquareParen => {
-                    self.expected.push(Token::CloseSquareParen);
-                }
-                Token::CloseParen | Token::CloseCurlyParen | Token::CloseSquareParen => {
-                    let close = self.expected.pop().unwrap();
-                    assert_eq!(close, *token);
-                }
-                _ => (),
-            }
-
-            false
-        }
-    }
-}
-
-#[derive(Default)]
-struct FilterOutComments {
-    level: usize,
-}
-
-impl FilterOutComments {
-    pub fn check(&mut self, token: &Token) -> bool {
-        if self.level == 0 {
-            if matches!(token, Token::StartComment) {
-                self.level += 1;
-
-                false
-            } else {
-                true
-            }
-        } else {
-            match token {
-                Token::StartComment => {
-                    self.level += 1;
-                }
-                Token::EndComment => {
-                    self.level -= 1;
-                }
-                _ => (),
-            }
-
-            false
-        }
-    }
 }

@@ -1,7 +1,10 @@
+use logos::Lexer;
 use logos::Logos;
+use logos::Skip;
 
 #[derive(Debug, PartialEq, Clone, Hash, Eq, Logos, Default)]
 #[logos(skip r"[ \t\n\f]+")]
+#[logos(skip(r"//[^\n]*", allow_greedy = true))]
 pub enum Token {
     #[default]
     None,
@@ -88,8 +91,9 @@ pub enum Token {
     #[token("$")]
     Dollar,
 
-    #[token("$[")]
-    StartAnnotation,
+    /// `$[...]`, never emitted
+    #[token("$[", skip_annotation)]
+    Annotation,
 
     #[token(":")]
     Colon,
@@ -140,11 +144,9 @@ pub enum Token {
     #[token("<->")]
     Bidrectional,
 
-    #[token("/*!")]
-    StartComment,
-
-    #[token("*/")]
-    EndComment,
+    /// `/* ... */`, never emitted
+    #[token("/*", skip_block_comment)]
+    BlockComment,
 
     #[regex("0x[0-9a-fA-F]+", capture_hex_value)]
     #[regex("[+-]0x[0-9a-fA-F]+", capture_signed_hex_value)]
@@ -163,6 +165,52 @@ pub enum Token {
 
     #[regex("'[a-z]", capture_identifier)]
     MetaVariable(String),
+}
+
+/// Skips the rest of `$[...]`, which may contain nested brackets.
+fn skip_annotation(lex: &mut Lexer<Token>) -> Skip {
+    // lex the contents, as brackets inside strings and comments don't count
+    let mut inner = Token::lexer(lex.remainder());
+    let mut level = 1;
+    while level > 0 {
+        let Some(token) = inner.next() else {
+            break;
+        };
+
+        match token {
+            Ok(Token::OpenParen | Token::OpenCurlyParen | Token::OpenSquareParen) => level += 1,
+            Ok(Token::CloseParen | Token::CloseCurlyParen | Token::CloseSquareParen) => level -= 1,
+            _ => (),
+        }
+    }
+
+    lex.bump(inner.span().end);
+
+    Skip
+}
+
+/// Skips the rest of a block comment; Sail allows nesting them.
+fn skip_block_comment(lex: &mut Lexer<Token>) -> Skip {
+    let rest = lex.remainder().as_bytes();
+    let mut level = 1;
+    let mut i = 0;
+    while level > 0 && i < rest.len() {
+        if rest[i..].starts_with(b"/*") {
+            level += 1;
+            i += 2;
+        } else if rest[i..].starts_with(b"*/") {
+            level -= 1;
+            i += 2;
+        } else {
+            i += 1;
+        }
+    }
+
+    // an unterminated comment extends to the end of input
+    let n = if level > 0 { lex.remainder().len() } else { i };
+    lex.bump(n);
+
+    Skip
 }
 
 fn capture_hex_value(lex: &logos::Lexer<Token>) -> Option<u64> {
@@ -202,4 +250,34 @@ fn capture_slice(lex: &logos::Lexer<Token>) -> String {
 
 fn capture_identifier(lex: &logos::Lexer<Token>) -> String {
     lex.slice().to_owned()
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    fn identifiers(input: &str) -> Vec<String> {
+        Token::lexer(input)
+            .filter_map(|token| match token {
+                Ok(Token::Identifier(ident)) => Some(ident),
+                Ok(Token::String(_)) => None,
+                other => panic!("unexpected {other:?}"),
+            })
+            .collect()
+    }
+
+    #[test]
+    fn test_skip_comments_and_annotations() {
+        let cases = [
+            "aa // type bb\n cc",
+            "aa /* bb */ cc",
+            "aa /*! bb /* nested */ bb */ cc",
+            "aa $[complete] cc",
+            r#"aa $[notation { "syntax" = [10, "]", (0)] }] cc"#,
+        ];
+
+        for input in cases {
+            assert_eq!(identifiers(input), ["aa", "cc"], "input = {input:?}");
+        }
+    }
 }
