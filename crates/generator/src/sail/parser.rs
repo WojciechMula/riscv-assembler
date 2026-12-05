@@ -123,6 +123,23 @@ impl<'a> Parser<'a> {
         Ok(true)
     }
 
+    /// Skips the rest of a parenthesized fragment, including the closing paren.
+    pub fn skip_parens(&mut self) -> crate::Result<()> {
+        let mut level = 1;
+        while level > 0 {
+            match self.peek() {
+                Token::None => return err!("unexpected end of input"),
+                Token::OpenParen => level += 1,
+                Token::CloseParen => level -= 1,
+                _ => (),
+            }
+
+            self.consume();
+        }
+
+        Ok(())
+    }
+
     pub fn current_pos(&self) -> Option<&Range<usize>> {
         // past the end, point at the last token
         self.tokens

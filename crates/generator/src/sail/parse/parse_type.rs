@@ -39,6 +39,14 @@ impl Parser<'_> {
 
                     Ok(Type::Boolean)
                 }
+                // bounds, such as in `range(0, 2 ^ 'n - 1)`, are not needed
+                "range" => {
+                    self.consume();
+                    self.expect(Token::OpenParen)?;
+                    self.skip_parens()?;
+
+                    Ok(Type::Integer)
+                }
                 _ => {
                     let ident = ident.clone();
                     self.consume();
@@ -70,6 +78,17 @@ impl Parser<'_> {
 mod test {
     use super::*;
     use crate::sail::Sail;
+
+    #[test]
+    fn test_parse_range() {
+        for input in ["range(0, 63)", "range(0, 2 ^ ('n - 1))"] {
+            let sail = Sail::new(format!("{input} next")).unwrap();
+            let mut parser = sail.parser(0);
+
+            assert_eq!(parser.ty().unwrap(), Type::Integer, "input = '{input}'");
+            assert_eq!(parser.identifier().unwrap(), "next");
+        }
+    }
 
     #[test]
     fn test_parse_integer_set() {

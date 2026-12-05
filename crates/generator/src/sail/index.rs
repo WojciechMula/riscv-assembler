@@ -110,14 +110,27 @@ fn starts_definition(tokens: &[(Token, Span)]) -> bool {
         Some(Token::Val | Token::Mapping | Token::Enum | Token::Union | Token::Type) => named,
         // `struct name { ... }` is an expression creating a structure
         Some(Token::Struct) => named && !matches!(get(2), Some(Token::OpenCurlyParen)),
+        // directives, such as `$include_start`
+        Some(Token::Dollar) => named,
         // these are not keywords of the lexer; `register(...)` is also a type
-        Some(Token::Identifier(ident)) => {
-            named
-                && matches!(
-                    ident.as_str(),
-                    "register" | "overload" | "let" | "default" | "infix" | "infixl" | "infixr"
-                )
-        }
+        Some(Token::Identifier(ident)) => match ident.as_str() {
+            "register"
+            | "overload"
+            | "let"
+            | "default"
+            | "infix"
+            | "infixl"
+            | "infixr"
+            | "newtype"
+            | "bitfield"
+            | "outcome"
+            | "instantiation"
+            | "scattered"
+            | "termination_measure" => named,
+            // modifiers and definitions which are not followed by a name
+            "private" | "constraint" => true,
+            _ => false,
+        },
         _ => false,
     }
 }
@@ -151,6 +164,23 @@ mod test {
         assert_eq!(names(&sail.index.aliases), ["t"]);
         assert_eq!(names(&sail.index.mappings), ["m"]);
         assert!(sail.get_struct("s").is_ok());
+    }
+
+    #[test]
+    fn test_definition_is_followed_by_other_ones() {
+        let followers = [
+            "private val f : unit -> unit",
+            "$include_start \"file.sail\"",
+            "newtype n = bits(1)",
+            "constraint 'n > 0",
+            "termination_measure f x = x",
+        ];
+
+        for follower in followers {
+            let sail = Sail::new(format!("type t = bits(1)\n{follower}")).unwrap();
+
+            assert!(sail.get_alias("t").is_ok(), "follower = {follower:?}");
+        }
     }
 
     #[test]

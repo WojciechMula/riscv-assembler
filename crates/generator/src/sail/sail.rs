@@ -48,7 +48,7 @@ impl Sail {
         Parser::new(&self.tokens, offset)
     }
 
-    /// Parses the definition of `name`.
+    /// Parses the definition of `name`, the whole definition must be consumed.
     fn parse_definition<T>(
         &self,
         definitions: &Definitions,
@@ -63,7 +63,15 @@ impl Sail {
         // the parser must not go past the end of the definition
         let mut p = Parser::new(&self.tokens[..range.end], range.start);
 
-        parse(&mut p).map_err(|err| self.error(&p, err.to_string()))
+        let result = parse(&mut p).map_err(|err| self.error(&p, err.to_string()))?;
+
+        if p.current < range.end {
+            let msg = format!("{kind} `{name}`: unexpected {:?}", p.peek());
+
+            return Err(self.error(&p, msg));
+        }
+
+        Ok(result)
     }
 
     pub fn get_enum(&self, name: &str) -> crate::Result<Enum> {
@@ -167,6 +175,15 @@ pub enum IdentifierKind {
 #[cfg(test)]
 mod test {
     use super::*;
+
+    #[test]
+    fn test_partially_parsed_definition() {
+        let sail = Sail::new("type t = bits(1) -> bits(2)".to_owned()).unwrap();
+
+        let err = sail.get_alias("t").unwrap_err();
+
+        assert_eq!(err.to_string(), "alias `t`: unexpected ForwardArrow");
+    }
 
     #[test]
     fn test_unrecognized_input() {
