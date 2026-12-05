@@ -42,10 +42,6 @@ pub enum Token {
     #[token("if", priority = 10)]
     If,
 
-    #[token("unit")]
-    #[token("()")]
-    Unit,
-
     #[token("true")]
     True,
 

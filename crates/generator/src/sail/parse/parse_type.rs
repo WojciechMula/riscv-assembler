@@ -6,11 +6,6 @@ impl Parser<'_> {
     pub fn ty(&mut self) -> crate::Result<Type> {
         let token = self.peek();
         match token {
-            Token::Unit => {
-                self.consume();
-
-                Ok(Type::Unit)
-            }
             Token::Identifier(ident) => match ident.as_str() {
                 "bitvector" | "bits" => {
                     self.consume();
@@ -32,6 +27,11 @@ impl Parser<'_> {
                     self.consume();
 
                     Ok(Type::String)
+                }
+                "unit" => {
+                    self.consume();
+
+                    Ok(Type::Unit)
                 }
                 "bool" => {
                     self.consume();
@@ -57,7 +57,11 @@ impl Parser<'_> {
                 self.consume();
                 let types = self.separated(Token::CloseParen, Self::ty)?;
 
-                Ok(Type::Tuple(types))
+                if types.is_empty() {
+                    Ok(Type::Unit)
+                } else {
+                    Ok(Type::Tuple(types))
+                }
             }
             // Sets of integers, such as `{1, 2, 4, 8}`, and generative ranges, such as
             // `{('q : Int), ('q > 0 & 'q < 8). int('q)}`. Their values are not needed.
@@ -77,6 +81,17 @@ impl Parser<'_> {
 mod test {
     use super::*;
     use crate::sail::Sail;
+
+    #[test]
+    fn test_parse_unit() {
+        for input in ["unit", "()", "( )"] {
+            let sail = Sail::new(input.to_owned()).unwrap();
+
+            let got = sail.parser(0).ty().unwrap();
+
+            assert_eq!(got, Type::Unit, "input = '{input}'");
+        }
+    }
 
     #[test]
     fn test_parse_range() {

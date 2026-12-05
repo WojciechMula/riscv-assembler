@@ -1,7 +1,6 @@
 use crate::model::BinaryConcatenation;
 use crate::model::BitVector;
 use crate::model::Builtin;
-use crate::model::FunctionInvocation;
 use crate::model::Value;
 use crate::sail::Parser;
 use crate::sail::Token;
@@ -49,10 +48,6 @@ impl Parser<'_> {
         let token = self.peek();
         match token {
             Token::None => fail!("unexpected end of input"),
-            Token::Unit => {
-                self.consume();
-                Ok(Value::Unit)
-            }
             Token::Number(val) => {
                 let val = Value::Integer(*val as i64);
                 self.consume();
@@ -109,14 +104,6 @@ impl Parser<'_> {
                     };
 
                     Ok(fun.into())
-                } else if matches!(self.lookahead(1), Token::Unit) {
-                    // matches "function()" -> [ident, unit]
-                    self.consume();
-                    self.expect(Token::Unit)?;
-                    Ok(Value::FunctionInvocation(FunctionInvocation {
-                        name: ident,
-                        args: Vec::new(),
-                    }))
                 } else {
                     self.consume();
                     Ok(Value::Symbol(ident))
@@ -127,10 +114,10 @@ impl Parser<'_> {
 
                 let mut exprs = self.separated(Token::CloseParen, Self::expression)?;
 
-                if exprs.len() != 1 {
-                    Ok(Value::Tuple(exprs))
-                } else {
-                    Ok(exprs.pop().unwrap())
+                match exprs.len() {
+                    0 => Ok(Value::Unit),
+                    1 => Ok(exprs.pop().unwrap()),
+                    _ => Ok(Value::Tuple(exprs)),
                 }
             }
             Token::OpenSquareParen => {
@@ -180,6 +167,7 @@ fn convert_to_binvector(token: &Token) -> crate::Result<Value> {
 #[cfg(test)]
 mod test {
     use super::*;
+    use crate::model::FunctionInvocation;
     use crate::sail::Sail;
 
     #[test]
@@ -193,6 +181,29 @@ mod test {
             args: vec![Value::Symbol("a".to_owned()), Value::Integer(1)],
         };
         assert_eq!(got, Value::FunctionInvocation(want));
+    }
+
+    #[test]
+    fn test_parse_parentheses() {
+        let parse = |input: &str| {
+            let sail = Sail::new(input.to_owned()).unwrap();
+
+            sail.parser(0).expression().unwrap()
+        };
+        let call = |args| {
+            let name = "f".to_owned();
+
+            Value::FunctionInvocation(FunctionInvocation { name, args })
+        };
+        let a = || Value::Symbol("a".to_owned());
+
+        assert_eq!(parse("()"), Value::Unit);
+        assert_eq!(parse("( )"), Value::Unit);
+        assert_eq!(parse("(a)"), a());
+        assert_eq!(parse("((), a)"), Value::Tuple(vec![Value::Unit, a()]));
+        assert_eq!(parse("f()"), call(vec![]));
+        assert_eq!(parse("f(())"), call(vec![]));
+        assert_eq!(parse("f(a)"), call(vec![a()]));
     }
 
     #[test]
