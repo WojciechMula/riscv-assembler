@@ -2,6 +2,7 @@ use super::Parser;
 use super::Token;
 use super::utils::find_line;
 use crate::err;
+use crate::model::BinaryMapping;
 use crate::model::Enum;
 use crate::model::ExpandMapping;
 use crate::model::Mapping;
@@ -123,6 +124,10 @@ impl Sail {
 
     pub fn mapping_raw(&self, name: &str) -> crate::Result<Mapping> {
         self.mapping_aux(name, ExpandMapping::None)
+    }
+
+    pub fn binary_mapping(&self, name: &str) -> crate::Result<BinaryMapping> {
+        self.mapping(name)?.try_into()
     }
 
     pub fn string_mapping(&self, name: &str) -> crate::Result<StringMapping> {

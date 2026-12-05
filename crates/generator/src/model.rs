@@ -1,4 +1,5 @@
 mod binary_concatenation;
+mod binary_mapping;
 mod bitvector;
 mod bitvector_utils;
 mod builtin;
@@ -19,6 +20,8 @@ pub use bitvector_utils::*;
 pub use utils::*;
 
 pub use binary_concatenation::BinaryConcatenation;
+pub use binary_mapping::BinaryMapping;
+pub use binary_mapping::BinaryPair;
 pub use bitvector::BitVector;
 pub use builtin::Builtin;
 pub use r#enum::Enum;

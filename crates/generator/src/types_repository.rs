@@ -1,4 +1,5 @@
 use crate::err;
+use crate::model::BinaryMapping;
 use crate::model::BitVector;
 use crate::model::Mapping;
 use crate::model::StringMapping;
@@ -14,6 +15,7 @@ pub struct TypesRepository {
     pub structs: BTreeMap<String, StructSignature>,
     pub mappings: BTreeMap<String, Mapping>,
     pub string_mappings: BTreeMap<String, StringMapping>,
+    pub binary_mappings: BTreeMap<String, BinaryMapping>,
     pub aliases: BTreeMap<String, Type>,
 }
 
@@ -138,6 +140,16 @@ impl TypesRepository {
         }
 
         Ok(self.string_mappings.get(name).as_ref().unwrap())
+    }
+
+    pub fn binary_mapping(&mut self, name: &str, sail: &Sail) -> crate::Result<&BinaryMapping> {
+        if !self.binary_mappings.contains_key(name) {
+            let mut mapping = sail.binary_mapping(name)?;
+            mapping.value_type = self.resolve_types(&mapping.value_type, sail)?;
+            self.binary_mappings.insert(name.to_string(), mapping);
+        }
+
+        Ok(self.binary_mappings.get(name).as_ref().unwrap())
     }
 
     pub fn mapping(&mut self, name: &str, sail: &Sail) -> crate::Result<&Mapping> {

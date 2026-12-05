@@ -8,12 +8,13 @@ use crate::generator::resolve_enums::resolve_enums;
 use crate::generator::resolve_enums::resolve_string_enums;
 use crate::generator::resolve_structs::resolve_structs;
 use crate::model::BinaryConstructor;
+use crate::model::BinaryMapping;
+use crate::model::BinaryPair;
 use crate::model::EnumLabel;
 use crate::model::FunctionInvocation;
 use crate::model::Instruction;
 use crate::model::Mapping;
 use crate::model::MappingSignature;
-use crate::model::Pair;
 use crate::model::StringMapping;
 use crate::model::Type;
 use crate::model::Union;
@@ -154,7 +155,7 @@ pub fn generate(input: &Path, pseudoinstr: &Path, output: &Path) -> crate::Resul
 fn initialize(
     sail: &mut Sail,
     types: &mut TypesRepository,
-) -> crate::Result<(Union, Vec<StringMapping>, Vec<Mapping>)> {
+) -> crate::Result<(Union, Vec<StringMapping>, Vec<BinaryMapping>)> {
     let instruction_type = "instruction";
     info!("Looking for `{instruction_type}` union");
     let mut instructions = sail.get_union(instruction_type)?;
@@ -194,17 +195,7 @@ fn initialize(
     }
 
     info!("Looking for mappings from `{instruction_type}` to bitvectors");
-    let map_binary = collect_mappings(sail, |signature| {
-        let Type::Ident(name) = &signature.lhs else {
-            return false;
-        };
-
-        if name != instruction_type {
-            return false;
-        }
-
-        signature.rhs.is_bitvector()
-    })?;
+    let map_binary = collect_binary_mappings(sail, instruction_type)?;
 
     if map_binary.is_empty() {
         error!("No mappings found");
@@ -218,9 +209,9 @@ fn initialize(
     Ok((instructions, map_string, map_binary))
 }
 
-fn join_constants(mapping: &mut Mapping) {
+fn join_constants(mapping: &mut BinaryMapping) {
     for pair in mapping.pairs.iter_mut() {
-        if let Value::BinaryConcatenation(bc) = &mut pair.rhs {
+        if let Value::BinaryConcatenation(bc) = &mut pair.bits {
             bc.join_constants();
         }
     }
@@ -234,6 +225,16 @@ fn collect_string_mappings(sail: &Sail, typename: &str) -> crate::Result<Vec<Str
     )?;
 
     mappings.into_iter().map(StringMapping::try_from).collect()
+}
+
+/// Collects mappings between the type `typename` and bit vectors.
+fn collect_binary_mappings(sail: &Sail, typename: &str) -> crate::Result<Vec<BinaryMapping>> {
+    let mappings = collect_mappings(
+        sail,
+        |signature| matches!(signature.binary_value_type_and_width(), Ok((Type::Ident(name), _)) if name == typename),
+    )?;
+
+    mappings.into_iter().map(BinaryMapping::try_from).collect()
 }
 
 fn collect_mappings(
@@ -258,15 +259,15 @@ fn collect_mappings(
 }
 
 fn binary_constructor_map(
-    mappings: &[Mapping],
+    mappings: &[BinaryMapping],
     signatures: &Union,
     sail: &Sail,
-) -> crate::Result<HashMap<String, Vec<Pair>>> {
-    let mut result = HashMap::<String, Vec<Pair>>::new();
+) -> crate::Result<HashMap<String, Vec<BinaryPair>>> {
+    let mut result = HashMap::<String, Vec<BinaryPair>>::new();
 
     for mapping in mappings {
         for pair in &mapping.pairs {
-            let constructor = pair.lhs.as_fn_call()?;
+            let constructor = pair.value.as_fn_call()?;
             let mut constructor = constructor.clone();
 
             let Some(sig) = signatures.0.get(&constructor.name) else {
@@ -276,9 +277,9 @@ fn binary_constructor_map(
             fixup_function_arguments(&mut constructor, sig, sail)?;
 
             let name = constructor.name.clone();
-            let pair = Pair {
-                lhs: Value::FunctionInvocation(constructor),
-                rhs: pair.rhs.clone(),
+            let pair = BinaryPair {
+                value: Value::FunctionInvocation(constructor),
+                bits: pair.bits.clone(),
                 cond: pair.cond.clone(),
             };
 
@@ -340,7 +341,7 @@ fn fixup_argument(val: &mut Value, typ: &Type, sail: &Sail) {
 
 fn match_opcodes(
     expanded: &mut [Instruction],
-    constructors: HashMap<String, Vec<Pair>>,
+    constructors: HashMap<String, Vec<BinaryPair>>,
     signatures: &Union,
 ) -> crate::Result<()> {
     for instr in expanded.iter_mut() {
@@ -357,12 +358,12 @@ fn match_opcodes(
 
         fn update_instruction(
             instr: &mut Instruction,
-            pair: &Pair,
+            pair: &BinaryPair,
             sig: Type,
         ) -> crate::Result<()> {
-            let constr = pair.lhs.as_fn_call()?;
+            let constr = pair.value.as_fn_call()?;
 
-            match &pair.rhs {
+            match &pair.bits {
                 Value::BinaryConcatenation(args) => {
                     let constr = BinaryConstructor {
                         constr: constr.clone(),
@@ -379,7 +380,7 @@ fn match_opcodes(
                     let constr = BinaryConstructor {
                         constr: constr.clone(),
                         signature: sig,
-                        args: vec![pair.rhs.clone()],
+                        args: vec![pair.bits.clone()],
                         cond: pair.cond.clone(),
                     };
 
@@ -392,7 +393,7 @@ fn match_opcodes(
                     debug!("While processing entry `{:?}`", pair);
                     err!(
                         "expected binary concatenation or a single symbol, got `{:?}`",
-                        pair.rhs
+                        pair.bits
                     )
                 }
             }

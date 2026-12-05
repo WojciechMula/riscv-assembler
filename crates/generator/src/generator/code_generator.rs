@@ -962,18 +962,7 @@ impl CodeGenerator {
                 }
                 Value::FunctionInvocation(call) => {
                     let sig = sail.mapping_signature(&call.name)?;
-
-                    let bit_width = if let Type::BitVector(bv) = &sig.rhs {
-                        *bv
-                    } else if let Type::BitVector(bv) = &sig.lhs {
-                        *bv
-                    } else {
-                        return err!(
-                            "mapping {} does not map bitvector; its signature is {:?}",
-                            call.name,
-                            sig
-                        );
-                    };
+                    let (_, bit_width) = sig.binary_value_type_and_width()?;
 
                     f += &format!("({}.val << {})", rust_fn_call(call), offset);
                     offset += bit_width;

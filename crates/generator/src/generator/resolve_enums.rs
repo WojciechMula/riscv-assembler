@@ -1,10 +1,10 @@
 use crate::TypesRepository;
 use crate::err;
+use crate::model::BinaryMapping;
+use crate::model::BinaryPair;
 use crate::model::BitVector;
 use crate::model::FunctionInvocation;
 use crate::model::Instruction;
-use crate::model::Mapping;
-use crate::model::Pair;
 use crate::model::StringPair;
 use crate::model::Type;
 use crate::model::Union;
@@ -151,15 +151,15 @@ pub fn resolve_string_enums(
 
 pub fn resolve_bitvector_enums(
     types: &mut TypesRepository,
-    mapping: &Mapping,
+    mapping: &BinaryMapping,
     sail: &Sail,
 ) -> crate::Result<()> {
     let mut seen = BTreeSet::<String>::new();
 
-    for Pair { lhs, rhs, .. } in &mapping.pairs {
-        let constr = lhs.as_fn_call()?;
+    for BinaryPair { value, bits, .. } in &mapping.pairs {
+        let constr = value.as_fn_call()?;
         debug!("checking {}", constr.name);
-        match rhs {
+        match bits {
             Value::BinaryConcatenation(bc) => {
                 for item in &bc.0 {
                     let Ok(FunctionInvocation {
@@ -175,21 +175,17 @@ pub fn resolve_bitvector_enums(
 
                     let mut tmp = Vec::<(String, BitVector)>::new();
                     let enum_typename = {
-                        let Ok(mapping) = types.mapping(mapping_name, sail) else {
+                        let Ok(mapping) = types.binary_mapping(mapping_name, sail) else {
                             continue;
                         };
 
-                        if !mapping.signature.rhs.is_bitvector() {
+                        let Some(enum_typename) = mapping.value_type.as_enum().cloned() else {
                             continue;
                         };
 
-                        let Some(enum_typename) = mapping.signature.lhs.as_enum().cloned() else {
-                            continue;
-                        };
-
-                        for Pair { lhs, rhs, .. } in &mapping.pairs {
-                            let label = lhs.as_symbol()?;
-                            let bv = rhs.as_bitvector()?;
+                        for BinaryPair { value, bits, .. } in &mapping.pairs {
+                            let label = value.as_symbol()?;
+                            let bv = bits.as_bitvector()?;
 
                             tmp.push((label.to_string(), bv.clone()));
                         }
@@ -210,7 +206,7 @@ pub fn resolve_bitvector_enums(
                 }
             }
             Value::Symbol(..) => (),
-            _ => panic!("unsupported {rhs:?}"),
+            _ => panic!("unsupported {bits:?}"),
         }
     }
 
