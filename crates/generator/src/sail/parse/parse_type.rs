@@ -78,7 +78,7 @@ mod test {
         ];
 
         for input in cases {
-            let sail = Sail::new(format!("{input} next"));
+            let sail = Sail::new(format!("{input} next")).unwrap();
             let mut parser = sail.parser(0);
 
             let got = parse_type(&mut parser).unwrap();

@@ -43,7 +43,7 @@ pub fn generate(input: &Path, pseudoinstr: &Path, output: &Path) -> crate::Resul
     info!("Reading {}", input.display());
     let contents = std::fs::read_to_string(input)?;
 
-    let mut sail = Sail::new(contents);
+    let mut sail = Sail::new(contents)?;
     let mut types = TypesRepository::default();
 
     let (signatures, mut map_string, mut map_binary) = initialize(&mut sail, &mut types)?;
@@ -62,7 +62,7 @@ pub fn generate(input: &Path, pseudoinstr: &Path, output: &Path) -> crate::Resul
         info!("Reading pseudoinstructions from {}", pseudoinstr.display());
         let contents = std::fs::read_to_string(pseudoinstr)?;
 
-        let sail = Sail::new(contents);
+        let sail = Sail::new(contents)?;
         let mapping = sail.string_mapping("pseudoinstructions")?;
 
         map_string.push(mapping);
@@ -473,7 +473,7 @@ mod test {
               encdec_reg(i) <-> reg_abi_name_raw(i)
             }
         "#;
-        let sail = Sail::new(code.to_owned());
+        let sail = Sail::new(code.to_owned()).unwrap();
 
         let bv = Value::BitVector(crate::model::BitVector::try_new(0b00101, 5).unwrap());
         let inner = Value::FunctionInvocation(FunctionInvocation {
@@ -498,7 +498,7 @@ mod test {
         let code = r#"
             enum Color = {RED, GREEN, BLUE}
         "#;
-        let sail = Sail::new(code.to_owned());
+        let sail = Sail::new(code.to_owned()).unwrap();
 
         let mut inv = FunctionInvocation {
             name: "test".to_owned(),

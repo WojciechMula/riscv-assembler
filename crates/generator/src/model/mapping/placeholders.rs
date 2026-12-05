@@ -109,7 +109,7 @@ mod test {
             }
         "#;
 
-        let mut sail = Sail::new(s.to_string());
+        let mut sail = Sail::new(s.to_string()).unwrap();
 
         let mapping = sail.mapping("test").unwrap();
 

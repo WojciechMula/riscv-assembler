@@ -29,7 +29,7 @@ pub struct Sail {
 }
 
 impl Sail {
-    pub fn new(s: String) -> Self {
+    pub fn new(s: String) -> crate::Result<Self> {
         let mut res = Self {
             input: s,
             ..Self::default()
@@ -39,7 +39,7 @@ impl Sail {
         let mut prev = Token::None;
         for (token, span) in lex {
             let Ok(token) = token else {
-                continue;
+                return Err(lex_error(&res.input, span));
             };
 
             // `operator <_s` and similar definitions are not needed, drop the keyword
@@ -68,7 +68,7 @@ impl Sail {
             res.tokens.push((token, span));
         }
 
-        res
+        Ok(res)
     }
 
     pub fn parser<'a>(&'a self, offset: usize) -> Parser<'a> {
@@ -194,6 +194,13 @@ impl Sail {
     }
 }
 
+fn lex_error(input: &str, span: Span) -> crate::Error {
+    let text = &input[span.clone()];
+    let lineno = input[..span.start].matches('\n').count() + 1;
+
+    format!("line {lineno}: unrecognized input `{text}`").into()
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum IdentifierKind {
     Mapping,
@@ -201,4 +208,18 @@ pub enum IdentifierKind {
     Struct,
     Alias,
     Other,
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn test_unrecognized_input() {
+        let Err(err) = Sail::new("first\nsecond ` third".to_owned()) else {
+            panic!("expected an error");
+        };
+
+        assert_eq!(err.to_string(), "line 2: unrecognized input ```");
+    }
 }

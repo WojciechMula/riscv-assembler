@@ -360,7 +360,7 @@ mod test {
         }
         "#;
 
-        let sail = Sail::new(code.to_string());
+        let sail = Sail::new(code.to_string()).unwrap();
         let mut mapping = sail.string_mapping("assembly").unwrap();
         // turns `spc(())` into a builtin, which separates the mnemonic from arguments
         replace_known_functions(&mut mapping);

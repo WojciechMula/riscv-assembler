@@ -134,7 +134,7 @@ mod test {
     use crate::sail::Sail;
 
     fn numbers(input: &str) -> crate::Result<Vec<u64>> {
-        let sail = Sail::new(input.to_owned());
+        let sail = Sail::new(input.to_owned()).unwrap();
 
         sail.parser(0).separated(Token::CloseParen, Parser::number)
     }

@@ -72,7 +72,7 @@ mod test {
             val bits_first : bitvector(2) <-> csrop
             mapping bits_first = { 0b01 <-> CSRRW }
         "#;
-        let sail = Sail::new(code.to_owned());
+        let sail = Sail::new(code.to_owned()).unwrap();
         let want = BinaryPair {
             value: Value::Symbol("CSRRW".to_owned()),
             bits: Value::BitVector(BitVector::try_new(0b01, 2).unwrap()),
@@ -104,7 +104,7 @@ mod test {
             val only_bits : bitvector(1) <-> bitvector(1)
             mapping only_bits = { 0b1 <-> 0b0 }
         "#;
-        let sail = Sail::new(code.to_owned());
+        let sail = Sail::new(code.to_owned()).unwrap();
 
         for name in ["to_string", "no_bits", "only_bits"] {
             assert!(sail.binary_mapping(name).is_err(), "{name}");

@@ -91,6 +91,12 @@ pub enum Token {
     #[token("$")]
     Dollar,
 
+    #[token("%")]
+    Percent,
+
+    #[token("~")]
+    Tilde,
+
     /// `$[...]`, never emitted
     #[token("$[", skip_annotation)]
     Annotation,
@@ -156,14 +162,14 @@ pub enum Token {
     #[regex("0b[01_]+", capture_slice)]
     Binary(String),
 
-    #[regex("\"[^\"]*\"", capture_quoted_string)]
+    #[regex(r#""([^"\\]|\\(.|\n))*""#, capture_quoted_string)]
     String(String),
 
-    #[regex("[a-zA-Z_><][a-zA-Z0-9_=]+", capture_identifier)]
-    #[regex("[a-zA-Z><][a-zA-Z0-9_=]*", capture_identifier)]
+    #[regex("[a-zA-Z_><][a-zA-Z0-9_=#']+", capture_identifier)]
+    #[regex("[a-zA-Z><][a-zA-Z0-9_=#']*", capture_identifier)]
     Identifier(String),
 
-    #[regex("'[a-z]", capture_identifier)]
+    #[regex("'[a-zA-Z_][a-zA-Z0-9_#]*", capture_identifier)]
     MetaVariable(String),
 }
 
@@ -264,6 +270,27 @@ mod test {
                 other => panic!("unexpected {other:?}"),
             })
             .collect()
+    }
+
+    #[test]
+    fn test_characters_used_by_dump() {
+        let cases = [
+            "arg#",
+            "rm'",
+            "%",
+            "~",
+            "'n",
+            "'N",
+            "'width",
+            r#""a \"quoted\" word""#,
+            r#""ends with backslash \\""#,
+        ];
+
+        for input in cases {
+            let tokens: Vec<_> = Token::lexer(input).collect();
+
+            assert!(matches!(tokens[..], [Ok(_)]), "{input:?} -> {tokens:?}");
+        }
     }
 
     #[test]

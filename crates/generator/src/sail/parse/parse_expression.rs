@@ -150,7 +150,7 @@ mod test {
     #[test]
     fn test_parse_booleans() {
         for (input, want) in [("true", true), ("false", false)] {
-            let sail = Sail::new(input.to_owned());
+            let sail = Sail::new(input.to_owned()).unwrap();
 
             let got = parse_expression(&mut sail.parser(0)).unwrap();
 

@@ -78,7 +78,7 @@ mod test {
             val string_first : string <-> bitvector(1)
             mapping string_first = { "ta" <-> 0b1 }
         "#;
-        let sail = Sail::new(code.to_owned());
+        let sail = Sail::new(code.to_owned()).unwrap();
         let bit = Value::BitVector(BitVector::try_new(1, 1).unwrap());
         let text = Value::String("ta".to_owned());
 
@@ -96,7 +96,7 @@ mod test {
             val no_string : bitvector(1) <-> bool
             mapping no_string = { 0b1 <-> true }
         "#;
-        let sail = Sail::new(code.to_owned());
+        let sail = Sail::new(code.to_owned()).unwrap();
 
         assert!(sail.string_mapping("no_string").is_err());
     }
