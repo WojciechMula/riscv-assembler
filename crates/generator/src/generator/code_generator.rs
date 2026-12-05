@@ -697,6 +697,7 @@ impl CodeGenerator {
                 Value::Symbol(_) => (),
                 Value::EnumLabel(_) => (),
                 Value::BitVector(..) => (),
+                Value::Boolean(_) => (),
                 Value::BinaryConcatenation(bc) => {
                     let arg_name = &rust_sig[i].0;
                     if bc.needs_normalisation() {
@@ -755,6 +756,12 @@ impl CodeGenerator {
                     w!(f, "err!(\"invalid encoding\")");
                 } else {
                     w!(f, "match {} {{", fragments[0]);
+                    // A boolean literal may leave some combinations uncovered,
+                    // e.g. there is no signed variant of HLVX.
+                    let needs_fallback = instruction
+                        .binary
+                        .iter()
+                        .any(|b| b.constr.args.iter().any(|v| matches!(v, Value::Boolean(_))));
                     for (j, binary) in instruction.binary.iter().enumerate() {
                         if let Some(cond) = binary.cond.as_ref() {
                             w!(f, "{} => {{", fragments[j + 1]);
@@ -769,6 +776,9 @@ impl CodeGenerator {
                                 Self::emit_binary_encoding(binary, sail)?
                             );
                         }
+                    }
+                    if needs_fallback {
+                        w!(f, "_ => err!(\"invalid encoding\"),");
                     }
                     w!(f, "}}");
                 }
@@ -1067,7 +1077,8 @@ impl ParserBindings {
         }
 
         let typ = tmp.join(", ");
-        if tmp.len() > 1 {
+        // no bindings yield the unit type/value `()`
+        if tmp.len() != 1 {
             format!("({typ})")
         } else {
             typ
@@ -1081,7 +1092,8 @@ impl ParserBindings {
         }
 
         let typ = tmp.join(", ");
-        if tmp.len() > 1 {
+        // no bindings yield the unit type/value `()`
+        if tmp.len() != 1 {
             format!("({typ})")
         } else {
             typ
@@ -1138,6 +1150,7 @@ fn make_binary_matches(
     enum ValueType {
         EnumLabel,
         BitVector,
+        Boolean,
         None,
     }
 
@@ -1158,6 +1171,9 @@ fn make_binary_matches(
                 }
                 Value::BitVector(..) => {
                     match_needed[i] = ValueType::BitVector;
+                }
+                Value::Boolean(..) => {
+                    match_needed[i] = ValueType::Boolean;
                 }
                 _ => {
                     debug!("{:?}", binary.constr);
@@ -1183,7 +1199,7 @@ fn make_binary_matches(
             ValueType::None => {
                 continue;
             }
-            ValueType::EnumLabel => {
+            ValueType::EnumLabel | ValueType::Boolean => {
                 tmp[0].push(rust_sig[i].0.clone());
             }
             ValueType::BitVector => {
@@ -1197,6 +1213,7 @@ fn make_binary_matches(
                 Value::Symbol(_) => tmp[j + 1].push("_".to_string()),
                 Value::EnumLabel(..) => tmp[j + 1].push(rust::constructor(arg)),
                 Value::BitVector(bv) => tmp[j + 1].push(rust::bitvector_value(bv)),
+                Value::Boolean(flag) => tmp[j + 1].push(flag.to_string()),
                 _ => unreachable!(),
             }
         }

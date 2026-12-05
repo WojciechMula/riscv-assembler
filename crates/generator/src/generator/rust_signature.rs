@@ -22,7 +22,10 @@ impl RustSignatureBuilder {
         for (i, arg) in args.iter().enumerate() {
             let name = match arg {
                 Value::Symbol(sym) => sym,
-                Value::EnumLabel(_) | Value::BitVector(_) | Value::BinaryConcatenation(_) => {
+                Value::EnumLabel(_)
+                | Value::BitVector(_)
+                | Value::Boolean(_)
+                | Value::BinaryConcatenation(_) => {
                     continue;
                 }
                 _ => {
