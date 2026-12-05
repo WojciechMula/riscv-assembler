@@ -80,6 +80,11 @@ fn parse_single_expression(p: &mut Parser) -> crate::Result<Value> {
             p.consume();
             Ok(val)
         }
+        // `operator <_u(a, b)` is an invocation of the function `<_u`
+        Token::Operator => {
+            p.consume();
+            parse_invocation(p)
+        }
         Token::Struct => {
             p.consume();
             let val = parse_struct(p)?;
@@ -146,6 +151,19 @@ fn parse_single_expression(p: &mut Parser) -> crate::Result<Value> {
 mod test {
     use super::*;
     use crate::sail::Sail;
+
+    #[test]
+    fn test_parse_operator_invocation() {
+        let sail = Sail::new("operator <_u(a, 1)".to_owned()).unwrap();
+
+        let got = parse_expression(&mut sail.parser(0)).unwrap();
+
+        let want = FunctionInvocation {
+            name: "<_u".to_owned(),
+            args: vec![Value::Symbol("a".to_owned()), Value::Integer(1)],
+        };
+        assert_eq!(got, Value::FunctionInvocation(want));
+    }
 
     #[test]
     fn test_parse_booleans() {

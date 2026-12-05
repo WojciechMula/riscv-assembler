@@ -4,13 +4,13 @@ use logos::Span;
 use std::ops::Range;
 
 pub struct Parser<'a> {
-    pub tokens: &'a Vec<(Token, Span)>,
+    pub tokens: &'a [(Token, Span)],
     pub current: usize,
     none: Token,
 }
 
 impl<'a> Parser<'a> {
-    pub fn new(tokens: &'a Vec<(Token, Span)>, pos: usize) -> Self {
+    pub fn new(tokens: &'a [(Token, Span)], pos: usize) -> Self {
         Self {
             tokens,
             current: pos,
@@ -124,7 +124,11 @@ impl<'a> Parser<'a> {
     }
 
     pub fn current_pos(&self) -> Option<&Range<usize>> {
-        self.tokens.get(self.current).map(|(_, span)| span)
+        // past the end, point at the last token
+        self.tokens
+            .get(self.current)
+            .or_else(|| self.tokens.last())
+            .map(|(_, span)| span)
     }
 }
 
@@ -134,9 +138,10 @@ mod test {
     use crate::sail::Sail;
 
     fn numbers(input: &str) -> crate::Result<Vec<u64>> {
-        let sail = Sail::new(input.to_owned()).unwrap();
+        // brackets must be balanced, thus add the opening one and skip it
+        let sail = Sail::new(format!("( {input}"))?;
 
-        sail.parser(0).separated(Token::CloseParen, Parser::number)
+        sail.parser(1).separated(Token::CloseParen, Parser::number)
     }
 
     #[test]

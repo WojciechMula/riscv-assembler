@@ -1,5 +1,8 @@
 use super::Parser;
 use super::Token;
+use super::index::Definitions;
+use super::index::Index;
+use super::utils::error_at;
 use super::utils::find_line;
 use crate::err;
 use crate::model::BinaryMapping;
@@ -14,98 +17,76 @@ use crate::model::Union;
 use log::error;
 use logos::Logos;
 use logos::Span;
-use std::collections::BTreeMap;
 
-#[derive(Default)]
 pub struct Sail {
     pub input: String,
     pub tokens: Vec<(Token, Span)>,
-    pub vals: BTreeMap<String, usize>,
-    pub mappings: BTreeMap<String, usize>,
-    pub enums: BTreeMap<String, usize>,
-    pub unions: BTreeMap<String, usize>,
-    pub structs: BTreeMap<String, usize>,
-    pub aliases: BTreeMap<String, usize>,
+    pub index: Index,
 }
 
 impl Sail {
     pub fn new(s: String) -> crate::Result<Self> {
-        let mut res = Self {
-            input: s,
-            ..Self::default()
-        };
-
-        let lex = Token::lexer(&res.input).spanned();
-        let mut prev = Token::None;
-        for (token, span) in lex {
+        let mut tokens = Vec::new();
+        for (token, span) in Token::lexer(&s).spanned() {
             let Ok(token) = token else {
-                return Err(lex_error(&res.input, span));
+                let msg = format!("unrecognized input `{}`", &s[span.clone()]);
+
+                return Err(error_at(&s, &span, &msg));
             };
 
-            // `operator <_s` and similar definitions are not needed, drop the keyword
-            if matches!(token, Token::Operator) {
-                continue;
-            }
-
-            if let Token::Identifier(ident) = &token {
-                let index = match prev {
-                    Token::Val => Some(&mut res.vals),
-                    Token::Mapping => Some(&mut res.mappings),
-                    Token::Enum => Some(&mut res.enums),
-                    Token::Union => Some(&mut res.unions),
-                    // only the first definition of a structure counts
-                    Token::Struct if !res.structs.contains_key(ident) => Some(&mut res.structs),
-                    Token::Type => Some(&mut res.aliases),
-                    _ => None,
-                };
-
-                if let Some(index) = index {
-                    index.insert(ident.clone(), res.tokens.len());
-                }
-            }
-
-            prev = token.clone();
-            res.tokens.push((token, span));
+            tokens.push((token, span));
         }
 
-        Ok(res)
+        let index = Index::new(&s, &tokens)?;
+
+        Ok(Self {
+            input: s,
+            tokens,
+            index,
+        })
     }
 
     pub fn parser<'a>(&'a self, offset: usize) -> Parser<'a> {
         Parser::new(&self.tokens, offset)
     }
 
-    /// Parses the definition of `name`, whose offset is stored in `index`.
+    /// Parses the definition of `name`.
     fn parse_definition<T>(
         &self,
-        index: &BTreeMap<String, usize>,
+        definitions: &Definitions,
         kind: &str,
         name: &str,
         parse: impl FnOnce(&mut Parser) -> crate::Result<T>,
     ) -> crate::Result<T> {
-        let Some(offset) = index.get(name) else {
+        let Some(range) = definitions.get(name) else {
             return err!("{kind} `{name}` not found");
         };
 
-        let mut p = self.parser(*offset);
+        // the parser must not go past the end of the definition
+        let mut p = Parser::new(&self.tokens[..range.end], range.start);
 
         parse(&mut p).map_err(|err| self.error(&p, err.to_string()))
     }
 
     pub fn get_enum(&self, name: &str) -> crate::Result<Enum> {
-        self.parse_definition(&self.enums, "enum", name, Enum::parse)
+        self.parse_definition(&self.index.enums, "enum", name, Enum::parse)
     }
 
     pub fn get_struct(&self, name: &str) -> crate::Result<StructSignature> {
-        self.parse_definition(&self.structs, "structure", name, StructSignature::parse)
+        self.parse_definition(
+            &self.index.structs,
+            "structure",
+            name,
+            StructSignature::parse,
+        )
     }
 
     pub fn get_union(&self, name: &str) -> crate::Result<Union> {
-        self.parse_definition(&self.unions, "union", name, Union::parse)
+        self.parse_definition(&self.index.unions, "union", name, Union::parse)
     }
 
     pub fn get_alias(&self, name: &str) -> crate::Result<Type> {
-        self.parse_definition(&self.aliases, "alias", name, |p| {
+        self.parse_definition(&self.index.aliases, "alias", name, |p| {
             // syntax:
             //
             // type alias_name = type
@@ -141,7 +122,7 @@ impl Sail {
     fn mapping_aux(&self, name: &str, exp: ExpandMapping) -> crate::Result<Mapping> {
         let sig = self.mapping_signature(name)?;
 
-        self.parse_definition(&self.mappings, "mapping", name, |p| {
+        self.parse_definition(&self.index.mappings, "mapping", name, |p| {
             Mapping::parse(p, sig, exp)
         })
     }
@@ -166,11 +147,16 @@ impl Sail {
     }
 
     pub fn mapping_signature(&self, name: &str) -> crate::Result<MappingSignature> {
-        self.parse_definition(&self.vals, "signature for", name, MappingSignature::parse)
+        self.parse_definition(
+            &self.index.vals,
+            "signature for",
+            name,
+            MappingSignature::parse,
+        )
     }
 
     pub fn is_mapping(&self, name: &str) -> bool {
-        self.mappings.contains_key(name)
+        self.index.mappings.contains_key(name)
     }
 
     pub fn what_is(&self, name: &str) -> IdentifierKind {
@@ -178,27 +164,20 @@ impl Sail {
             return IdentifierKind::Mapping;
         }
 
-        if self.enums.contains_key(name) {
+        if self.index.enums.contains_key(name) {
             return IdentifierKind::Enum;
         }
 
-        if self.structs.contains_key(name) {
+        if self.index.structs.contains_key(name) {
             return IdentifierKind::Struct;
         }
 
-        if self.aliases.contains_key(name) {
+        if self.index.aliases.contains_key(name) {
             return IdentifierKind::Alias;
         }
 
         IdentifierKind::Other
     }
-}
-
-fn lex_error(input: &str, span: Span) -> crate::Error {
-    let text = &input[span.clone()];
-    let lineno = input[..span.start].matches('\n').count() + 1;
-
-    format!("line {lineno}: unrecognized input `{text}`").into()
 }
 
 #[derive(Debug, PartialEq, Eq)]
