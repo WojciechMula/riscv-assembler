@@ -52,7 +52,7 @@ pub enum Token {
     #[token("false")]
     False,
 
-    #[token("_")]
+    #[token("_", priority = 10)]
     Placeholder,
 
     #[token(".")]
@@ -131,16 +131,16 @@ pub enum Token {
     #[token("]")]
     CloseSquareParen,
 
-    #[token(">", priority = 10)]
+    #[token(">")]
     Greater,
 
-    #[token("<", priority = 10)]
+    #[token("<")]
     Less,
 
-    #[token(">=", priority = 10)]
+    #[token(">=")]
     GreaterEquals,
 
-    #[token("<=", priority = 10)]
+    #[token("<=")]
     LessEquals,
 
     #[token("->")]
@@ -165,8 +165,9 @@ pub enum Token {
     #[regex(r#""([^"\\]|\\(.|\n))*""#, capture_quoted_string)]
     String(String),
 
-    #[regex("[a-zA-Z_><][a-zA-Z0-9_=#']+", capture_identifier)]
-    #[regex("[a-zA-Z><][a-zA-Z0-9_=#']*", capture_identifier)]
+    #[regex("[a-zA-Z_][a-zA-Z0-9_#']*", capture_identifier)]
+    // names of signed/unsigned comparison operators, such as `<_s` or `>=_u`
+    #[regex("[<>]=?_[a-zA-Z0-9_]+", capture_identifier)]
     Identifier(String),
 
     #[regex("'[a-zA-Z_][a-zA-Z0-9_#]*", capture_identifier)]
@@ -245,9 +246,28 @@ fn capture_dec_value(lex: &logos::Lexer<Token>) -> Option<u64> {
     }
 }
 
-fn capture_quoted_string(lex: &logos::Lexer<Token>) -> String {
+/// Decodes a quoted string, returns `None` on an unsupported escape sequence.
+fn capture_quoted_string(lex: &logos::Lexer<Token>) -> Option<String> {
     let slice = lex.slice();
-    slice[1..slice.len() - 1].to_owned()
+    let mut chars = slice[1..slice.len() - 1].chars();
+    let mut result = String::new();
+
+    while let Some(c) = chars.next() {
+        if c != '\\' {
+            result.push(c);
+            continue;
+        }
+
+        result.push(match chars.next()? {
+            c @ ('"' | '\'' | '\\') => c,
+            'n' => '\n',
+            't' => '\t',
+            'r' => '\r',
+            _ => return None,
+        });
+    }
+
+    Some(result)
 }
 
 fn capture_slice(lex: &logos::Lexer<Token>) -> String {
@@ -291,6 +311,42 @@ mod test {
 
             assert!(matches!(tokens[..], [Ok(_)]), "{input:?} -> {tokens:?}");
         }
+    }
+
+    #[test]
+    fn test_identifiers_and_comparisons() {
+        let ident = |s: &str| Token::Identifier(s.to_owned());
+        let cases = [
+            (
+                "E={",
+                vec![ident("E"), Token::Equals, Token::OpenCurlyParen],
+            ),
+            ("a<=b", vec![ident("a"), Token::LessEquals, ident("b")]),
+            ("a>b", vec![ident("a"), Token::Greater, ident("b")]),
+            (
+                "x==y",
+                vec![ident("x"), Token::Equals, Token::Equals, ident("y")],
+            ),
+            ("<_s >=_u", vec![ident("<_s"), ident(">=_u")]),
+            ("_ _a a", vec![Token::Placeholder, ident("_a"), ident("a")]),
+        ];
+
+        for (input, want) in cases {
+            let got: Result<Vec<_>, _> = Token::lexer(input).collect();
+
+            assert_eq!(got, Ok(want), "input = {input:?}");
+        }
+    }
+
+    #[test]
+    fn test_string_escapes() {
+        let got: Vec<_> = Token::lexer(r#""a \"b\" \\ \n""#).collect();
+
+        assert_eq!(got, [Ok(Token::String("a \"b\" \\ \n".to_owned()))]);
+
+        let got: Vec<_> = Token::lexer(r#""\q""#).collect();
+
+        assert_eq!(got, [Err(())]);
     }
 
     #[test]
