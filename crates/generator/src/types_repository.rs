@@ -110,7 +110,7 @@ impl TypesRepository {
 
                 Ok(Type::Tuple(new_types))
             }
-            Type::String | Type::Boolean | Type::BitVector(_) | Type::Set(_) => Ok(typ.clone()),
+            Type::String | Type::Boolean | Type::BitVector(_) | Type::Set => Ok(typ.clone()),
             _ => todo!("{typ:?}"),
         }
     }
@@ -142,7 +142,7 @@ impl TypesRepository {
 
 pub fn type_name(typ: &Type) -> Option<String> {
     match typ {
-        Type::BitVector(_) | Type::Boolean | Type::Unit | Type::Set(_) => None,
+        Type::BitVector(_) | Type::Boolean | Type::Unit | Type::Set => None,
         Type::Ident(name) | Type::Enum(name) | Type::Struct(name) => {
             if is_type_overriden(name) {
                 None

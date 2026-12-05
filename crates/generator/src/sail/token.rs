@@ -165,16 +165,6 @@ pub enum Token {
     MetaVariable(String),
 }
 
-impl Token {
-    pub fn is_metavar(&self) -> bool {
-        matches!(self, Token::MetaVariable(_))
-    }
-
-    pub fn is_number(&self) -> bool {
-        matches!(self, Token::Number(_))
-    }
-}
-
 fn capture_hex_value(lex: &logos::Lexer<Token>) -> Option<u64> {
     let slice = lex.slice();
     u64::from_str_radix(&slice[2..], 16).ok()

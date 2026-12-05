@@ -69,18 +69,6 @@ impl<'a> Parser<'a> {
         }
     }
 
-    pub fn metavar(&mut self) -> crate::Result<String> {
-        let curr = self.peek();
-        if let Token::MetaVariable(ident) = curr {
-            let val = ident.to_owned();
-            self.consume();
-
-            Ok(val)
-        } else {
-            err!("expected metavariable ('letter), got {curr:?}")
-        }
-    }
-
     fn get(&self, index: usize) -> &Token {
         self.tokens
             .get(index)
@@ -108,6 +96,27 @@ impl<'a> Parser<'a> {
 
     pub fn consume(&mut self) {
         self.current += 1;
+    }
+
+    /// Skips a balanced `{ ... }` block, if there is one.
+    pub fn skip_braces(&mut self) -> crate::Result<bool> {
+        if !self.try_consume(Token::OpenCurlyParen) {
+            return Ok(false);
+        }
+
+        let mut level = 1;
+        while level > 0 {
+            match self.peek() {
+                Token::None => return err!("unexpected end of input"),
+                Token::OpenCurlyParen => level += 1,
+                Token::CloseCurlyParen => level -= 1,
+                _ => (),
+            }
+
+            self.consume();
+        }
+
+        Ok(true)
     }
 
     pub fn dump(&self, n: usize) {

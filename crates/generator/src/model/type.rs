@@ -8,7 +8,7 @@ pub enum Type {
     Ident(String),
     BitVector(usize),
     Boolean,
-    Set(Vec<u64>),
+    Set,
     Tuple(Vec<Type>),
     Enum(String),
     Mapping(String),
