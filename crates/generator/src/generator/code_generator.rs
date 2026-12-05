@@ -13,7 +13,6 @@ use crate::generator::rust::evaluate_bitvector_cast;
 use crate::generator::rust_signature::RustSignatureBuilder;
 use crate::model::BinaryConcatenation;
 use crate::model::BinaryConstructor;
-use crate::model::BitVector;
 use crate::model::Builtin;
 use crate::model::FunctionInvocation;
 use crate::model::MappingSignature;
