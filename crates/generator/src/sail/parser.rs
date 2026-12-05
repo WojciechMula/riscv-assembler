@@ -98,6 +98,27 @@ impl<'a> Parser<'a> {
         self.current += 1;
     }
 
+    /// Parses comma-separated items up to and including the `close` token.
+    /// The items may be followed by a single trailing comma.
+    pub fn separated<T>(
+        &mut self,
+        close: Token,
+        mut item: impl FnMut(&mut Self) -> crate::Result<T>,
+    ) -> crate::Result<Vec<T>> {
+        let mut result = Vec::new();
+
+        while !self.try_consume(close.clone()) {
+            result.push(item(self)?);
+
+            if !self.try_consume(Token::Comma) {
+                self.expect(close)?;
+                break;
+            }
+        }
+
+        Ok(result)
+    }
+
     /// Skips a balanced `{ ... }` block, if there is one.
     pub fn skip_braces(&mut self) -> crate::Result<bool> {
         if !self.try_consume(Token::OpenCurlyParen) {
@@ -138,5 +159,30 @@ impl<'a> Parser<'a> {
 
     pub fn current_pos(&self) -> Option<&Range<usize>> {
         self.tokens.get(self.current).map(|(_, span)| span)
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use crate::sail::Sail;
+
+    fn numbers(input: &str) -> crate::Result<Vec<u64>> {
+        let sail = Sail::new(input.to_owned());
+
+        sail.parser(0).separated(Token::CloseParen, Parser::number)
+    }
+
+    #[test]
+    fn test_separated() {
+        assert_eq!(numbers(")").unwrap(), Vec::<u64>::new());
+        assert_eq!(numbers("1)").unwrap(), vec![1]);
+        assert_eq!(numbers("1, 2)").unwrap(), vec![1, 2]);
+        assert_eq!(numbers("1, 2,)").unwrap(), vec![1, 2]);
+
+        assert!(numbers("1 2)").is_err());
+        assert!(numbers("1,, 2)").is_err());
+        assert!(numbers(",)").is_err());
+        assert!(numbers("1, 2").is_err());
     }
 }

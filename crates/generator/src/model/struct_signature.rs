@@ -1,5 +1,4 @@
 use super::Type;
-use crate::err;
 use crate::sail::Parser;
 use crate::sail::Token;
 use std::collections::BTreeMap;
@@ -12,33 +11,20 @@ pub struct StructSignature {
 
 impl StructSignature {
     pub fn parse(p: &mut Parser) -> crate::Result<Self> {
-        let mut result = Self {
-            name: p.identifier()?,
-            fields: BTreeMap::new(),
-        };
+        let name = p.identifier()?;
 
         p.expect(Token::Equals)?;
         p.expect(Token::OpenCurlyParen)?;
-        loop {
+        let fields = p.separated(Token::CloseCurlyParen, |p| {
             let name = p.identifier()?;
             p.expect(Token::Colon)?;
-            let typ = Type::parse(p)?;
 
-            result.fields.insert(name, typ);
+            Ok((name, Type::parse(p)?))
+        })?;
 
-            let token = p.peek();
-            match token {
-                Token::Comma => {
-                    p.consume();
-                }
-                Token::CloseCurlyParen => {
-                    p.consume();
-                    break;
-                }
-                _ => return err!("parsing struct: unexpected token `{token:?}`"),
-            }
-        }
-
-        Ok(result)
+        Ok(Self {
+            name,
+            fields: fields.into_iter().collect(),
+        })
     }
 }

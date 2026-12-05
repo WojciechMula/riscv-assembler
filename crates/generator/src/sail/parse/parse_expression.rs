@@ -1,4 +1,3 @@
-use super::parse_array;
 use super::parse_invocation;
 use super::parse_struct;
 use crate::err;
@@ -124,16 +123,7 @@ fn parse_single_expression(p: &mut Parser) -> crate::Result<Value> {
         Token::OpenParen => {
             p.consume();
 
-            let mut exprs = Vec::<Value>::new();
-            loop {
-                let expr = parse_expression(p)?;
-                exprs.push(expr);
-
-                if !p.try_consume(Token::Comma) {
-                    break;
-                }
-            }
-            p.expect(Token::CloseParen)?;
+            let mut exprs = p.separated(Token::CloseParen, parse_expression)?;
 
             if exprs.len() != 1 {
                 Ok(Value::Tuple(exprs))
@@ -143,7 +133,7 @@ fn parse_single_expression(p: &mut Parser) -> crate::Result<Value> {
         }
         Token::OpenSquareParen => {
             p.consume();
-            let array = parse_array(p)?;
+            let array = p.separated(Token::CloseSquareParen, parse_expression)?;
             Ok(Value::Tuple(array))
         }
         _ => {

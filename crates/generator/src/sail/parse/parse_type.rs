@@ -47,25 +47,9 @@ pub fn parse_type(p: &mut Parser) -> crate::Result<Type> {
         },
         Token::OpenParen => {
             p.consume();
-            let mut vals = Vec::<Type>::new();
-            loop {
-                vals.push(parse_type(p)?);
+            let types = p.separated(Token::CloseParen, parse_type)?;
 
-                let token = p.peek();
-                match token {
-                    Token::Comma => {
-                        p.consume();
-                        continue;
-                    }
-                    Token::CloseParen => {
-                        p.consume();
-                        break;
-                    }
-                    _ => return err!("unexpected token `{token:?}`"),
-                }
-            }
-
-            Ok(Type::Tuple(vals))
+            Ok(Type::Tuple(types))
         }
         // Sets of integers, such as `{1, 2, 4, 8}`, and generative ranges, such as
         // `{('q : Int), ('q > 0 & 'q < 8). int('q)}`. Their values are not needed.
