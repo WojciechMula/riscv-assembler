@@ -50,14 +50,10 @@ impl Sail {
                 continue;
             }
 
-            let token = match combine_operator(&prev, &token) {
-                CombineOperatorResult::Skip => {
-                    prev = token.clone();
-                    continue;
-                }
-                CombineOperatorResult::Passthrough => token,
-                CombineOperatorResult::Replace(token) => token,
-            };
+            // `operator <_s` and similar definitions are not needed, drop the keyword
+            if matches!(token, Token::Operator) {
+                continue;
+            }
 
             if let Token::Identifier(ident) = &token {
                 match prev {
@@ -312,36 +308,4 @@ impl FilterOutComments {
             false
         }
     }
-}
-
-fn combine_operator(prev: &Token, token: &Token) -> CombineOperatorResult {
-    if matches!(prev, Token::Operator) {
-        if let Token::Identifier(ident) = token {
-            let op = match ident.as_str() {
-                "<_s" => "__lt_signed",
-                ">_s" => "__gt_signed",
-                "<=_s" => "__le_signed",
-                ">=_s" => "__ge_signed",
-                "<_u" => "__lt_unsigned",
-                ">_u" => "__gt_unsigned",
-                "<=_u" => "__le_unsigned",
-                ">=_u" => "__ge_unsigned",
-                _ => return CombineOperatorResult::Passthrough,
-            };
-
-            return CombineOperatorResult::Replace(Token::Identifier(op.to_string()));
-        }
-    }
-
-    if matches!(token, Token::Operator) {
-        CombineOperatorResult::Skip
-    } else {
-        CombineOperatorResult::Passthrough
-    }
-}
-
-enum CombineOperatorResult {
-    Passthrough,
-    Replace(Token),
-    Skip,
 }
