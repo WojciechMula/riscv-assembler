@@ -246,9 +246,7 @@ fn collect_mappings(
 ) -> crate::Result<Vec<Mapping>> {
     let mut res = Vec::<Mapping>::new();
     for name in sail.index.mappings.keys() {
-        let Ok(sig) = sail.mapping_signature(name) else {
-            continue;
-        };
+        let sig = sail.mapping_signature(name)?;
 
         if !pred(&sig) {
             continue;
@@ -493,6 +491,17 @@ mod test {
 
         // then
         assert_eq!(got, Some(Value::String("t0".to_owned())));
+    }
+
+    #[test]
+    fn test_collect_mappings_reports_unsupported_signature() {
+        let code = r#"
+            val m : int(8) <-> string
+            mapping m = { 1 <-> "one" }
+        "#;
+        let sail = Sail::new(code.to_owned()).unwrap();
+
+        assert!(collect_mappings(&sail, |_| true).is_err());
     }
 
     #[test]

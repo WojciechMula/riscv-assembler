@@ -23,8 +23,6 @@ stricter than the original one.
 
 ### Errors silently swallowed
 
-- `collect_mappings` (`generator.rs`) skips a mapping whose signature can't be
-  parsed.
 - `fixup_argument` (`generator.rs`) ignores a failure of `get_enum`.
 - `resolve_string_enums` and `resolve_bitvector_enums`
   (`generator/resolve_enums.rs`) skip mappings which fail to load.
