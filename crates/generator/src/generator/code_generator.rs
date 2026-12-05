@@ -443,8 +443,8 @@ impl CodeGenerator {
                 Value::Integer(v) => {
                     w!(f, "0x{v:x}");
                 }
-                Value::BitVector(BitVector { val, bit_width }) => {
-                    w!(f, "0b{:01$b}", val, bit_width);
+                Value::BitVector(bv) => {
+                    w!(f, "{}", rust::bitvector_new(bv));
                 }
                 Value::EnumLabel(..) => {
                     w!(f, "{}", rust::expression(arg));
@@ -982,8 +982,12 @@ impl CodeGenerator {
                         let bit_width = hi - lo + 1;
                         let mask = (1 << bit_width) - 1;
 
-                        let rust = format!("(({binding}.val >> {lo}) & 0b{mask:b})");
-                        f += &rust;
+                        let bits = format!("(({binding}.val >> {lo}) & 0b{mask:b})");
+                        if offset > 0 {
+                            f += &format!("({bits} << {offset})");
+                        } else {
+                            f += &bits;
+                        }
 
                         offset += bit_width;
                     }

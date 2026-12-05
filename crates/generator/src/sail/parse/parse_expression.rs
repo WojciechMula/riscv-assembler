@@ -74,7 +74,7 @@ fn parse_single_expression(p: &mut Parser) -> crate::Result<Value> {
         }
         Token::False => {
             p.consume();
-            Ok(Value::Boolean(true))
+            Ok(Value::Boolean(false))
         }
         Token::Binary(_) => {
             let val = convert_to_binvector(token)?;
@@ -148,6 +148,23 @@ fn parse_single_expression(p: &mut Parser) -> crate::Result<Value> {
         }
         _ => {
             err!("while parsing expression: unexpected token {token:?}")
+        }
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use crate::sail::Sail;
+
+    #[test]
+    fn test_parse_booleans() {
+        for (input, want) in [("true", true), ("false", false)] {
+            let sail = Sail::new(input.to_owned());
+
+            let got = parse_expression(&mut sail.parser(0)).unwrap();
+
+            assert_eq!(got, Value::Boolean(want));
         }
     }
 }
