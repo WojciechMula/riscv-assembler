@@ -1,7 +1,9 @@
+use crate::err;
 use crate::model::Mapping;
 use crate::model::MappingSignature;
 use crate::model::Pair;
 use crate::model::Value;
+use crate::model::rewrite;
 use crate::sail::Parser;
 use crate::sail::Token;
 use log::warn;
@@ -53,14 +55,12 @@ impl Parser<'_> {
 
         let rhs_cond = self.condition()?;
 
-        let cond = if !lhs_cond.is_unit() && !rhs_cond.is_unit() {
-            if lhs_cond != rhs_cond {
-                panic!("{lhs_cond:?} {rhs_cond:?}");
+        // a condition may be given on just one side
+        let cond = match (lhs_cond, rhs_cond) {
+            (Some(lhs), Some(rhs)) if lhs != rhs => {
+                return err!("different conditions on both sides: {lhs:?} and {rhs:?}");
             }
-
-            Some(lhs_cond)
-        } else {
-            None
+            (lhs, rhs) => lhs.or(rhs),
         };
 
         if separator == Token::Bidrectional {
@@ -72,13 +72,78 @@ impl Parser<'_> {
         }
     }
 
-    /// Parses an optional `if <condition>`. Returns `Value::Unit` if there's no
-    /// condition, or it's a braced block, which gets skipped.
-    fn condition(&mut self) -> crate::Result<Value> {
-        if !self.try_consume(Token::If) || self.skip_braces()? {
-            return Ok(Value::Unit);
+    /// Parses an optional `if <condition>`.
+    fn condition(&mut self) -> crate::Result<Option<Value>> {
+        if !self.try_consume(Token::If) {
+            return Ok(None);
         }
 
-        self.expression()
+        if self.try_consume(Token::OpenCurlyParen) {
+            self.block().map(Some)
+        } else {
+            self.expression().map(Some)
+        }
+    }
+
+    /// Parses the rest of `{ let a = x; let b = y; expression }` and returns
+    /// the expression with all the bindings substituted.
+    fn block(&mut self) -> crate::Result<Value> {
+        let mut bindings = Vec::new();
+        while matches!(self.peek(), Token::Identifier(ident) if ident == "let") {
+            self.consume();
+            let name = self.identifier()?;
+            self.expect(Token::Equals)?;
+            bindings.push((name, self.expression()?));
+            self.expect(Token::Semicolon)?;
+        }
+
+        let mut result = self.expression()?;
+        self.expect(Token::CloseCurlyParen)?;
+
+        // the later bindings may refer to the earlier ones
+        for (name, value) in bindings.iter().rev() {
+            result = rewrite(&result, &|v| match v {
+                Value::Symbol(symbol) if symbol == name => Some(value.clone()),
+                _ => None,
+            });
+        }
+
+        Ok(result)
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use crate::sail::Sail;
+
+    fn pair(input: &str) -> crate::Result<Option<Pair>> {
+        let sail = Sail::new(input.to_owned()).unwrap();
+
+        sail.parser(0).pair()
+    }
+
+    fn condition(input: &str) -> Option<Value> {
+        pair(input).unwrap().unwrap().cond
+    }
+
+    #[test]
+    fn test_conditions() {
+        let want = Some(Value::Symbol("c".to_owned()));
+
+        assert_eq!(condition("A <-> B"), None);
+        assert_eq!(condition("A if c <-> B"), want);
+        assert_eq!(condition("A <-> B if c"), want);
+        assert_eq!(condition("A if c <-> B if c"), want);
+        assert!(pair("A if c <-> B if d").is_err());
+    }
+
+    #[test]
+    fn test_braced_condition() {
+        let got = condition("A if { let x = f(); let y = g(x); h(x, y) } <-> B");
+        let want = condition("A if h(f(), g(f())) <-> B");
+
+        assert!(want.is_some());
+        assert_eq!(got, want);
     }
 }
