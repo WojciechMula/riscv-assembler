@@ -58,13 +58,6 @@ impl Type {
         }
     }
 
-    pub fn assume_string(&self) -> crate::Result<()> {
-        match self {
-            Type::String => Ok(()),
-            _ => err!("expected string type, got `{:?}`", self),
-        }
-    }
-
     pub fn as_tuple(&self) -> crate::Result<&Vec<Type>> {
         match self {
             Type::Tuple(types) => Ok(types),

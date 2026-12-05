@@ -6,6 +6,7 @@ use crate::model::Enum;
 use crate::model::ExpandMapping;
 use crate::model::Mapping;
 use crate::model::MappingSignature;
+use crate::model::StringMapping;
 use crate::model::StructSignature;
 use crate::model::Type;
 use crate::model::Union;
@@ -122,6 +123,14 @@ impl Sail {
 
     pub fn mapping_raw(&self, name: &str) -> crate::Result<Mapping> {
         self.mapping_aux(name, ExpandMapping::None)
+    }
+
+    pub fn string_mapping(&self, name: &str) -> crate::Result<StringMapping> {
+        self.mapping(name)?.try_into()
+    }
+
+    pub fn string_mapping_raw(&self, name: &str) -> crate::Result<StringMapping> {
+        self.mapping_raw(name)?.try_into()
     }
 
     fn mapping_aux(&self, name: &str, exp: ExpandMapping) -> crate::Result<Mapping> {

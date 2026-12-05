@@ -1,6 +1,7 @@
 use crate::err;
 use crate::model::BitVector;
 use crate::model::Mapping;
+use crate::model::StringMapping;
 use crate::model::StructSignature;
 use crate::model::Type;
 use crate::sail::IdentifierKind;
@@ -12,6 +13,7 @@ pub struct TypesRepository {
     pub enums: BTreeMap<String, ResolvedEnum>,
     pub structs: BTreeMap<String, StructSignature>,
     pub mappings: BTreeMap<String, Mapping>,
+    pub string_mappings: BTreeMap<String, StringMapping>,
     pub aliases: BTreeMap<String, Type>,
 }
 
@@ -126,6 +128,16 @@ impl TypesRepository {
         }
 
         Ok(self.structs.get(name).as_ref().unwrap())
+    }
+
+    pub fn string_mapping(&mut self, name: &str, sail: &Sail) -> crate::Result<&StringMapping> {
+        if !self.string_mappings.contains_key(name) {
+            let mut mapping = sail.string_mapping(name)?;
+            mapping.value_type = self.resolve_types(&mapping.value_type, sail)?;
+            self.string_mappings.insert(name.to_string(), mapping);
+        }
+
+        Ok(self.string_mappings.get(name).as_ref().unwrap())
     }
 
     pub fn mapping(&mut self, name: &str, sail: &Sail) -> crate::Result<&Mapping> {

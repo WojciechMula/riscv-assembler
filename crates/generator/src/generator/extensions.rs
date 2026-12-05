@@ -1,6 +1,5 @@
 use crate::err;
-use crate::generator::collect_mappings;
-use crate::model::Type;
+use crate::generator::collect_string_mappings;
 use crate::sail::Sail;
 use std::collections::HashMap;
 
@@ -26,17 +25,7 @@ pub struct Extensions {
 impl Extensions {
     pub fn new(sail: &Sail) -> crate::Result<Self> {
         let enumeration = sail.get_enum(ENUM_NAME)?;
-        let mut mappings = collect_mappings(sail, |signature| {
-            let Type::Ident(name) = &signature.lhs else {
-                return false;
-            };
-
-            if name != ENUM_NAME {
-                return false;
-            }
-
-            signature.rhs.is_string()
-        })?;
+        let mut mappings = collect_string_mappings(sail, ENUM_NAME)?;
 
         let n = mappings.len();
         if n != 1 {
@@ -48,8 +37,8 @@ impl Extensions {
         let mapping = mappings.pop().unwrap();
         let mut tmp = HashMap::<String, String>::new();
         for pair in &mapping.pairs {
-            let label = pair.lhs.as_symbol()?;
-            let name = pair.rhs.as_string()?;
+            let label = pair.value.as_symbol()?;
+            let name = pair.text.as_string()?;
 
             tmp.insert(label.clone(), name.clone());
         }

@@ -567,24 +567,24 @@ impl CodeGenerator {
                                 f,
                                 "let {binding} = parser.expect_signed_immediate::<{bit_width}>()?;"
                             );
-                            bindings.add(binding, nonstring_type_of_mapping(&sig)?);
+                            bindings.add(binding, sig.string_value_type()?);
                         } else {
                             w!(
                                 f,
                                 "let {binding} = parser.expect_unsigned_immediate::<{bit_width}>()?;"
                             );
-                            bindings.add(binding, nonstring_type_of_mapping(&sig)?);
+                            bindings.add(binding, sig.string_value_type()?);
                         }
                     } else {
                         w!(f, "let {binding} = {name}(parser)?;");
                         if matches!(args[0], Value::Symbol(_)) {
-                            bindings.add(binding, nonstring_type_of_mapping(&sig)?);
+                            bindings.add(binding, sig.string_value_type()?);
                         }
                     }
 
                     if let Value::BinaryConcatenation(bc) = &args[0] {
                         if bc.needs_normalisation() {
-                            let bc = bc.normalize(&sig.lhs)?;
+                            let bc = bc.normalize(sig.string_value_type()?)?;
 
                             f += &make_binary_concatenation_deconstruction(
                                 binding,
@@ -604,7 +604,7 @@ impl CodeGenerator {
 
                     if let Value::Tuple(args) = &args[0] {
                         let fn_sig = sail.mapping_signature(name)?;
-                        let types = nonstring_type_of_mapping(&fn_sig)?.as_tuple()?;
+                        let types = fn_sig.string_value_type()?.as_tuple()?;
                         let mut shift = 0;
 
                         if args.len() != types.len() {
@@ -1374,25 +1374,20 @@ fn parser_fn_name(instr: &Instruction) -> String {
     format!("parse_{}", instr.mnemonic.replace(".", "_"))
 }
 
-/// Checks if signature is `bitvector(bit_width)` <-> `string`
+/// Checks if the function converts numbers, such as `hex_bits_12`, and returns
+/// the bit width and signedness of the number.
 fn is_number_conversion(sail_fn_name: &str, sig: &MappingSignature) -> Option<(usize, bool)> {
-    if !sig.rhs.is_string() {
+    // Note: other mappings between bit vectors and strings, such as
+    // `maybe_vmask`, have their own parsers.
+    if !sail_fn_name.starts_with("hex_bits") {
         return None;
     }
 
-    let bit_width = sig.lhs.as_bitvector().ok()?;
+    let bit_width = sig.string_value_type().ok()?.as_bitvector().ok()?;
 
     let is_signed = sail_fn_name.contains("signed");
 
     Some((bit_width, is_signed))
-}
-
-fn nonstring_type_of_mapping(mapping: &MappingSignature) -> crate::Result<&Type> {
-    match (mapping.lhs.is_string(), mapping.rhs.is_string()) {
-        (false, true) => Ok(&mapping.lhs),
-        (true, false) => Ok(&mapping.rhs),
-        _ => err!("cannot infer non-string type from mapping {mapping:?}"),
-    }
 }
 
 #[cfg(test)]

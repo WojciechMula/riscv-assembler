@@ -6,9 +6,9 @@ use crate::model::BitVector;
 use crate::model::Builtin;
 use crate::model::EnumLabel;
 use crate::model::Instruction;
-use crate::model::Mapping;
-use crate::model::Pair;
 use crate::model::StringConstructor;
+use crate::model::StringMapping;
+use crate::model::StringPair;
 use crate::model::Type;
 use crate::model::Value;
 use crate::model::rewrite;
@@ -49,12 +49,17 @@ use std::iter::zip;
 */
 pub fn expand_mnemonics(
     types: &mut TypesRepository,
-    assembly: &Mapping,
+    assembly: &StringMapping,
     sail: &Sail,
 ) -> crate::Result<Vec<Instruction>> {
     let mut result = Vec::<Instruction>::with_capacity(assembly.pairs.len());
 
-    for Pair { lhs, rhs, cond } in &assembly.pairs {
+    for StringPair {
+        value: lhs,
+        text: rhs,
+        cond,
+    } in &assembly.pairs
+    {
         let constructor = lhs.as_fn_call()?;
         debug!("expanding {}", constructor.name);
 
@@ -129,11 +134,11 @@ fn expand_functions(
 ) -> crate::Result<Vec<Expanded>> {
     let mut result = Vec::<Expanded>::new();
 
-    let mut mappings = Vec::<Option<Mapping>>::new();
+    let mut mappings = Vec::<Option<StringMapping>>::new();
     let mut n = 1;
     for value in mnemonic {
         if let Ok(fun) = value.as_fn_call() {
-            let mapping = types.mapping(&fun.name, sail)?;
+            let mapping = types.string_mapping(&fun.name, sail)?;
 
             if fun.args.len() != 1 {
                 return err!(
@@ -160,12 +165,12 @@ fn expand_functions(
 
                 let k = mapping.pairs.len();
                 let pair = &mapping.pairs[idx % k];
-                expanded.arguments.push(pair.rhs.clone());
+                expanded.arguments.push(pair.text.clone());
 
                 match &fun.args[0] {
                     Value::Symbol(name) => {
-                        if let Some(typename) = mapping.signature.lhs.as_enum() {
-                            let label = pair.lhs.as_symbol()?;
+                        if let Some(typename) = mapping.value_type.as_enum() {
+                            let label = pair.value.as_symbol()?;
                             expanded.substituted.insert(
                                 name.clone(),
                                 Value::EnumLabel(EnumLabel {
@@ -173,9 +178,9 @@ fn expand_functions(
                                     label: label.clone(),
                                 }),
                             );
-                        } else if let Some(typename) = mapping.signature.lhs.as_struct() {
+                        } else if let Some(typename) = mapping.value_type.as_struct() {
                             let struct_type = types.get_struct(typename, sail)?;
-                            let mut struct_val = pair.lhs.as_struct()?.clone();
+                            let mut struct_val = pair.value.as_struct()?.clone();
 
                             for (label, val) in struct_val.values.iter_mut() {
                                 if let Value::Symbol(ident) = val {
@@ -200,11 +205,13 @@ fn expand_functions(
                                 .substituted
                                 .insert(name.clone(), Value::Struct(struct_val));
                         } else {
-                            expanded.substituted.insert(name.clone(), pair.lhs.clone());
+                            expanded
+                                .substituted
+                                .insert(name.clone(), pair.value.clone());
                         }
                     }
                     Value::Tuple(variables) => {
-                        let values = pair.lhs.as_tuple()?;
+                        let values = pair.value.as_tuple()?;
                         if values.len() != values.len() {
                             return err!("mismatched lengths");
                         }
@@ -215,7 +222,7 @@ fn expand_functions(
                         }
                     }
                     Value::BinaryConcatenation(bc) => {
-                        let bv = pair.lhs.as_bitvector()?;
+                        let bv = pair.value.as_bitvector()?;
                         match match_bitconcatenation(bv, bc) {
                             MatchResult::Err(err) => return Err(err),
                             MatchResult::NoMatch => {
@@ -354,7 +361,7 @@ mod test {
         "#;
 
         let sail = Sail::new(code.to_string());
-        let mut mapping = sail.mapping("assembly").unwrap();
+        let mut mapping = sail.string_mapping("assembly").unwrap();
         // turns `spc(())` into a builtin, which separates the mnemonic from arguments
         replace_known_functions(&mut mapping);
         let mut types = TypesRepository::default();

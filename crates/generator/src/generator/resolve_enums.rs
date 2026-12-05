@@ -5,6 +5,7 @@ use crate::model::FunctionInvocation;
 use crate::model::Instruction;
 use crate::model::Mapping;
 use crate::model::Pair;
+use crate::model::StringPair;
 use crate::model::Type;
 use crate::model::Union;
 use crate::model::Value;
@@ -114,20 +115,17 @@ pub fn resolve_string_enums(
 
             let mut tmp = Vec::<(String, String)>::new();
             let enum_typename = {
-                let Ok(mapping) = types.mapping(mapping_name, sail) else {
-                    continue;
-                };
-                if !mapping.signature.rhs.is_string() {
+                let Ok(mapping) = types.string_mapping(mapping_name, sail) else {
                     continue;
                 };
 
-                let Some(enum_typename) = mapping.signature.lhs.as_enum().cloned() else {
+                let Some(enum_typename) = mapping.value_type.as_enum().cloned() else {
                     continue;
                 };
 
-                for Pair { lhs, rhs, .. } in &mapping.pairs {
-                    let label = lhs.as_symbol()?;
-                    let string = rhs.as_string()?;
+                for StringPair { value, text, .. } in &mapping.pairs {
+                    let label = value.as_symbol()?;
+                    let string = text.as_string()?;
 
                     tmp.push((label.to_string(), string.clone()));
                 }

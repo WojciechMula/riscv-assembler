@@ -1,4 +1,5 @@
 use super::Type;
+use crate::err;
 use crate::sail::Parser;
 use crate::sail::Token;
 
@@ -19,5 +20,14 @@ impl MappingSignature {
         let rhs = Type::parse(p)?;
 
         Ok(Self { lhs, rhs })
+    }
+
+    /// The type of the non-string side of a mapping to or from strings.
+    pub fn string_value_type(&self) -> crate::Result<&Type> {
+        match (self.lhs.is_string(), self.rhs.is_string()) {
+            (true, false) => Ok(&self.rhs),
+            (false, true) => Ok(&self.lhs),
+            _ => err!("expected exactly one string side in {self:?}"),
+        }
     }
 }

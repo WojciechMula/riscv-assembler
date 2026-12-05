@@ -14,6 +14,7 @@ use crate::model::Instruction;
 use crate::model::Mapping;
 use crate::model::MappingSignature;
 use crate::model::Pair;
+use crate::model::StringMapping;
 use crate::model::Type;
 use crate::model::Union;
 use crate::model::Value;
@@ -61,7 +62,7 @@ pub fn generate(input: &Path, pseudoinstr: &Path, output: &Path) -> crate::Resul
         let contents = std::fs::read_to_string(pseudoinstr)?;
 
         let sail = Sail::new(contents);
-        let mapping = sail.mapping("pseudoinstructions")?;
+        let mapping = sail.string_mapping("pseudoinstructions")?;
 
         map_string.push(mapping);
     }
@@ -153,7 +154,7 @@ pub fn generate(input: &Path, pseudoinstr: &Path, output: &Path) -> crate::Resul
 fn initialize(
     sail: &mut Sail,
     types: &mut TypesRepository,
-) -> crate::Result<(Union, Vec<Mapping>, Vec<Mapping>)> {
+) -> crate::Result<(Union, Vec<StringMapping>, Vec<Mapping>)> {
     let instruction_type = "instruction";
     info!("Looking for `{instruction_type}` union");
     let mut instructions = sail.get_union(instruction_type)?;
@@ -181,17 +182,7 @@ fn initialize(
     }
 
     info!("Looking for mappings from `{instruction_type}` to string");
-    let map_string = collect_mappings(sail, |signature| {
-        let Type::Ident(name) = &signature.lhs else {
-            return false;
-        };
-
-        if name != instruction_type {
-            return false;
-        }
-
-        signature.rhs.is_string()
-    })?;
+    let map_string = collect_string_mappings(sail, instruction_type)?;
 
     if map_string.is_empty() {
         error!("No mappings found");
@@ -233,6 +224,16 @@ fn join_constants(mapping: &mut Mapping) {
             bc.join_constants();
         }
     }
+}
+
+/// Collects mappings between the type `typename` and strings.
+fn collect_string_mappings(sail: &Sail, typename: &str) -> crate::Result<Vec<StringMapping>> {
+    let mappings = collect_mappings(
+        sail,
+        |signature| matches!(signature.string_value_type(), Ok(Type::Ident(name)) if name == typename),
+    )?;
+
+    mappings.into_iter().map(StringMapping::try_from).collect()
 }
 
 fn collect_mappings(
@@ -435,8 +436,9 @@ fn fold_composed_mapping(fi: &FunctionInvocation, sail: &Sail) -> crate::Result<
         return Ok(None);
     }
 
-    for pair in sail.mapping(&fi.name)?.pairs {
-        let (Value::FunctionInvocation(lhs), Value::FunctionInvocation(rhs)) = (pair.lhs, pair.rhs)
+    for pair in sail.string_mapping(&fi.name)?.pairs {
+        let (Value::FunctionInvocation(lhs), Value::FunctionInvocation(rhs)) =
+            (pair.value, pair.text)
         else {
             continue;
         };
@@ -444,7 +446,7 @@ fn fold_composed_mapping(fi: &FunctionInvocation, sail: &Sail) -> crate::Result<
         let binds_symbol = matches!(lhs.args.as_slice(), [Value::Symbol(_)]);
         if lhs.name == inner.name && binds_symbol && lhs.args == rhs.args {
             // The first matching entry wins; for `reg_name` it's the ABI name.
-            return Ok(Some(sail.mapping(&rhs.name)?.evaluate(arg)?));
+            return Ok(Some(sail.string_mapping(&rhs.name)?.text_of(arg)?));
         }
     }
 

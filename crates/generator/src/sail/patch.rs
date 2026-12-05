@@ -1,19 +1,19 @@
 use crate::model::Builtin;
 use crate::model::FunctionInvocation;
-use crate::model::Mapping;
-use crate::model::Pair;
+use crate::model::StringMapping;
+use crate::model::StringPair;
 use crate::model::Value;
 use crate::model::rewrite;
 
-pub fn patch_assembly_definitions(mapping: &mut Mapping) {
+pub fn patch_assembly_definitions(mapping: &mut StringMapping) {
     patch_c_nop(mapping);
     patch_load(mapping);
 }
 
-pub fn replace_known_functions(mapping: &mut Mapping) {
-    for Pair { lhs, rhs, .. } in mapping.pairs.iter_mut() {
-        *rhs = rewrite(rhs, &replace_known_functions_aux);
-        *lhs = rewrite(lhs, &replace_known_functions_aux);
+pub fn replace_known_functions(mapping: &mut StringMapping) {
+    for StringPair { value, text, .. } in mapping.pairs.iter_mut() {
+        *text = rewrite(text, &replace_known_functions_aux);
+        *value = rewrite(value, &replace_known_functions_aux);
     }
 }
 
@@ -50,7 +50,7 @@ fn replace_known_functions_aux(v: &Value) -> Option<Value> {
     res.map(|v| v.into())
 }
 
-fn patch_c_nop(mapping: &mut Mapping) {
+fn patch_c_nop(mapping: &mut StringMapping) {
     /*
         before:
 
@@ -63,7 +63,7 @@ fn patch_c_nop(mapping: &mut Mapping) {
     */
 
     mapping.pairs.retain(|pair| {
-        if let Value::FunctionInvocation(f) = &pair.lhs {
+        if let Value::FunctionInvocation(f) = &pair.value {
             f.name != "C_NOP"
         } else {
             true
@@ -94,14 +94,14 @@ fn patch_c_nop(mapping: &mut Mapping) {
         .into(),
     ]);
 
-    mapping.pairs.push(Pair {
-        lhs,
-        rhs,
+    mapping.pairs.push(StringPair {
+        value: lhs,
+        text: rhs,
         cond: None,
     })
 }
 
-fn patch_load(mapping: &mut Mapping) {
+fn patch_load(mapping: &mut StringMapping) {
     /*
         before:
 
@@ -114,10 +114,10 @@ fn patch_load(mapping: &mut Mapping) {
     let pair = mapping
         .pairs
         .iter_mut()
-        .find(|pair| is_function(&pair.lhs, "LOAD"))
+        .find(|pair| is_function(&pair.value, "LOAD"))
         .expect("LOAD not found");
 
-    let Value::StringConcatenation(args) = &mut pair.rhs else {
+    let Value::StringConcatenation(args) = &mut pair.text else {
         panic!("expected string concatenation");
     };
 

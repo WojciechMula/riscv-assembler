@@ -1,7 +1,7 @@
 use crate::err;
 use crate::generator::rust;
 use crate::model::BitVector;
-use crate::model::Pair;
+use crate::model::StringPair;
 use crate::model::Value;
 use crate::sail::Sail;
 use std::collections::BTreeMap;
@@ -26,21 +26,19 @@ pub struct CsrList {
 
 impl CsrList {
     pub fn new(sail: &Sail) -> crate::Result<Self> {
-        let mapping = sail.mapping_raw(MAPPING_NAME)?;
+        let mapping = sail.string_mapping_raw(MAPPING_NAME)?;
 
-        let bit_width = mapping.signature.lhs.as_bitvector()?;
+        let bit_width = mapping.value_type.as_bitvector()?;
         let max = (1_i64 << bit_width) - 1;
         let range = 0..=max;
 
-        mapping.signature.rhs.assume_string()?;
-
         let mut names = BTreeMap::<String, u16>::new();
-        for Pair { lhs, rhs, .. } in &mapping.pairs {
-            let Value::Integer(csr_code) = &lhs else {
+        for StringPair { value, text, .. } in &mapping.pairs {
+            let Value::Integer(csr_code) = &value else {
                 continue;
             };
 
-            let Value::String(name) = &rhs else {
+            let Value::String(name) = &text else {
                 continue;
             };
 
