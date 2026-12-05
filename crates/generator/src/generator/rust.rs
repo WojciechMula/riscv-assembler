@@ -34,7 +34,7 @@ pub fn typename(t: &Type) -> String {
         Type::Enum(ident) => ident.clone(),
         Type::BitVector(bit_width) => bitvector_typename(*bit_width),
         Type::Boolean => "bool".to_string(),
-        Type::Set => "usize".to_string(),
+        Type::Integer => "usize".to_string(),
         Type::Struct(ident) => ident.clone(),
         _ => panic!("unsupported `{t:?}`"),
     }

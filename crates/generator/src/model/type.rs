@@ -8,7 +8,8 @@ pub enum Type {
     Ident(String),
     BitVector(usize),
     Boolean,
-    Set,
+    /// An integer constrained to a set or range, such as `{1, 2, 4, 8}`
+    Integer,
     Tuple(Vec<Type>),
     Enum(String),
     Mapping(String),

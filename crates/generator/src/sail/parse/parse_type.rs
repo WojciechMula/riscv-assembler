@@ -53,10 +53,12 @@ pub fn parse_type(p: &mut Parser) -> crate::Result<Type> {
         }
         // Sets of integers, such as `{1, 2, 4, 8}`, and generative ranges, such as
         // `{('q : Int), ('q > 0 & 'q < 8). int('q)}`. Their values are not needed.
+        // Note: a generative range of bitvectors would also be reported as an integer,
+        // but none is used by instructions.
         Token::OpenCurlyParen => {
             p.skip_braces()?;
 
-            Ok(Type::Set)
+            Ok(Type::Integer)
         }
         _ => err!("unexpected token `{token:?}`"),
     }
@@ -68,11 +70,11 @@ mod test {
     use crate::sail::Sail;
 
     #[test]
-    fn test_parse_set() {
+    fn test_parse_integer_set() {
         let cases = [
             "{1, 2, 4, 8}",
             "{('q : Int), ('q > 0 & 'q < 8). int('q)}",
-            "{('n : Int), is_fp_bits('n). bits('n)}",
+            "{('q : Int), nfields_range('q). int('q)}",
         ];
 
         for input in cases {
@@ -81,7 +83,7 @@ mod test {
 
             let got = parse_type(&mut parser).unwrap();
 
-            assert_eq!(got, Type::Set, "input = '{input}'");
+            assert_eq!(got, Type::Integer, "input = '{input}'");
             assert_eq!(parser.identifier().unwrap(), "next");
         }
     }

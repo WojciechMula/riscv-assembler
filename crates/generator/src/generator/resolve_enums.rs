@@ -61,7 +61,7 @@ pub fn resolve_enums(
 
 pub fn type_name(typ: &Type) -> Option<String> {
     match typ {
-        Type::BitVector(_) | Type::Boolean | Type::Unit | Type::Set => None,
+        Type::BitVector(_) | Type::Boolean | Type::Unit | Type::Integer => None,
         Type::Ident(name) | Type::Enum(name) | Type::Struct(name) => {
             if is_type_overriden(name) {
                 None
