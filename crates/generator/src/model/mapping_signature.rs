@@ -1,7 +1,5 @@
 use super::Type;
 use crate::err;
-use crate::sail::Parser;
-use crate::sail::Token;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MappingSignature {
@@ -10,18 +8,6 @@ pub struct MappingSignature {
 }
 
 impl MappingSignature {
-    pub fn parse(p: &mut Parser) -> crate::Result<Self> {
-        // ident : lhs <-> rhs
-        p.identifier()?;
-        p.expect(Token::Colon)?;
-
-        let lhs = Type::parse(p)?;
-        p.expect(Token::Bidrectional)?;
-        let rhs = Type::parse(p)?;
-
-        Ok(Self { lhs, rhs })
-    }
-
     /// The type of the non-bitvector side and the width of the bitvector side
     /// of a mapping to or from bit vectors. Mappings to strings don't count.
     pub fn binary_value_type_and_width(&self) -> crate::Result<(&Type, usize)> {

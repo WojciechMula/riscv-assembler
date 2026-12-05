@@ -80,7 +80,7 @@ mod test {
         };
 
         for name in ["value_first", "bits_first"] {
-            let mapping = sail.binary_mapping(name).unwrap();
+            let mapping = BinaryMapping::try_from(sail.mapping(name).unwrap()).unwrap();
 
             assert_eq!(
                 mapping.value_type,
@@ -107,7 +107,9 @@ mod test {
         let sail = Sail::new(code.to_owned()).unwrap();
 
         for name in ["to_string", "no_bits", "only_bits"] {
-            assert!(sail.binary_mapping(name).is_err(), "{name}");
+            let mapping = sail.mapping(name).unwrap();
+
+            assert!(BinaryMapping::try_from(mapping).is_err(), "{name}");
         }
     }
 }

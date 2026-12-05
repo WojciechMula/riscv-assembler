@@ -1,19 +1,20 @@
-use crate::model::Type;
 use crate::model::Union;
 use crate::sail::Parser;
 use crate::sail::Token;
 
-pub fn parse_union(p: &mut Parser) -> crate::Result<Union> {
-    p.identifier()?;
-    p.expect(Token::Equals)?;
-    p.expect(Token::OpenCurlyParen)?;
+impl Parser<'_> {
+    pub fn union(&mut self) -> crate::Result<Union> {
+        self.identifier()?;
+        self.expect(Token::Equals)?;
+        self.expect(Token::OpenCurlyParen)?;
 
-    let variants = p.separated(Token::CloseCurlyParen, |p| {
-        let name = p.identifier()?;
-        p.expect(Token::Colon)?;
+        let variants = self.separated(Token::CloseCurlyParen, |p| {
+            let name = p.identifier()?;
+            p.expect(Token::Colon)?;
 
-        Ok((name, Type::parse(p)?))
-    })?;
+            Ok((name, p.ty()?))
+        })?;
 
-    Ok(Union(variants.into_iter().collect()))
+        Ok(Union(variants.into_iter().collect()))
+    }
 }

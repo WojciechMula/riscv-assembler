@@ -1,4 +1,3 @@
-use super::parse_expression;
 use crate::model::Mapping;
 use crate::model::MappingSignature;
 use crate::model::Pair;
@@ -7,65 +6,79 @@ use crate::sail::Parser;
 use crate::sail::Token;
 use log::warn;
 
-pub fn parse_mapping(p: &mut Parser, sig: MappingSignature) -> crate::Result<Mapping> {
-    let name = p.identifier()?;
+impl Parser<'_> {
+    pub fn mapping_signature(&mut self) -> crate::Result<MappingSignature> {
+        // ident : lhs <-> rhs
+        self.identifier()?;
+        self.expect(Token::Colon)?;
 
-    p.expect(Token::Equals)?;
-    p.expect(Token::OpenCurlyParen)?;
-    let pairs = p.separated(Token::CloseCurlyParen, parse_pair)?;
+        let lhs = self.ty()?;
+        self.expect(Token::Bidrectional)?;
+        let rhs = self.ty()?;
 
-    Ok(Mapping {
-        name,
-        signature: sig,
-        pairs: pairs.into_iter().flatten().collect(),
-    })
-}
+        Ok(MappingSignature { lhs, rhs })
+    }
 
-/// Parses a single mapping entry, returns `None` for one-directional entries.
-fn parse_pair(p: &mut Parser) -> crate::Result<Option<Pair>> {
-    let separator = if matches!(p.peek(), Token::Forwards | Token::Backwards) {
-        p.consume();
+    pub fn mapping(&mut self, sig: MappingSignature) -> crate::Result<Mapping> {
+        let name = self.identifier()?;
 
-        Token::ForwardArrow
-    } else {
-        Token::Bidrectional
-    };
+        self.expect(Token::Equals)?;
+        self.expect(Token::OpenCurlyParen)?;
+        let pairs = self.separated(Token::CloseCurlyParen, Self::pair)?;
 
-    let lhs = parse_expression(p)?;
+        Ok(Mapping {
+            name,
+            signature: sig,
+            pairs: pairs.into_iter().flatten().collect(),
+        })
+    }
 
-    let lhs_cond = parse_condition(p)?;
+    /// Parses a single mapping entry, returns `None` for one-directional entries.
+    fn pair(&mut self) -> crate::Result<Option<Pair>> {
+        let separator = if matches!(self.peek(), Token::Forwards | Token::Backwards) {
+            self.consume();
 
-    p.expect(separator.clone())?;
+            Token::ForwardArrow
+        } else {
+            Token::Bidrectional
+        };
 
-    let rhs = parse_expression(p)?;
+        let lhs = self.expression()?;
 
-    let rhs_cond = parse_condition(p)?;
+        let lhs_cond = self.condition()?;
 
-    let cond = if !lhs_cond.is_unit() && !rhs_cond.is_unit() {
-        if lhs_cond != rhs_cond {
-            panic!("{lhs_cond:?} {rhs_cond:?}");
+        self.expect(separator.clone())?;
+
+        let rhs = self.expression()?;
+
+        let rhs_cond = self.condition()?;
+
+        let cond = if !lhs_cond.is_unit() && !rhs_cond.is_unit() {
+            if lhs_cond != rhs_cond {
+                panic!("{lhs_cond:?} {rhs_cond:?}");
+            }
+
+            Some(lhs_cond)
+        } else {
+            None
+        };
+
+        if separator == Token::Bidrectional {
+            Ok(Some(Pair { lhs, rhs, cond }))
+        } else {
+            warn!("ignoring forward/backward mapping: {lhs:?}");
+
+            Ok(None)
+        }
+    }
+
+    /// Parses an optional `if <condition>`. Returns `Value::Unit` if there's no
+    /// condition, or it's a braced block, which gets skipped.
+    fn condition(&mut self) -> crate::Result<Value> {
+        if !self.try_consume(Token::If) || self.skip_braces()? {
+            return Ok(Value::Unit);
         }
 
-        Some(lhs_cond)
-    } else {
-        None
-    };
-
-    if separator == Token::Bidrectional {
-        Ok(Some(Pair { lhs, rhs, cond }))
-    } else {
-        warn!("ignoring forward/backward mapping: {lhs:?}");
-
-        Ok(None)
+        self.expression()
     }
-}
-
-/// Parses an optional `if <condition>`. Returns `Value::Unit` if there's no
-/// condition, or it's a braced block, which gets skipped.
-fn parse_condition(p: &mut Parser) -> crate::Result<Value> {
-    if !p.try_consume(Token::If) || p.skip_braces()? {
-        return Ok(Value::Unit);
-    }
-
-    parse_expression(p)
 }

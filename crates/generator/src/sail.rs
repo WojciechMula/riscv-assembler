@@ -4,7 +4,7 @@ mod sail;
 mod token;
 mod utils;
 
-pub mod parse;
+mod parse;
 pub mod patch;
 
 pub use parser::Parser;

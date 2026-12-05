@@ -109,9 +109,10 @@ mod test {
             }
         "#;
 
-        let mut sail = Sail::new(s.to_string()).unwrap();
+        let sail = Sail::new(s.to_string()).unwrap();
 
-        let mapping = sail.mapping("test").unwrap();
+        let mut mapping = sail.mapping("test").unwrap();
+        crate::model::expand_bitvector_mapping(&mut mapping).unwrap();
 
         assert_eq!(
             mapping.pairs[0],

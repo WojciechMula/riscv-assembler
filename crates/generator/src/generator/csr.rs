@@ -26,7 +26,7 @@ pub struct CsrList {
 
 impl CsrList {
     pub fn new(sail: &Sail) -> crate::Result<Self> {
-        let mapping = sail.string_mapping_raw(MAPPING_NAME)?;
+        let mapping = sail.string_mapping(MAPPING_NAME)?;
 
         let bit_width = mapping.value_type.as_bitvector()?;
         let max = (1_i64 << bit_width) - 1;

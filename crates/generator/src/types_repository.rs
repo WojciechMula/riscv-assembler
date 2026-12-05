@@ -1,4 +1,7 @@
 use crate::err;
+use crate::generator::load_mapping::load_binary_mapping;
+use crate::generator::load_mapping::load_mapping;
+use crate::generator::load_mapping::load_string_mapping;
 use crate::model::BinaryMapping;
 use crate::model::BitVector;
 use crate::model::Mapping;
@@ -134,7 +137,7 @@ impl TypesRepository {
 
     pub fn string_mapping(&mut self, name: &str, sail: &Sail) -> crate::Result<&StringMapping> {
         if !self.string_mappings.contains_key(name) {
-            let mut mapping = sail.string_mapping(name)?;
+            let mut mapping = load_string_mapping(sail, name)?;
             mapping.value_type = self.resolve_types(&mapping.value_type, sail)?;
             self.string_mappings.insert(name.to_string(), mapping);
         }
@@ -144,7 +147,7 @@ impl TypesRepository {
 
     pub fn binary_mapping(&mut self, name: &str, sail: &Sail) -> crate::Result<&BinaryMapping> {
         if !self.binary_mappings.contains_key(name) {
-            let mut mapping = sail.binary_mapping(name)?;
+            let mut mapping = load_binary_mapping(sail, name)?;
             mapping.value_type = self.resolve_types(&mapping.value_type, sail)?;
             self.binary_mappings.insert(name.to_string(), mapping);
         }
@@ -154,7 +157,7 @@ impl TypesRepository {
 
     pub fn mapping(&mut self, name: &str, sail: &Sail) -> crate::Result<&Mapping> {
         if !self.mappings.contains_key(name) {
-            let mut mapping = sail.mapping(name)?;
+            let mut mapping = load_mapping(sail, name)?;
             mapping.signature.lhs = self.resolve_types(&mapping.signature.lhs, sail)?;
             mapping.signature.rhs = self.resolve_types(&mapping.signature.rhs, sail)?;
             self.mappings.insert(name.to_string(), mapping);

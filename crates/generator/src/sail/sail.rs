@@ -5,9 +5,7 @@ use super::index::Index;
 use super::utils::error_at;
 use super::utils::find_line;
 use crate::err;
-use crate::model::BinaryMapping;
 use crate::model::Enum;
-use crate::model::ExpandMapping;
 use crate::model::Mapping;
 use crate::model::MappingSignature;
 use crate::model::StringMapping;
@@ -69,20 +67,17 @@ impl Sail {
     }
 
     pub fn get_enum(&self, name: &str) -> crate::Result<Enum> {
-        self.parse_definition(&self.index.enums, "enum", name, Enum::parse)
+        self.parse_definition(&self.index.enums, "enum", name, |p| p.enumeration())
     }
 
     pub fn get_struct(&self, name: &str) -> crate::Result<StructSignature> {
-        self.parse_definition(
-            &self.index.structs,
-            "structure",
-            name,
-            StructSignature::parse,
-        )
+        self.parse_definition(&self.index.structs, "structure", name, |p| {
+            p.struct_signature()
+        })
     }
 
     pub fn get_union(&self, name: &str) -> crate::Result<Union> {
-        self.parse_definition(&self.index.unions, "union", name, Union::parse)
+        self.parse_definition(&self.index.unions, "union", name, |p| p.union())
     }
 
     pub fn get_alias(&self, name: &str) -> crate::Result<Type> {
@@ -95,36 +90,19 @@ impl Sail {
             let _ = p.identifier()?;
             p.expect(Token::Equals)?;
 
-            Type::parse(p)
+            p.ty()
         })
     }
 
+    /// Returns the mapping as it's written, without any expansion.
     pub fn mapping(&self, name: &str) -> crate::Result<Mapping> {
-        self.mapping_aux(name, ExpandMapping::BitVector)
-    }
+        let sig = self.mapping_signature(name)?;
 
-    pub fn mapping_raw(&self, name: &str) -> crate::Result<Mapping> {
-        self.mapping_aux(name, ExpandMapping::None)
-    }
-
-    pub fn binary_mapping(&self, name: &str) -> crate::Result<BinaryMapping> {
-        self.mapping(name)?.try_into()
+        self.parse_definition(&self.index.mappings, "mapping", name, |p| p.mapping(sig))
     }
 
     pub fn string_mapping(&self, name: &str) -> crate::Result<StringMapping> {
         self.mapping(name)?.try_into()
-    }
-
-    pub fn string_mapping_raw(&self, name: &str) -> crate::Result<StringMapping> {
-        self.mapping_raw(name)?.try_into()
-    }
-
-    fn mapping_aux(&self, name: &str, exp: ExpandMapping) -> crate::Result<Mapping> {
-        let sig = self.mapping_signature(name)?;
-
-        self.parse_definition(&self.index.mappings, "mapping", name, |p| {
-            Mapping::parse(p, sig, exp)
-        })
     }
 
     fn error(&self, parser: &Parser, msg: String) -> crate::Error {
@@ -147,12 +125,9 @@ impl Sail {
     }
 
     pub fn mapping_signature(&self, name: &str) -> crate::Result<MappingSignature> {
-        self.parse_definition(
-            &self.index.vals,
-            "signature for",
-            name,
-            MappingSignature::parse,
-        )
+        self.parse_definition(&self.index.vals, "signature for", name, |p| {
+            p.mapping_signature()
+        })
     }
 
     pub fn is_mapping(&self, name: &str) -> bool {

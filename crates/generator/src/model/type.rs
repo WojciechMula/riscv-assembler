@@ -1,6 +1,4 @@
 use crate::err;
-use crate::sail::Parser;
-use crate::sail::parse::parse_type;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Type {
@@ -18,10 +16,6 @@ pub enum Type {
 }
 
 impl Type {
-    pub fn parse(p: &mut Parser) -> crate::Result<Self> {
-        parse_type(p)
-    }
-
     pub fn is_bitvector(&self) -> bool {
         matches!(self, Self::BitVector(..))
     }

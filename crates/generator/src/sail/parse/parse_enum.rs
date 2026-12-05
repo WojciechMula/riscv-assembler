@@ -2,12 +2,14 @@ use crate::model::Enum;
 use crate::sail::Parser;
 use crate::sail::Token;
 
-pub fn parse_enum(p: &mut Parser) -> crate::Result<Enum> {
-    let name = p.identifier()?;
+impl Parser<'_> {
+    pub fn enumeration(&mut self) -> crate::Result<Enum> {
+        let name = self.identifier()?;
 
-    p.expect(Token::Equals)?;
-    p.expect(Token::OpenCurlyParen)?;
-    let labels = p.separated(Token::CloseCurlyParen, Parser::identifier)?;
+        self.expect(Token::Equals)?;
+        self.expect(Token::OpenCurlyParen)?;
+        let labels = self.separated(Token::CloseCurlyParen, Parser::identifier)?;
 
-    Ok(Enum { name, labels })
+        Ok(Enum { name, labels })
+    }
 }

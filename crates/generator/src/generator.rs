@@ -3,6 +3,8 @@ use crate::err;
 use crate::generator::code_generator::CodeGenerator;
 use crate::generator::csr::CsrList;
 use crate::generator::extensions::Extensions;
+use crate::generator::load_mapping::load_mapping;
+use crate::generator::load_mapping::load_string_mapping;
 use crate::generator::resolve_enums::resolve_bitvector_enums;
 use crate::generator::resolve_enums::resolve_enums;
 use crate::generator::resolve_enums::resolve_string_enums;
@@ -33,6 +35,7 @@ mod code_generator;
 mod csr;
 mod expand_mnemonics;
 mod extensions;
+pub(crate) mod load_mapping;
 mod resolve_conditions;
 mod resolve_enums;
 mod resolve_structs;
@@ -63,7 +66,7 @@ pub fn generate(input: &Path, pseudoinstr: &Path, output: &Path) -> crate::Resul
         let contents = std::fs::read_to_string(pseudoinstr)?;
 
         let sail = Sail::new(contents)?;
-        let mapping = sail.string_mapping("pseudoinstructions")?;
+        let mapping = load_string_mapping(&sail, "pseudoinstructions")?;
 
         map_string.push(mapping);
     }
@@ -251,7 +254,7 @@ fn collect_mappings(
             continue;
         }
 
-        let mapping = sail.mapping(name)?;
+        let mapping = load_mapping(sail, name)?;
         res.push(mapping);
     }
 
@@ -437,7 +440,7 @@ fn fold_composed_mapping(fi: &FunctionInvocation, sail: &Sail) -> crate::Result<
         return Ok(None);
     }
 
-    for pair in sail.string_mapping(&fi.name)?.pairs {
+    for pair in load_string_mapping(sail, &fi.name)?.pairs {
         let (Value::FunctionInvocation(lhs), Value::FunctionInvocation(rhs)) =
             (pair.value, pair.text)
         else {
@@ -447,7 +450,7 @@ fn fold_composed_mapping(fi: &FunctionInvocation, sail: &Sail) -> crate::Result<
         let binds_symbol = matches!(lhs.args.as_slice(), [Value::Symbol(_)]);
         if lhs.name == inner.name && binds_symbol && lhs.args == rhs.args {
             // The first matching entry wins; for `reg_name` it's the ABI name.
-            return Ok(Some(sail.string_mapping(&rhs.name)?.text_of(arg)?));
+            return Ok(Some(load_string_mapping(sail, &rhs.name)?.text_of(arg)?));
         }
     }
 

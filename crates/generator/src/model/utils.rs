@@ -1,43 +1,8 @@
-use super::BitVector;
 use super::Value;
-use crate::err;
 use crate::model::BinaryConcatenation;
 use crate::model::FunctionInvocation;
 use crate::model::Struct;
-use crate::sail::Token;
 use std::collections::BTreeMap;
-
-pub fn convert_to_binvector(token: &Token) -> crate::Result<Value> {
-    let Token::Binary(bin_image) = token else {
-        return err!("expected binary token, got `{token:?}`");
-    };
-
-    let Some(bits) = bin_image.strip_prefix("0b") else {
-        return err!("`{token:?}` does not contain valid string");
-    };
-
-    let mut bit_width = 0;
-    let mut val = 0_u64;
-    for byte in bits.bytes() {
-        match byte {
-            b'0' => {
-                val <<= 1;
-                bit_width += 1;
-            }
-            b'1' => {
-                val <<= 1;
-                val |= 1;
-                bit_width += 1;
-            }
-            b'_' => (),
-            _ => {
-                return err!("`{bits}` is not a valid binary number");
-            }
-        }
-    }
-
-    Ok(Value::BitVector(BitVector { val, bit_width }))
-}
 
 pub fn rewrite(value: &Value, callback: &dyn Fn(&Value) -> Option<Value>) -> Value {
     match value {
