@@ -33,25 +33,13 @@ fn parse_pair(p: &mut Parser) -> crate::Result<Option<Pair>> {
 
     let lhs = parse_expression(p)?;
 
-    let mut lhs_cond = Value::Unit;
-    if p.try_consume(Token::If) {
-        let braced = p.skip_braces()?;
-        if !braced {
-            lhs_cond = parse_expression(p)?;
-        }
-    }
+    let lhs_cond = parse_condition(p)?;
 
     p.expect(separator.clone())?;
 
     let rhs = parse_expression(p)?;
 
-    let mut rhs_cond = Value::Unit;
-    if p.try_consume(Token::If) {
-        let braced = p.skip_braces()?;
-        if !braced {
-            rhs_cond = parse_expression(p)?;
-        }
-    }
+    let rhs_cond = parse_condition(p)?;
 
     let cond = if !lhs_cond.is_unit() && !rhs_cond.is_unit() {
         if lhs_cond != rhs_cond {
@@ -70,4 +58,14 @@ fn parse_pair(p: &mut Parser) -> crate::Result<Option<Pair>> {
 
         Ok(None)
     }
+}
+
+/// Parses an optional `if <condition>`. Returns `Value::Unit` if there's no
+/// condition, or it's a braced block, which gets skipped.
+fn parse_condition(p: &mut Parser) -> crate::Result<Value> {
+    if !p.try_consume(Token::If) || p.skip_braces()? {
+        return Ok(Value::Unit);
+    }
+
+    parse_expression(p)
 }

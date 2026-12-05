@@ -46,28 +46,19 @@ impl Sail {
             }
 
             if let Token::Identifier(ident) = &token {
-                match prev {
-                    Token::Val => {
-                        res.vals.insert(ident.clone(), res.tokens.len());
-                    }
-                    Token::Mapping => {
-                        res.mappings.insert(ident.clone(), res.tokens.len());
-                    }
-                    Token::Enum => {
-                        res.enums.insert(ident.clone(), res.tokens.len());
-                    }
-                    Token::Union => {
-                        res.unions.insert(ident.clone(), res.tokens.len());
-                    }
-                    Token::Struct => {
-                        if !res.structs.contains_key(ident) {
-                            res.structs.insert(ident.clone(), res.tokens.len());
-                        }
-                    }
-                    Token::Type => {
-                        res.aliases.insert(ident.clone(), res.tokens.len());
-                    }
-                    _ => (),
+                let index = match prev {
+                    Token::Val => Some(&mut res.vals),
+                    Token::Mapping => Some(&mut res.mappings),
+                    Token::Enum => Some(&mut res.enums),
+                    Token::Union => Some(&mut res.unions),
+                    // only the first definition of a structure counts
+                    Token::Struct if !res.structs.contains_key(ident) => Some(&mut res.structs),
+                    Token::Type => Some(&mut res.aliases),
+                    _ => None,
+                };
+
+                if let Some(index) = index {
+                    index.insert(ident.clone(), res.tokens.len());
                 }
             }
 
@@ -82,64 +73,47 @@ impl Sail {
         Parser::new(&self.tokens, offset)
     }
 
-    pub fn get_enum(&self, name: &str) -> crate::Result<Enum> {
-        let Some(offset) = self.enums.get(name) else {
-            return err!("enum `{name}` not found");
+    /// Parses the definition of `name`, whose offset is stored in `index`.
+    fn parse_definition<T>(
+        &self,
+        index: &BTreeMap<String, usize>,
+        kind: &str,
+        name: &str,
+        parse: impl FnOnce(&mut Parser) -> crate::Result<T>,
+    ) -> crate::Result<T> {
+        let Some(offset) = index.get(name) else {
+            return err!("{kind} `{name}` not found");
         };
 
         let mut p = self.parser(*offset);
 
-        match Enum::parse(&mut p) {
-            Ok(v) => Ok(v),
-            Err(err) => Err(self.error(&p, err.to_string())),
-        }
+        parse(&mut p).map_err(|err| self.error(&p, err.to_string()))
+    }
+
+    pub fn get_enum(&self, name: &str) -> crate::Result<Enum> {
+        self.parse_definition(&self.enums, "enum", name, Enum::parse)
     }
 
     pub fn get_struct(&self, name: &str) -> crate::Result<StructSignature> {
-        let Some(offset) = self.structs.get(name) else {
-            return err!("structure `{name}` not found");
-        };
-
-        let mut p = self.parser(*offset);
-
-        match StructSignature::parse(&mut p) {
-            Ok(v) => Ok(v),
-            Err(err) => Err(self.error(&p, err.to_string())),
-        }
+        self.parse_definition(&self.structs, "structure", name, StructSignature::parse)
     }
 
     pub fn get_union(&self, name: &str) -> crate::Result<Union> {
-        let Some(offset) = self.unions.get(name) else {
-            return err!("union `{name}` not found");
-        };
-
-        let mut p = self.parser(*offset);
-
-        match Union::parse(&mut p) {
-            Ok(v) => Ok(v),
-            Err(err) => Err(self.error(&p, err.to_string())),
-        }
+        self.parse_definition(&self.unions, "union", name, Union::parse)
     }
 
     pub fn get_alias(&self, name: &str) -> crate::Result<Type> {
-        let Some(offset) = self.aliases.get(name) else {
-            return err!("alias `{name}` not found");
-        };
+        self.parse_definition(&self.aliases, "alias", name, |p| {
+            // syntax:
+            //
+            // type alias_name = type
+            //
+            // The parser points at the alias_name
+            let _ = p.identifier()?;
+            p.expect(Token::Equals)?;
 
-        let mut p = self.parser(*offset);
-
-        // syntax:
-        //
-        // type alias_name = type
-        //
-        // The parser points at the alias_name
-        let _ = p.identifier()?;
-        p.expect(Token::Equals)?;
-
-        match Type::parse(&mut p) {
-            Ok(v) => Ok(v),
-            Err(err) => Err(self.error(&p, err.to_string())),
-        }
+            Type::parse(p)
+        })
     }
 
     pub fn mapping(&self, name: &str) -> crate::Result<Mapping> {
@@ -151,18 +125,11 @@ impl Sail {
     }
 
     fn mapping_aux(&self, name: &str, exp: ExpandMapping) -> crate::Result<Mapping> {
-        let Some(offset) = self.mappings.get(name) else {
-            return err!("mapping `{name}` not found");
-        };
-
         let sig = self.mapping_signature(name)?;
 
-        let mut p = self.parser(*offset);
-
-        match Mapping::parse(&mut p, sig, exp) {
-            Ok(v) => Ok(v),
-            Err(msg) => Err(self.error(&p, msg.to_string())),
-        }
+        self.parse_definition(&self.mappings, "mapping", name, |p| {
+            Mapping::parse(p, sig, exp)
+        })
     }
 
     fn error(&self, parser: &Parser, msg: String) -> crate::Error {
@@ -185,16 +152,7 @@ impl Sail {
     }
 
     pub fn mapping_signature(&self, name: &str) -> crate::Result<MappingSignature> {
-        let Some(offset) = self.vals.get(name) else {
-            return err!("signature for `{name}` not found");
-        };
-
-        let mut p = self.parser(*offset);
-
-        match MappingSignature::parse(&mut p) {
-            Ok(sig) => Ok(sig),
-            Err(err) => Err(self.error(&p, err.to_string())),
-        }
+        self.parse_definition(&self.vals, "signature for", name, MappingSignature::parse)
     }
 
     pub fn is_mapping(&self, name: &str) -> bool {

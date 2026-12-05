@@ -28,23 +28,6 @@ impl<'a> Parser<'a> {
         }
     }
 
-    pub fn boolean(&mut self) -> crate::Result<bool> {
-        let curr = self.peek();
-        match curr {
-            Token::True => {
-                self.consume();
-
-                Ok(true)
-            }
-            Token::False => {
-                self.consume();
-
-                Ok(false)
-            }
-            _ => err!("expected boolean value, got {curr:?}"),
-        }
-    }
-
     pub fn number(&mut self) -> crate::Result<u64> {
         let curr = self.peek();
         if let Token::Number(val) = curr {
@@ -138,23 +121,6 @@ impl<'a> Parser<'a> {
         }
 
         Ok(true)
-    }
-
-    pub fn dump(&self, n: usize) {
-        let min = self.current.saturating_sub(n);
-        let max = self.current + n;
-
-        for i in min..max {
-            if let Some((token, _)) = self.tokens.get(i) {
-                if i == self.current {
-                    println!("> {:?}", token);
-                } else {
-                    println!("  {:?}", token);
-                }
-            } else {
-                break;
-            }
-        }
     }
 
     pub fn current_pos(&self) -> Option<&Range<usize>> {
