@@ -331,6 +331,7 @@ fn match_bitconcatenation(v: &BitVector, c: &BinaryConcatenation) -> MatchResult
 #[cfg(test)]
 mod test {
     use super::*;
+    use crate::sail::patch::replace_known_functions;
 
     #[test]
     fn test_expand_mnemonics() {
@@ -353,7 +354,9 @@ mod test {
         "#;
 
         let sail = Sail::new(code.to_string());
-        let mapping = sail.mapping("assembly").unwrap();
+        let mut mapping = sail.mapping("assembly").unwrap();
+        // turns `spc(())` into a builtin, which separates the mnemonic from arguments
+        replace_known_functions(&mut mapping);
         let mut types = TypesRepository::default();
 
         let expanded = expand_mnemonics(&mut types, &mapping, &sail).unwrap();
