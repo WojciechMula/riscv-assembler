@@ -184,8 +184,10 @@ impl CodeGenerator {
             fn callable(&self) -> String {
                 if self.needs_parser && !self.needs_ctx && !self.needs_label {
                     self.name.clone()
-                } else {
+                } else if self.needs_parser {
                     format!("|parser| {}", self.invocation())
+                } else {
+                    format!("|_| {}", self.invocation())
                 }
             }
 

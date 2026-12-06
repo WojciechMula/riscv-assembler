@@ -250,6 +250,32 @@ pub fn freg_or_reg_name(parser: &mut Parser) -> crate::Result<fregidx> {
     }
 }
 
+/// The predecessor or successor set of `fence`: `0` or a non-empty selection of
+/// the letters `i`, `o`, `r`, `w` (in this order).
+pub fn fence_bits(p: &mut Parser) -> crate::Result<BitVector<4>> {
+    let set = p.expect_alpha_num()?;
+    if set == "0" {
+        return Ok(BitVector::<4>::zero());
+    }
+
+    let mut bits = 0_u32;
+    let mut rest = set;
+    for (index, letter) in ['i', 'o', 'r', 'w'].into_iter().enumerate() {
+        if let Some(suffix) = rest.strip_prefix(letter) {
+            bits |= 1 << (3 - index);
+            rest = suffix;
+        }
+    }
+
+    if rest.is_empty() {
+        Ok(BitVector::<4>::new(bits))
+    } else {
+        err!(
+            "`{set}` is not a valid set of fence operands, expected `0` or letters from `iorw` in this order"
+        )
+    }
+}
+
 pub fn maybe_vmask(p: &mut Parser) -> crate::Result<BitVector<1>> {
     if p.try_consume(",") {
         p.skip_ws();

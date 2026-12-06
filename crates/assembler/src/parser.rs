@@ -317,7 +317,8 @@ pub struct Alternatives {
 }
 
 impl Alternatives {
-    /// Returns the result of the variant, or `None` after restoring the parser.
+    /// Returns the result of the variant, or `None` after restoring the parser. The
+    /// variant has to consume the whole input.
     pub fn attempt<T>(
         &mut self,
         parser: &mut Parser,
@@ -325,7 +326,11 @@ impl Alternatives {
     ) -> Option<T> {
         let state = parser.save();
 
-        match variant(parser) {
+        // A variant which stops early (e.g. `fence`, when `fence rw, rw` was given)
+        // is not a match: its leftover would hide the error of the longer variant.
+        let result = variant(parser).and_then(|value| parser.expect_end().map(|_| value));
+
+        match result {
             Ok(value) => Some(value),
             Err(error) => {
                 let reached = parser.column();

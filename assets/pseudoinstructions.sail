@@ -214,6 +214,9 @@ mapping pseudoinstructions = {
     */
     VLRETYPE(nf, rs1, VLE8, vd) <-> "vl" ^ nfields_pow2_string(nf) ^ "r.v" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ "(" ^ reg_name(rs1) ^ ")",
 
+    /*! fence pred, succ  =>  fence with the given predecessor and successor sets */
+    FENCE((0b0000 : bitvector(4)), pred, succ, x0, x0) <-> "fence" ^ spc(()) ^ fence_bits(pred) ^ sep(()) ^ fence_bits(succ),
+
     /*! fence  =>  fence iorw, iorw */
     FENCE((0b0000 : bitvector(4)), (0b1111 : bitvector(4)), (0b1111 : bitvector(4)), x0, x0) <-> "fence",
 

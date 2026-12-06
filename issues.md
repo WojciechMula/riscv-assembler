@@ -39,12 +39,6 @@ The assembler parses the text by hand, without a lexer (`parser.rs`, the helpers
 `sail_functions.rs` and the generated `parse_args_*`). Each item was reproduced
 with the current build.
 
-### `fence` takes no operands
-
-`fence` assembles to `fence iorw, iorw`, and `fence rw, rw` is rejected with
-"unexpected `rw, rw`" (it used to be accepted and encoded as `iorw, iorw`). The
-predecessor and successor sets are not modelled.
-
 ### The Sail model separates two operands with a space
 
 `vfwmaccbf16.vf vd, fs1 vs2` is what the model's mapping says (`spc` instead of

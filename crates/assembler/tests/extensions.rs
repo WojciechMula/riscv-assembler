@@ -298,3 +298,21 @@ fn test_jr_and_jalr_forms() {
     let message = |s: &str| assemble(s, &ctx, &mut NoLabels).err().unwrap().to_string();
     assert_eq!(message("jr x1, x2"), "unexpected `, x2`");
 }
+
+#[test]
+fn test_fence_operands() {
+    let ctx = Context::xlen64();
+    let word = |s: &str| assemble(s, &ctx, &mut NoLabels).unwrap();
+    let message = |s: &str| assemble(s, &ctx, &mut NoLabels).err().unwrap().to_string();
+
+    assert_eq!(word("fence"), word("fence iorw, iorw"));
+    assert_eq!(word("fence iorw, iorw"), 0x0FF0000F);
+    assert_eq!(word("fence rw, rw"), 0x0330000F);
+    assert_eq!(word("fence w, 0"), 0x0100000F);
+    assert_eq!(word("fence i, o"), 0x0840000F);
+    assert_eq!(word("fence r,w"), 0x0210000F);
+
+    assert!(message("fence wr, rw").contains("not a valid set"));
+    assert!(message("fence rw").contains("too few operands"));
+    assert_eq!(message("fence rw, rw, rw"), "unexpected `, rw`");
+}

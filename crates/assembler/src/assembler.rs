@@ -416,7 +416,7 @@ fn assemble_aux(
         "fdiv.d" => parse_fdiv_d(p, ctx),
         "fdiv.h" => parse_fdiv_h(p, ctx),
         "fdiv.s" => parse_fdiv_s(p, ctx),
-        "fence" => parse_fence(),
+        "fence" => parse_fence(p),
         "fence.tso" => parse_fence_tso(),
         "feq.d" => parse_feq_d(p, ctx),
         "feq.h" => parse_feq_h(p, ctx),
@@ -4316,6 +4316,15 @@ fn parse_args_offset_rs1_96420969(parser: &mut Parser) -> crate::Result<(BitVect
     parser.expect(")")?;
 
     Ok((offset, rs1))
+}
+fn parse_args_pred_succ_540f0089(
+    parser: &mut Parser,
+) -> crate::Result<(BitVector<4>, BitVector<4>)> {
+    let pred = fence_bits(parser)?;
+    parser.expect_comma()?;
+    let succ = fence_bits(parser)?;
+
+    Ok((pred, succ))
 }
 fn parse_args_rd_ca79dd03(parser: &mut Parser) -> crate::Result<regidx> {
     let rd = reg_name(parser)?;
@@ -8392,7 +8401,11 @@ fn parse_fdiv_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, rs2, rm) = parse_args_rd_rs1_rs2_rm_24c37419(parser)?;
     encode_f_bin_rm_type_s(rs2, rs1, rm, rd, op, ctx)
 }
-fn parse_fence() -> crate::Result<u32> {
+fn parse_fence_case0(parser: &mut Parser) -> crate::Result<u32> {
+    let (pred, succ) = parse_args_pred_succ_540f0089(parser)?;
+    encode_fence(BitVector::<4>::new_safe(0b0000), pred, succ, x0, x0)
+}
+fn parse_fence_case1() -> crate::Result<u32> {
     encode_fence(
         BitVector::<4>::new_safe(0b0000),
         BitVector::<4>::new_safe(0b1111),
@@ -8400,6 +8413,16 @@ fn parse_fence() -> crate::Result<u32> {
         x0,
         x0,
     )
+}
+fn parse_fence(parser: &mut Parser) -> crate::Result<u32> {
+    let mut alternatives = Alternatives::default();
+    if let Some(code) = alternatives.attempt(parser, parse_fence_case0) {
+        return Ok(code);
+    }
+    if let Some(code) = alternatives.attempt(parser, |_| parse_fence_case1()) {
+        return Ok(code);
+    }
+    alternatives.failure()
 }
 fn parse_fence_tso() -> crate::Result<u32> {
     encode_fence_tso()
