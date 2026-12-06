@@ -4296,8 +4296,8 @@ fn parse_args_imm_f56be242(parser: &mut Parser) -> crate::Result<(BitVector<12>,
 
     Ok((tmp, imm))
 }
-fn parse_args_imm_rs1_99e6a5d2(parser: &mut Parser) -> crate::Result<(BitVector<12>, regidx)> {
-    let imm = parser.expect_signed_immediate::<12>()?;
+fn parse_args_imm_rs1_c98db989(parser: &mut Parser) -> crate::Result<(BitVector<12>, regidx)> {
+    let imm = parser.optional_signed::<12>()?;
     parser.expect("(")?;
     let rs1 = reg_name(parser)?;
     parser.expect(")")?;
@@ -4415,18 +4415,6 @@ fn parse_args_rd_imm_rs1_2414fcc1(
     let rd = reg_name(parser)?;
     parser.expect_comma()?;
     let imm = parser.optional_signed::<12>()?;
-    parser.expect("(")?;
-    let rs1 = reg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rd, imm, rs1))
-}
-fn parse_args_rd_imm_rs1_3022a2ce(
-    parser: &mut Parser,
-) -> crate::Result<(regidx, BitVector<12>, regidx)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let imm = parser.expect_signed_immediate::<12>()?;
     parser.expect("(")?;
     let rs1 = reg_name(parser)?;
     parser.expect(")")?;
@@ -9112,13 +9100,41 @@ fn parse_jal(parser: &mut Parser) -> crate::Result<u32> {
     let (rd, imm) = parse_args_rd_imm_8a044d0a(parser)?;
     encode_jal(imm, rd)
 }
-fn parse_jalr(parser: &mut Parser) -> crate::Result<u32> {
-    let (rd, imm, rs1) = parse_args_rd_imm_rs1_3022a2ce(parser)?;
+fn parse_jalr_case0(parser: &mut Parser) -> crate::Result<u32> {
+    let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
     encode_jalr(imm, rs1, rd)
 }
-fn parse_jr(parser: &mut Parser) -> crate::Result<u32> {
-    let (imm, rs1) = parse_args_imm_rs1_99e6a5d2(parser)?;
+fn parse_jalr_case1(parser: &mut Parser) -> crate::Result<u32> {
+    let rs1 = parse_args_rs1_e7303f65(parser)?;
+    encode_jalr(BitVector::<12>::new_safe(0b000000000000), rs1, x1)
+}
+fn parse_jalr(parser: &mut Parser) -> crate::Result<u32> {
+    let mut alternatives = Alternatives::default();
+    if let Some(code) = alternatives.attempt(parser, parse_jalr_case0) {
+        return Ok(code);
+    }
+    if let Some(code) = alternatives.attempt(parser, parse_jalr_case1) {
+        return Ok(code);
+    }
+    alternatives.failure()
+}
+fn parse_jr_case0(parser: &mut Parser) -> crate::Result<u32> {
+    let (imm, rs1) = parse_args_imm_rs1_c98db989(parser)?;
     encode_jalr(imm, rs1, x0)
+}
+fn parse_jr_case1(parser: &mut Parser) -> crate::Result<u32> {
+    let rs1 = parse_args_rs1_e7303f65(parser)?;
+    encode_jalr(BitVector::<12>::new_safe(0b000000000000), rs1, x0)
+}
+fn parse_jr(parser: &mut Parser) -> crate::Result<u32> {
+    let mut alternatives = Alternatives::default();
+    if let Some(code) = alternatives.attempt(parser, parse_jr_case0) {
+        return Ok(code);
+    }
+    if let Some(code) = alternatives.attempt(parser, parse_jr_case1) {
+        return Ok(code);
+    }
+    alternatives.failure()
 }
 fn parse_lb(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;

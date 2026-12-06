@@ -126,8 +126,14 @@ mapping pseudoinstructions = {
     */
     JAL(imm, x0) <-> "j" ^ spc(()) ^ label(imm, 21),
 
+    /*! jr offset(rs)  =>  jalr x0, offset(rs), the offset is optional */
+    JALR(imm, rs1, x0) <-> "jr" ^ spc(()) ^ optional_signed_12(imm) ^ "(" ^ reg_name(rs1) ^ ")",
+
     /*! jr rs  =>  jalr x0, rs, 0 */
-    JALR(imm, rs1, x0) <-> "jr" ^ spc(()) ^ hex_bits_signed_12(imm) ^ "(" ^ reg_name(rs1) ^ ")",
+    JALR((0 : bitvector(12)), rs1, x0) <-> "jr" ^ spc(()) ^ reg_name(rs1),
+
+    /*! jalr rs  =>  jalr x1, rs, 0 */
+    JALR((0 : bitvector(12)), rs1, x1) <-> "jalr" ^ spc(()) ^ reg_name(rs1),
 
     /*!
         jalr rs  =>  jalr x1, rs, 0

@@ -270,9 +270,31 @@ fn test_optional_immediate_reports_errors() {
         message("lw x1, 4096(x2)"),
         "4096 is outside the range -2048..2047"
     );
-    assert_eq!(message("jr x1"), "'x1': expected a number");
+    assert_eq!(message("jr x1, x2"), "unexpected `, x2`");
+    assert_eq!(
+        message("jr 4096(x1)"),
+        "4096 is outside the range -2048..2047"
+    );
 
     // the immediate can still be left out
     assert!(assemble("c.nop", &ctx, &mut NoLabels).is_ok());
     assert!(assemble("lw x1, (x2)", &ctx, &mut NoLabels).is_ok());
+}
+
+#[test]
+fn test_jr_and_jalr_forms() {
+    let ctx = Context::xlen64();
+    let word = |s: &str| assemble(s, &ctx, &mut NoLabels).unwrap();
+
+    assert_eq!(word("jr x1"), word("jalr x0, 0(x1)"));
+    assert_eq!(word("jr (x1)"), word("jalr x0, 0(x1)"));
+    assert_eq!(word("jr 8(x1)"), word("jalr x0, 8(x1)"));
+    assert_eq!(word("jalr x2"), word("jalr x1, 0(x2)"));
+    assert_eq!(word("jalr x1, (x2)"), word("jalr x1, 0(x2)"));
+    assert_eq!(word("jalr x1, 4(x2)"), word("jalr x1, 4(x2)"));
+    assert_ne!(word("jalr x1, 4(x2)"), word("jalr x1, 0(x2)"));
+    assert_eq!(word("ret"), word("jr x1"));
+
+    let message = |s: &str| assemble(s, &ctx, &mut NoLabels).err().unwrap().to_string();
+    assert_eq!(message("jr x1, x2"), "unexpected `, x2`");
 }

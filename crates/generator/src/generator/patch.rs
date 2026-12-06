@@ -9,6 +9,7 @@ pub fn patch_assembly_definitions(mapping: &mut StringMapping) {
     patch_c_nop(mapping);
     patch_load(mapping);
     patch_utype(mapping);
+    patch_jalr(mapping);
 }
 
 pub fn replace_known_functions(mapping: &mut StringMapping) {
@@ -35,6 +36,11 @@ fn replace_known_functions_aux(v: &Value) -> Option<Value> {
             Value::String(name) => Some(Builtin::NamedCsr { name: name.clone() }),
             _ => unreachable!(),
         },
+        ("optional_signed_12", 1) => {
+            let binding = fun.args[0].as_symbol().unwrap().to_string();
+
+            Some(Builtin::OptionalSigned { k: 12, binding })
+        }
         ("simm5_plus_1", 1) => {
             let binding = fun.args[0].as_symbol().unwrap().to_string();
 
@@ -112,11 +118,30 @@ fn patch_load(mapping: &mut StringMapping) {
 
         LOAD(imm, rs1, rd, is_unsigned, width) <-> "l" ^ width_mnemonic(width) ^ maybe_u(is_unsigned) ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ optional_signed_12(imm) ^ "(" ^ reg_name(rs1) ^ ")",
     */
+    make_offset_optional(mapping, "LOAD");
+}
+
+fn patch_jalr(mapping: &mut StringMapping) {
+    /*
+        before:
+
+        JALR(imm, rs1, rd) <-> "jalr" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ hex_bits_signed_12(imm) ^ "(" ^ reg_name(rs1) ^ ")",
+
+        after -- the offset is optional
+
+        JALR(imm, rs1, rd) <-> "jalr" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ optional_signed_12(imm) ^ "(" ^ reg_name(rs1) ^ ")",
+    */
+    make_offset_optional(mapping, "JALR");
+}
+
+/// Replaces `hex_bits_signed_12(imm)` with the optional immediate in the mapping
+/// of the constructor `name`.
+fn make_offset_optional(mapping: &mut StringMapping, name: &str) {
     let pair = mapping
         .pairs
         .iter_mut()
-        .find(|pair| is_function(&pair.value, "LOAD"))
-        .expect("LOAD not found");
+        .find(|pair| is_function(&pair.value, name))
+        .unwrap_or_else(|| panic!("{name} not found"));
 
     let Value::StringConcatenation(args) = &mut pair.text else {
         panic!("expected string concatenation");

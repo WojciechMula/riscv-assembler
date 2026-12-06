@@ -179,6 +179,16 @@ impl CodeGenerator {
         }
 
         impl Variant {
+            /// A closure calling the variant, or just its name if the closure
+            /// would be redundant.
+            fn callable(&self) -> String {
+                if self.needs_parser && !self.needs_ctx && !self.needs_label {
+                    self.name.clone()
+                } else {
+                    format!("|parser| {}", self.invocation())
+                }
+            }
+
             fn invocation(&self) -> String {
                 let mut args = Vec::<&str>::new();
                 if self.needs_parser {
@@ -239,8 +249,8 @@ impl CodeGenerator {
             }
             w!(
                 s,
-                "if let Some(code) = alternatives.attempt(parser, |parser| {}) {{",
-                funct.invocation()
+                "if let Some(code) = alternatives.attempt(parser, {}) {{",
+                funct.callable()
             );
             w!(s, "return Ok(code);");
             w!(s, "}}");

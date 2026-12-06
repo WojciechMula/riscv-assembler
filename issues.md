@@ -39,12 +39,6 @@ The assembler parses the text by hand, without a lexer (`parser.rs`, the helpers
 `sail_functions.rs` and the generated `parse_args_*`). Each item was reproduced
 with the current build.
 
-### `jr rs1` and `jalr rs1` are not accepted
-
-Only `jr imm(rs1)` and `jalr rd, imm(rs1)` are accepted. The Sail model does not
-define the usual shorthands `jr rs1` and `jalr rs1`: `jalr` comes from `dump.sail`
-and `jr` from `pseudoinstructions.sail`, both with a mandatory `imm(rs1)`.
-
 ### `fence` takes no operands
 
 `fence` assembles to `fence iorw, iorw`, and `fence rw, rw` is rejected with
