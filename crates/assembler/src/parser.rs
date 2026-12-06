@@ -12,6 +12,11 @@ pub struct Parser<'a> {
 }
 
 impl<'a> Parser<'a> {
+    #[cfg(test)]
+    pub fn of_text(text: &'a str) -> Self {
+        Self::in_line(text, 0, text.len())
+    }
+
     /// A parser of `line[start..end]`
     fn in_line(line: &'a str, start: usize, end: usize) -> Self {
         let operand = &line[start..end];

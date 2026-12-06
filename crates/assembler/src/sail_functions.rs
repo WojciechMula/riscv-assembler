@@ -122,180 +122,82 @@ pub fn encdec_cfreg(reg: cfregidx) -> BitVector<5> {
     BitVector::new(reg.0 as u32 | 0b01_000)
 }
 
-fn reg_name_abi(s: &str) -> Option<regidx> {
-    match s {
-        "zero" => Some(regidx(0b00000)),
-        "ra" => Some(regidx(0b00001)),
-        "sp" => Some(regidx(0b00010)),
-        "gp" => Some(regidx(0b00011)),
-        "tp" => Some(regidx(0b00100)),
-        "t0" => Some(regidx(0b00101)),
-        "t1" => Some(regidx(0b00110)),
-        "t2" => Some(regidx(0b00111)),
-        "s0" => Some(regidx(0b01000)),
-        "fp" => Some(regidx(0b01000)),
-        "s1" => Some(regidx(0b01001)),
-        "a0" => Some(regidx(0b01010)),
-        "a1" => Some(regidx(0b01011)),
-        "a2" => Some(regidx(0b01100)),
-        "a3" => Some(regidx(0b01101)),
-        "a4" => Some(regidx(0b01110)),
-        "a5" => Some(regidx(0b01111)),
-        "a6" => Some(regidx(0b10000)),
-        "a7" => Some(regidx(0b10001)),
-        "s2" => Some(regidx(0b10010)),
-        "s3" => Some(regidx(0b10011)),
-        "s4" => Some(regidx(0b10100)),
-        "s5" => Some(regidx(0b10101)),
-        "s6" => Some(regidx(0b10110)),
-        "s7" => Some(regidx(0b10111)),
-        "s8" => Some(regidx(0b11000)),
-        "s9" => Some(regidx(0b11001)),
-        "s10" => Some(regidx(0b11010)),
-        "s11" => Some(regidx(0b11011)),
-        "t3" => Some(regidx(0b11100)),
-        "t4" => Some(regidx(0b11101)),
-        "t5" => Some(regidx(0b11110)),
-        "t6" => Some(regidx(0b11111)),
+/// Parses a register number written in decimal: `0`..`max`, without leading zeros.
+fn register_number(digits: &[u8], max: u8) -> Option<u8> {
+    let number = match *digits {
+        [d @ b'0'..=b'9'] => d - b'0',
+        [d1 @ b'1'..=b'9', d2 @ b'0'..=b'9'] => (d1 - b'0') * 10 + (d2 - b'0'),
+        _ => return None,
+    };
+
+    (number <= max).then_some(number)
+}
+
+/// The number of an integer register given by its architectural name (`x7`) or
+/// its ABI name (`t2`, `fp`).
+///
+/// The names are decoded instead of being looked up in a table of strings, which
+/// is about 100 comparisons.
+fn gpr_number(name: &str) -> Option<u8> {
+    let (&first, rest) = name.as_bytes().split_first()?;
+
+    match (first, rest) {
+        (b'x', digits) => register_number(digits, 31),
+        (b'a', digits) => register_number(digits, 7).map(|n| 10 + n),
+        (b't', b"p") => Some(4),
+        (b't', digits) => match register_number(digits, 6)? {
+            n @ 0..=2 => Some(5 + n),
+            n => Some(28 + n - 3),
+        },
+        (b's', b"p") => Some(2),
+        (b's', digits) => match register_number(digits, 11)? {
+            n @ 0..=1 => Some(8 + n),
+            n => Some(18 + n - 2),
+        },
+        (b'z', b"ero") => Some(0),
+        (b'r', b"a") => Some(1),
+        (b'g', b"p") => Some(3),
+        (b'f', b"p") => Some(8),
         _ => None,
     }
 }
 
-fn reg_name_arch(s: &str) -> Option<regidx> {
-    match s {
-        "x0" => Some(regidx(0b00000)),
-        "x1" => Some(regidx(0b00001)),
-        "x2" => Some(regidx(0b00010)),
-        "x3" => Some(regidx(0b00011)),
-        "x4" => Some(regidx(0b00100)),
-        "x5" => Some(regidx(0b00101)),
-        "x6" => Some(regidx(0b00110)),
-        "x7" => Some(regidx(0b00111)),
-        "x8" => Some(regidx(0b01000)),
-        "x9" => Some(regidx(0b01001)),
-        "x10" => Some(regidx(0b01010)),
-        "x11" => Some(regidx(0b01011)),
-        "x12" => Some(regidx(0b01100)),
-        "x13" => Some(regidx(0b01101)),
-        "x14" => Some(regidx(0b01110)),
-        "x15" => Some(regidx(0b01111)),
-        "x16" => Some(regidx(0b10000)),
-        "x17" => Some(regidx(0b10001)),
-        "x18" => Some(regidx(0b10010)),
-        "x19" => Some(regidx(0b10011)),
-        "x20" => Some(regidx(0b10100)),
-        "x21" => Some(regidx(0b10101)),
-        "x22" => Some(regidx(0b10110)),
-        "x23" => Some(regidx(0b10111)),
-        "x24" => Some(regidx(0b11000)),
-        "x25" => Some(regidx(0b11001)),
-        "x26" => Some(regidx(0b11010)),
-        "x27" => Some(regidx(0b11011)),
-        "x28" => Some(regidx(0b11100)),
-        "x29" => Some(regidx(0b11101)),
-        "x30" => Some(regidx(0b11110)),
-        "x31" => Some(regidx(0b11111)),
-        _ => None,
+/// The number of a floating-point register given by its architectural name
+/// (`f7`) or its ABI name (`ft7`, `fs0`, `fa3`).
+fn fpr_number(name: &str) -> Option<u8> {
+    let (b'f', rest) = name.as_bytes().split_first()? else {
+        return None;
+    };
+
+    match rest.split_first() {
+        Some((b't', digits)) => match register_number(digits, 11)? {
+            n @ 0..=7 => Some(n),
+            n => Some(28 + n - 8),
+        },
+        Some((b's', digits)) => match register_number(digits, 11)? {
+            n @ 0..=1 => Some(8 + n),
+            n => Some(18 + n - 2),
+        },
+        Some((b'a', digits)) => register_number(digits, 7).map(|n| 10 + n),
+        _ => register_number(rest, 31),
     }
 }
 
 pub fn reg_name(parser: &mut Parser) -> crate::Result<regidx> {
     let ident = parser.expect_alpha_num()?;
 
-    if let Some(reg) = reg_name_abi(ident) {
-        Ok(reg)
-    } else if let Some(reg) = reg_name_arch(ident) {
-        Ok(reg)
-    } else {
-        err!("expected a GPR register, got `{ident}`")
-    }
-}
-
-pub fn freg_name_abi(s: &str) -> Option<fregidx> {
-    match s {
-        "ft0" => Some(fregidx(0b00000)),
-        "ft1" => Some(fregidx(0b00001)),
-        "ft2" => Some(fregidx(0b00010)),
-        "ft3" => Some(fregidx(0b00011)),
-        "ft4" => Some(fregidx(0b00100)),
-        "ft5" => Some(fregidx(0b00101)),
-        "ft6" => Some(fregidx(0b00110)),
-        "ft7" => Some(fregidx(0b00111)),
-        "fs0" => Some(fregidx(0b01000)),
-        "fs1" => Some(fregidx(0b01001)),
-        "fa0" => Some(fregidx(0b01010)),
-        "fa1" => Some(fregidx(0b01011)),
-        "fa2" => Some(fregidx(0b01100)),
-        "fa3" => Some(fregidx(0b01101)),
-        "fa4" => Some(fregidx(0b01110)),
-        "fa5" => Some(fregidx(0b01111)),
-        "fa6" => Some(fregidx(0b10000)),
-        "fa7" => Some(fregidx(0b10001)),
-        "fs2" => Some(fregidx(0b10010)),
-        "fs3" => Some(fregidx(0b10011)),
-        "fs4" => Some(fregidx(0b10100)),
-        "fs5" => Some(fregidx(0b10101)),
-        "fs6" => Some(fregidx(0b10110)),
-        "fs7" => Some(fregidx(0b10111)),
-        "fs8" => Some(fregidx(0b11000)),
-        "fs9" => Some(fregidx(0b11001)),
-        "fs10" => Some(fregidx(0b11010)),
-        "fs11" => Some(fregidx(0b11011)),
-        "ft8" => Some(fregidx(0b11100)),
-        "ft9" => Some(fregidx(0b11101)),
-        "ft10" => Some(fregidx(0b11110)),
-        "ft11" => Some(fregidx(0b11111)),
-        _ => None,
-    }
-}
-
-pub fn freg_name_arch(s: &str) -> Option<fregidx> {
-    match s {
-        "f0" => Some(fregidx(0b00000)),
-        "f1" => Some(fregidx(0b00001)),
-        "f2" => Some(fregidx(0b00010)),
-        "f3" => Some(fregidx(0b00011)),
-        "f4" => Some(fregidx(0b00100)),
-        "f5" => Some(fregidx(0b00101)),
-        "f6" => Some(fregidx(0b00110)),
-        "f7" => Some(fregidx(0b00111)),
-        "f8" => Some(fregidx(0b01000)),
-        "f9" => Some(fregidx(0b01001)),
-        "f10" => Some(fregidx(0b01010)),
-        "f11" => Some(fregidx(0b01011)),
-        "f12" => Some(fregidx(0b01100)),
-        "f13" => Some(fregidx(0b01101)),
-        "f14" => Some(fregidx(0b01110)),
-        "f15" => Some(fregidx(0b01111)),
-        "f16" => Some(fregidx(0b10000)),
-        "f17" => Some(fregidx(0b10001)),
-        "f18" => Some(fregidx(0b10010)),
-        "f19" => Some(fregidx(0b10011)),
-        "f20" => Some(fregidx(0b10100)),
-        "f21" => Some(fregidx(0b10101)),
-        "f22" => Some(fregidx(0b10110)),
-        "f23" => Some(fregidx(0b10111)),
-        "f24" => Some(fregidx(0b11000)),
-        "f25" => Some(fregidx(0b11001)),
-        "f26" => Some(fregidx(0b11010)),
-        "f27" => Some(fregidx(0b11011)),
-        "f28" => Some(fregidx(0b11100)),
-        "f29" => Some(fregidx(0b11101)),
-        "f30" => Some(fregidx(0b11110)),
-        "f31" => Some(fregidx(0b11111)),
-        _ => None,
+    match gpr_number(ident) {
+        Some(number) => Ok(regidx(number)),
+        None => err!("expected a GPR register, got `{ident}`"),
     }
 }
 
 pub fn freg_name(parser: &mut Parser) -> crate::Result<fregidx> {
     let ident = parser.expect_alpha_num()?;
 
-    if let Some(reg) = freg_name_abi(ident) {
-        Ok(reg)
-    } else if let Some(reg) = freg_name_arch(ident) {
-        Ok(reg)
-    } else {
-        err!("expected an FP register, got `{ident}`")
+    match fpr_number(ident) {
+        Some(number) => Ok(fregidx(number)),
+        None => err!("expected an FP register, got `{ident}`"),
     }
 }
 
@@ -322,40 +224,12 @@ pub fn creg_name(parser: &mut Parser) -> crate::Result<cregidx> {
 pub fn vreg_name(parser: &mut Parser) -> crate::Result<vregidx> {
     let ident = parser.expect_alpha_num()?;
 
-    match ident {
-        "v0" => Ok(vregidx(0b00000)),
-        "v1" => Ok(vregidx(0b00001)),
-        "v2" => Ok(vregidx(0b00010)),
-        "v3" => Ok(vregidx(0b00011)),
-        "v4" => Ok(vregidx(0b00100)),
-        "v5" => Ok(vregidx(0b00101)),
-        "v6" => Ok(vregidx(0b00110)),
-        "v7" => Ok(vregidx(0b00111)),
-        "v8" => Ok(vregidx(0b01000)),
-        "v9" => Ok(vregidx(0b01001)),
-        "v10" => Ok(vregidx(0b01010)),
-        "v11" => Ok(vregidx(0b01011)),
-        "v12" => Ok(vregidx(0b01100)),
-        "v13" => Ok(vregidx(0b01101)),
-        "v14" => Ok(vregidx(0b01110)),
-        "v15" => Ok(vregidx(0b01111)),
-        "v16" => Ok(vregidx(0b10000)),
-        "v17" => Ok(vregidx(0b10001)),
-        "v18" => Ok(vregidx(0b10010)),
-        "v19" => Ok(vregidx(0b10011)),
-        "v20" => Ok(vregidx(0b10100)),
-        "v21" => Ok(vregidx(0b10101)),
-        "v22" => Ok(vregidx(0b10110)),
-        "v23" => Ok(vregidx(0b10111)),
-        "v24" => Ok(vregidx(0b11000)),
-        "v25" => Ok(vregidx(0b11001)),
-        "v26" => Ok(vregidx(0b11010)),
-        "v27" => Ok(vregidx(0b11011)),
-        "v28" => Ok(vregidx(0b11100)),
-        "v29" => Ok(vregidx(0b11101)),
-        "v30" => Ok(vregidx(0b11110)),
-        "v31" => Ok(vregidx(0b11111)),
-        _ => err!("expected a vector register, got `{ident}`"),
+    match ident
+        .strip_prefix('v')
+        .and_then(|n| register_number(n.as_bytes(), 31))
+    {
+        Some(number) => Ok(vregidx(number)),
+        None => err!("expected a vector register, got `{ident}`"),
     }
 }
 
@@ -372,16 +246,9 @@ pub fn sp_reg_name(parser: &mut Parser) -> crate::Result<()> {
 pub fn freg_or_reg_name(parser: &mut Parser) -> crate::Result<fregidx> {
     let ident = parser.expect_alpha_num()?;
 
-    if let Some(reg) = reg_name_abi(ident) {
-        Ok(fregidx(reg.0))
-    } else if let Some(reg) = reg_name_arch(ident) {
-        Ok(fregidx(reg.0))
-    } else if let Some(reg) = freg_name_abi(ident) {
-        Ok(reg)
-    } else if let Some(reg) = freg_name_arch(ident) {
-        Ok(reg)
-    } else {
-        err!("expected a GPR or FP register, got `{ident}`")
+    match gpr_number(ident).or_else(|| fpr_number(ident)) {
+        Some(number) => Ok(fregidx(number)),
+        None => err!("expected a GPR or FP register, got `{ident}`"),
     }
 }
 
@@ -533,5 +400,68 @@ fn vtype_assembly_aux(p: &mut Parser) -> crate::Result<(VTypeField, u32)> {
         "tu" => Ok((VTypeField::Tail, 0)),
 
         _ => err!("`{ident}` is not a valid LMUL, mask or tail agnostic symbol"),
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    const GPR_ABI_NAMES: [&str; 32] = [
+        "zero", "ra", "sp", "gp", "tp", "t0", "t1", "t2", "s0", "s1", "a0", "a1", "a2", "a3", "a4",
+        "a5", "a6", "a7", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9", "s10", "s11", "t3", "t4",
+        "t5", "t6",
+    ];
+
+    const FPR_ABI_NAMES: [&str; 32] = [
+        "ft0", "ft1", "ft2", "ft3", "ft4", "ft5", "ft6", "ft7", "fs0", "fs1", "fa0", "fa1", "fa2",
+        "fa3", "fa4", "fa5", "fa6", "fa7", "fs2", "fs3", "fs4", "fs5", "fs6", "fs7", "fs8", "fs9",
+        "fs10", "fs11", "ft8", "ft9", "ft10", "ft11",
+    ];
+
+    #[test]
+    fn test_integer_register_names() {
+        for (number, name) in GPR_ABI_NAMES.iter().enumerate() {
+            assert_eq!(gpr_number(name), Some(number as u8), "{name}");
+            assert_eq!(gpr_number(&format!("x{number}")), Some(number as u8));
+        }
+
+        assert_eq!(gpr_number("fp"), Some(8));
+    }
+
+    #[test]
+    fn test_floating_point_register_names() {
+        for (number, name) in FPR_ABI_NAMES.iter().enumerate() {
+            assert_eq!(fpr_number(name), Some(number as u8), "{name}");
+            assert_eq!(fpr_number(&format!("f{number}")), Some(number as u8));
+        }
+    }
+
+    #[test]
+    fn test_invalid_register_names() {
+        for name in [
+            "", "x", "x32", "x01", "x007", "x-1", "X1", "s12", "t7", "a8", "tp1", "sp1", "zero1",
+            "zer", "ra0", "gp0", "fp0", "f", "f32", "f01", "ft12", "fs12", "fa8", "fx1", "F1",
+            "v1", "xf", "é", "x1é",
+        ] {
+            assert_eq!(gpr_number(name), None, "{name}");
+        }
+
+        for name in [
+            "", "f", "f32", "f01", "ft12", "fs12", "fa8", "fp", "fx1", "F1", "x1", "t0",
+        ] {
+            assert_eq!(fpr_number(name), None, "{name}");
+        }
+    }
+
+    #[test]
+    fn test_vector_register_names() {
+        let parse = |s: &str| vreg_name(&mut Parser::of_text(s)).ok().map(|r| r.0);
+
+        assert_eq!(parse("v0"), Some(0));
+        assert_eq!(parse("v31"), Some(31));
+        assert_eq!(parse("v32"), None);
+        assert_eq!(parse("v01"), None);
+        assert_eq!(parse("x1"), None);
     }
 }
