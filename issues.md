@@ -39,14 +39,11 @@ The assembler parses the text by hand, without a lexer (`parser.rs`, the helpers
 `sail_functions.rs` and the generated `parse_args_*`). Each item was reproduced
 with the current build.
 
-### The messages about numbers are wrong
+### `jr rs1` and `jalr rs1` are not accepted
 
-- `optional_signed` and `optional_unsigned_nonzero` treat every error as "the
-  immediate is left out". A value out of range is only found later as junk
-  (`c.nop 64` gives "unexpected `64`"), and `jr x1` gives "'x1': expected an
-  usigned number". `jr rs1` and `jalr rs1`, the usual shorthands, are not accepted
-  at all, only `jr imm(rs1)` and `jalr rd, imm(rs1)`. Check whether the Sail model
-  defines them.
+Only `jr imm(rs1)` and `jalr rd, imm(rs1)` are accepted. The Sail model does not
+define the usual shorthands `jr rs1` and `jalr rs1`: `jalr` comes from `dump.sail`
+and `jr` from `pseudoinstructions.sail`, both with a mandatory `imm(rs1)`.
 
 ### `fence` takes no operands
 

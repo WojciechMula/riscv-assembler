@@ -185,10 +185,7 @@ impl<'a> Parser<'a> {
     /// Parses a number if the input starts with a sign or a decimal digit (which
     /// covers the `0x` and `0b` prefixes too), otherwise returns `None`.
     pub fn try_number(&mut self) -> crate::Result<Option<i64>> {
-        if !self
-            .string
-            .starts_with(|c: char| c == '+' || c == '-' || c.is_ascii_digit())
-        {
+        if !self.starts_like_number() {
             return Ok(None);
         }
 
@@ -243,32 +240,25 @@ impl<'a> Parser<'a> {
         Ok(BitVector::<N>::new(v as u32))
     }
 
+    /// If the input starts like a number, then it has to be a valid one, errors
+    /// are not hidden. Anything else means that the number was left out.
+    fn starts_like_number(&self) -> bool {
+        self.string
+            .starts_with(|c: char| c == '+' || c == '-' || c.is_ascii_digit())
+    }
+
     pub fn optional_signed<const N: usize>(&mut self) -> crate::Result<BitVector<N>> {
-        if self.string.starts_with(['+', '-']) {
-            return self.expect_signed_immediate::<N>();
-        }
-
-        let prev = self.string;
-        if let Ok(value) = self.expect_signed_immediate::<N>() {
-            Ok(value)
+        if self.starts_like_number() {
+            self.expect_signed_immediate::<N>()
         } else {
-            self.string = prev;
-
             Ok(BitVector::<N>::zero())
         }
     }
 
     pub fn optional_unsigned_nonzero<const N: usize>(&mut self) -> crate::Result<BitVector<N>> {
-        if self.string.starts_with(['+', '-']) {
-            return self.expect_unsigned_immediate::<N>();
-        }
-
-        let prev = self.string;
-        if let Ok(value) = self.expect_unsigned_immediate::<N>() {
-            Ok(value)
+        if self.starts_like_number() {
+            self.expect_unsigned_immediate::<N>()
         } else {
-            self.string = prev;
-
             Ok(BitVector::<N>::zero())
         }
     }
@@ -301,7 +291,7 @@ pub fn parse_u64(s: &str) -> crate::Result<u64> {
     let (s, radix) = determine_number_base(s);
     match u64::from_str_radix(s, radix) {
         Ok(v) => Ok(v),
-        Err(_) => err!("'{initial}': expected an usigned number"),
+        Err(_) => err!("'{initial}': expected a number"),
     }
 }
 

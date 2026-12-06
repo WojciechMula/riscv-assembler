@@ -259,3 +259,20 @@ fn test_lui_accepts_signed_and_unsigned_immediate() {
     );
     assert!(assemble("lui x1, -524289", &ctx, &mut NoLabels).is_err());
 }
+
+#[test]
+fn test_optional_immediate_reports_errors() {
+    let ctx = Context::xlen64();
+    let message = |s: &str| assemble(s, &ctx, &mut NoLabels).err().unwrap().to_string();
+
+    assert_eq!(message("c.nop 64"), "64 is outside the range 0..63");
+    assert_eq!(
+        message("lw x1, 4096(x2)"),
+        "4096 is outside the range -2048..2047"
+    );
+    assert_eq!(message("jr x1"), "'x1': expected a number");
+
+    // the immediate can still be left out
+    assert!(assemble("c.nop", &ctx, &mut NoLabels).is_ok());
+    assert!(assemble("lw x1, (x2)", &ctx, &mut NoLabels).is_ok());
+}
