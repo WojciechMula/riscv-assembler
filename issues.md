@@ -25,13 +25,6 @@ their condition is an `or_bool` of `and_bool`s, e.g. `vsha2ms.vv`.
 In Sail a guard on the left side applies to one direction and a guard on the
 right side to the other one. `Pair::cond` stores just one of them.
 
-### Definitions recognised by name
-
-`register`, `overload`, `let`, `default` and `infix*` are not keywords of the
-lexer, `sail/index.rs` matches them by name to find where the previous
-definition ends. A new kind of top-level definition would be appended to the
-preceding one.
-
 ## Code hygiene
 
 ### Clippy warnings in the generated code

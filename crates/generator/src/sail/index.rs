@@ -2,6 +2,12 @@
 //!
 //! A definition starts with a keyword placed outside of any brackets and extends
 //! up to the next definition. The layout of the source code doesn't matter.
+//!
+//! Only the kinds of definitions known here end the previous definition. A kind
+//! which isn't known becomes a part of the preceding definition, then the parser
+//! of that definition reports it as unexpected input, see `Sail::parse_definition`.
+//! In the current dump all other words at the beginning of a line continue
+//! the previous definition, such as `and` of a group of functions.
 
 use super::Token;
 use super::utils::error_at;
@@ -180,6 +186,32 @@ mod test {
             let sail = Sail::new(format!("type t = bits(1)\n{follower}")).unwrap();
 
             assert!(sail.get_alias("t").is_ok(), "follower = {follower:?}");
+        }
+    }
+
+    #[test]
+    fn test_unknown_definition_is_reported() {
+        let cases = [
+            ("type t = bits(1)", "get_alias"),
+            ("enum t = {A}", "get_enum"),
+            ("union t = { B : unit }", "get_union"),
+        ];
+
+        for (definition, getter) in cases {
+            let code = format!("{definition}\nfrobnicate x = 1");
+            let sail = Sail::new(code).unwrap();
+
+            let err = match getter {
+                "get_alias" => sail.get_alias("t").map(|_| ()),
+                "get_enum" => sail.get_enum("t").map(|_| ()),
+                _ => sail.get_union("t").map(|_| ()),
+            }
+            .unwrap_err();
+
+            assert!(
+                err.to_string().contains("frobnicate"),
+                "{definition}: {err}"
+            );
         }
     }
 
