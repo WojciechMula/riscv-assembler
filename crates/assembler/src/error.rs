@@ -3,6 +3,7 @@ use std::fmt::Formatter;
 
 pub type Column = usize;
 
+#[derive(Debug)]
 pub enum Error {
     UnrecognizedInstruction(Column),
     UnrecognizedCsr(Column, String),
