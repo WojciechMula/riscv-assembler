@@ -20,11 +20,6 @@ validity helpers (`valid_load_encdec`, `zvk_check_encdec`, ...).
 
 ## Sail parser
 
-### One condition per mapping entry
-
-In Sail a guard on the left side applies to one direction and a guard on the
-right side to the other one. `Pair::cond` stores just one of them.
-
 ## Code hygiene
 
 ### Clippy warnings in the generated code
