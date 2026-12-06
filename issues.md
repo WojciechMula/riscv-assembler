@@ -20,12 +20,6 @@ their condition is an `or_bool` of `and_bool`s, e.g. `vsha2ms.vv`.
 
 ## Sail parser
 
-### Errors silently swallowed
-
-- `fixup_argument` (`generator.rs`) ignores a failure of `get_enum`.
-- `resolve_string_enums` and `resolve_bitvector_enums`
-  (`generator/resolve_enums.rs`) skip mappings which fail to load.
-
 ### One condition per mapping entry
 
 In Sail a guard on the left side applies to one direction and a guard on the

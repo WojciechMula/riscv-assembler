@@ -309,36 +309,32 @@ pub fn fixup_function_arguments(
         )?;
 
         for (i, arg) in invocation.args.iter_mut().enumerate() {
-            fixup_argument(arg, &types[i], sail);
+            fixup_argument(arg, &types[i], sail)?;
         }
     } else if invocation.args.len() == 1 {
-        fixup_argument(&mut invocation.args[0], typ, sail);
+        fixup_argument(&mut invocation.args[0], typ, sail)?;
     }
 
     Ok(())
 }
 
-fn fixup_argument(val: &mut Value, typ: &Type, sail: &Sail) {
+fn fixup_argument(val: &mut Value, typ: &Type, sail: &Sail) -> crate::Result<()> {
     let Type::Enum(typename) = typ else {
-        return;
+        return Ok(());
     };
 
     let Value::Symbol(symbol) = &val else {
-        return;
+        return Ok(());
     };
 
-    let Ok(typ) = sail.get_enum(typename) else {
-        return;
-    };
-
-    if !typ.has_label(symbol) {
-        return;
+    if sail.get_enum(typename)?.has_label(symbol) {
+        *val = Value::EnumLabel(EnumLabel {
+            typename: typename.clone(),
+            label: symbol.clone(),
+        });
     }
 
-    *val = Value::EnumLabel(EnumLabel {
-        typename: typename.clone(),
-        label: symbol.clone(),
-    });
+    Ok(())
 }
 
 fn match_opcodes(
@@ -503,6 +499,18 @@ mod test {
         let sail = Sail::new(code.to_owned()).unwrap();
 
         assert!(collect_mappings(&sail, |_| true).is_err());
+    }
+
+    #[test]
+    fn test_fixup_requires_the_enum() {
+        let sail = Sail::new("enum Color = {RED}".to_owned()).unwrap();
+        let red = || Value::Symbol("RED".to_owned());
+
+        let known = Type::Enum("Color".to_owned());
+        assert!(fixup_argument(&mut red(), &known, &sail).is_ok());
+
+        let unknown = Type::Enum("Shape".to_owned());
+        assert!(fixup_argument(&mut red(), &unknown, &sail).is_err());
     }
 
     #[test]

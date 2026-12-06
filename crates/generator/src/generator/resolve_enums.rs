@@ -107,15 +107,14 @@ pub fn resolve_string_enums(
                 continue;
             };
 
-            if !seen.insert(mapping_name.clone()) {
+            // other functions, such as builtins, are not interesting
+            if !sail.is_mapping(mapping_name) || !seen.insert(mapping_name.clone()) {
                 continue;
             }
 
             let mut tmp = Vec::<(String, String)>::new();
             let enum_typename = {
-                let Ok(mapping) = types.string_mapping(mapping_name, sail) else {
-                    continue;
-                };
+                let mapping = types.string_mapping(mapping_name, sail)?;
 
                 let Some(enum_typename) = mapping.value_type.as_enum().cloned() else {
                     continue;
@@ -167,15 +166,14 @@ pub fn resolve_bitvector_enums(
                         continue;
                     };
 
-                    if !seen.insert(mapping_name.clone()) {
+                    // other functions, such as builtins, are not interesting
+                    if !sail.is_mapping(mapping_name) || !seen.insert(mapping_name.clone()) {
                         continue;
                     }
 
                     let mut tmp = Vec::<(String, BitVector)>::new();
                     let enum_typename = {
-                        let Ok(mapping) = types.binary_mapping(mapping_name, sail) else {
-                            continue;
-                        };
+                        let mapping = types.binary_mapping(mapping_name, sail)?;
 
                         let Some(enum_typename) = mapping.value_type.as_enum().cloned() else {
                             continue;
@@ -209,4 +207,47 @@ pub fn resolve_bitvector_enums(
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use crate::model::StringConstructor;
+    use std::collections::BTreeMap;
+
+    fn instruction_calling(function: &str) -> Instruction {
+        let call = FunctionInvocation {
+            name: function.to_owned(),
+            args: vec![Value::Symbol("x".to_owned())],
+        };
+
+        Instruction {
+            constructor: FunctionInvocation::default(),
+            signature: Type::Unit,
+            mnemonic: "test".to_owned(),
+            constants: BTreeMap::new(),
+            string: StringConstructor {
+                args: vec![Value::FunctionInvocation(call)],
+                ..StringConstructor::default()
+            },
+            binary: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn test_string_enums_report_broken_mappings() {
+        let code = r#"
+            val broken : int(8) <-> string
+            mapping broken = { 1 <-> "one" }
+        "#;
+        let sail = Sail::new(code.to_owned()).unwrap();
+        let mut types = TypesRepository::default();
+
+        // the name of a function which is not a mapping is skipped
+        let instructions = [instruction_calling("builtin")];
+        assert!(resolve_string_enums(&mut types, &instructions, &sail).is_ok());
+
+        let instructions = [instruction_calling("broken")];
+        assert!(resolve_string_enums(&mut types, &instructions, &sail).is_err());
+    }
 }
