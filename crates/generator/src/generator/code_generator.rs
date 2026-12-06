@@ -974,6 +974,16 @@ impl CodeGenerator {
     fn emit_dispatcher_function(&self) -> String {
         let mut f = String::new();
 
+        w!(f, "/// Assembles a single instruction.");
+        w!(f, "///");
+        w!(
+            f,
+            "/// The caller has to pass a trimmed line, i.e. the result of `str::trim()`:"
+        );
+        w!(
+            f,
+            "/// there are no leading spaces and no comments, the line is not split."
+        );
         w!(
             f,
             "pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {{"

@@ -48,11 +48,6 @@ The assembler parses the text by hand, without a lexer (`parser.rs`, the helpers
 `sail_functions.rs` and the generated `parse_args_*`). Each item was reproduced
 with the current build.
 
-### A line with leading spaces reports an empty mnemonic
-
-` add x1, x2, x3` fails with "`` is not a recognized instruction". The leading
-spaces should be skipped, or at least the message should show the text.
-
 ### The messages about numbers are wrong
 
 - A range of an N-bit signed immediate is reported as `2^N-1` and `-2^N`, but it is

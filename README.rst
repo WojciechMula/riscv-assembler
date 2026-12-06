@@ -7,6 +7,9 @@ RISC-V instruction** into its binary representation::
 
     fn assemble(asm: &str) -> Result<u32, ErrorType>
 
+The input is assumed to be trimmed (the result of ``str.trim()``): without
+leading spaces or comments.
+
 For example::
 
     let instr = assemble("addi x1, x2, 42").expect("this should be a valid instr")

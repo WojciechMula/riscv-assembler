@@ -4,6 +4,10 @@
 // Code generated automatically; DO NOT EDIT
 use crate::err;
 use crate::helpers::*;
+/// Assembles a single instruction.
+///
+/// The caller has to pass a trimmed line, i.e. the result of `str::trim()`:
+/// there are no leading spaces and no comments, the line is not split.
 pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
     let mut p = Parser::new(s);
     let code = assemble_aux(&mut p, ctx, l)?;
