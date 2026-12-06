@@ -31,7 +31,7 @@ impl Context {
             extensions: Extensions::all(),
         };
 
-        for ext in ctx.inconsistent_extensions() {
+        for (ext, _) in ctx.inconsistent_extensions() {
             ctx.extensions.set(ext, false);
         }
 
@@ -39,21 +39,14 @@ impl Context {
     }
 
     /// Returns extensions which are set but whose requirements are not met,
-    /// e.g. `D` without `F`. The assembler treats them as not supported.
-    pub fn inconsistent_extensions(&self) -> Vec<Extension> {
+    /// e.g. `D` without `F`, with the description of the requirements.
+    /// The assembler treats them as not supported.
+    pub fn inconsistent_extensions(&self) -> Vec<(Extension, String)> {
         Extension::ALL
             .into_iter()
             .filter(|ext| self.extensions.has(*ext) && !is_extension_supported(self, *ext))
+            .map(|ext| (ext, format!("{ext:?} requires {}", ext.requirements())))
             .collect()
-    }
-
-    pub fn validate(&self) -> crate::Result<()> {
-        let bad = self.inconsistent_extensions();
-        if bad.is_empty() {
-            Ok(())
-        } else {
-            crate::err!("requirements of extensions are not met: {bad:?}")
-        }
     }
 
     pub const fn is_32bit(&self) -> bool {

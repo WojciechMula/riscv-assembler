@@ -77,13 +77,12 @@ fn test_slli_in_32bit_mode() {
 #[test]
 fn test_inconsistent_extensions() {
     let mut ctx = Context::xlen64();
-    assert!(ctx.validate().is_ok());
     assert!(ctx.inconsistent_extensions().is_empty());
     assert!(assemble("fmv.d f1, f2", &ctx, &mut NoLabels).is_ok());
 
     ctx.extensions.set(Extension::Ext_F, false);
-    assert_eq!(ctx.inconsistent_extensions(), [Extension::Ext_D]);
-    assert!(ctx.validate().is_err());
+    let want = [(Extension::Ext_D, "Ext_D requires Ext_F".to_owned())];
+    assert_eq!(ctx.inconsistent_extensions(), want);
     assert!(!is_extension_supported(&ctx, Extension::Ext_D));
 
     // double precision is also provided by `Zdinx`
@@ -96,12 +95,12 @@ fn test_inconsistent_extensions() {
 #[test]
 fn test_extensions_depend_on_xlen() {
     let ctx32 = Context::xlen32();
-    assert!(ctx32.validate().is_ok());
+    assert!(ctx32.inconsistent_extensions().is_empty());
     assert!(!ctx32.extensions.has(Extension::Ext_Sv39));
     assert!(ctx32.extensions.has(Extension::Ext_Sv32));
 
     let ctx64 = Context::xlen64();
-    assert!(ctx64.validate().is_ok());
+    assert!(ctx64.inconsistent_extensions().is_empty());
     assert!(ctx64.extensions.has(Extension::Ext_Sv39));
     assert!(!ctx64.extensions.has(Extension::Ext_Zcf));
 }

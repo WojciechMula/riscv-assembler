@@ -128,6 +128,33 @@ impl Rule {
         }
     }
 
+    /// Describes the rule for a person, e.g. `Ext_Zca and (Ext_C or not 64-bit mode)`.
+    fn describe(&self) -> String {
+        let join = |parts: &[Rule], word: &str| {
+            let parts: Vec<_> = parts
+                .iter()
+                .map(|part| match part {
+                    Rule::And(_) | Rule::Or(_) => format!("({})", part.describe()),
+                    _ => part.describe(),
+                })
+                .collect();
+
+            parts.join(word)
+        };
+
+        match self {
+            Rule::Const(b) => b.to_string(),
+            Rule::Supported(ext) | Rule::Enabled(ext) => ext.clone(),
+            Rule::Xlen(bits) => format!("{bits}-bit mode"),
+            Rule::And(parts) => join(parts, " and "),
+            Rule::Or(parts) => join(parts, " or "),
+            Rule::Not(inner) => match **inner {
+                Rule::And(_) | Rule::Or(_) => format!("not ({})", inner.describe()),
+                _ => format!("not {}", inner.describe()),
+            },
+        }
+    }
+
     fn rust(&self) -> String {
         let join = |parts: &[Rule], operator: &str| {
             let parts: Vec<_> = parts
@@ -223,6 +250,19 @@ impl Extensions {
             w!(f, "Extension::{label},");
         }
         w!(f, "];");
+        w!(
+            f,
+            "/// What the hart must support for the extension to count, e.g. `Ext_F` for `D`."
+        );
+        w!(f, "pub const fn requirements(self) -> &'static str {{");
+        w!(f, "match self {{");
+        for ((label, _), rule) in self.extensions.iter().zip(&self.support_rules) {
+            let text = rule.as_ref().map_or(String::new(), Rule::describe);
+
+            w!(f, "Extension::{label} => \"{text}\",");
+        }
+        w!(f, "}}");
+        w!(f, "}}");
         w!(f, "}}");
 
         w!(
@@ -457,5 +497,17 @@ mod test {
         assert_eq!(Rule::Xlen(32).negate().rust(), "!(ctx.is_32bit())");
         // anything else is unknown
         assert_eq!(support_rule("eq_int(other, 32)"), None);
+    }
+
+    #[test]
+    fn test_describe() {
+        let got = support_rule(
+            "and_bool(hartSupports(Ext_Zca), or_bool(hartSupports(Ext_C), not(eq_int(xlen, 64))))",
+        );
+
+        assert_eq!(
+            got.unwrap().describe(),
+            "Ext_Zca and (Ext_C or not 64-bit mode)"
+        );
     }
 }
