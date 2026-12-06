@@ -246,7 +246,7 @@ fn collect_mappings(
     pred: impl Fn(&MappingSignature) -> bool,
 ) -> crate::Result<Vec<Mapping>> {
     let mut res = Vec::<Mapping>::new();
-    for name in sail.index.mappings.keys() {
+    for name in sail.mapping_names() {
         let sig = sail.mapping_signature(name)?;
 
         if !pred(&sig) {

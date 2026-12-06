@@ -2,9 +2,8 @@ use super::Token;
 use logos::Span;
 
 pub struct Parser<'a> {
-    pub tokens: &'a [(Token, Span)],
-    pub current: usize,
-    none: Token,
+    tokens: &'a [(Token, Span)],
+    current: usize,
 }
 
 impl<'a> Parser<'a> {
@@ -12,7 +11,6 @@ impl<'a> Parser<'a> {
         Self {
             tokens,
             current: pos,
-            none: Token::None,
         }
     }
 
@@ -54,7 +52,7 @@ impl<'a> Parser<'a> {
         self.tokens
             .get(index)
             .map(|(token, _)| token)
-            .unwrap_or(&self.none)
+            .unwrap_or(&Token::End)
     }
 
     pub fn lookahead(&self, n: usize) -> &Token {
@@ -73,6 +71,11 @@ impl<'a> Parser<'a> {
         } else {
             false
         }
+    }
+
+    /// The index of the current token
+    pub fn position(&self) -> usize {
+        self.current
     }
 
     pub fn consume(&mut self) {
@@ -109,7 +112,7 @@ impl<'a> Parser<'a> {
         let mut level = 1;
         while level > 0 {
             match self.peek() {
-                Token::None => return fail!("unexpected end of input"),
+                Token::End => return fail!("unexpected end of input"),
                 Token::OpenCurlyParen => level += 1,
                 Token::CloseCurlyParen => level -= 1,
                 _ => (),
@@ -126,7 +129,7 @@ impl<'a> Parser<'a> {
         let mut level = 1;
         while level > 0 {
             match self.peek() {
-                Token::None => return fail!("unexpected end of input"),
+                Token::End => return fail!("unexpected end of input"),
                 Token::OpenParen => level += 1,
                 Token::CloseParen => level -= 1,
                 _ => (),

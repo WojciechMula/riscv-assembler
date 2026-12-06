@@ -47,7 +47,7 @@ impl Parser<'_> {
     fn single_expression(&mut self) -> crate::Result<Value> {
         let token = self.peek();
         match token {
-            Token::None => fail!("unexpected end of input"),
+            Token::End => fail!("unexpected end of input"),
             Token::Number(val) => {
                 let val = Value::Integer(*val as i64);
                 self.consume();

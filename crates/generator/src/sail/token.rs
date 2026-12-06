@@ -2,12 +2,12 @@ use logos::Lexer;
 use logos::Logos;
 use logos::Skip;
 
-#[derive(Debug, PartialEq, Clone, Hash, Eq, Logos, Default)]
+#[derive(Debug, PartialEq, Clone, Hash, Eq, Logos)]
 #[logos(skip r"[ \t\n\f]+")]
 #[logos(skip(r"//[^\n]*", allow_greedy = true))]
 pub enum Token {
-    #[default]
-    None,
+    /// Marks the end of input, the lexer never produces it
+    End,
 
     #[token("val")]
     Val,

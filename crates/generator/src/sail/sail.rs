@@ -15,9 +15,9 @@ use logos::Logos;
 use logos::Span;
 
 pub struct Sail {
-    pub input: String,
-    pub tokens: Vec<(Token, Span)>,
-    pub index: Index,
+    input: String,
+    tokens: Vec<(Token, Span)>,
+    pub(super) index: Index,
 }
 
 impl Sail {
@@ -42,6 +42,7 @@ impl Sail {
         })
     }
 
+    #[cfg(test)]
     pub fn parser<'a>(&'a self, offset: usize) -> Parser<'a> {
         Parser::new(&self.tokens, offset)
     }
@@ -63,7 +64,7 @@ impl Sail {
         let mut p = Parser::new(&self.tokens[..range.end], range.start);
 
         let result = parse(&mut p).and_then(|result| {
-            if p.current < range.end {
+            if *p.peek() != Token::End {
                 fail!("unexpected {:?}", p.peek())
             } else {
                 Ok(result)
@@ -72,7 +73,7 @@ impl Sail {
 
         result.map_err(|err| {
             // a definition has at least its name
-            let (_, span) = &self.tokens[p.current.min(range.end - 1)];
+            let (_, span) = &self.tokens[p.position().min(range.end - 1)];
 
             error_at(&self.input, span, &format!("{kind} `{name}`: {err}"))
         })
@@ -119,6 +120,10 @@ impl Sail {
 
     pub fn mapping_signature(&self, name: &str) -> crate::Result<MappingSignature> {
         self.parse_definition(&self.index.vals, "val", name, |p| p.mapping_signature())
+    }
+
+    pub fn mapping_names(&self) -> impl Iterator<Item = &str> {
+        self.index.mappings.keys().map(String::as_str)
     }
 
     pub fn is_mapping(&self, name: &str) -> bool {
