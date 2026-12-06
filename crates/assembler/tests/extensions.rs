@@ -157,7 +157,7 @@ fn test_message_of_instruction_with_alternative_forms() {
     assert_eq!(message("beqi x1, 0, 8"), "argument `cimm` must not be zero");
 
     // the input ends too early
-    assert_eq!(message("beqi x1, 5"), "expected ','");
+    assert_eq!(message("beqi x1, 5"), "too few operands: got 2");
 }
 
 #[test]
@@ -213,4 +213,14 @@ fn test_signed_numeric_offsets_as_labels() {
     assert_eq!(word("j +8"), word("j 8"));
     assert!(assemble("j -0x200000", &ctx, &mut NoLabels).is_err());
     assert!(assemble("j -", &ctx, &mut NoLabels).is_err());
+}
+
+#[test]
+fn test_too_few_operands() {
+    let ctx = Context::xlen64();
+    let message = |s: &str| assemble(s, &ctx, &mut NoLabels).err().unwrap().to_string();
+
+    assert_eq!(message("add x1, x2"), "too few operands: got 2");
+    assert_eq!(message("add x1"), "too few operands: got 1");
+    assert_eq!(message("fadd.s f1, f2, f3"), "too few operands: got 3");
 }

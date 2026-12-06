@@ -10,7 +10,7 @@ use crate::helpers::*;
 /// there are no leading spaces and no comments, the line is not split.
 pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
     let mut p = Parser::new(s);
-    let code = assemble_aux(&mut p, ctx, l)?;
+    let code = assemble_aux(&mut p, ctx, l).map_err(|e| e.explain_missing_operand(s))?;
     p.expect_end()?;
     Ok(code)
 }

@@ -61,15 +61,6 @@ with the current build.
   at all, only `jr imm(rs1)` and `jalr rd, imm(rs1)`. Check whether the Sail model
   defines them.
 
-### A wrong number of operands is reported as a syntax error
-
-`add x1, x2` fails with "expected ','", and `fadd.s f1, f2, f3` too, where it's the
-missing rounding mode. Splitting the line into operands first gave "`add` takes 3
-operands, got 2" and an arity check per variant, but it needed special cases for
-the optional vector mask, `vsetvli` and optional immediates (commits `c9aa3a4` and
-`20ade1d`, reverted in `0741b6d` and `aefdba6`). A cheaper way may be to count the
-commas for the message only when parsing fails.
-
 ### `fence` takes no operands
 
 `fence` assembles to `fence iorw, iorw`, and `fence rw, rw` is rejected with

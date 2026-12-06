@@ -989,7 +989,10 @@ impl CodeGenerator {
             "pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {{"
         );
         w!(f, "let mut p = Parser::new(s);");
-        w!(f, "let code = assemble_aux(&mut p, ctx, l)?;");
+        w!(
+            f,
+            "let code = assemble_aux(&mut p, ctx, l).map_err(|e| e.explain_missing_operand(s))?;"
+        );
         // the parsers of instructions read what they need and stop
         w!(f, "p.expect_end()?;");
         w!(f, "Ok(code)");
