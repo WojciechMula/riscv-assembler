@@ -19,6 +19,14 @@ the vector configuration (`get_sew`, `get_lmul_pow`), bit tests such as
 `shamt[5] == 0` (`slli` accepts a 6-bit shift amount in 32-bit mode) and the
 validity helpers (`valid_load_encdec`, `zvk_check_encdec`, ...).
 
+### The message of an instruction with alternative forms is not helpful
+
+When none of the forms of an instruction can be assembled, the generated code
+returns `invalid syntax` or `instruction is available conditionally, none of
+conditions met`. The errors of the individual forms (e.g. a missing extension or
+an argument which is out of range) are dropped, and the message doesn't say what
+was expected.
+
 ## Sail parser
 
 ## Code hygiene
