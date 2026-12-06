@@ -224,3 +224,20 @@ fn test_too_few_operands() {
     assert_eq!(message("add x1"), "too few operands: got 1");
     assert_eq!(message("fadd.s f1, f2, f3"), "too few operands: got 3");
 }
+
+#[test]
+fn test_message_of_immediate_out_of_range() {
+    let ctx = Context::xlen64();
+    let message = |s: &str| assemble(s, &ctx, &mut NoLabels).err().unwrap().to_string();
+
+    assert_eq!(
+        message("addi x1, x2, 2048"),
+        "2048 is outside the range -2048..2047"
+    );
+    assert_eq!(
+        message("addi x1, x2, -2049"),
+        "-2049 is outside the range -2048..2047"
+    );
+    assert!(assemble("addi x1, x2, -2048", &ctx, &mut NoLabels).is_ok());
+    assert!(assemble("addi x1, x2, 2047", &ctx, &mut NoLabels).is_ok());
+}

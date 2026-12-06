@@ -31,7 +31,7 @@ impl BitVector {
                     bit_width,
                 })
             } else {
-                err!("{} exceedes 2^{}-1)", val, bit_width)
+                err!("{val} is outside the range {}..{max}", -(max + 1))
             }
         } else {
             let min = -(1_i64 << (bit_width - 1));
@@ -40,7 +40,7 @@ impl BitVector {
                 let val = (val as u64) & mask;
                 Ok(Self { val, bit_width })
             } else {
-                err!("{} exceedes 2^{})", val, bit_width)
+                err!("{val} is outside the range {min}..{}", -(min + 1))
             }
         }
     }

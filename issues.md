@@ -35,12 +35,11 @@ level ("unknown condition", 41 occurrences):
 
 ### The range of the immediate of `lui` and `auipc` is unclear
 
-`lui x7, 774341` is rejected with "774341 exceedes 2^20-1", although 774341 is
-below 2^20. It seems that the immediate is checked as a signed 20-bit number
-(-2^19 to 2^19-1), and the message is wrong. Check what the Sail mapping accepts:
-if it's the unsigned range 0 to 2^20-1, the check is too strict. Either way the
-message needs fixing (it also has a typo and an unbalanced parenthesis). The
-benchmark uses the signed range.
+`lui x7, 774341` is rejected ("774341 is outside the range -524288..524287"),
+because the Sail mapping uses `hex_bits_signed_20` and the immediate is checked as
+a signed 20-bit number. The Sail model does not distinguish the signed and the
+unsigned form, so the definition would have to be patched to accept the unsigned
+range 0 to 2^20-1 as well. The benchmark uses the signed range.
 
 ## Assembler parser
 
@@ -50,10 +49,6 @@ with the current build.
 
 ### The messages about numbers are wrong
 
-- A range of an N-bit signed immediate is reported as `2^N-1` and `-2^N`, but it is
-  `2^(N-1)-1` and `-2^(N-1)`: `addi x1, x2, 4096` says "exceedes 2^12-1)". There is
-  a typo and an unbalanced parenthesis too. This is also the reason for the `lui`
-  entry above.
 - `optional_signed` and `optional_unsigned_nonzero` treat every error as "the
   immediate is left out". A value out of range is only found later as junk
   (`c.nop 64` gives "unexpected `64`"), and `jr x1` gives "'x1': expected an

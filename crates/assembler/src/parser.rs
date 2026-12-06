@@ -162,7 +162,7 @@ impl<'a> Parser<'a> {
         if v <= max {
             Ok(BitVector::<N>::new(v as u32))
         } else {
-            err!("{} exceedes 2^{N})", v)
+            err!("{v} is outside the range 0..{max}")
         }
     }
 
@@ -202,23 +202,22 @@ impl<'a> Parser<'a> {
     pub fn expect_signed_immediate<const N: usize>(&mut self) -> crate::Result<BitVector<N>> {
         let (positive, magnitude) = self.expect_i64()?;
 
-        if positive {
-            let max = (1_u64 << (N - 1)) - 1;
-            if magnitude <= max {
-                Ok(BitVector::<N>::new(magnitude as u32))
-            } else {
-                err!("{} exceedes 2^{}-1)", magnitude, N)
-            }
-        } else {
-            let min = 1_u64 << (N - 1);
-            if magnitude <= min {
-                let v = -(magnitude as i64);
+        // the largest magnitudes of a positive and of a negative number
+        let max = (1_u64 << (N - 1)) - 1;
+        let min = max + 1;
 
-                Ok(BitVector::<N>::new(v as u32))
-            } else {
-                err!("-{} exceedes -2^{})", magnitude, N)
-            }
+        let (limit, sign) = if positive { (max, "") } else { (min, "-") };
+        if magnitude > limit {
+            return err!("{sign}{magnitude} is outside the range -{min}..{max}");
         }
+
+        let v = if positive {
+            magnitude as i64
+        } else {
+            -(magnitude as i64)
+        };
+
+        Ok(BitVector::<N>::new(v as u32))
     }
 
     pub fn optional_signed<const N: usize>(&mut self) -> crate::Result<BitVector<N>> {
