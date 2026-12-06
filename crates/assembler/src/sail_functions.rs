@@ -8,6 +8,7 @@ use crate::assembler::rounding_mode;
 use crate::LabelResolverTrait;
 use crate::bitvector::BitVector;
 use crate::err;
+use crate::parser::Operands;
 use crate::parser::Parser;
 use crate::parser::parse_i64;
 use crate::sail_types::*;
@@ -384,14 +385,14 @@ pub fn freg_or_reg_name(parser: &mut Parser) -> crate::Result<fregidx> {
     }
 }
 
+/// The optional last operand of vector instructions: `v0.t` masks the elements.
 pub fn maybe_vmask(p: &mut Parser) -> crate::Result<BitVector<1>> {
-    if p.try_consume(",") {
-        p.skip_ws();
+    if p.at_end() {
+        Ok(BitVector::<1>::new(1))
+    } else {
         p.expect("v0.t")?;
 
         Ok(BitVector::<1>::new(0))
-    } else {
-        Ok(BitVector::<1>::new(1))
     }
 }
 
@@ -438,28 +439,30 @@ pub fn resolve_label<const N: usize>(
     Ok(BitVector::<N>::new_safe(offset as u32))
 }
 
-pub fn vtype_assembly(p: &mut Parser) -> crate::Result<u32> {
-    p.skip_ws();
-    let ident = p.expect_alpha_num()?;
-    let sew = match ident {
+/// The number of operands of `vtype_assembly`: SEW, and up to three more.
+pub const VTYPE_OPERANDS: (usize, usize) = (1, 4);
+
+/// Parses the operands of the vector type, starting from the SEW at `first`.
+pub fn vtype_assembly(ops: &Operands, first: usize) -> crate::Result<u32> {
+    let p = &mut ops.operand(first);
+    let sew = match p.expect_alpha_num()? {
         "e8" => 0b000,
         "e16" => 0b001,
         "e32" => 0b010,
         "e64" => 0b011,
-        _ => return err!("`{ident}` is not a valid SEW"),
+        ident => return err!("`{ident}` is not a valid SEW"),
     };
+    ops.finish(p, first)?;
 
     let mut lmul: Option<u32> = None;
     let mut mask: Option<u32> = None;
     let mut tail: Option<u32> = None;
-    for _ in 0..3 {
-        p.skip_ws();
-        if !p.try_consume(",") {
-            break;
-        }
-        p.skip_ws();
+    for index in first + 1..ops.len().min(first + VTYPE_OPERANDS.1) {
+        let p = &mut ops.operand(index);
+        let field = vtype_assembly_aux(p)?;
+        ops.finish(p, index)?;
 
-        match vtype_assembly_aux(p)? {
+        match field {
             (VTypeField::Lmul, val) => {
                 if lmul.is_none() {
                     lmul = Some(val);
