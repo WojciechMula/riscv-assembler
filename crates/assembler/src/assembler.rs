@@ -5493,25 +5493,13 @@ fn parse_args_vd_vs1_vs2_vm_3ab9f14d(
 
     Ok((vd, vs1, vs2, vm))
 }
-fn parse_args_vd_vs1_vs2_vm_3c926b8b(
-    parser: &mut Parser,
-) -> crate::Result<(vregidx, vregidx, vregidx, BitVector<1>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs1 = vreg_name(parser)?;
-    parser.skip_ws();
-    let vs2 = vreg_name(parser)?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vd, vs1, vs2, vm))
-}
-fn parse_args_vd_vs1_vs2_vm_e362aeeb(
+fn parse_args_vd_vs1_vs2_vm_9dc2f72d(
     parser: &mut Parser,
 ) -> crate::Result<(vregidx, fregidx, vregidx, BitVector<1>)> {
     let vd = vreg_name(parser)?;
     parser.expect_comma()?;
     let vs1 = freg_name(parser)?;
-    parser.skip_ws();
+    parser.expect_comma()?;
     let vs2 = vreg_name(parser)?;
     let vm = maybe_vmask(parser)?;
 
@@ -11483,11 +11471,11 @@ fn parse_vfwmacc_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_fwvvmatype(funct6, vm, vs1, vs2, vd, ctx)
 }
 fn parse_vfwmaccbf16_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_e362aeeb(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_9dc2f72d(parser)?;
     encode_vfwmaccbf16_vf(vm, vs2, vs1, vd, ctx)
 }
 fn parse_vfwmaccbf16_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3c926b8b(parser)?;
+    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
     encode_vfwmaccbf16_vv(vm, vs2, vs1, vd, ctx)
 }
 fn parse_vfwmsac_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {

@@ -316,3 +316,19 @@ fn test_fence_operands() {
     assert!(message("fence rw").contains("too few operands"));
     assert_eq!(message("fence rw, rw, rw"), "unexpected `, rw`");
 }
+
+/// A bug of the model: https://github.com/riscv/sail-riscv/issues/2179
+/// it separates the last two operands with a space instead of a comma.
+#[test]
+fn test_vfwmaccbf16_operands_are_separated_with_comma() {
+    let mut ctx = Context::xlen64();
+    ctx.extensions.set(Extension::Ext_Zvfbfwma, true);
+
+    for s in ["vfwmaccbf16.vf v1, f2, v3", "vfwmaccbf16.vv v1, v2, v3"] {
+        assert!(assemble(s, &ctx, &mut NoLabels).is_ok(), "{s}");
+    }
+
+    for s in ["vfwmaccbf16.vf v1, f2 v3", "vfwmaccbf16.vv v1, v2 v3"] {
+        assert!(assemble(s, &ctx, &mut NoLabels).is_err(), "{s}");
+    }
+}

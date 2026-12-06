@@ -39,11 +39,4 @@ The assembler parses the text by hand, without a lexer (`parser.rs`, the helpers
 `sail_functions.rs` and the generated `parse_args_*`). Each item was reproduced
 with the current build.
 
-### The Sail model separates two operands with a space
-
-`vfwmaccbf16.vf vd, fs1 vs2` is what the model's mapping says (`spc` instead of
-`sep` between `freg_name(vs1)` and `vreg_name(vs2)`, line 50405 of `dump.sail`), so
-the assembler follows it. Probably a mistake in the model, `vfwmaccbf16.vf vd, fs1,
-vs2` is rejected.
-
 ## Sail parser
