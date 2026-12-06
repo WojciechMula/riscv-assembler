@@ -8,15 +8,13 @@
 by another one. For instance, `c.addi` requires `Ext_Zca`, setting just `Ext_C`
 is not enough. `Context` enables everything by default.
 
-### Unsupported conditions are only logged
+### Some conditions are not checked
 
-`emit_condition` warns about a condition it can't translate and drops it. It
-also looks only at the operands of the top-level `and_bool`/`or_bool`, nested
-expressions are not resolved. Dropping an operand of `or_bool` makes the check
-stricter than the original one.
-
-Because of that some instructions, mostly vector ones, don't check any extension:
-their condition is an `or_bool` of `and_bool`s, e.g. `vsha2ms.vv`.
+A part of a guard which can't be translated is treated as met, so the assembler
+never rejects what Sail accepts. It means that those parts are not enforced:
+the vector configuration (`get_sew`, `get_lmul_pow`), bit tests such as
+`shamt[5] == 0` (`slli` accepts a 6-bit shift amount in 32-bit mode) and the
+validity helpers (`valid_load_encdec`, `zvk_check_encdec`, ...).
 
 ## Sail parser
 

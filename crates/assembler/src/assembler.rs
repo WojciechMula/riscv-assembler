@@ -21,7 +21,7 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "aes64es" => parse_aes64es(&mut p, ctx),
         "aes64esm" => parse_aes64esm(&mut p, ctx),
         "aes64im" => parse_aes64im(&mut p, ctx),
-        "aes64ks1i" => parse_aes64ks1i(&mut p),
+        "aes64ks1i" => parse_aes64ks1i(&mut p, ctx),
         "aes64ks2" => parse_aes64ks2(&mut p, ctx),
         "amoadd.b" => parse_amoadd_b(&mut p),
         "amoadd.b.aq" => parse_amoadd_b_aq(&mut p),
@@ -284,7 +284,7 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "c.lh" => parse_c_lh(&mut p, ctx),
         "c.lhu" => parse_c_lhu(&mut p, ctx),
         "c.li" => parse_c_li(&mut p, ctx),
-        "c.lui" => parse_c_lui(&mut p),
+        "c.lui" => parse_c_lui(&mut p, ctx),
         "c.lw" => parse_c_lw(&mut p, ctx),
         "c.lwsp" => parse_c_lwsp(&mut p, ctx),
         "c.mop.1" => parse_c_mop_1(ctx),
@@ -664,7 +664,7 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "rol" => parse_rol(&mut p, ctx),
         "rolw" => parse_rolw(&mut p, ctx),
         "ror" => parse_ror(&mut p, ctx),
-        "rori" => parse_rori(&mut p),
+        "rori" => parse_rori(&mut p, ctx),
         "roriw" => parse_roriw(&mut p, ctx),
         "rorw" => parse_rorw(&mut p, ctx),
         "sb" => parse_sb(&mut p),
@@ -716,7 +716,7 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "sha512sum1r" => parse_sha512sum1r(&mut p, ctx),
         "sinval.vma" => parse_sinval_vma(&mut p, ctx),
         "sll" => parse_sll(&mut p),
-        "slli" => parse_slli(&mut p, ctx),
+        "slli" => parse_slli(&mut p),
         "slli.uw" => parse_slli_uw(&mut p, ctx),
         "slliw" => parse_slliw(&mut p, ctx),
         "sllw" => parse_sllw(&mut p, ctx),
@@ -731,12 +731,12 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "sm4ks" => parse_sm4ks(&mut p, ctx),
         "snez" => parse_snez(&mut p),
         "sra" => parse_sra(&mut p),
-        "srai" => parse_srai(&mut p, ctx),
+        "srai" => parse_srai(&mut p),
         "sraiw" => parse_sraiw(&mut p, ctx),
         "sraw" => parse_sraw(&mut p, ctx),
         "sret" => parse_sret(),
         "srl" => parse_srl(&mut p),
-        "srli" => parse_srli(&mut p, ctx),
+        "srli" => parse_srli(&mut p),
         "srliw" => parse_srliw(&mut p, ctx),
         "srlw" => parse_srlw(&mut p, ctx),
         "ssamoswap.b" => parse_ssamoswap_b(&mut p, ctx),
@@ -755,27 +755,27 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "ssamoswap.w.aq" => parse_ssamoswap_w_aq(&mut p, ctx),
         "ssamoswap.w.aqrl" => parse_ssamoswap_w_aqrl(&mut p, ctx),
         "ssamoswap.w.rl" => parse_ssamoswap_w_rl(&mut p, ctx),
-        "sspopchk" => parse_sspopchk(&mut p),
-        "sspush" => parse_sspush(&mut p),
+        "sspopchk" => parse_sspopchk(&mut p, ctx),
+        "sspush" => parse_sspush(&mut p, ctx),
         "ssrdp" => parse_ssrdp(&mut p, ctx),
         "sub" => parse_sub(&mut p),
         "subw" => parse_subw(&mut p, ctx),
         "sw" => parse_sw(&mut p),
         "unzip" => parse_unzip(&mut p, ctx),
-        "vaadd.vv" => parse_vaadd_vv(&mut p),
-        "vaadd.vx" => parse_vaadd_vx(&mut p),
-        "vaaddu.vv" => parse_vaaddu_vv(&mut p),
-        "vaaddu.vx" => parse_vaaddu_vx(&mut p),
+        "vaadd.vv" => parse_vaadd_vv(&mut p, ctx),
+        "vaadd.vx" => parse_vaadd_vx(&mut p, ctx),
+        "vaaddu.vv" => parse_vaaddu_vv(&mut p, ctx),
+        "vaaddu.vx" => parse_vaaddu_vx(&mut p, ctx),
         "vabd.vv" => parse_vabd_vv(&mut p, ctx),
         "vabd.vx" => parse_vabd_vx(&mut p, ctx),
         "vabdu.vv" => parse_vabdu_vv(&mut p, ctx),
         "vabdu.vx" => parse_vabdu_vx(&mut p, ctx),
-        "vadc.vim" => parse_vadc_vim(&mut p),
-        "vadc.vvm" => parse_vadc_vvm(&mut p),
-        "vadc.vxm" => parse_vadc_vxm(&mut p),
-        "vadd.vi" => parse_vadd_vi(&mut p),
-        "vadd.vv" => parse_vadd_vv(&mut p),
-        "vadd.vx" => parse_vadd_vx(&mut p),
+        "vadc.vim" => parse_vadc_vim(&mut p, ctx),
+        "vadc.vvm" => parse_vadc_vvm(&mut p, ctx),
+        "vadc.vxm" => parse_vadc_vxm(&mut p, ctx),
+        "vadd.vi" => parse_vadd_vi(&mut p, ctx),
+        "vadd.vv" => parse_vadd_vv(&mut p, ctx),
+        "vadd.vx" => parse_vadd_vx(&mut p, ctx),
         "vaesdf.vs" => parse_vaesdf_vs(&mut p, ctx),
         "vaesdf.vv" => parse_vaesdf_vv(&mut p, ctx),
         "vaesdm.vs" => parse_vaesdm_vs(&mut p, ctx),
@@ -787,15 +787,15 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "vaeskf1.vi" => parse_vaeskf1_vi(&mut p, ctx),
         "vaeskf2.vi" => parse_vaeskf2_vi(&mut p, ctx),
         "vaesz.vs" => parse_vaesz_vs(&mut p, ctx),
-        "vand.vi" => parse_vand_vi(&mut p),
-        "vand.vv" => parse_vand_vv(&mut p),
-        "vand.vx" => parse_vand_vx(&mut p),
+        "vand.vi" => parse_vand_vi(&mut p, ctx),
+        "vand.vv" => parse_vand_vv(&mut p, ctx),
+        "vand.vx" => parse_vand_vx(&mut p, ctx),
         "vandn.vv" => parse_vandn_vv(&mut p, ctx),
         "vandn.vx" => parse_vandn_vx(&mut p, ctx),
-        "vasub.vv" => parse_vasub_vv(&mut p),
-        "vasub.vx" => parse_vasub_vx(&mut p),
-        "vasubu.vv" => parse_vasubu_vv(&mut p),
-        "vasubu.vx" => parse_vasubu_vx(&mut p),
+        "vasub.vv" => parse_vasub_vv(&mut p, ctx),
+        "vasub.vx" => parse_vasub_vx(&mut p, ctx),
+        "vasubu.vv" => parse_vasubu_vv(&mut p, ctx),
+        "vasubu.vx" => parse_vasubu_vx(&mut p, ctx),
         "vbrev.v" => parse_vbrev_v(&mut p, ctx),
         "vbrev8.v" => parse_vbrev8_v(&mut p, ctx),
         "vclmul.vv" => parse_vclmul_vv(&mut p, ctx),
@@ -803,45 +803,45 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "vclmulh.vv" => parse_vclmulh_vv(&mut p, ctx),
         "vclmulh.vx" => parse_vclmulh_vx(&mut p, ctx),
         "vclz.v" => parse_vclz_v(&mut p, ctx),
-        "vcompress.vm" => parse_vcompress_vm(&mut p),
-        "vcpop.m" => parse_vcpop_m(&mut p),
+        "vcompress.vm" => parse_vcompress_vm(&mut p, ctx),
+        "vcpop.m" => parse_vcpop_m(&mut p, ctx),
         "vcpop.v" => parse_vcpop_v(&mut p, ctx),
         "vctz.v" => parse_vctz_v(&mut p, ctx),
-        "vdiv.vv" => parse_vdiv_vv(&mut p),
-        "vdiv.vx" => parse_vdiv_vx(&mut p),
-        "vdivu.vv" => parse_vdivu_vv(&mut p),
-        "vdivu.vx" => parse_vdivu_vx(&mut p),
-        "vfabs.v" => parse_vfabs_v(&mut p),
-        "vfadd.vf" => parse_vfadd_vf(&mut p),
-        "vfadd.vv" => parse_vfadd_vv(&mut p),
-        "vfclass.v" => parse_vfclass_v(&mut p),
-        "vfcvt.f.x.v" => parse_vfcvt_f_x_v(&mut p),
-        "vfcvt.f.xu.v" => parse_vfcvt_f_xu_v(&mut p),
-        "vfcvt.rtz.x.f.v" => parse_vfcvt_rtz_x_f_v(&mut p),
-        "vfcvt.rtz.xu.f.v" => parse_vfcvt_rtz_xu_f_v(&mut p),
-        "vfcvt.x.f.v" => parse_vfcvt_x_f_v(&mut p),
-        "vfcvt.xu.f.v" => parse_vfcvt_xu_f_v(&mut p),
-        "vfdiv.vf" => parse_vfdiv_vf(&mut p),
-        "vfdiv.vv" => parse_vfdiv_vv(&mut p),
-        "vfirst.m" => parse_vfirst_m(&mut p),
-        "vfmacc.vf" => parse_vfmacc_vf(&mut p),
-        "vfmacc.vv" => parse_vfmacc_vv(&mut p),
-        "vfmadd.vf" => parse_vfmadd_vf(&mut p),
-        "vfmadd.vv" => parse_vfmadd_vv(&mut p),
-        "vfmax.vf" => parse_vfmax_vf(&mut p),
-        "vfmax.vv" => parse_vfmax_vv(&mut p),
-        "vfmerge.vfm" => parse_vfmerge_vfm(&mut p),
-        "vfmin.vf" => parse_vfmin_vf(&mut p),
-        "vfmin.vv" => parse_vfmin_vv(&mut p),
-        "vfmsac.vf" => parse_vfmsac_vf(&mut p),
-        "vfmsac.vv" => parse_vfmsac_vv(&mut p),
-        "vfmsub.vf" => parse_vfmsub_vf(&mut p),
-        "vfmsub.vv" => parse_vfmsub_vv(&mut p),
-        "vfmul.vf" => parse_vfmul_vf(&mut p),
-        "vfmul.vv" => parse_vfmul_vv(&mut p),
-        "vfmv.f.s" => parse_vfmv_f_s(&mut p),
-        "vfmv.s.f" => parse_vfmv_s_f(&mut p),
-        "vfmv.v.f" => parse_vfmv_v_f(&mut p),
+        "vdiv.vv" => parse_vdiv_vv(&mut p, ctx),
+        "vdiv.vx" => parse_vdiv_vx(&mut p, ctx),
+        "vdivu.vv" => parse_vdivu_vv(&mut p, ctx),
+        "vdivu.vx" => parse_vdivu_vx(&mut p, ctx),
+        "vfabs.v" => parse_vfabs_v(&mut p, ctx),
+        "vfadd.vf" => parse_vfadd_vf(&mut p, ctx),
+        "vfadd.vv" => parse_vfadd_vv(&mut p, ctx),
+        "vfclass.v" => parse_vfclass_v(&mut p, ctx),
+        "vfcvt.f.x.v" => parse_vfcvt_f_x_v(&mut p, ctx),
+        "vfcvt.f.xu.v" => parse_vfcvt_f_xu_v(&mut p, ctx),
+        "vfcvt.rtz.x.f.v" => parse_vfcvt_rtz_x_f_v(&mut p, ctx),
+        "vfcvt.rtz.xu.f.v" => parse_vfcvt_rtz_xu_f_v(&mut p, ctx),
+        "vfcvt.x.f.v" => parse_vfcvt_x_f_v(&mut p, ctx),
+        "vfcvt.xu.f.v" => parse_vfcvt_xu_f_v(&mut p, ctx),
+        "vfdiv.vf" => parse_vfdiv_vf(&mut p, ctx),
+        "vfdiv.vv" => parse_vfdiv_vv(&mut p, ctx),
+        "vfirst.m" => parse_vfirst_m(&mut p, ctx),
+        "vfmacc.vf" => parse_vfmacc_vf(&mut p, ctx),
+        "vfmacc.vv" => parse_vfmacc_vv(&mut p, ctx),
+        "vfmadd.vf" => parse_vfmadd_vf(&mut p, ctx),
+        "vfmadd.vv" => parse_vfmadd_vv(&mut p, ctx),
+        "vfmax.vf" => parse_vfmax_vf(&mut p, ctx),
+        "vfmax.vv" => parse_vfmax_vv(&mut p, ctx),
+        "vfmerge.vfm" => parse_vfmerge_vfm(&mut p, ctx),
+        "vfmin.vf" => parse_vfmin_vf(&mut p, ctx),
+        "vfmin.vv" => parse_vfmin_vv(&mut p, ctx),
+        "vfmsac.vf" => parse_vfmsac_vf(&mut p, ctx),
+        "vfmsac.vv" => parse_vfmsac_vv(&mut p, ctx),
+        "vfmsub.vf" => parse_vfmsub_vf(&mut p, ctx),
+        "vfmsub.vv" => parse_vfmsub_vv(&mut p, ctx),
+        "vfmul.vf" => parse_vfmul_vf(&mut p, ctx),
+        "vfmul.vv" => parse_vfmul_vv(&mut p, ctx),
+        "vfmv.f.s" => parse_vfmv_f_s(&mut p, ctx),
+        "vfmv.s.f" => parse_vfmv_s_f(&mut p, ctx),
+        "vfmv.v.f" => parse_vfmv_v_f(&mut p, ctx),
         "vfncvt.f.f.w" => parse_vfncvt_f_f_w(&mut p),
         "vfncvt.f.x.w" => parse_vfncvt_f_x_w(&mut p),
         "vfncvt.f.xu.w" => parse_vfncvt_f_xu_w(&mut p),
@@ -851,38 +851,38 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "vfncvt.x.f.w" => parse_vfncvt_x_f_w(&mut p),
         "vfncvt.xu.f.w" => parse_vfncvt_xu_f_w(&mut p),
         "vfncvtbf16.f.f.w" => parse_vfncvtbf16_f_f_w(&mut p, ctx),
-        "vfneg.v" => parse_vfneg_v(&mut p),
-        "vfnmacc.vf" => parse_vfnmacc_vf(&mut p),
-        "vfnmacc.vv" => parse_vfnmacc_vv(&mut p),
-        "vfnmadd.vf" => parse_vfnmadd_vf(&mut p),
-        "vfnmadd.vv" => parse_vfnmadd_vv(&mut p),
-        "vfnmsac.vf" => parse_vfnmsac_vf(&mut p),
-        "vfnmsac.vv" => parse_vfnmsac_vv(&mut p),
-        "vfnmsub.vf" => parse_vfnmsub_vf(&mut p),
-        "vfnmsub.vv" => parse_vfnmsub_vv(&mut p),
-        "vfrdiv.vf" => parse_vfrdiv_vf(&mut p),
-        "vfrec7.v" => parse_vfrec7_v(&mut p),
-        "vfredmax.vs" => parse_vfredmax_vs(&mut p),
-        "vfredmin.vs" => parse_vfredmin_vs(&mut p),
-        "vfredosum.vs" => parse_vfredosum_vs(&mut p),
-        "vfredusum.vs" => parse_vfredusum_vs(&mut p),
-        "vfrsqrt7.v" => parse_vfrsqrt7_v(&mut p),
-        "vfrsub.vf" => parse_vfrsub_vf(&mut p),
-        "vfsgnj.vf" => parse_vfsgnj_vf(&mut p),
-        "vfsgnj.vv" => parse_vfsgnj_vv(&mut p),
-        "vfsgnjn.vf" => parse_vfsgnjn_vf(&mut p),
-        "vfsgnjn.vv" => parse_vfsgnjn_vv(&mut p),
-        "vfsgnjx.vf" => parse_vfsgnjx_vf(&mut p),
-        "vfsgnjx.vv" => parse_vfsgnjx_vv(&mut p),
-        "vfslide1down.vf" => parse_vfslide1down_vf(&mut p),
-        "vfslide1up.vf" => parse_vfslide1up_vf(&mut p),
-        "vfsqrt.v" => parse_vfsqrt_v(&mut p),
-        "vfsub.vf" => parse_vfsub_vf(&mut p),
-        "vfsub.vv" => parse_vfsub_vv(&mut p),
-        "vfwadd.vf" => parse_vfwadd_vf(&mut p),
-        "vfwadd.vv" => parse_vfwadd_vv(&mut p),
-        "vfwadd.wf" => parse_vfwadd_wf(&mut p),
-        "vfwadd.wv" => parse_vfwadd_wv(&mut p),
+        "vfneg.v" => parse_vfneg_v(&mut p, ctx),
+        "vfnmacc.vf" => parse_vfnmacc_vf(&mut p, ctx),
+        "vfnmacc.vv" => parse_vfnmacc_vv(&mut p, ctx),
+        "vfnmadd.vf" => parse_vfnmadd_vf(&mut p, ctx),
+        "vfnmadd.vv" => parse_vfnmadd_vv(&mut p, ctx),
+        "vfnmsac.vf" => parse_vfnmsac_vf(&mut p, ctx),
+        "vfnmsac.vv" => parse_vfnmsac_vv(&mut p, ctx),
+        "vfnmsub.vf" => parse_vfnmsub_vf(&mut p, ctx),
+        "vfnmsub.vv" => parse_vfnmsub_vv(&mut p, ctx),
+        "vfrdiv.vf" => parse_vfrdiv_vf(&mut p, ctx),
+        "vfrec7.v" => parse_vfrec7_v(&mut p, ctx),
+        "vfredmax.vs" => parse_vfredmax_vs(&mut p, ctx),
+        "vfredmin.vs" => parse_vfredmin_vs(&mut p, ctx),
+        "vfredosum.vs" => parse_vfredosum_vs(&mut p, ctx),
+        "vfredusum.vs" => parse_vfredusum_vs(&mut p, ctx),
+        "vfrsqrt7.v" => parse_vfrsqrt7_v(&mut p, ctx),
+        "vfrsub.vf" => parse_vfrsub_vf(&mut p, ctx),
+        "vfsgnj.vf" => parse_vfsgnj_vf(&mut p, ctx),
+        "vfsgnj.vv" => parse_vfsgnj_vv(&mut p, ctx),
+        "vfsgnjn.vf" => parse_vfsgnjn_vf(&mut p, ctx),
+        "vfsgnjn.vv" => parse_vfsgnjn_vv(&mut p, ctx),
+        "vfsgnjx.vf" => parse_vfsgnjx_vf(&mut p, ctx),
+        "vfsgnjx.vv" => parse_vfsgnjx_vv(&mut p, ctx),
+        "vfslide1down.vf" => parse_vfslide1down_vf(&mut p, ctx),
+        "vfslide1up.vf" => parse_vfslide1up_vf(&mut p, ctx),
+        "vfsqrt.v" => parse_vfsqrt_v(&mut p, ctx),
+        "vfsub.vf" => parse_vfsub_vf(&mut p, ctx),
+        "vfsub.vv" => parse_vfsub_vv(&mut p, ctx),
+        "vfwadd.vf" => parse_vfwadd_vf(&mut p, ctx),
+        "vfwadd.vv" => parse_vfwadd_vv(&mut p, ctx),
+        "vfwadd.wf" => parse_vfwadd_wf(&mut p, ctx),
+        "vfwadd.wv" => parse_vfwadd_wv(&mut p, ctx),
         "vfwcvt.f.f.v" => parse_vfwcvt_f_f_v(&mut p),
         "vfwcvt.f.x.v" => parse_vfwcvt_f_x_v(&mut p),
         "vfwcvt.f.xu.v" => parse_vfwcvt_f_xu_v(&mut p),
@@ -891,56 +891,56 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "vfwcvt.x.f.v" => parse_vfwcvt_x_f_v(&mut p),
         "vfwcvt.xu.f.v" => parse_vfwcvt_xu_f_v(&mut p),
         "vfwcvtbf16.f.f.v" => parse_vfwcvtbf16_f_f_v(&mut p, ctx),
-        "vfwmacc.vf" => parse_vfwmacc_vf(&mut p),
-        "vfwmacc.vv" => parse_vfwmacc_vv(&mut p),
+        "vfwmacc.vf" => parse_vfwmacc_vf(&mut p, ctx),
+        "vfwmacc.vv" => parse_vfwmacc_vv(&mut p, ctx),
         "vfwmaccbf16.vf" => parse_vfwmaccbf16_vf(&mut p, ctx),
         "vfwmaccbf16.vv" => parse_vfwmaccbf16_vv(&mut p, ctx),
-        "vfwmsac.vf" => parse_vfwmsac_vf(&mut p),
-        "vfwmsac.vv" => parse_vfwmsac_vv(&mut p),
-        "vfwmul.vf" => parse_vfwmul_vf(&mut p),
-        "vfwmul.vv" => parse_vfwmul_vv(&mut p),
-        "vfwnmacc.vf" => parse_vfwnmacc_vf(&mut p),
-        "vfwnmacc.vv" => parse_vfwnmacc_vv(&mut p),
-        "vfwnmsac.vf" => parse_vfwnmsac_vf(&mut p),
-        "vfwnmsac.vv" => parse_vfwnmsac_vv(&mut p),
-        "vfwredosum.vs" => parse_vfwredosum_vs(&mut p),
-        "vfwredusum.vs" => parse_vfwredusum_vs(&mut p),
-        "vfwsub.vf" => parse_vfwsub_vf(&mut p),
-        "vfwsub.vv" => parse_vfwsub_vv(&mut p),
-        "vfwsub.wf" => parse_vfwsub_wf(&mut p),
-        "vfwsub.wv" => parse_vfwsub_wv(&mut p),
+        "vfwmsac.vf" => parse_vfwmsac_vf(&mut p, ctx),
+        "vfwmsac.vv" => parse_vfwmsac_vv(&mut p, ctx),
+        "vfwmul.vf" => parse_vfwmul_vf(&mut p, ctx),
+        "vfwmul.vv" => parse_vfwmul_vv(&mut p, ctx),
+        "vfwnmacc.vf" => parse_vfwnmacc_vf(&mut p, ctx),
+        "vfwnmacc.vv" => parse_vfwnmacc_vv(&mut p, ctx),
+        "vfwnmsac.vf" => parse_vfwnmsac_vf(&mut p, ctx),
+        "vfwnmsac.vv" => parse_vfwnmsac_vv(&mut p, ctx),
+        "vfwredosum.vs" => parse_vfwredosum_vs(&mut p, ctx),
+        "vfwredusum.vs" => parse_vfwredusum_vs(&mut p, ctx),
+        "vfwsub.vf" => parse_vfwsub_vf(&mut p, ctx),
+        "vfwsub.vv" => parse_vfwsub_vv(&mut p, ctx),
+        "vfwsub.wf" => parse_vfwsub_wf(&mut p, ctx),
+        "vfwsub.wv" => parse_vfwsub_wv(&mut p, ctx),
         "vghsh.vv" => parse_vghsh_vv(&mut p, ctx),
         "vgmul.vv" => parse_vgmul_vv(&mut p, ctx),
-        "vid.v" => parse_vid_v(&mut p),
-        "viota.m" => parse_viota_m(&mut p),
-        "vl1r.v" => parse_vl1r_v(&mut p),
-        "vl1re16.v" => parse_vl1re16_v(&mut p),
-        "vl1re32.v" => parse_vl1re32_v(&mut p),
-        "vl1re64.v" => parse_vl1re64_v(&mut p),
-        "vl1re8.v" => parse_vl1re8_v(&mut p),
-        "vl2r.v" => parse_vl2r_v(&mut p),
-        "vl2re16.v" => parse_vl2re16_v(&mut p),
-        "vl2re32.v" => parse_vl2re32_v(&mut p),
-        "vl2re64.v" => parse_vl2re64_v(&mut p),
-        "vl2re8.v" => parse_vl2re8_v(&mut p),
-        "vl4r.v" => parse_vl4r_v(&mut p),
-        "vl4re16.v" => parse_vl4re16_v(&mut p),
-        "vl4re32.v" => parse_vl4re32_v(&mut p),
-        "vl4re64.v" => parse_vl4re64_v(&mut p),
-        "vl4re8.v" => parse_vl4re8_v(&mut p),
-        "vl8r.v" => parse_vl8r_v(&mut p),
-        "vl8re16.v" => parse_vl8re16_v(&mut p),
-        "vl8re32.v" => parse_vl8re32_v(&mut p),
-        "vl8re64.v" => parse_vl8re64_v(&mut p),
-        "vl8re8.v" => parse_vl8re8_v(&mut p),
-        "vle16.v" => parse_vle16_v(&mut p),
-        "vle16ff.v" => parse_vle16ff_v(&mut p),
-        "vle32.v" => parse_vle32_v(&mut p),
-        "vle32ff.v" => parse_vle32ff_v(&mut p),
-        "vle64.v" => parse_vle64_v(&mut p),
-        "vle64ff.v" => parse_vle64ff_v(&mut p),
-        "vle8.v" => parse_vle8_v(&mut p),
-        "vle8ff.v" => parse_vle8ff_v(&mut p),
+        "vid.v" => parse_vid_v(&mut p, ctx),
+        "viota.m" => parse_viota_m(&mut p, ctx),
+        "vl1r.v" => parse_vl1r_v(&mut p, ctx),
+        "vl1re16.v" => parse_vl1re16_v(&mut p, ctx),
+        "vl1re32.v" => parse_vl1re32_v(&mut p, ctx),
+        "vl1re64.v" => parse_vl1re64_v(&mut p, ctx),
+        "vl1re8.v" => parse_vl1re8_v(&mut p, ctx),
+        "vl2r.v" => parse_vl2r_v(&mut p, ctx),
+        "vl2re16.v" => parse_vl2re16_v(&mut p, ctx),
+        "vl2re32.v" => parse_vl2re32_v(&mut p, ctx),
+        "vl2re64.v" => parse_vl2re64_v(&mut p, ctx),
+        "vl2re8.v" => parse_vl2re8_v(&mut p, ctx),
+        "vl4r.v" => parse_vl4r_v(&mut p, ctx),
+        "vl4re16.v" => parse_vl4re16_v(&mut p, ctx),
+        "vl4re32.v" => parse_vl4re32_v(&mut p, ctx),
+        "vl4re64.v" => parse_vl4re64_v(&mut p, ctx),
+        "vl4re8.v" => parse_vl4re8_v(&mut p, ctx),
+        "vl8r.v" => parse_vl8r_v(&mut p, ctx),
+        "vl8re16.v" => parse_vl8re16_v(&mut p, ctx),
+        "vl8re32.v" => parse_vl8re32_v(&mut p, ctx),
+        "vl8re64.v" => parse_vl8re64_v(&mut p, ctx),
+        "vl8re8.v" => parse_vl8re8_v(&mut p, ctx),
+        "vle16.v" => parse_vle16_v(&mut p, ctx),
+        "vle16ff.v" => parse_vle16ff_v(&mut p, ctx),
+        "vle32.v" => parse_vle32_v(&mut p, ctx),
+        "vle32ff.v" => parse_vle32ff_v(&mut p, ctx),
+        "vle64.v" => parse_vle64_v(&mut p, ctx),
+        "vle64ff.v" => parse_vle64ff_v(&mut p, ctx),
+        "vle8.v" => parse_vle8_v(&mut p, ctx),
+        "vle8ff.v" => parse_vle8ff_v(&mut p, ctx),
         "vlm.v" => parse_vlm_v(&mut p, ctx),
         "vloxei16.v" => parse_vloxei16_v(&mut p, ctx),
         "vloxei32.v" => parse_vloxei32_v(&mut p, ctx),
@@ -974,94 +974,94 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "vloxseg8ei32.v" => parse_vloxseg8ei32_v(&mut p, ctx),
         "vloxseg8ei64.v" => parse_vloxseg8ei64_v(&mut p, ctx),
         "vloxseg8ei8.v" => parse_vloxseg8ei8_v(&mut p, ctx),
-        "vlse16.v" => parse_vlse16_v(&mut p),
-        "vlse32.v" => parse_vlse32_v(&mut p),
-        "vlse64.v" => parse_vlse64_v(&mut p),
-        "vlse8.v" => parse_vlse8_v(&mut p),
-        "vlseg2e16.v" => parse_vlseg2e16_v(&mut p),
-        "vlseg2e16ff.v" => parse_vlseg2e16ff_v(&mut p),
-        "vlseg2e32.v" => parse_vlseg2e32_v(&mut p),
-        "vlseg2e32ff.v" => parse_vlseg2e32ff_v(&mut p),
-        "vlseg2e64.v" => parse_vlseg2e64_v(&mut p),
-        "vlseg2e64ff.v" => parse_vlseg2e64ff_v(&mut p),
-        "vlseg2e8.v" => parse_vlseg2e8_v(&mut p),
-        "vlseg2e8ff.v" => parse_vlseg2e8ff_v(&mut p),
-        "vlseg3e16.v" => parse_vlseg3e16_v(&mut p),
-        "vlseg3e16ff.v" => parse_vlseg3e16ff_v(&mut p),
-        "vlseg3e32.v" => parse_vlseg3e32_v(&mut p),
-        "vlseg3e32ff.v" => parse_vlseg3e32ff_v(&mut p),
-        "vlseg3e64.v" => parse_vlseg3e64_v(&mut p),
-        "vlseg3e64ff.v" => parse_vlseg3e64ff_v(&mut p),
-        "vlseg3e8.v" => parse_vlseg3e8_v(&mut p),
-        "vlseg3e8ff.v" => parse_vlseg3e8ff_v(&mut p),
-        "vlseg4e16.v" => parse_vlseg4e16_v(&mut p),
-        "vlseg4e16ff.v" => parse_vlseg4e16ff_v(&mut p),
-        "vlseg4e32.v" => parse_vlseg4e32_v(&mut p),
-        "vlseg4e32ff.v" => parse_vlseg4e32ff_v(&mut p),
-        "vlseg4e64.v" => parse_vlseg4e64_v(&mut p),
-        "vlseg4e64ff.v" => parse_vlseg4e64ff_v(&mut p),
-        "vlseg4e8.v" => parse_vlseg4e8_v(&mut p),
-        "vlseg4e8ff.v" => parse_vlseg4e8ff_v(&mut p),
-        "vlseg5e16.v" => parse_vlseg5e16_v(&mut p),
-        "vlseg5e16ff.v" => parse_vlseg5e16ff_v(&mut p),
-        "vlseg5e32.v" => parse_vlseg5e32_v(&mut p),
-        "vlseg5e32ff.v" => parse_vlseg5e32ff_v(&mut p),
-        "vlseg5e64.v" => parse_vlseg5e64_v(&mut p),
-        "vlseg5e64ff.v" => parse_vlseg5e64ff_v(&mut p),
-        "vlseg5e8.v" => parse_vlseg5e8_v(&mut p),
-        "vlseg5e8ff.v" => parse_vlseg5e8ff_v(&mut p),
-        "vlseg6e16.v" => parse_vlseg6e16_v(&mut p),
-        "vlseg6e16ff.v" => parse_vlseg6e16ff_v(&mut p),
-        "vlseg6e32.v" => parse_vlseg6e32_v(&mut p),
-        "vlseg6e32ff.v" => parse_vlseg6e32ff_v(&mut p),
-        "vlseg6e64.v" => parse_vlseg6e64_v(&mut p),
-        "vlseg6e64ff.v" => parse_vlseg6e64ff_v(&mut p),
-        "vlseg6e8.v" => parse_vlseg6e8_v(&mut p),
-        "vlseg6e8ff.v" => parse_vlseg6e8ff_v(&mut p),
-        "vlseg7e16.v" => parse_vlseg7e16_v(&mut p),
-        "vlseg7e16ff.v" => parse_vlseg7e16ff_v(&mut p),
-        "vlseg7e32.v" => parse_vlseg7e32_v(&mut p),
-        "vlseg7e32ff.v" => parse_vlseg7e32ff_v(&mut p),
-        "vlseg7e64.v" => parse_vlseg7e64_v(&mut p),
-        "vlseg7e64ff.v" => parse_vlseg7e64ff_v(&mut p),
-        "vlseg7e8.v" => parse_vlseg7e8_v(&mut p),
-        "vlseg7e8ff.v" => parse_vlseg7e8ff_v(&mut p),
-        "vlseg8e16.v" => parse_vlseg8e16_v(&mut p),
-        "vlseg8e16ff.v" => parse_vlseg8e16ff_v(&mut p),
-        "vlseg8e32.v" => parse_vlseg8e32_v(&mut p),
-        "vlseg8e32ff.v" => parse_vlseg8e32ff_v(&mut p),
-        "vlseg8e64.v" => parse_vlseg8e64_v(&mut p),
-        "vlseg8e64ff.v" => parse_vlseg8e64ff_v(&mut p),
-        "vlseg8e8.v" => parse_vlseg8e8_v(&mut p),
-        "vlseg8e8ff.v" => parse_vlseg8e8ff_v(&mut p),
-        "vlsseg2e16.v" => parse_vlsseg2e16_v(&mut p),
-        "vlsseg2e32.v" => parse_vlsseg2e32_v(&mut p),
-        "vlsseg2e64.v" => parse_vlsseg2e64_v(&mut p),
-        "vlsseg2e8.v" => parse_vlsseg2e8_v(&mut p),
-        "vlsseg3e16.v" => parse_vlsseg3e16_v(&mut p),
-        "vlsseg3e32.v" => parse_vlsseg3e32_v(&mut p),
-        "vlsseg3e64.v" => parse_vlsseg3e64_v(&mut p),
-        "vlsseg3e8.v" => parse_vlsseg3e8_v(&mut p),
-        "vlsseg4e16.v" => parse_vlsseg4e16_v(&mut p),
-        "vlsseg4e32.v" => parse_vlsseg4e32_v(&mut p),
-        "vlsseg4e64.v" => parse_vlsseg4e64_v(&mut p),
-        "vlsseg4e8.v" => parse_vlsseg4e8_v(&mut p),
-        "vlsseg5e16.v" => parse_vlsseg5e16_v(&mut p),
-        "vlsseg5e32.v" => parse_vlsseg5e32_v(&mut p),
-        "vlsseg5e64.v" => parse_vlsseg5e64_v(&mut p),
-        "vlsseg5e8.v" => parse_vlsseg5e8_v(&mut p),
-        "vlsseg6e16.v" => parse_vlsseg6e16_v(&mut p),
-        "vlsseg6e32.v" => parse_vlsseg6e32_v(&mut p),
-        "vlsseg6e64.v" => parse_vlsseg6e64_v(&mut p),
-        "vlsseg6e8.v" => parse_vlsseg6e8_v(&mut p),
-        "vlsseg7e16.v" => parse_vlsseg7e16_v(&mut p),
-        "vlsseg7e32.v" => parse_vlsseg7e32_v(&mut p),
-        "vlsseg7e64.v" => parse_vlsseg7e64_v(&mut p),
-        "vlsseg7e8.v" => parse_vlsseg7e8_v(&mut p),
-        "vlsseg8e16.v" => parse_vlsseg8e16_v(&mut p),
-        "vlsseg8e32.v" => parse_vlsseg8e32_v(&mut p),
-        "vlsseg8e64.v" => parse_vlsseg8e64_v(&mut p),
-        "vlsseg8e8.v" => parse_vlsseg8e8_v(&mut p),
+        "vlse16.v" => parse_vlse16_v(&mut p, ctx),
+        "vlse32.v" => parse_vlse32_v(&mut p, ctx),
+        "vlse64.v" => parse_vlse64_v(&mut p, ctx),
+        "vlse8.v" => parse_vlse8_v(&mut p, ctx),
+        "vlseg2e16.v" => parse_vlseg2e16_v(&mut p, ctx),
+        "vlseg2e16ff.v" => parse_vlseg2e16ff_v(&mut p, ctx),
+        "vlseg2e32.v" => parse_vlseg2e32_v(&mut p, ctx),
+        "vlseg2e32ff.v" => parse_vlseg2e32ff_v(&mut p, ctx),
+        "vlseg2e64.v" => parse_vlseg2e64_v(&mut p, ctx),
+        "vlseg2e64ff.v" => parse_vlseg2e64ff_v(&mut p, ctx),
+        "vlseg2e8.v" => parse_vlseg2e8_v(&mut p, ctx),
+        "vlseg2e8ff.v" => parse_vlseg2e8ff_v(&mut p, ctx),
+        "vlseg3e16.v" => parse_vlseg3e16_v(&mut p, ctx),
+        "vlseg3e16ff.v" => parse_vlseg3e16ff_v(&mut p, ctx),
+        "vlseg3e32.v" => parse_vlseg3e32_v(&mut p, ctx),
+        "vlseg3e32ff.v" => parse_vlseg3e32ff_v(&mut p, ctx),
+        "vlseg3e64.v" => parse_vlseg3e64_v(&mut p, ctx),
+        "vlseg3e64ff.v" => parse_vlseg3e64ff_v(&mut p, ctx),
+        "vlseg3e8.v" => parse_vlseg3e8_v(&mut p, ctx),
+        "vlseg3e8ff.v" => parse_vlseg3e8ff_v(&mut p, ctx),
+        "vlseg4e16.v" => parse_vlseg4e16_v(&mut p, ctx),
+        "vlseg4e16ff.v" => parse_vlseg4e16ff_v(&mut p, ctx),
+        "vlseg4e32.v" => parse_vlseg4e32_v(&mut p, ctx),
+        "vlseg4e32ff.v" => parse_vlseg4e32ff_v(&mut p, ctx),
+        "vlseg4e64.v" => parse_vlseg4e64_v(&mut p, ctx),
+        "vlseg4e64ff.v" => parse_vlseg4e64ff_v(&mut p, ctx),
+        "vlseg4e8.v" => parse_vlseg4e8_v(&mut p, ctx),
+        "vlseg4e8ff.v" => parse_vlseg4e8ff_v(&mut p, ctx),
+        "vlseg5e16.v" => parse_vlseg5e16_v(&mut p, ctx),
+        "vlseg5e16ff.v" => parse_vlseg5e16ff_v(&mut p, ctx),
+        "vlseg5e32.v" => parse_vlseg5e32_v(&mut p, ctx),
+        "vlseg5e32ff.v" => parse_vlseg5e32ff_v(&mut p, ctx),
+        "vlseg5e64.v" => parse_vlseg5e64_v(&mut p, ctx),
+        "vlseg5e64ff.v" => parse_vlseg5e64ff_v(&mut p, ctx),
+        "vlseg5e8.v" => parse_vlseg5e8_v(&mut p, ctx),
+        "vlseg5e8ff.v" => parse_vlseg5e8ff_v(&mut p, ctx),
+        "vlseg6e16.v" => parse_vlseg6e16_v(&mut p, ctx),
+        "vlseg6e16ff.v" => parse_vlseg6e16ff_v(&mut p, ctx),
+        "vlseg6e32.v" => parse_vlseg6e32_v(&mut p, ctx),
+        "vlseg6e32ff.v" => parse_vlseg6e32ff_v(&mut p, ctx),
+        "vlseg6e64.v" => parse_vlseg6e64_v(&mut p, ctx),
+        "vlseg6e64ff.v" => parse_vlseg6e64ff_v(&mut p, ctx),
+        "vlseg6e8.v" => parse_vlseg6e8_v(&mut p, ctx),
+        "vlseg6e8ff.v" => parse_vlseg6e8ff_v(&mut p, ctx),
+        "vlseg7e16.v" => parse_vlseg7e16_v(&mut p, ctx),
+        "vlseg7e16ff.v" => parse_vlseg7e16ff_v(&mut p, ctx),
+        "vlseg7e32.v" => parse_vlseg7e32_v(&mut p, ctx),
+        "vlseg7e32ff.v" => parse_vlseg7e32ff_v(&mut p, ctx),
+        "vlseg7e64.v" => parse_vlseg7e64_v(&mut p, ctx),
+        "vlseg7e64ff.v" => parse_vlseg7e64ff_v(&mut p, ctx),
+        "vlseg7e8.v" => parse_vlseg7e8_v(&mut p, ctx),
+        "vlseg7e8ff.v" => parse_vlseg7e8ff_v(&mut p, ctx),
+        "vlseg8e16.v" => parse_vlseg8e16_v(&mut p, ctx),
+        "vlseg8e16ff.v" => parse_vlseg8e16ff_v(&mut p, ctx),
+        "vlseg8e32.v" => parse_vlseg8e32_v(&mut p, ctx),
+        "vlseg8e32ff.v" => parse_vlseg8e32ff_v(&mut p, ctx),
+        "vlseg8e64.v" => parse_vlseg8e64_v(&mut p, ctx),
+        "vlseg8e64ff.v" => parse_vlseg8e64ff_v(&mut p, ctx),
+        "vlseg8e8.v" => parse_vlseg8e8_v(&mut p, ctx),
+        "vlseg8e8ff.v" => parse_vlseg8e8ff_v(&mut p, ctx),
+        "vlsseg2e16.v" => parse_vlsseg2e16_v(&mut p, ctx),
+        "vlsseg2e32.v" => parse_vlsseg2e32_v(&mut p, ctx),
+        "vlsseg2e64.v" => parse_vlsseg2e64_v(&mut p, ctx),
+        "vlsseg2e8.v" => parse_vlsseg2e8_v(&mut p, ctx),
+        "vlsseg3e16.v" => parse_vlsseg3e16_v(&mut p, ctx),
+        "vlsseg3e32.v" => parse_vlsseg3e32_v(&mut p, ctx),
+        "vlsseg3e64.v" => parse_vlsseg3e64_v(&mut p, ctx),
+        "vlsseg3e8.v" => parse_vlsseg3e8_v(&mut p, ctx),
+        "vlsseg4e16.v" => parse_vlsseg4e16_v(&mut p, ctx),
+        "vlsseg4e32.v" => parse_vlsseg4e32_v(&mut p, ctx),
+        "vlsseg4e64.v" => parse_vlsseg4e64_v(&mut p, ctx),
+        "vlsseg4e8.v" => parse_vlsseg4e8_v(&mut p, ctx),
+        "vlsseg5e16.v" => parse_vlsseg5e16_v(&mut p, ctx),
+        "vlsseg5e32.v" => parse_vlsseg5e32_v(&mut p, ctx),
+        "vlsseg5e64.v" => parse_vlsseg5e64_v(&mut p, ctx),
+        "vlsseg5e8.v" => parse_vlsseg5e8_v(&mut p, ctx),
+        "vlsseg6e16.v" => parse_vlsseg6e16_v(&mut p, ctx),
+        "vlsseg6e32.v" => parse_vlsseg6e32_v(&mut p, ctx),
+        "vlsseg6e64.v" => parse_vlsseg6e64_v(&mut p, ctx),
+        "vlsseg6e8.v" => parse_vlsseg6e8_v(&mut p, ctx),
+        "vlsseg7e16.v" => parse_vlsseg7e16_v(&mut p, ctx),
+        "vlsseg7e32.v" => parse_vlsseg7e32_v(&mut p, ctx),
+        "vlsseg7e64.v" => parse_vlsseg7e64_v(&mut p, ctx),
+        "vlsseg7e8.v" => parse_vlsseg7e8_v(&mut p, ctx),
+        "vlsseg8e16.v" => parse_vlsseg8e16_v(&mut p, ctx),
+        "vlsseg8e32.v" => parse_vlsseg8e32_v(&mut p, ctx),
+        "vlsseg8e64.v" => parse_vlsseg8e64_v(&mut p, ctx),
+        "vlsseg8e8.v" => parse_vlsseg8e8_v(&mut p, ctx),
         "vluxei16.v" => parse_vluxei16_v(&mut p, ctx),
         "vluxei32.v" => parse_vluxei32_v(&mut p, ctx),
         "vluxei64.v" => parse_vluxei64_v(&mut p, ctx),
@@ -1094,190 +1094,190 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "vluxseg8ei32.v" => parse_vluxseg8ei32_v(&mut p, ctx),
         "vluxseg8ei64.v" => parse_vluxseg8ei64_v(&mut p, ctx),
         "vluxseg8ei8.v" => parse_vluxseg8ei8_v(&mut p, ctx),
-        "vmacc.vv" => parse_vmacc_vv(&mut p),
-        "vmacc.vx" => parse_vmacc_vx(&mut p),
-        "vmadc.vi" => parse_vmadc_vi(&mut p),
-        "vmadc.vim" => parse_vmadc_vim(&mut p),
-        "vmadc.vv" => parse_vmadc_vv(&mut p),
-        "vmadc.vvm" => parse_vmadc_vvm(&mut p),
-        "vmadc.vx" => parse_vmadc_vx(&mut p),
-        "vmadc.vxm" => parse_vmadc_vxm(&mut p),
-        "vmadd.vv" => parse_vmadd_vv(&mut p),
-        "vmadd.vx" => parse_vmadd_vx(&mut p),
-        "vmand.mm" => parse_vmand_mm(&mut p),
-        "vmandn.mm" => parse_vmandn_mm(&mut p),
-        "vmax.vv" => parse_vmax_vv(&mut p),
-        "vmax.vx" => parse_vmax_vx(&mut p),
-        "vmaxu.vv" => parse_vmaxu_vv(&mut p),
-        "vmaxu.vx" => parse_vmaxu_vx(&mut p),
-        "vmclr.m" => parse_vmclr_m(&mut p),
-        "vmerge.vim" => parse_vmerge_vim(&mut p),
-        "vmerge.vvm" => parse_vmerge_vvm(&mut p),
-        "vmerge.vxm" => parse_vmerge_vxm(&mut p),
-        "vmfeq.vf" => parse_vmfeq_vf(&mut p),
-        "vmfeq.vv" => parse_vmfeq_vv(&mut p),
-        "vmfge.vf" => parse_vmfge_vf(&mut p),
-        "vmfge.vv" => parse_vmfge_vv(&mut p),
-        "vmfgt.vf" => parse_vmfgt_vf(&mut p),
-        "vmfgt.vv" => parse_vmfgt_vv(&mut p),
-        "vmfle.vf" => parse_vmfle_vf(&mut p),
-        "vmfle.vv" => parse_vmfle_vv(&mut p),
-        "vmflt.vf" => parse_vmflt_vf(&mut p),
-        "vmflt.vv" => parse_vmflt_vv(&mut p),
-        "vmfne.vf" => parse_vmfne_vf(&mut p),
-        "vmfne.vv" => parse_vmfne_vv(&mut p),
-        "vmin.vv" => parse_vmin_vv(&mut p),
-        "vmin.vx" => parse_vmin_vx(&mut p),
-        "vminu.vv" => parse_vminu_vv(&mut p),
-        "vminu.vx" => parse_vminu_vx(&mut p),
-        "vmmv.m" => parse_vmmv_m(&mut p),
-        "vmnand.mm" => parse_vmnand_mm(&mut p),
-        "vmnor.mm" => parse_vmnor_mm(&mut p),
-        "vmnot.m" => parse_vmnot_m(&mut p),
-        "vmor.mm" => parse_vmor_mm(&mut p),
-        "vmorn.mm" => parse_vmorn_mm(&mut p),
-        "vmsbc.vv" => parse_vmsbc_vv(&mut p),
-        "vmsbc.vvm" => parse_vmsbc_vvm(&mut p),
-        "vmsbc.vx" => parse_vmsbc_vx(&mut p),
-        "vmsbc.vxm" => parse_vmsbc_vxm(&mut p),
-        "vmsbf.m" => parse_vmsbf_m(&mut p),
-        "vmseq.vi" => parse_vmseq_vi(&mut p),
-        "vmseq.vv" => parse_vmseq_vv(&mut p),
-        "vmseq.vx" => parse_vmseq_vx(&mut p),
-        "vmset.m" => parse_vmset_m(&mut p),
-        "vmsge.vi" => parse_vmsge_vi(&mut p),
-        "vmsge.vv" => parse_vmsge_vv(&mut p),
-        "vmsgeu.vv" => parse_vmsgeu_vv(&mut p),
-        "vmsgt.vi" => parse_vmsgt_vi(&mut p),
-        "vmsgt.vv" => parse_vmsgt_vv(&mut p),
-        "vmsgt.vx" => parse_vmsgt_vx(&mut p),
-        "vmsgtu.vi" => parse_vmsgtu_vi(&mut p),
-        "vmsgtu.vv" => parse_vmsgtu_vv(&mut p),
-        "vmsgtu.vx" => parse_vmsgtu_vx(&mut p),
-        "vmsif.m" => parse_vmsif_m(&mut p),
-        "vmsle.vi" => parse_vmsle_vi(&mut p),
-        "vmsle.vv" => parse_vmsle_vv(&mut p),
-        "vmsle.vx" => parse_vmsle_vx(&mut p),
-        "vmsleu.vi" => parse_vmsleu_vi(&mut p),
-        "vmsleu.vv" => parse_vmsleu_vv(&mut p),
-        "vmsleu.vx" => parse_vmsleu_vx(&mut p),
-        "vmslt.vi" => parse_vmslt_vi(&mut p),
-        "vmslt.vv" => parse_vmslt_vv(&mut p),
-        "vmslt.vx" => parse_vmslt_vx(&mut p),
-        "vmsltu.vi" => parse_vmsltu_vi(&mut p),
-        "vmsltu.vv" => parse_vmsltu_vv(&mut p),
-        "vmsltu.vx" => parse_vmsltu_vx(&mut p),
-        "vmsne.vi" => parse_vmsne_vi(&mut p),
-        "vmsne.vv" => parse_vmsne_vv(&mut p),
-        "vmsne.vx" => parse_vmsne_vx(&mut p),
-        "vmsof.m" => parse_vmsof_m(&mut p),
-        "vmul.vv" => parse_vmul_vv(&mut p),
-        "vmul.vx" => parse_vmul_vx(&mut p),
-        "vmulh.vv" => parse_vmulh_vv(&mut p),
-        "vmulh.vx" => parse_vmulh_vx(&mut p),
-        "vmulhsu.vv" => parse_vmulhsu_vv(&mut p),
-        "vmulhsu.vx" => parse_vmulhsu_vx(&mut p),
-        "vmulhu.vv" => parse_vmulhu_vv(&mut p),
-        "vmulhu.vx" => parse_vmulhu_vx(&mut p),
-        "vmv.s.x" => parse_vmv_s_x(&mut p),
-        "vmv.v.i" => parse_vmv_v_i(&mut p),
-        "vmv.v.v" => parse_vmv_v_v(&mut p),
-        "vmv.v.x" => parse_vmv_v_x(&mut p),
-        "vmv.x.s" => parse_vmv_x_s(&mut p),
-        "vmv1r.v" => parse_vmv1r_v(&mut p),
-        "vmv2r.v" => parse_vmv2r_v(&mut p),
-        "vmv4r.v" => parse_vmv4r_v(&mut p),
-        "vmv8r.v" => parse_vmv8r_v(&mut p),
-        "vmxnor.mm" => parse_vmxnor_mm(&mut p),
-        "vmxor.mm" => parse_vmxor_mm(&mut p),
-        "vnclip.wi" => parse_vnclip_wi(&mut p),
-        "vnclip.wv" => parse_vnclip_wv(&mut p),
-        "vnclip.wx" => parse_vnclip_wx(&mut p),
-        "vnclipu.wi" => parse_vnclipu_wi(&mut p),
-        "vnclipu.wv" => parse_vnclipu_wv(&mut p),
-        "vnclipu.wx" => parse_vnclipu_wx(&mut p),
-        "vncvt.x.x.w" => parse_vncvt_x_x_w(&mut p),
-        "vneg.v" => parse_vneg_v(&mut p),
-        "vnmsac.vv" => parse_vnmsac_vv(&mut p),
-        "vnmsac.vx" => parse_vnmsac_vx(&mut p),
-        "vnmsub.vv" => parse_vnmsub_vv(&mut p),
-        "vnmsub.vx" => parse_vnmsub_vx(&mut p),
-        "vnot.v" => parse_vnot_v(&mut p),
-        "vnsra.wi" => parse_vnsra_wi(&mut p),
-        "vnsra.wv" => parse_vnsra_wv(&mut p),
-        "vnsra.wx" => parse_vnsra_wx(&mut p),
-        "vnsrl.wi" => parse_vnsrl_wi(&mut p),
-        "vnsrl.wv" => parse_vnsrl_wv(&mut p),
-        "vnsrl.wx" => parse_vnsrl_wx(&mut p),
-        "vor.vi" => parse_vor_vi(&mut p),
-        "vor.vv" => parse_vor_vv(&mut p),
-        "vor.vx" => parse_vor_vx(&mut p),
-        "vredand.vs" => parse_vredand_vs(&mut p),
-        "vredmax.vs" => parse_vredmax_vs(&mut p),
-        "vredmaxu.vs" => parse_vredmaxu_vs(&mut p),
-        "vredmin.vs" => parse_vredmin_vs(&mut p),
-        "vredminu.vs" => parse_vredminu_vs(&mut p),
-        "vredor.vs" => parse_vredor_vs(&mut p),
-        "vredsum.vs" => parse_vredsum_vs(&mut p),
-        "vredxor.vs" => parse_vredxor_vs(&mut p),
-        "vrem.vv" => parse_vrem_vv(&mut p),
-        "vrem.vx" => parse_vrem_vx(&mut p),
-        "vremu.vv" => parse_vremu_vv(&mut p),
-        "vremu.vx" => parse_vremu_vx(&mut p),
+        "vmacc.vv" => parse_vmacc_vv(&mut p, ctx),
+        "vmacc.vx" => parse_vmacc_vx(&mut p, ctx),
+        "vmadc.vi" => parse_vmadc_vi(&mut p, ctx),
+        "vmadc.vim" => parse_vmadc_vim(&mut p, ctx),
+        "vmadc.vv" => parse_vmadc_vv(&mut p, ctx),
+        "vmadc.vvm" => parse_vmadc_vvm(&mut p, ctx),
+        "vmadc.vx" => parse_vmadc_vx(&mut p, ctx),
+        "vmadc.vxm" => parse_vmadc_vxm(&mut p, ctx),
+        "vmadd.vv" => parse_vmadd_vv(&mut p, ctx),
+        "vmadd.vx" => parse_vmadd_vx(&mut p, ctx),
+        "vmand.mm" => parse_vmand_mm(&mut p, ctx),
+        "vmandn.mm" => parse_vmandn_mm(&mut p, ctx),
+        "vmax.vv" => parse_vmax_vv(&mut p, ctx),
+        "vmax.vx" => parse_vmax_vx(&mut p, ctx),
+        "vmaxu.vv" => parse_vmaxu_vv(&mut p, ctx),
+        "vmaxu.vx" => parse_vmaxu_vx(&mut p, ctx),
+        "vmclr.m" => parse_vmclr_m(&mut p, ctx),
+        "vmerge.vim" => parse_vmerge_vim(&mut p, ctx),
+        "vmerge.vvm" => parse_vmerge_vvm(&mut p, ctx),
+        "vmerge.vxm" => parse_vmerge_vxm(&mut p, ctx),
+        "vmfeq.vf" => parse_vmfeq_vf(&mut p, ctx),
+        "vmfeq.vv" => parse_vmfeq_vv(&mut p, ctx),
+        "vmfge.vf" => parse_vmfge_vf(&mut p, ctx),
+        "vmfge.vv" => parse_vmfge_vv(&mut p, ctx),
+        "vmfgt.vf" => parse_vmfgt_vf(&mut p, ctx),
+        "vmfgt.vv" => parse_vmfgt_vv(&mut p, ctx),
+        "vmfle.vf" => parse_vmfle_vf(&mut p, ctx),
+        "vmfle.vv" => parse_vmfle_vv(&mut p, ctx),
+        "vmflt.vf" => parse_vmflt_vf(&mut p, ctx),
+        "vmflt.vv" => parse_vmflt_vv(&mut p, ctx),
+        "vmfne.vf" => parse_vmfne_vf(&mut p, ctx),
+        "vmfne.vv" => parse_vmfne_vv(&mut p, ctx),
+        "vmin.vv" => parse_vmin_vv(&mut p, ctx),
+        "vmin.vx" => parse_vmin_vx(&mut p, ctx),
+        "vminu.vv" => parse_vminu_vv(&mut p, ctx),
+        "vminu.vx" => parse_vminu_vx(&mut p, ctx),
+        "vmmv.m" => parse_vmmv_m(&mut p, ctx),
+        "vmnand.mm" => parse_vmnand_mm(&mut p, ctx),
+        "vmnor.mm" => parse_vmnor_mm(&mut p, ctx),
+        "vmnot.m" => parse_vmnot_m(&mut p, ctx),
+        "vmor.mm" => parse_vmor_mm(&mut p, ctx),
+        "vmorn.mm" => parse_vmorn_mm(&mut p, ctx),
+        "vmsbc.vv" => parse_vmsbc_vv(&mut p, ctx),
+        "vmsbc.vvm" => parse_vmsbc_vvm(&mut p, ctx),
+        "vmsbc.vx" => parse_vmsbc_vx(&mut p, ctx),
+        "vmsbc.vxm" => parse_vmsbc_vxm(&mut p, ctx),
+        "vmsbf.m" => parse_vmsbf_m(&mut p, ctx),
+        "vmseq.vi" => parse_vmseq_vi(&mut p, ctx),
+        "vmseq.vv" => parse_vmseq_vv(&mut p, ctx),
+        "vmseq.vx" => parse_vmseq_vx(&mut p, ctx),
+        "vmset.m" => parse_vmset_m(&mut p, ctx),
+        "vmsge.vi" => parse_vmsge_vi(&mut p, ctx),
+        "vmsge.vv" => parse_vmsge_vv(&mut p, ctx),
+        "vmsgeu.vv" => parse_vmsgeu_vv(&mut p, ctx),
+        "vmsgt.vi" => parse_vmsgt_vi(&mut p, ctx),
+        "vmsgt.vv" => parse_vmsgt_vv(&mut p, ctx),
+        "vmsgt.vx" => parse_vmsgt_vx(&mut p, ctx),
+        "vmsgtu.vi" => parse_vmsgtu_vi(&mut p, ctx),
+        "vmsgtu.vv" => parse_vmsgtu_vv(&mut p, ctx),
+        "vmsgtu.vx" => parse_vmsgtu_vx(&mut p, ctx),
+        "vmsif.m" => parse_vmsif_m(&mut p, ctx),
+        "vmsle.vi" => parse_vmsle_vi(&mut p, ctx),
+        "vmsle.vv" => parse_vmsle_vv(&mut p, ctx),
+        "vmsle.vx" => parse_vmsle_vx(&mut p, ctx),
+        "vmsleu.vi" => parse_vmsleu_vi(&mut p, ctx),
+        "vmsleu.vv" => parse_vmsleu_vv(&mut p, ctx),
+        "vmsleu.vx" => parse_vmsleu_vx(&mut p, ctx),
+        "vmslt.vi" => parse_vmslt_vi(&mut p, ctx),
+        "vmslt.vv" => parse_vmslt_vv(&mut p, ctx),
+        "vmslt.vx" => parse_vmslt_vx(&mut p, ctx),
+        "vmsltu.vi" => parse_vmsltu_vi(&mut p, ctx),
+        "vmsltu.vv" => parse_vmsltu_vv(&mut p, ctx),
+        "vmsltu.vx" => parse_vmsltu_vx(&mut p, ctx),
+        "vmsne.vi" => parse_vmsne_vi(&mut p, ctx),
+        "vmsne.vv" => parse_vmsne_vv(&mut p, ctx),
+        "vmsne.vx" => parse_vmsne_vx(&mut p, ctx),
+        "vmsof.m" => parse_vmsof_m(&mut p, ctx),
+        "vmul.vv" => parse_vmul_vv(&mut p, ctx),
+        "vmul.vx" => parse_vmul_vx(&mut p, ctx),
+        "vmulh.vv" => parse_vmulh_vv(&mut p, ctx),
+        "vmulh.vx" => parse_vmulh_vx(&mut p, ctx),
+        "vmulhsu.vv" => parse_vmulhsu_vv(&mut p, ctx),
+        "vmulhsu.vx" => parse_vmulhsu_vx(&mut p, ctx),
+        "vmulhu.vv" => parse_vmulhu_vv(&mut p, ctx),
+        "vmulhu.vx" => parse_vmulhu_vx(&mut p, ctx),
+        "vmv.s.x" => parse_vmv_s_x(&mut p, ctx),
+        "vmv.v.i" => parse_vmv_v_i(&mut p, ctx),
+        "vmv.v.v" => parse_vmv_v_v(&mut p, ctx),
+        "vmv.v.x" => parse_vmv_v_x(&mut p, ctx),
+        "vmv.x.s" => parse_vmv_x_s(&mut p, ctx),
+        "vmv1r.v" => parse_vmv1r_v(&mut p, ctx),
+        "vmv2r.v" => parse_vmv2r_v(&mut p, ctx),
+        "vmv4r.v" => parse_vmv4r_v(&mut p, ctx),
+        "vmv8r.v" => parse_vmv8r_v(&mut p, ctx),
+        "vmxnor.mm" => parse_vmxnor_mm(&mut p, ctx),
+        "vmxor.mm" => parse_vmxor_mm(&mut p, ctx),
+        "vnclip.wi" => parse_vnclip_wi(&mut p, ctx),
+        "vnclip.wv" => parse_vnclip_wv(&mut p, ctx),
+        "vnclip.wx" => parse_vnclip_wx(&mut p, ctx),
+        "vnclipu.wi" => parse_vnclipu_wi(&mut p, ctx),
+        "vnclipu.wv" => parse_vnclipu_wv(&mut p, ctx),
+        "vnclipu.wx" => parse_vnclipu_wx(&mut p, ctx),
+        "vncvt.x.x.w" => parse_vncvt_x_x_w(&mut p, ctx),
+        "vneg.v" => parse_vneg_v(&mut p, ctx),
+        "vnmsac.vv" => parse_vnmsac_vv(&mut p, ctx),
+        "vnmsac.vx" => parse_vnmsac_vx(&mut p, ctx),
+        "vnmsub.vv" => parse_vnmsub_vv(&mut p, ctx),
+        "vnmsub.vx" => parse_vnmsub_vx(&mut p, ctx),
+        "vnot.v" => parse_vnot_v(&mut p, ctx),
+        "vnsra.wi" => parse_vnsra_wi(&mut p, ctx),
+        "vnsra.wv" => parse_vnsra_wv(&mut p, ctx),
+        "vnsra.wx" => parse_vnsra_wx(&mut p, ctx),
+        "vnsrl.wi" => parse_vnsrl_wi(&mut p, ctx),
+        "vnsrl.wv" => parse_vnsrl_wv(&mut p, ctx),
+        "vnsrl.wx" => parse_vnsrl_wx(&mut p, ctx),
+        "vor.vi" => parse_vor_vi(&mut p, ctx),
+        "vor.vv" => parse_vor_vv(&mut p, ctx),
+        "vor.vx" => parse_vor_vx(&mut p, ctx),
+        "vredand.vs" => parse_vredand_vs(&mut p, ctx),
+        "vredmax.vs" => parse_vredmax_vs(&mut p, ctx),
+        "vredmaxu.vs" => parse_vredmaxu_vs(&mut p, ctx),
+        "vredmin.vs" => parse_vredmin_vs(&mut p, ctx),
+        "vredminu.vs" => parse_vredminu_vs(&mut p, ctx),
+        "vredor.vs" => parse_vredor_vs(&mut p, ctx),
+        "vredsum.vs" => parse_vredsum_vs(&mut p, ctx),
+        "vredxor.vs" => parse_vredxor_vs(&mut p, ctx),
+        "vrem.vv" => parse_vrem_vv(&mut p, ctx),
+        "vrem.vx" => parse_vrem_vx(&mut p, ctx),
+        "vremu.vv" => parse_vremu_vv(&mut p, ctx),
+        "vremu.vx" => parse_vremu_vx(&mut p, ctx),
         "vrev8.v" => parse_vrev8_v(&mut p, ctx),
-        "vrgather.vi" => parse_vrgather_vi(&mut p),
-        "vrgather.vv" => parse_vrgather_vv(&mut p),
-        "vrgather.vx" => parse_vrgather_vx(&mut p),
-        "vrgatherei16.vv" => parse_vrgatherei16_vv(&mut p),
+        "vrgather.vi" => parse_vrgather_vi(&mut p, ctx),
+        "vrgather.vv" => parse_vrgather_vv(&mut p, ctx),
+        "vrgather.vx" => parse_vrgather_vx(&mut p, ctx),
+        "vrgatherei16.vv" => parse_vrgatherei16_vv(&mut p, ctx),
         "vrol.vv" => parse_vrol_vv(&mut p, ctx),
         "vrol.vx" => parse_vrol_vx(&mut p, ctx),
         "vror.vi" => parse_vror_vi(&mut p, ctx),
         "vror.vv" => parse_vror_vv(&mut p, ctx),
         "vror.vx" => parse_vror_vx(&mut p, ctx),
-        "vrsub.vi" => parse_vrsub_vi(&mut p),
-        "vrsub.vx" => parse_vrsub_vx(&mut p),
+        "vrsub.vi" => parse_vrsub_vi(&mut p, ctx),
+        "vrsub.vx" => parse_vrsub_vx(&mut p, ctx),
         "vs1r.v" => parse_vs1r_v(&mut p, ctx),
         "vs2r.v" => parse_vs2r_v(&mut p, ctx),
         "vs4r.v" => parse_vs4r_v(&mut p, ctx),
         "vs8r.v" => parse_vs8r_v(&mut p, ctx),
-        "vsadd.vi" => parse_vsadd_vi(&mut p),
-        "vsadd.vv" => parse_vsadd_vv(&mut p),
-        "vsadd.vx" => parse_vsadd_vx(&mut p),
-        "vsaddu.vi" => parse_vsaddu_vi(&mut p),
-        "vsaddu.vv" => parse_vsaddu_vv(&mut p),
-        "vsaddu.vx" => parse_vsaddu_vx(&mut p),
-        "vsbc.vvm" => parse_vsbc_vvm(&mut p),
-        "vsbc.vxm" => parse_vsbc_vxm(&mut p),
-        "vse16.v" => parse_vse16_v(&mut p),
-        "vse32.v" => parse_vse32_v(&mut p),
-        "vse64.v" => parse_vse64_v(&mut p),
-        "vse8.v" => parse_vse8_v(&mut p),
+        "vsadd.vi" => parse_vsadd_vi(&mut p, ctx),
+        "vsadd.vv" => parse_vsadd_vv(&mut p, ctx),
+        "vsadd.vx" => parse_vsadd_vx(&mut p, ctx),
+        "vsaddu.vi" => parse_vsaddu_vi(&mut p, ctx),
+        "vsaddu.vv" => parse_vsaddu_vv(&mut p, ctx),
+        "vsaddu.vx" => parse_vsaddu_vx(&mut p, ctx),
+        "vsbc.vvm" => parse_vsbc_vvm(&mut p, ctx),
+        "vsbc.vxm" => parse_vsbc_vxm(&mut p, ctx),
+        "vse16.v" => parse_vse16_v(&mut p, ctx),
+        "vse32.v" => parse_vse32_v(&mut p, ctx),
+        "vse64.v" => parse_vse64_v(&mut p, ctx),
+        "vse8.v" => parse_vse8_v(&mut p, ctx),
         "vsetivli" => parse_vsetivli(&mut p, ctx),
         "vsetvl" => parse_vsetvl(&mut p, ctx),
         "vsetvli" => parse_vsetvli(&mut p, ctx),
-        "vsext.vf2" => parse_vsext_vf2(&mut p),
-        "vsext.vf4" => parse_vsext_vf4(&mut p),
-        "vsext.vf8" => parse_vsext_vf8(&mut p),
-        "vsha2ch.vv" => parse_vsha2ch_vv(&mut p),
-        "vsha2cl.vv" => parse_vsha2cl_vv(&mut p),
-        "vsha2ms.vv" => parse_vsha2ms_vv(&mut p),
-        "vslide1down.vx" => parse_vslide1down_vx(&mut p),
-        "vslide1up.vx" => parse_vslide1up_vx(&mut p),
-        "vslidedown.vi" => parse_vslidedown_vi(&mut p),
-        "vslidedown.vx" => parse_vslidedown_vx(&mut p),
-        "vslideup.vi" => parse_vslideup_vi(&mut p),
-        "vslideup.vx" => parse_vslideup_vx(&mut p),
-        "vsll.vi" => parse_vsll_vi(&mut p),
-        "vsll.vv" => parse_vsll_vv(&mut p),
-        "vsll.vx" => parse_vsll_vx(&mut p),
+        "vsext.vf2" => parse_vsext_vf2(&mut p, ctx),
+        "vsext.vf4" => parse_vsext_vf4(&mut p, ctx),
+        "vsext.vf8" => parse_vsext_vf8(&mut p, ctx),
+        "vsha2ch.vv" => parse_vsha2ch_vv(&mut p, ctx),
+        "vsha2cl.vv" => parse_vsha2cl_vv(&mut p, ctx),
+        "vsha2ms.vv" => parse_vsha2ms_vv(&mut p, ctx),
+        "vslide1down.vx" => parse_vslide1down_vx(&mut p, ctx),
+        "vslide1up.vx" => parse_vslide1up_vx(&mut p, ctx),
+        "vslidedown.vi" => parse_vslidedown_vi(&mut p, ctx),
+        "vslidedown.vx" => parse_vslidedown_vx(&mut p, ctx),
+        "vslideup.vi" => parse_vslideup_vi(&mut p, ctx),
+        "vslideup.vx" => parse_vslideup_vx(&mut p, ctx),
+        "vsll.vi" => parse_vsll_vi(&mut p, ctx),
+        "vsll.vv" => parse_vsll_vv(&mut p, ctx),
+        "vsll.vx" => parse_vsll_vx(&mut p, ctx),
         "vsm.v" => parse_vsm_v(&mut p, ctx),
         "vsm3c.vi" => parse_vsm3c_vi(&mut p, ctx),
         "vsm3me.vv" => parse_vsm3me_vv(&mut p, ctx),
         "vsm4k.vi" => parse_vsm4k_vi(&mut p, ctx),
         "vsm4r.vs" => parse_vsm4r_vs(&mut p, ctx),
         "vsm4r.vv" => parse_vsm4r_vv(&mut p, ctx),
-        "vsmul.vv" => parse_vsmul_vv(&mut p),
-        "vsmul.vx" => parse_vsmul_vx(&mut p),
+        "vsmul.vv" => parse_vsmul_vv(&mut p, ctx),
+        "vsmul.vx" => parse_vsmul_vx(&mut p, ctx),
         "vsoxei16.v" => parse_vsoxei16_v(&mut p, ctx),
         "vsoxei32.v" => parse_vsoxei32_v(&mut p, ctx),
         "vsoxei64.v" => parse_vsoxei64_v(&mut p, ctx),
@@ -1310,84 +1310,84 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "vsoxseg8ei32.v" => parse_vsoxseg8ei32_v(&mut p, ctx),
         "vsoxseg8ei64.v" => parse_vsoxseg8ei64_v(&mut p, ctx),
         "vsoxseg8ei8.v" => parse_vsoxseg8ei8_v(&mut p, ctx),
-        "vsra.vi" => parse_vsra_vi(&mut p),
-        "vsra.vv" => parse_vsra_vv(&mut p),
-        "vsra.vx" => parse_vsra_vx(&mut p),
-        "vsrl.vi" => parse_vsrl_vi(&mut p),
-        "vsrl.vv" => parse_vsrl_vv(&mut p),
-        "vsrl.vx" => parse_vsrl_vx(&mut p),
-        "vsse16.v" => parse_vsse16_v(&mut p),
-        "vsse32.v" => parse_vsse32_v(&mut p),
-        "vsse64.v" => parse_vsse64_v(&mut p),
-        "vsse8.v" => parse_vsse8_v(&mut p),
-        "vsseg2e16.v" => parse_vsseg2e16_v(&mut p),
-        "vsseg2e32.v" => parse_vsseg2e32_v(&mut p),
-        "vsseg2e64.v" => parse_vsseg2e64_v(&mut p),
-        "vsseg2e8.v" => parse_vsseg2e8_v(&mut p),
-        "vsseg3e16.v" => parse_vsseg3e16_v(&mut p),
-        "vsseg3e32.v" => parse_vsseg3e32_v(&mut p),
-        "vsseg3e64.v" => parse_vsseg3e64_v(&mut p),
-        "vsseg3e8.v" => parse_vsseg3e8_v(&mut p),
-        "vsseg4e16.v" => parse_vsseg4e16_v(&mut p),
-        "vsseg4e32.v" => parse_vsseg4e32_v(&mut p),
-        "vsseg4e64.v" => parse_vsseg4e64_v(&mut p),
-        "vsseg4e8.v" => parse_vsseg4e8_v(&mut p),
-        "vsseg5e16.v" => parse_vsseg5e16_v(&mut p),
-        "vsseg5e32.v" => parse_vsseg5e32_v(&mut p),
-        "vsseg5e64.v" => parse_vsseg5e64_v(&mut p),
-        "vsseg5e8.v" => parse_vsseg5e8_v(&mut p),
-        "vsseg6e16.v" => parse_vsseg6e16_v(&mut p),
-        "vsseg6e32.v" => parse_vsseg6e32_v(&mut p),
-        "vsseg6e64.v" => parse_vsseg6e64_v(&mut p),
-        "vsseg6e8.v" => parse_vsseg6e8_v(&mut p),
-        "vsseg7e16.v" => parse_vsseg7e16_v(&mut p),
-        "vsseg7e32.v" => parse_vsseg7e32_v(&mut p),
-        "vsseg7e64.v" => parse_vsseg7e64_v(&mut p),
-        "vsseg7e8.v" => parse_vsseg7e8_v(&mut p),
-        "vsseg8e16.v" => parse_vsseg8e16_v(&mut p),
-        "vsseg8e32.v" => parse_vsseg8e32_v(&mut p),
-        "vsseg8e64.v" => parse_vsseg8e64_v(&mut p),
-        "vsseg8e8.v" => parse_vsseg8e8_v(&mut p),
-        "vssra.vi" => parse_vssra_vi(&mut p),
-        "vssra.vv" => parse_vssra_vv(&mut p),
-        "vssra.vx" => parse_vssra_vx(&mut p),
-        "vssrl.vi" => parse_vssrl_vi(&mut p),
-        "vssrl.vv" => parse_vssrl_vv(&mut p),
-        "vssrl.vx" => parse_vssrl_vx(&mut p),
-        "vssseg2e16.v" => parse_vssseg2e16_v(&mut p),
-        "vssseg2e32.v" => parse_vssseg2e32_v(&mut p),
-        "vssseg2e64.v" => parse_vssseg2e64_v(&mut p),
-        "vssseg2e8.v" => parse_vssseg2e8_v(&mut p),
-        "vssseg3e16.v" => parse_vssseg3e16_v(&mut p),
-        "vssseg3e32.v" => parse_vssseg3e32_v(&mut p),
-        "vssseg3e64.v" => parse_vssseg3e64_v(&mut p),
-        "vssseg3e8.v" => parse_vssseg3e8_v(&mut p),
-        "vssseg4e16.v" => parse_vssseg4e16_v(&mut p),
-        "vssseg4e32.v" => parse_vssseg4e32_v(&mut p),
-        "vssseg4e64.v" => parse_vssseg4e64_v(&mut p),
-        "vssseg4e8.v" => parse_vssseg4e8_v(&mut p),
-        "vssseg5e16.v" => parse_vssseg5e16_v(&mut p),
-        "vssseg5e32.v" => parse_vssseg5e32_v(&mut p),
-        "vssseg5e64.v" => parse_vssseg5e64_v(&mut p),
-        "vssseg5e8.v" => parse_vssseg5e8_v(&mut p),
-        "vssseg6e16.v" => parse_vssseg6e16_v(&mut p),
-        "vssseg6e32.v" => parse_vssseg6e32_v(&mut p),
-        "vssseg6e64.v" => parse_vssseg6e64_v(&mut p),
-        "vssseg6e8.v" => parse_vssseg6e8_v(&mut p),
-        "vssseg7e16.v" => parse_vssseg7e16_v(&mut p),
-        "vssseg7e32.v" => parse_vssseg7e32_v(&mut p),
-        "vssseg7e64.v" => parse_vssseg7e64_v(&mut p),
-        "vssseg7e8.v" => parse_vssseg7e8_v(&mut p),
-        "vssseg8e16.v" => parse_vssseg8e16_v(&mut p),
-        "vssseg8e32.v" => parse_vssseg8e32_v(&mut p),
-        "vssseg8e64.v" => parse_vssseg8e64_v(&mut p),
-        "vssseg8e8.v" => parse_vssseg8e8_v(&mut p),
-        "vssub.vv" => parse_vssub_vv(&mut p),
-        "vssub.vx" => parse_vssub_vx(&mut p),
-        "vssubu.vv" => parse_vssubu_vv(&mut p),
-        "vssubu.vx" => parse_vssubu_vx(&mut p),
-        "vsub.vv" => parse_vsub_vv(&mut p),
-        "vsub.vx" => parse_vsub_vx(&mut p),
+        "vsra.vi" => parse_vsra_vi(&mut p, ctx),
+        "vsra.vv" => parse_vsra_vv(&mut p, ctx),
+        "vsra.vx" => parse_vsra_vx(&mut p, ctx),
+        "vsrl.vi" => parse_vsrl_vi(&mut p, ctx),
+        "vsrl.vv" => parse_vsrl_vv(&mut p, ctx),
+        "vsrl.vx" => parse_vsrl_vx(&mut p, ctx),
+        "vsse16.v" => parse_vsse16_v(&mut p, ctx),
+        "vsse32.v" => parse_vsse32_v(&mut p, ctx),
+        "vsse64.v" => parse_vsse64_v(&mut p, ctx),
+        "vsse8.v" => parse_vsse8_v(&mut p, ctx),
+        "vsseg2e16.v" => parse_vsseg2e16_v(&mut p, ctx),
+        "vsseg2e32.v" => parse_vsseg2e32_v(&mut p, ctx),
+        "vsseg2e64.v" => parse_vsseg2e64_v(&mut p, ctx),
+        "vsseg2e8.v" => parse_vsseg2e8_v(&mut p, ctx),
+        "vsseg3e16.v" => parse_vsseg3e16_v(&mut p, ctx),
+        "vsseg3e32.v" => parse_vsseg3e32_v(&mut p, ctx),
+        "vsseg3e64.v" => parse_vsseg3e64_v(&mut p, ctx),
+        "vsseg3e8.v" => parse_vsseg3e8_v(&mut p, ctx),
+        "vsseg4e16.v" => parse_vsseg4e16_v(&mut p, ctx),
+        "vsseg4e32.v" => parse_vsseg4e32_v(&mut p, ctx),
+        "vsseg4e64.v" => parse_vsseg4e64_v(&mut p, ctx),
+        "vsseg4e8.v" => parse_vsseg4e8_v(&mut p, ctx),
+        "vsseg5e16.v" => parse_vsseg5e16_v(&mut p, ctx),
+        "vsseg5e32.v" => parse_vsseg5e32_v(&mut p, ctx),
+        "vsseg5e64.v" => parse_vsseg5e64_v(&mut p, ctx),
+        "vsseg5e8.v" => parse_vsseg5e8_v(&mut p, ctx),
+        "vsseg6e16.v" => parse_vsseg6e16_v(&mut p, ctx),
+        "vsseg6e32.v" => parse_vsseg6e32_v(&mut p, ctx),
+        "vsseg6e64.v" => parse_vsseg6e64_v(&mut p, ctx),
+        "vsseg6e8.v" => parse_vsseg6e8_v(&mut p, ctx),
+        "vsseg7e16.v" => parse_vsseg7e16_v(&mut p, ctx),
+        "vsseg7e32.v" => parse_vsseg7e32_v(&mut p, ctx),
+        "vsseg7e64.v" => parse_vsseg7e64_v(&mut p, ctx),
+        "vsseg7e8.v" => parse_vsseg7e8_v(&mut p, ctx),
+        "vsseg8e16.v" => parse_vsseg8e16_v(&mut p, ctx),
+        "vsseg8e32.v" => parse_vsseg8e32_v(&mut p, ctx),
+        "vsseg8e64.v" => parse_vsseg8e64_v(&mut p, ctx),
+        "vsseg8e8.v" => parse_vsseg8e8_v(&mut p, ctx),
+        "vssra.vi" => parse_vssra_vi(&mut p, ctx),
+        "vssra.vv" => parse_vssra_vv(&mut p, ctx),
+        "vssra.vx" => parse_vssra_vx(&mut p, ctx),
+        "vssrl.vi" => parse_vssrl_vi(&mut p, ctx),
+        "vssrl.vv" => parse_vssrl_vv(&mut p, ctx),
+        "vssrl.vx" => parse_vssrl_vx(&mut p, ctx),
+        "vssseg2e16.v" => parse_vssseg2e16_v(&mut p, ctx),
+        "vssseg2e32.v" => parse_vssseg2e32_v(&mut p, ctx),
+        "vssseg2e64.v" => parse_vssseg2e64_v(&mut p, ctx),
+        "vssseg2e8.v" => parse_vssseg2e8_v(&mut p, ctx),
+        "vssseg3e16.v" => parse_vssseg3e16_v(&mut p, ctx),
+        "vssseg3e32.v" => parse_vssseg3e32_v(&mut p, ctx),
+        "vssseg3e64.v" => parse_vssseg3e64_v(&mut p, ctx),
+        "vssseg3e8.v" => parse_vssseg3e8_v(&mut p, ctx),
+        "vssseg4e16.v" => parse_vssseg4e16_v(&mut p, ctx),
+        "vssseg4e32.v" => parse_vssseg4e32_v(&mut p, ctx),
+        "vssseg4e64.v" => parse_vssseg4e64_v(&mut p, ctx),
+        "vssseg4e8.v" => parse_vssseg4e8_v(&mut p, ctx),
+        "vssseg5e16.v" => parse_vssseg5e16_v(&mut p, ctx),
+        "vssseg5e32.v" => parse_vssseg5e32_v(&mut p, ctx),
+        "vssseg5e64.v" => parse_vssseg5e64_v(&mut p, ctx),
+        "vssseg5e8.v" => parse_vssseg5e8_v(&mut p, ctx),
+        "vssseg6e16.v" => parse_vssseg6e16_v(&mut p, ctx),
+        "vssseg6e32.v" => parse_vssseg6e32_v(&mut p, ctx),
+        "vssseg6e64.v" => parse_vssseg6e64_v(&mut p, ctx),
+        "vssseg6e8.v" => parse_vssseg6e8_v(&mut p, ctx),
+        "vssseg7e16.v" => parse_vssseg7e16_v(&mut p, ctx),
+        "vssseg7e32.v" => parse_vssseg7e32_v(&mut p, ctx),
+        "vssseg7e64.v" => parse_vssseg7e64_v(&mut p, ctx),
+        "vssseg7e8.v" => parse_vssseg7e8_v(&mut p, ctx),
+        "vssseg8e16.v" => parse_vssseg8e16_v(&mut p, ctx),
+        "vssseg8e32.v" => parse_vssseg8e32_v(&mut p, ctx),
+        "vssseg8e64.v" => parse_vssseg8e64_v(&mut p, ctx),
+        "vssseg8e8.v" => parse_vssseg8e8_v(&mut p, ctx),
+        "vssub.vv" => parse_vssub_vv(&mut p, ctx),
+        "vssub.vx" => parse_vssub_vx(&mut p, ctx),
+        "vssubu.vv" => parse_vssubu_vv(&mut p, ctx),
+        "vssubu.vx" => parse_vssubu_vx(&mut p, ctx),
+        "vsub.vv" => parse_vsub_vv(&mut p, ctx),
+        "vsub.vx" => parse_vsub_vx(&mut p, ctx),
         "vsuxei16.v" => parse_vsuxei16_v(&mut p, ctx),
         "vsuxei32.v" => parse_vsuxei32_v(&mut p, ctx),
         "vsuxei64.v" => parse_vsuxei64_v(&mut p, ctx),
@@ -1424,48 +1424,48 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "vwabda.vx" => parse_vwabda_vx(&mut p, ctx),
         "vwabdau.vv" => parse_vwabdau_vv(&mut p, ctx),
         "vwabdau.vx" => parse_vwabdau_vx(&mut p, ctx),
-        "vwadd.vv" => parse_vwadd_vv(&mut p),
-        "vwadd.vx" => parse_vwadd_vx(&mut p),
-        "vwadd.wv" => parse_vwadd_wv(&mut p),
-        "vwadd.wx" => parse_vwadd_wx(&mut p),
-        "vwaddu.vv" => parse_vwaddu_vv(&mut p),
-        "vwaddu.vx" => parse_vwaddu_vx(&mut p),
-        "vwaddu.wv" => parse_vwaddu_wv(&mut p),
-        "vwaddu.wx" => parse_vwaddu_wx(&mut p),
-        "vwcvt.x.x.v" => parse_vwcvt_x_x_v(&mut p),
-        "vwcvtu.x.x.v" => parse_vwcvtu_x_x_v(&mut p),
-        "vwmacc.vv" => parse_vwmacc_vv(&mut p),
-        "vwmacc.vx" => parse_vwmacc_vx(&mut p),
-        "vwmaccsu.vv" => parse_vwmaccsu_vv(&mut p),
-        "vwmaccsu.vx" => parse_vwmaccsu_vx(&mut p),
-        "vwmaccu.vv" => parse_vwmaccu_vv(&mut p),
-        "vwmaccu.vx" => parse_vwmaccu_vx(&mut p),
-        "vwmaccus.vx" => parse_vwmaccus_vx(&mut p),
-        "vwmul.vv" => parse_vwmul_vv(&mut p),
-        "vwmul.vx" => parse_vwmul_vx(&mut p),
-        "vwmulsu.vv" => parse_vwmulsu_vv(&mut p),
-        "vwmulsu.vx" => parse_vwmulsu_vx(&mut p),
-        "vwmulu.vv" => parse_vwmulu_vv(&mut p),
-        "vwmulu.vx" => parse_vwmulu_vx(&mut p),
-        "vwredsum.vs" => parse_vwredsum_vs(&mut p),
-        "vwredsumu.vs" => parse_vwredsumu_vs(&mut p),
+        "vwadd.vv" => parse_vwadd_vv(&mut p, ctx),
+        "vwadd.vx" => parse_vwadd_vx(&mut p, ctx),
+        "vwadd.wv" => parse_vwadd_wv(&mut p, ctx),
+        "vwadd.wx" => parse_vwadd_wx(&mut p, ctx),
+        "vwaddu.vv" => parse_vwaddu_vv(&mut p, ctx),
+        "vwaddu.vx" => parse_vwaddu_vx(&mut p, ctx),
+        "vwaddu.wv" => parse_vwaddu_wv(&mut p, ctx),
+        "vwaddu.wx" => parse_vwaddu_wx(&mut p, ctx),
+        "vwcvt.x.x.v" => parse_vwcvt_x_x_v(&mut p, ctx),
+        "vwcvtu.x.x.v" => parse_vwcvtu_x_x_v(&mut p, ctx),
+        "vwmacc.vv" => parse_vwmacc_vv(&mut p, ctx),
+        "vwmacc.vx" => parse_vwmacc_vx(&mut p, ctx),
+        "vwmaccsu.vv" => parse_vwmaccsu_vv(&mut p, ctx),
+        "vwmaccsu.vx" => parse_vwmaccsu_vx(&mut p, ctx),
+        "vwmaccu.vv" => parse_vwmaccu_vv(&mut p, ctx),
+        "vwmaccu.vx" => parse_vwmaccu_vx(&mut p, ctx),
+        "vwmaccus.vx" => parse_vwmaccus_vx(&mut p, ctx),
+        "vwmul.vv" => parse_vwmul_vv(&mut p, ctx),
+        "vwmul.vx" => parse_vwmul_vx(&mut p, ctx),
+        "vwmulsu.vv" => parse_vwmulsu_vv(&mut p, ctx),
+        "vwmulsu.vx" => parse_vwmulsu_vx(&mut p, ctx),
+        "vwmulu.vv" => parse_vwmulu_vv(&mut p, ctx),
+        "vwmulu.vx" => parse_vwmulu_vx(&mut p, ctx),
+        "vwredsum.vs" => parse_vwredsum_vs(&mut p, ctx),
+        "vwredsumu.vs" => parse_vwredsumu_vs(&mut p, ctx),
         "vwsll.vi" => parse_vwsll_vi(&mut p, ctx),
         "vwsll.vv" => parse_vwsll_vv(&mut p, ctx),
         "vwsll.vx" => parse_vwsll_vx(&mut p, ctx),
-        "vwsub.vv" => parse_vwsub_vv(&mut p),
-        "vwsub.vx" => parse_vwsub_vx(&mut p),
-        "vwsub.wv" => parse_vwsub_wv(&mut p),
-        "vwsub.wx" => parse_vwsub_wx(&mut p),
-        "vwsubu.vv" => parse_vwsubu_vv(&mut p),
-        "vwsubu.vx" => parse_vwsubu_vx(&mut p),
-        "vwsubu.wv" => parse_vwsubu_wv(&mut p),
-        "vwsubu.wx" => parse_vwsubu_wx(&mut p),
-        "vxor.vi" => parse_vxor_vi(&mut p),
-        "vxor.vv" => parse_vxor_vv(&mut p),
-        "vxor.vx" => parse_vxor_vx(&mut p),
-        "vzext.vf2" => parse_vzext_vf2(&mut p),
-        "vzext.vf4" => parse_vzext_vf4(&mut p),
-        "vzext.vf8" => parse_vzext_vf8(&mut p),
+        "vwsub.vv" => parse_vwsub_vv(&mut p, ctx),
+        "vwsub.vx" => parse_vwsub_vx(&mut p, ctx),
+        "vwsub.wv" => parse_vwsub_wv(&mut p, ctx),
+        "vwsub.wx" => parse_vwsub_wx(&mut p, ctx),
+        "vwsubu.vv" => parse_vwsubu_vv(&mut p, ctx),
+        "vwsubu.vx" => parse_vwsubu_vx(&mut p, ctx),
+        "vwsubu.wv" => parse_vwsubu_wv(&mut p, ctx),
+        "vwsubu.wx" => parse_vwsubu_wx(&mut p, ctx),
+        "vxor.vi" => parse_vxor_vi(&mut p, ctx),
+        "vxor.vv" => parse_vxor_vv(&mut p, ctx),
+        "vxor.vx" => parse_vxor_vx(&mut p, ctx),
+        "vzext.vf2" => parse_vzext_vf2(&mut p, ctx),
+        "vzext.vf4" => parse_vzext_vf4(&mut p, ctx),
+        "vzext.vf8" => parse_vzext_vf8(&mut p, ctx),
         "wfi" => parse_wfi(),
         "wrs.nto" => parse_wrs_nto(ctx),
         "wrs.sto" => parse_wrs_sto(ctx),
@@ -4869,9 +4869,9 @@ fn parse_aes64im(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_aes64im(rs1, rd, ctx)
 }
-fn parse_aes64ks1i(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_aes64ks1i(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, rnum) = parse_args_rd_rs1_rnum_71f61861(parser)?;
-    encode_aes64ks1i(rnum, rs1, rd)
+    encode_aes64ks1i(rnum, rs1, rd, ctx)
 }
 fn parse_aes64ks2(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
@@ -6707,7 +6707,7 @@ fn parse_c_addiw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
         return err!("available only in 64-bit mode");
     }
 
-    encode_c_addiw(imm, rsd)
+    encode_c_addiw(imm, rsd, ctx)
 }
 fn parse_c_addw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rsd, rs2) = parse_args_rsd_rs2_bd64bd6f(parser)?;
@@ -6837,7 +6837,7 @@ fn parse_c_ldsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
         return err!("available only in 64-bit mode");
     }
 
-    encode_c_ldsp(uimm, rd)
+    encode_c_ldsp(uimm, rd, ctx)
 }
 fn parse_c_lh(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rdc, uimm, rsc1) = parse_args_rdc_uimm_rsc1_0232b286(parser)?;
@@ -6851,7 +6851,7 @@ fn parse_c_li(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, imm) = parse_args_rd_imm_50eace7a(parser)?;
     encode_c_li(imm, rd, ctx)
 }
-fn parse_c_lui(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_c_lui(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, imm) = parse_args_rd_imm_50eace7a(parser)?;
     if !(rd != sp) {
         return err!("argument `rd` must not be equal sp");
@@ -6860,7 +6860,7 @@ fn parse_c_lui(parser: &mut Parser) -> crate::Result<u32> {
         return err!("argument `imm` must not be equal 0b000000");
     }
 
-    encode_c_lui(imm, rd)
+    encode_c_lui(imm, rd, ctx)
 }
 fn parse_c_lw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_be89e2f0(parser)?;
@@ -8919,9 +8919,9 @@ fn parse_ror(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbb_rtype(rs2, rs1, rd, op, ctx)
 }
-fn parse_rori(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_rori(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
-    encode_rori(shamt, rs1, rd)
+    encode_rori(shamt, rs1, rd, ctx)
 }
 fn parse_roriw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_c8f51dc1(parser)?;
@@ -9191,10 +9191,10 @@ fn parse_sll(parser: &mut Parser) -> crate::Result<u32> {
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rtype(rs2, rs1, rd, op)
 }
-fn parse_slli(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+fn parse_slli(parser: &mut Parser) -> crate::Result<u32> {
     let op = sop::SLLI;
     let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
-    encode_shiftiop(shamt, rs1, rd, op, ctx)
+    encode_shiftiop(shamt, rs1, rd, op)
 }
 fn parse_slli_uw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
@@ -9267,10 +9267,10 @@ fn parse_sra(parser: &mut Parser) -> crate::Result<u32> {
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rtype(rs2, rs1, rd, op)
 }
-fn parse_srai(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+fn parse_srai(parser: &mut Parser) -> crate::Result<u32> {
     let op = sop::SRAI;
     let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
-    encode_shiftiop(shamt, rs1, rd, op, ctx)
+    encode_shiftiop(shamt, rs1, rd, op)
 }
 fn parse_sraiw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = sopw::SRAIW;
@@ -9298,10 +9298,10 @@ fn parse_srl(parser: &mut Parser) -> crate::Result<u32> {
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rtype(rs2, rs1, rd, op)
 }
-fn parse_srli(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+fn parse_srli(parser: &mut Parser) -> crate::Result<u32> {
     let op = sop::SRLI;
     let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
-    encode_shiftiop(shamt, rs1, rd, op, ctx)
+    encode_shiftiop(shamt, rs1, rd, op)
 }
 fn parse_srliw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = sopw::SRLIW;
@@ -9449,13 +9449,13 @@ fn parse_ssamoswap_w_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_sspopchk(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_sspopchk(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let rs1 = parse_args_rs1_e7303f65(parser)?;
-    encode_sspopchk(rs1)
+    encode_sspopchk(rs1, ctx)
 }
-fn parse_sspush(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_sspush(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let rs2 = parse_args_rs2_550f771d(parser)?;
-    encode_sspush(rs2)
+    encode_sspush(rs2, ctx)
 }
 fn parse_ssrdp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let rd = parse_args_rd_ca79dd03(parser)?;
@@ -9484,25 +9484,25 @@ fn parse_unzip(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_unzip(rs1, rd, ctx)
 }
-fn parse_vaadd_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vaadd_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VAADD;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_mvvtype(funct6, vm, vs2, vs1, vd)
+    encode_mvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vaadd_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vaadd_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VAADD;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_mvxtype(funct6, vm, vs2, rs1, vd)
+    encode_mvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vaaddu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vaaddu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VAADDU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_mvvtype(funct6, vm, vs2, vs1, vd)
+    encode_mvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vaaddu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vaaddu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VAADDU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_mvxtype(funct6, vm, vs2, rs1, vd)
+    encode_mvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
 fn parse_vabd_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = zvabd_vabd_func6::VABD;
@@ -9524,35 +9524,35 @@ fn parse_vabdu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_zvabd_vx(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vadc_vim(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vadc_vim(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vimsfunct6::VIMS_VADC;
     let (vd, vs2, simm) = parse_args_vd_vs2_simm_979d819e(parser)?;
-    encode_vimstype(funct6, vs2, simm, vd)
+    encode_vimstype(funct6, vs2, simm, vd, ctx)
 }
-fn parse_vadc_vvm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vadc_vvm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvmsfunct6::VVMS_VADC;
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_5af518e9(parser)?;
-    encode_vvmstype(funct6, vs2, vs1, vd)
+    encode_vvmstype(funct6, vs2, vs1, vd, ctx)
 }
-fn parse_vadc_vxm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vadc_vxm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxmsfunct6::VXMS_VADC;
     let (vd, vs2, rs1) = parse_args_vd_vs2_rs1_51e5dc29(parser)?;
-    encode_vxmstype(funct6, vs2, rs1, vd)
+    encode_vxmstype(funct6, vs2, rs1, vd, ctx)
 }
-fn parse_vadd_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vadd_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VADD;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vitype(funct6, vm, vs2, simm, vd)
+    encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vadd_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vadd_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VADD;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vadd_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vadd_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VADD;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
 fn parse_vaesdf_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = zvk_vaesdf_funct6::ZVK_VAESDF_VS;
@@ -9606,20 +9606,20 @@ fn parse_vaesz_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_vaesz_vs(vs2, vd, ctx)
 }
-fn parse_vand_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vand_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VAND;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vitype(funct6, vm, vs2, simm, vd)
+    encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vand_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vand_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VAND;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vand_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vand_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VAND;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
 fn parse_vandn_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
@@ -9629,25 +9629,25 @@ fn parse_vandn_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vandn_vx(vm, vs2, rs1, vd, ctx)
 }
-fn parse_vasub_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vasub_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VASUB;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_mvvtype(funct6, vm, vs2, vs1, vd)
+    encode_mvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vasub_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vasub_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VASUB;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_mvxtype(funct6, vm, vs2, rs1, vd)
+    encode_mvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vasubu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vasubu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VASUBU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_mvvtype(funct6, vm, vs2, vs1, vd)
+    encode_mvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vasubu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vasubu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VASUBU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_mvxtype(funct6, vm, vs2, rs1, vd)
+    encode_mvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
 fn parse_vbrev_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
@@ -9677,13 +9677,13 @@ fn parse_vclz_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vclz_v(vm, vs2, vd, ctx)
 }
-fn parse_vcompress_vm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vcompress_vm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_mvvcompress(vs2, vs1, vd)
+    encode_mvvcompress(vs2, vs1, vd, ctx)
 }
-fn parse_vcpop_m(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vcpop_m(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, vs2, vm) = parse_args_rd_vs2_vm_8faadf27(parser)?;
-    encode_vcpop_m(vm, vs2, rd)
+    encode_vcpop_m(vm, vs2, rd, ctx)
 }
 fn parse_vcpop_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
@@ -9693,174 +9693,174 @@ fn parse_vctz_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vctz_v(vm, vs2, vd, ctx)
 }
-fn parse_vdiv_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vdiv_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VDIV;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_mvvtype(funct6, vm, vs2, vs1, vd)
+    encode_mvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vdiv_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vdiv_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VDIV;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_mvxtype(funct6, vm, vs2, rs1, vd)
+    encode_mvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vdivu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vdivu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VDIVU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_mvvtype(funct6, vm, vs2, vs1, vd)
+    encode_mvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vdivu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vdivu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VDIVU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_mvxtype(funct6, vm, vs2, rs1, vd)
+    encode_mvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfabs_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfabs_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs, vm) = parse_args_vd_vs_vm_84d93fd5(parser)?;
-    encode_fvvtype(fvvfunct6::FVV_VSGNJX, vm, vs, vs, vd)
+    encode_fvvtype(fvvfunct6::FVV_VSGNJX, vm, vs, vs, vd, ctx)
 }
-fn parse_vfadd_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfadd_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VADD;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvftype(funct6, vm, vs2, rs1, vd)
+    encode_fvftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfadd_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfadd_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VADD;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fvvtype(funct6, vm, vs2, vs1, vd)
+    encode_fvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfclass_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfclass_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfunary1 = vfunary1::FVV_VCLASS;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfunary1(vm, vs2, vfunary1, vd)
+    encode_vfunary1(vm, vs2, vfunary1, vd, ctx)
 }
-fn parse_vfcvt_f_x_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfcvt_f_x_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfunary0 = vfunary0::FV_CVT_F_X;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfunary0(vm, vs2, vfunary0, vd)
+    encode_vfunary0(vm, vs2, vfunary0, vd, ctx)
 }
-fn parse_vfcvt_f_xu_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfcvt_f_xu_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfunary0 = vfunary0::FV_CVT_F_XU;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfunary0(vm, vs2, vfunary0, vd)
+    encode_vfunary0(vm, vs2, vfunary0, vd, ctx)
 }
-fn parse_vfcvt_rtz_x_f_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfcvt_rtz_x_f_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfunary0 = vfunary0::FV_CVT_RTZ_X_F;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfunary0(vm, vs2, vfunary0, vd)
+    encode_vfunary0(vm, vs2, vfunary0, vd, ctx)
 }
-fn parse_vfcvt_rtz_xu_f_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfcvt_rtz_xu_f_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfunary0 = vfunary0::FV_CVT_RTZ_XU_F;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfunary0(vm, vs2, vfunary0, vd)
+    encode_vfunary0(vm, vs2, vfunary0, vd, ctx)
 }
-fn parse_vfcvt_x_f_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfcvt_x_f_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfunary0 = vfunary0::FV_CVT_X_F;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfunary0(vm, vs2, vfunary0, vd)
+    encode_vfunary0(vm, vs2, vfunary0, vd, ctx)
 }
-fn parse_vfcvt_xu_f_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfcvt_xu_f_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfunary0 = vfunary0::FV_CVT_XU_F;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfunary0(vm, vs2, vfunary0, vd)
+    encode_vfunary0(vm, vs2, vfunary0, vd, ctx)
 }
-fn parse_vfdiv_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfdiv_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VDIV;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvftype(funct6, vm, vs2, rs1, vd)
+    encode_fvftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfdiv_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfdiv_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VDIV;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fvvtype(funct6, vm, vs2, vs1, vd)
+    encode_fvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfirst_m(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfirst_m(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, vs2, vm) = parse_args_rd_vs2_vm_8faadf27(parser)?;
-    encode_vfirst_m(vm, vs2, rd)
+    encode_vfirst_m(vm, vs2, rd, ctx)
 }
-fn parse_vfmacc_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmacc_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvfmafunct6::VF_VMACC;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
-    encode_fvfmatype(funct6, vm, vs2, rs1, vd)
+    encode_fvfmatype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfmacc_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmacc_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvmafunct6::FVV_VMACC;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_fvvmatype(funct6, vm, vs2, vs1, vd)
+    encode_fvvmatype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfmadd_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmadd_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvfmafunct6::VF_VMADD;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
-    encode_fvfmatype(funct6, vm, vs2, rs1, vd)
+    encode_fvfmatype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfmadd_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmadd_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvmafunct6::FVV_VMADD;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_fvvmatype(funct6, vm, vs2, vs1, vd)
+    encode_fvvmatype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfmax_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmax_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VMAX;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvftype(funct6, vm, vs2, rs1, vd)
+    encode_fvftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfmax_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmax_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VMAX;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fvvtype(funct6, vm, vs2, vs1, vd)
+    encode_fvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfmerge_vfm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmerge_vfm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, rs1) = parse_args_vd_vs2_rs1_c9614039(parser)?;
-    encode_vfmerge(vs2, rs1, vd)
+    encode_vfmerge(vs2, rs1, vd, ctx)
 }
-fn parse_vfmin_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmin_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VMIN;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvftype(funct6, vm, vs2, rs1, vd)
+    encode_fvftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfmin_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmin_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VMIN;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fvvtype(funct6, vm, vs2, vs1, vd)
+    encode_fvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfmsac_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmsac_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvfmafunct6::VF_VMSAC;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
-    encode_fvfmatype(funct6, vm, vs2, rs1, vd)
+    encode_fvfmatype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfmsac_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmsac_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvmafunct6::FVV_VMSAC;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_fvvmatype(funct6, vm, vs2, vs1, vd)
+    encode_fvvmatype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfmsub_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmsub_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvfmafunct6::VF_VMSUB;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
-    encode_fvfmatype(funct6, vm, vs2, rs1, vd)
+    encode_fvfmatype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfmsub_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmsub_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvmafunct6::FVV_VMSUB;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_fvvmatype(funct6, vm, vs2, vs1, vd)
+    encode_fvvmatype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfmul_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmul_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VMUL;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvftype(funct6, vm, vs2, rs1, vd)
+    encode_fvftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfmul_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmul_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VMUL;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fvvtype(funct6, vm, vs2, vs1, vd)
+    encode_fvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfmv_f_s(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmv_f_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, vs2) = parse_args_rd_vs2_a946be07(parser)?;
-    encode_vfmvfs(vs2, rd)
+    encode_vfmvfs(vs2, rd, ctx)
 }
-fn parse_vfmv_s_f(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmv_s_f(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, rs1) = parse_args_vd_rs1_a316f36f(parser)?;
-    encode_vfmvsf(rs1, vd)
+    encode_vfmvsf(rs1, vd, ctx)
 }
-fn parse_vfmv_v_f(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfmv_v_f(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, rs1) = parse_args_vd_rs1_a316f36f(parser)?;
-    encode_vfmv(rs1, vd)
+    encode_vfmv(rs1, vd, ctx)
 }
 fn parse_vfncvt_f_f_w(parser: &mut Parser) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_F_F;
@@ -9906,164 +9906,164 @@ fn parse_vfncvtbf16_f_f_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_f728cd50(parser)?;
     encode_vfncvtbf16_f_f_w(vm, vs2, vd, ctx)
 }
-fn parse_vfneg_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfneg_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs, vm) = parse_args_vd_vs_vm_84d93fd5(parser)?;
-    encode_fvvtype(fvvfunct6::FVV_VSGNJN, vm, vs, vs, vd)
+    encode_fvvtype(fvvfunct6::FVV_VSGNJN, vm, vs, vs, vd, ctx)
 }
-fn parse_vfnmacc_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfnmacc_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvfmafunct6::VF_VNMACC;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
-    encode_fvfmatype(funct6, vm, vs2, rs1, vd)
+    encode_fvfmatype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfnmacc_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfnmacc_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvmafunct6::FVV_VNMACC;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_fvvmatype(funct6, vm, vs2, vs1, vd)
+    encode_fvvmatype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfnmadd_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfnmadd_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvfmafunct6::VF_VNMADD;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
-    encode_fvfmatype(funct6, vm, vs2, rs1, vd)
+    encode_fvfmatype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfnmadd_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfnmadd_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvmafunct6::FVV_VNMADD;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_fvvmatype(funct6, vm, vs2, vs1, vd)
+    encode_fvvmatype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfnmsac_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfnmsac_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvfmafunct6::VF_VNMSAC;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
-    encode_fvfmatype(funct6, vm, vs2, rs1, vd)
+    encode_fvfmatype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfnmsac_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfnmsac_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvmafunct6::FVV_VNMSAC;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_fvvmatype(funct6, vm, vs2, vs1, vd)
+    encode_fvvmatype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfnmsub_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfnmsub_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvfmafunct6::VF_VNMSUB;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
-    encode_fvfmatype(funct6, vm, vs2, rs1, vd)
+    encode_fvfmatype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfnmsub_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfnmsub_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvmafunct6::FVV_VNMSUB;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_fvvmatype(funct6, vm, vs2, vs1, vd)
+    encode_fvvmatype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfrdiv_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfrdiv_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VRDIV;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvftype(funct6, vm, vs2, rs1, vd)
+    encode_fvftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfrec7_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfrec7_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfunary1 = vfunary1::FVV_VREC7;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfunary1(vm, vs2, vfunary1, vd)
+    encode_vfunary1(vm, vs2, vfunary1, vd, ctx)
 }
-fn parse_vfredmax_vs(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfredmax_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = rfvvfunct6::FVV_VFREDMAX;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_rfvvtype(funct6, vm, vs2, vs1, vd)
+    encode_rfvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfredmin_vs(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfredmin_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = rfvvfunct6::FVV_VFREDMIN;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_rfvvtype(funct6, vm, vs2, vs1, vd)
+    encode_rfvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfredosum_vs(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfredosum_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = rfvvfunct6::FVV_VFREDOSUM;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_rfvvtype(funct6, vm, vs2, vs1, vd)
+    encode_rfvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfredusum_vs(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfredusum_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = rfvvfunct6::FVV_VFREDUSUM;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_rfvvtype(funct6, vm, vs2, vs1, vd)
+    encode_rfvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfrsqrt7_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfrsqrt7_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfunary1 = vfunary1::FVV_VRSQRT7;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfunary1(vm, vs2, vfunary1, vd)
+    encode_vfunary1(vm, vs2, vfunary1, vd, ctx)
 }
-fn parse_vfrsub_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfrsub_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VRSUB;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvftype(funct6, vm, vs2, rs1, vd)
+    encode_fvftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfsgnj_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfsgnj_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VSGNJ;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvftype(funct6, vm, vs2, rs1, vd)
+    encode_fvftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfsgnj_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfsgnj_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VSGNJ;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fvvtype(funct6, vm, vs2, vs1, vd)
+    encode_fvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfsgnjn_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfsgnjn_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VSGNJN;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvftype(funct6, vm, vs2, rs1, vd)
+    encode_fvftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfsgnjn_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfsgnjn_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VSGNJN;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fvvtype(funct6, vm, vs2, vs1, vd)
+    encode_fvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfsgnjx_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfsgnjx_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VSGNJX;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvftype(funct6, vm, vs2, rs1, vd)
+    encode_fvftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfsgnjx_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfsgnjx_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VSGNJX;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fvvtype(funct6, vm, vs2, vs1, vd)
+    encode_fvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfslide1down_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfslide1down_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VSLIDE1DOWN;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvftype(funct6, vm, vs2, rs1, vd)
+    encode_fvftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfslide1up_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfslide1up_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VSLIDE1UP;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvftype(funct6, vm, vs2, rs1, vd)
+    encode_fvftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfsqrt_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfsqrt_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfunary1 = vfunary1::FVV_VSQRT;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfunary1(vm, vs2, vfunary1, vd)
+    encode_vfunary1(vm, vs2, vfunary1, vd, ctx)
 }
-fn parse_vfsub_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfsub_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvffunct6::VF_VSUB;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvftype(funct6, vm, vs2, rs1, vd)
+    encode_fvftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfsub_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfsub_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvfunct6::FVV_VSUB;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fvvtype(funct6, vm, vs2, vs1, vd)
+    encode_fvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfwadd_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwadd_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvffunct6::FWVF_VADD;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fwvftype(funct6, vm, vs2, rs1, vd)
+    encode_fwvftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfwadd_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwadd_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvvfunct6::FWVV_VADD;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fwvvtype(funct6, vm, vs2, vs1, vd)
+    encode_fwvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfwadd_wf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwadd_wf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwffunct6::FWF_VADD;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fwftype(funct6, vm, vs2, rs1, vd)
+    encode_fwftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfwadd_wv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwadd_wv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvfunct6::FWV_VADD;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fwvtype(funct6, vm, vs2, vs1, vd)
+    encode_fwvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
 fn parse_vfwcvt_f_f_v(parser: &mut Parser) -> crate::Result<u32> {
     let vfwunary0 = vfwunary0::FWV_CVT_F_F;
@@ -10104,15 +10104,15 @@ fn parse_vfwcvtbf16_f_f_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_f728cd50(parser)?;
     encode_vfwcvtbf16_f_f_v(vm, vs2, vd, ctx)
 }
-fn parse_vfwmacc_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwmacc_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvfmafunct6::FWVF_VMACC;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
-    encode_fwvfmatype(funct6, vm, rs1, vs2, vd)
+    encode_fwvfmatype(funct6, vm, rs1, vs2, vd, ctx)
 }
-fn parse_vfwmacc_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwmacc_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvvmafunct6::FWVV_VMACC;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_fwvvmatype(funct6, vm, vs1, vs2, vd)
+    encode_fwvvmatype(funct6, vm, vs1, vs2, vd, ctx)
 }
 fn parse_vfwmaccbf16_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_e362aeeb(parser)?;
@@ -10122,75 +10122,75 @@ fn parse_vfwmaccbf16_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3c926b8b(parser)?;
     encode_vfwmaccbf16_vv(vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfwmsac_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwmsac_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvfmafunct6::FWVF_VMSAC;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
-    encode_fwvfmatype(funct6, vm, rs1, vs2, vd)
+    encode_fwvfmatype(funct6, vm, rs1, vs2, vd, ctx)
 }
-fn parse_vfwmsac_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwmsac_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvvmafunct6::FWVV_VMSAC;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_fwvvmatype(funct6, vm, vs1, vs2, vd)
+    encode_fwvvmatype(funct6, vm, vs1, vs2, vd, ctx)
 }
-fn parse_vfwmul_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwmul_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvffunct6::FWVF_VMUL;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fwvftype(funct6, vm, vs2, rs1, vd)
+    encode_fwvftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfwmul_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwmul_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvvfunct6::FWVV_VMUL;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fwvvtype(funct6, vm, vs2, vs1, vd)
+    encode_fwvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfwnmacc_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwnmacc_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvfmafunct6::FWVF_VNMACC;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
-    encode_fwvfmatype(funct6, vm, rs1, vs2, vd)
+    encode_fwvfmatype(funct6, vm, rs1, vs2, vd, ctx)
 }
-fn parse_vfwnmacc_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwnmacc_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvvmafunct6::FWVV_VNMACC;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_fwvvmatype(funct6, vm, vs1, vs2, vd)
+    encode_fwvvmatype(funct6, vm, vs1, vs2, vd, ctx)
 }
-fn parse_vfwnmsac_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwnmsac_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvfmafunct6::FWVF_VNMSAC;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_22595415(parser)?;
-    encode_fwvfmatype(funct6, vm, rs1, vs2, vd)
+    encode_fwvfmatype(funct6, vm, rs1, vs2, vd, ctx)
 }
-fn parse_vfwnmsac_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwnmsac_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvvmafunct6::FWVV_VNMSAC;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_fwvvmatype(funct6, vm, vs1, vs2, vd)
+    encode_fwvvmatype(funct6, vm, vs1, vs2, vd, ctx)
 }
-fn parse_vfwredosum_vs(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwredosum_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = rfwvvfunct6::FVV_VFWREDOSUM;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_rfwvvtype(funct6, vm, vs2, vs1, vd)
+    encode_rfwvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfwredusum_vs(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwredusum_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = rfwvvfunct6::FVV_VFWREDUSUM;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_rfwvvtype(funct6, vm, vs2, vs1, vd)
+    encode_rfwvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfwsub_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwsub_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvffunct6::FWVF_VSUB;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fwvftype(funct6, vm, vs2, rs1, vd)
+    encode_fwvftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfwsub_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwsub_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvvfunct6::FWVV_VSUB;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fwvvtype(funct6, vm, vs2, vs1, vd)
+    encode_fwvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfwsub_wf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwsub_wf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwffunct6::FWF_VSUB;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fwftype(funct6, vm, vs2, rs1, vd)
+    encode_fwftype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vfwsub_wv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwsub_wv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvfunct6::FWV_VSUB;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fwvtype(funct6, vm, vs2, vs1, vd)
+    encode_fwvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
 fn parse_vghsh_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
@@ -10200,177 +10200,177 @@ fn parse_vgmul_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_vgmul_vv(vs2, vd, ctx)
 }
-fn parse_vid_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vid_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vm) = parse_args_vd_vm_2ea5624f(parser)?;
-    encode_vid_v(vm, vd)
+    encode_vid_v(vm, vd, ctx)
 }
-fn parse_viota_m(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_viota_m(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_viota_m(vm, vs2, vd)
+    encode_viota_m(vm, vs2, vd, ctx)
 }
-fn parse_vl1r_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl1r_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, vlewidth::VLE8, vd)
+    encode_vlretype(nf, rs1, vlewidth::VLE8, vd, ctx)
 }
-fn parse_vl1re16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl1re16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE16;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, width, vd)
+    encode_vlretype(nf, rs1, width, vd, ctx)
 }
-fn parse_vl1re32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl1re32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE32;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, width, vd)
+    encode_vlretype(nf, rs1, width, vd, ctx)
 }
-fn parse_vl1re64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl1re64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE64;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, width, vd)
+    encode_vlretype(nf, rs1, width, vd, ctx)
 }
-fn parse_vl1re8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl1re8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE8;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, width, vd)
+    encode_vlretype(nf, rs1, width, vd, ctx)
 }
-fn parse_vl2r_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl2r_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, vlewidth::VLE8, vd)
+    encode_vlretype(nf, rs1, vlewidth::VLE8, vd, ctx)
 }
-fn parse_vl2re16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl2re16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE16;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, width, vd)
+    encode_vlretype(nf, rs1, width, vd, ctx)
 }
-fn parse_vl2re32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl2re32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE32;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, width, vd)
+    encode_vlretype(nf, rs1, width, vd, ctx)
 }
-fn parse_vl2re64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl2re64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE64;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, width, vd)
+    encode_vlretype(nf, rs1, width, vd, ctx)
 }
-fn parse_vl2re8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl2re8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE8;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, width, vd)
+    encode_vlretype(nf, rs1, width, vd, ctx)
 }
-fn parse_vl4r_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl4r_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, vlewidth::VLE8, vd)
+    encode_vlretype(nf, rs1, vlewidth::VLE8, vd, ctx)
 }
-fn parse_vl4re16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl4re16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE16;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, width, vd)
+    encode_vlretype(nf, rs1, width, vd, ctx)
 }
-fn parse_vl4re32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl4re32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE32;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, width, vd)
+    encode_vlretype(nf, rs1, width, vd, ctx)
 }
-fn parse_vl4re64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl4re64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE64;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, width, vd)
+    encode_vlretype(nf, rs1, width, vd, ctx)
 }
-fn parse_vl4re8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl4re8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE8;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, width, vd)
+    encode_vlretype(nf, rs1, width, vd, ctx)
 }
-fn parse_vl8r_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl8r_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, vlewidth::VLE8, vd)
+    encode_vlretype(nf, rs1, vlewidth::VLE8, vd, ctx)
 }
-fn parse_vl8re16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl8re16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE16;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, width, vd)
+    encode_vlretype(nf, rs1, width, vd, ctx)
 }
-fn parse_vl8re32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl8re32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE32;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, width, vd)
+    encode_vlretype(nf, rs1, width, vd, ctx)
 }
-fn parse_vl8re64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl8re64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE64;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, width, vd)
+    encode_vlretype(nf, rs1, width, vd, ctx)
 }
-fn parse_vl8re8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vl8re8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE8;
     let (vd, rs1) = parse_args_vd_rs1_5cfad8ca(parser)?;
-    encode_vlretype(nf, rs1, width, vd)
+    encode_vlretype(nf, rs1, width, vd, ctx)
 }
-fn parse_vle16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vle16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE16;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vle16ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vle16ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE16;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vle32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vle32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE32;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vle32ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vle32ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE32;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vle64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vle64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE64;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vle64ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vle64ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE64;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vle8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vle8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE8;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vle8ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vle8ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE8;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
 fn parse_vlm_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = vmlsop::VLM;
@@ -10601,533 +10601,533 @@ fn parse_vloxseg8ei8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32>
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop, ctx)
 }
-fn parse_vlse16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlse16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE16;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlse32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlse32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE32;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlse64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlse64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE64;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlse8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlse8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE8;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlseg2e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg2e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE16;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg2e16ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg2e16ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE16;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg2e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg2e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE32;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg2e32ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg2e32ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE32;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg2e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg2e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE64;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg2e64ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg2e64ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE64;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg2e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg2e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE8;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg2e8ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg2e8ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE8;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg3e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg3e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE16;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg3e16ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg3e16ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE16;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg3e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg3e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE32;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg3e32ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg3e32ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE32;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg3e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg3e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE64;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg3e64ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg3e64ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE64;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg3e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg3e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE8;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg3e8ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg3e8ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE8;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg4e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg4e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE16;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg4e16ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg4e16ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE16;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg4e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg4e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE32;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg4e32ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg4e32ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE32;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg4e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg4e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE64;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg4e64ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg4e64ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE64;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg4e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg4e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE8;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg4e8ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg4e8ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE8;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg5e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg5e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE16;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg5e16ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg5e16ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE16;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg5e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg5e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE32;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg5e32ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg5e32ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE32;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg5e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg5e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE64;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg5e64ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg5e64ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE64;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg5e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg5e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE8;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg5e8ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg5e8ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE8;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg6e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg6e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE16;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg6e16ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg6e16ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE16;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg6e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg6e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE32;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg6e32ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg6e32ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE32;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg6e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg6e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE64;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg6e64ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg6e64ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE64;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg6e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg6e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE8;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg6e8ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg6e8ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE8;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg7e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg7e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE16;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg7e16ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg7e16ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE16;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg7e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg7e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE32;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg7e32ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg7e32ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE32;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg7e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg7e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE64;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg7e64ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg7e64ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE64;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg7e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg7e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE8;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg7e8ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg7e8ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE8;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg8e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg8e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE16;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg8e16ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg8e16ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE16;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg8e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg8e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE32;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg8e32ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg8e32ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE32;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg8e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg8e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE64;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg8e64ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg8e64ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE64;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg8e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg8e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE8;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegtype(nf, vm, rs1, width, vd)
+    encode_vlsegtype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlseg8e8ff_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlseg8e8ff_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE8;
     let (vd, rs1, vm) = parse_args_vd_rs1_vm_7b28efc2(parser)?;
-    encode_vlsegfftype(nf, vm, rs1, width, vd)
+    encode_vlsegfftype(nf, vm, rs1, width, vd, ctx)
 }
-fn parse_vlsseg2e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg2e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE16;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg2e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg2e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE32;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg2e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg2e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE64;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg2e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg2e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE8;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg3e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg3e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE16;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg3e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg3e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE32;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg3e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg3e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE64;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg3e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg3e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE8;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg4e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg4e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE16;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg4e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg4e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE32;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg4e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg4e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE64;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg4e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg4e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE8;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg5e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg5e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE16;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg5e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg5e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE32;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg5e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg5e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE64;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg5e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg5e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE8;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg6e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg6e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE16;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg6e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg6e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE32;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg6e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg6e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE64;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg6e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg6e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE8;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg7e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg7e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE16;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg7e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg7e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE32;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg7e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg7e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE64;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg7e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg7e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE8;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg8e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg8e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE16;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg8e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg8e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE32;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg8e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg8e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE64;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
-fn parse_vlsseg8e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vlsseg8e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE8;
     let (vd, rs1, rs2, vm) = parse_args_vd_rs1_rs2_vm_f7692d14(parser)?;
-    encode_vlssegtype(nf, vm, rs2, rs1, width, vd)
+    encode_vlssegtype(nf, vm, rs2, rs1, width, vd, ctx)
 }
 fn parse_vluxei16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
@@ -11353,540 +11353,540 @@ fn parse_vluxseg8ei8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32>
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_83a18584(parser)?;
     encode_vlxsegtype(nf, vm, vs2, rs1, width, vd, mop, ctx)
 }
-fn parse_vmacc_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmacc_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvvmafunct6::MVV_VMACC;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_mvvmatype(funct6, vm, vs2, vs1, vd)
+    encode_mvvmatype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmacc_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmacc_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxmafunct6::MVX_VMACC;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_4f263889(parser)?;
-    encode_mvxmatype(funct6, vm, vs2, rs1, vd)
+    encode_mvxmatype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmadc_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmadc_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vimcfunct6::VIMC_VMADC;
     let (vd, vs2, simm) = parse_args_vd_vs2_simm_0379f2c0(parser)?;
-    encode_vimctype(funct6, vs2, simm, vd)
+    encode_vimctype(funct6, vs2, simm, vd, ctx)
 }
-fn parse_vmadc_vim(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmadc_vim(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vimfunct6::VIM_VMADC;
     let (vd, vs2, simm) = parse_args_vd_vs2_simm_979d819e(parser)?;
-    encode_vimtype(funct6, vs2, simm, vd)
+    encode_vimtype(funct6, vs2, simm, vd, ctx)
 }
-fn parse_vmadc_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmadc_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvmcfunct6::VVMC_VMADC;
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_vvmctype(funct6, vs2, vs1, vd)
+    encode_vvmctype(funct6, vs2, vs1, vd, ctx)
 }
-fn parse_vmadc_vvm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmadc_vvm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvmfunct6::VVM_VMADC;
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_5af518e9(parser)?;
-    encode_vvmtype(funct6, vs2, vs1, vd)
+    encode_vvmtype(funct6, vs2, vs1, vd, ctx)
 }
-fn parse_vmadc_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmadc_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxmcfunct6::VXMC_VMADC;
     let (vd, vs2, rs1) = parse_args_vd_vs2_rs1_50585687(parser)?;
-    encode_vxmctype(funct6, vs2, rs1, vd)
+    encode_vxmctype(funct6, vs2, rs1, vd, ctx)
 }
-fn parse_vmadc_vxm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmadc_vxm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxmfunct6::VXM_VMADC;
     let (vd, vs2, rs1) = parse_args_vd_vs2_rs1_51e5dc29(parser)?;
-    encode_vxmtype(funct6, vs2, rs1, vd)
+    encode_vxmtype(funct6, vs2, rs1, vd, ctx)
 }
-fn parse_vmadd_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmadd_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvvmafunct6::MVV_VMADD;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_mvvmatype(funct6, vm, vs2, vs1, vd)
+    encode_mvvmatype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmadd_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmadd_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxmafunct6::MVX_VMADD;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_4f263889(parser)?;
-    encode_mvxmatype(funct6, vm, vs2, rs1, vd)
+    encode_mvxmatype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmand_mm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmand_mm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMAND;
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_mmtype(funct6, vs2, vs1, vd)
+    encode_mmtype(funct6, vs2, vs1, vd, ctx)
 }
-fn parse_vmandn_mm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmandn_mm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMANDN;
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_mmtype(funct6, vs2, vs1, vd)
+    encode_mmtype(funct6, vs2, vs1, vd, ctx)
 }
-fn parse_vmax_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmax_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VMAX;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmax_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmax_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VMAX;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmaxu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmaxu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VMAXU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmaxu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmaxu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VMAXU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmclr_m(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmclr_m(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vd = parse_args_vd_2c53eadb(parser)?;
-    encode_mmtype(mmfunct6::MM_VMXOR, vd, vd, vd)
+    encode_mmtype(mmfunct6::MM_VMXOR, vd, vd, vd, ctx)
 }
-fn parse_vmerge_vim(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmerge_vim(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, simm) = parse_args_vd_vs2_simm_979d819e(parser)?;
-    encode_masktypei(vs2, simm, vd)
+    encode_masktypei(vs2, simm, vd, ctx)
 }
-fn parse_vmerge_vvm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmerge_vvm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_5af518e9(parser)?;
-    encode_masktypev(vs2, vs1, vd)
+    encode_masktypev(vs2, vs1, vd, ctx)
 }
-fn parse_vmerge_vxm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmerge_vxm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, rs1) = parse_args_vd_vs2_rs1_51e5dc29(parser)?;
-    encode_masktypex(vs2, rs1, vd)
+    encode_masktypex(vs2, rs1, vd, ctx)
 }
-fn parse_vmfeq_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmfeq_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvfmfunct6::VFM_VMFEQ;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvfmtype(funct6, vm, vs2, rs1, vd)
+    encode_fvfmtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmfeq_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmfeq_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvmfunct6::FVVM_VMFEQ;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fvvmtype(funct6, vm, vs2, vs1, vd)
+    encode_fvvmtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmfge_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmfge_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvfmfunct6::VFM_VMFGE;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvfmtype(funct6, vm, vs2, rs1, vd)
+    encode_fvfmtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmfge_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmfge_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fvvmtype(fvvmfunct6::FVVM_VMFLE, vm, vs1, vs2, vd)
+    encode_fvvmtype(fvvmfunct6::FVVM_VMFLE, vm, vs1, vs2, vd, ctx)
 }
-fn parse_vmfgt_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmfgt_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvfmfunct6::VFM_VMFGT;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvfmtype(funct6, vm, vs2, rs1, vd)
+    encode_fvfmtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmfgt_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmfgt_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fvvmtype(fvvmfunct6::FVVM_VMFLT, vm, vs1, vs2, vd)
+    encode_fvvmtype(fvvmfunct6::FVVM_VMFLT, vm, vs1, vs2, vd, ctx)
 }
-fn parse_vmfle_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmfle_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvfmfunct6::VFM_VMFLE;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvfmtype(funct6, vm, vs2, rs1, vd)
+    encode_fvfmtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmfle_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmfle_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvmfunct6::FVVM_VMFLE;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fvvmtype(funct6, vm, vs2, vs1, vd)
+    encode_fvvmtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmflt_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmflt_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvfmfunct6::VFM_VMFLT;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvfmtype(funct6, vm, vs2, rs1, vd)
+    encode_fvfmtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmflt_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmflt_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvmfunct6::FVVM_VMFLT;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fvvmtype(funct6, vm, vs2, vs1, vd)
+    encode_fvvmtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmfne_vf(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmfne_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvfmfunct6::VFM_VMFNE;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_728a0987(parser)?;
-    encode_fvfmtype(funct6, vm, vs2, rs1, vd)
+    encode_fvfmtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmfne_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmfne_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fvvmfunct6::FVVM_VMFNE;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_fvvmtype(funct6, vm, vs2, vs1, vd)
+    encode_fvvmtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmin_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmin_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VMIN;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmin_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmin_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VMIN;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vminu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vminu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VMINU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vminu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vminu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VMINU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmmv_m(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmmv_m(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs) = parse_args_vd_vs_f9d1d59f(parser)?;
-    encode_mmtype(mmfunct6::MM_VMAND, vs, vs, vd)
+    encode_mmtype(mmfunct6::MM_VMAND, vs, vs, vd, ctx)
 }
-fn parse_vmnand_mm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmnand_mm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMNAND;
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_mmtype(funct6, vs2, vs1, vd)
+    encode_mmtype(funct6, vs2, vs1, vd, ctx)
 }
-fn parse_vmnor_mm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmnor_mm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMNOR;
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_mmtype(funct6, vs2, vs1, vd)
+    encode_mmtype(funct6, vs2, vs1, vd, ctx)
 }
-fn parse_vmnot_m(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmnot_m(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_mmtype(mmfunct6::MM_VMNAND, vs2, vs1, vd)
+    encode_mmtype(mmfunct6::MM_VMNAND, vs2, vs1, vd, ctx)
 }
-fn parse_vmor_mm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmor_mm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMOR;
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_mmtype(funct6, vs2, vs1, vd)
+    encode_mmtype(funct6, vs2, vs1, vd, ctx)
 }
-fn parse_vmorn_mm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmorn_mm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMORN;
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_mmtype(funct6, vs2, vs1, vd)
+    encode_mmtype(funct6, vs2, vs1, vd, ctx)
 }
-fn parse_vmsbc_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsbc_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvmcfunct6::VVMC_VMSBC;
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_vvmctype(funct6, vs2, vs1, vd)
+    encode_vvmctype(funct6, vs2, vs1, vd, ctx)
 }
-fn parse_vmsbc_vvm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsbc_vvm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvmfunct6::VVM_VMSBC;
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_5af518e9(parser)?;
-    encode_vvmtype(funct6, vs2, vs1, vd)
+    encode_vvmtype(funct6, vs2, vs1, vd, ctx)
 }
-fn parse_vmsbc_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsbc_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxmcfunct6::VXMC_VMSBC;
     let (vd, vs2, rs1) = parse_args_vd_vs2_rs1_50585687(parser)?;
-    encode_vxmctype(funct6, vs2, rs1, vd)
+    encode_vxmctype(funct6, vs2, rs1, vd, ctx)
 }
-fn parse_vmsbc_vxm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsbc_vxm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxmfunct6::VXM_VMSBC;
     let (vd, vs2, rs1) = parse_args_vd_vs2_rs1_51e5dc29(parser)?;
-    encode_vxmtype(funct6, vs2, rs1, vd)
+    encode_vxmtype(funct6, vs2, rs1, vd, ctx)
 }
-fn parse_vmsbf_m(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsbf_m(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vmsbf_m(vm, vs2, vd)
+    encode_vmsbf_m(vm, vs2, vd, ctx)
 }
-fn parse_vmseq_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmseq_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vicmpfunct6::VICMP_VMSEQ;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vicmptype(funct6, vm, vs2, simm, vd)
+    encode_vicmptype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vmseq_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmseq_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvcmpfunct6::VVCMP_VMSEQ;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvcmptype(funct6, vm, vs2, vs1, vd)
+    encode_vvcmptype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmseq_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmseq_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSEQ;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxcmptype(funct6, vm, vs2, rs1, vd)
+    encode_vxcmptype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmset_m(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmset_m(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_mmtype(mmfunct6::MM_VMXNOR, vs2, vs1, vd)
+    encode_mmtype(mmfunct6::MM_VMXNOR, vs2, vs1, vd, ctx)
 }
-fn parse_vmsge_vi_case0(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsge_vi_case0(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_7f3f291f(parser)?;
-    encode_vicmptype(vicmpfunct6::VICMP_VMSGT, vm, vs2, simm, vd)
+    encode_vicmptype(vicmpfunct6::VICMP_VMSGT, vm, vs2, simm, vd, ctx)
 }
-fn parse_vmsge_vi_case1(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsge_vi_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_7f3f291f(parser)?;
-    encode_vicmptype(vicmpfunct6::VICMP_VMSGTU, vm, vs2, simm, vd)
+    encode_vicmptype(vicmpfunct6::VICMP_VMSGTU, vm, vs2, simm, vd, ctx)
 }
-fn parse_vmsge_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsge_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let state = parser.save();
-    if let Ok(code) = parse_vmsge_vi_case0(parser) {
+    if let Ok(code) = parse_vmsge_vi_case0(parser, ctx) {
         return Ok(code);
     } else {
         parser.restore(state)
     }
     let state = parser.save();
-    if let Ok(code) = parse_vmsge_vi_case1(parser) {
+    if let Ok(code) = parse_vmsge_vi_case1(parser, ctx) {
         return Ok(code);
     } else {
         parser.restore(state)
     }
     err!("invalid syntax")
 }
-fn parse_vmsge_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsge_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLE, vm, vs2, vs1, vd)
+    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLE, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmsgeu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsgeu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLEU, vm, vs2, vs1, vd)
+    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLEU, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmsgt_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsgt_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vicmpfunct6::VICMP_VMSGT;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vicmptype(funct6, vm, vs2, simm, vd)
+    encode_vicmptype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vmsgt_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsgt_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLT, vm, vs2, vs1, vd)
+    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLT, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmsgt_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsgt_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSGT;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxcmptype(funct6, vm, vs2, rs1, vd)
+    encode_vxcmptype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmsgtu_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsgtu_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vicmpfunct6::VICMP_VMSGTU;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vicmptype(funct6, vm, vs2, simm, vd)
+    encode_vicmptype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vmsgtu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsgtu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLTU, vm, vs2, vs1, vd)
+    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLTU, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmsgtu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsgtu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSGTU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxcmptype(funct6, vm, vs2, rs1, vd)
+    encode_vxcmptype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmsif_m(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsif_m(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vmsif_m(vm, vs2, vd)
+    encode_vmsif_m(vm, vs2, vd, ctx)
 }
-fn parse_vmsle_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsle_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vicmpfunct6::VICMP_VMSLE;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vicmptype(funct6, vm, vs2, simm, vd)
+    encode_vicmptype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vmsle_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsle_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvcmpfunct6::VVCMP_VMSLE;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvcmptype(funct6, vm, vs2, vs1, vd)
+    encode_vvcmptype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmsle_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsle_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSLE;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxcmptype(funct6, vm, vs2, rs1, vd)
+    encode_vxcmptype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmsleu_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsleu_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vicmpfunct6::VICMP_VMSLEU;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vicmptype(funct6, vm, vs2, simm, vd)
+    encode_vicmptype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vmsleu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsleu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvcmpfunct6::VVCMP_VMSLEU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvcmptype(funct6, vm, vs2, vs1, vd)
+    encode_vvcmptype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmsleu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsleu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSLEU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxcmptype(funct6, vm, vs2, rs1, vd)
+    encode_vxcmptype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmslt_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmslt_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_7f3f291f(parser)?;
-    encode_vicmptype(vicmpfunct6::VICMP_VMSLE, vm, vs2, simm, vd)
+    encode_vicmptype(vicmpfunct6::VICMP_VMSLE, vm, vs2, simm, vd, ctx)
 }
-fn parse_vmslt_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmslt_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvcmpfunct6::VVCMP_VMSLT;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvcmptype(funct6, vm, vs2, vs1, vd)
+    encode_vvcmptype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmslt_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmslt_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSLT;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxcmptype(funct6, vm, vs2, rs1, vd)
+    encode_vxcmptype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmsltu_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsltu_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_7f3f291f(parser)?;
-    encode_vicmptype(vicmpfunct6::VICMP_VMSLEU, vm, vs2, simm, vd)
+    encode_vicmptype(vicmpfunct6::VICMP_VMSLEU, vm, vs2, simm, vd, ctx)
 }
-fn parse_vmsltu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsltu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvcmpfunct6::VVCMP_VMSLTU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvcmptype(funct6, vm, vs2, vs1, vd)
+    encode_vvcmptype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmsltu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsltu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSLTU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxcmptype(funct6, vm, vs2, rs1, vd)
+    encode_vxcmptype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmsne_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsne_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vicmpfunct6::VICMP_VMSNE;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vicmptype(funct6, vm, vs2, simm, vd)
+    encode_vicmptype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vmsne_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsne_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvcmpfunct6::VVCMP_VMSNE;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvcmptype(funct6, vm, vs2, vs1, vd)
+    encode_vvcmptype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmsne_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsne_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSNE;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxcmptype(funct6, vm, vs2, rs1, vd)
+    encode_vxcmptype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmsof_m(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmsof_m(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vmsof_m(vm, vs2, vd)
+    encode_vmsof_m(vm, vs2, vd, ctx)
 }
-fn parse_vmul_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmul_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VMUL;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_mvvtype(funct6, vm, vs2, vs1, vd)
+    encode_mvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmul_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmul_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VMUL;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_mvxtype(funct6, vm, vs2, rs1, vd)
+    encode_mvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmulh_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmulh_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VMULH;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_mvvtype(funct6, vm, vs2, vs1, vd)
+    encode_mvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmulh_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmulh_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VMULH;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_mvxtype(funct6, vm, vs2, rs1, vd)
+    encode_mvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmulhsu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmulhsu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VMULHSU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_mvvtype(funct6, vm, vs2, vs1, vd)
+    encode_mvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmulhsu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmulhsu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VMULHSU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_mvxtype(funct6, vm, vs2, rs1, vd)
+    encode_mvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmulhu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmulhu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VMULHU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_mvvtype(funct6, vm, vs2, vs1, vd)
+    encode_mvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vmulhu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmulhu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VMULHU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_mvxtype(funct6, vm, vs2, rs1, vd)
+    encode_mvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmv_s_x(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmv_s_x(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, rs1) = parse_args_vd_rs1_b453ba13(parser)?;
-    encode_vmvsx(rs1, vd)
+    encode_vmvsx(rs1, vd, ctx)
 }
-fn parse_vmv_v_i(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmv_v_i(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, simm) = parse_args_vd_simm_c8b433ee(parser)?;
-    encode_movetypei(vd, simm)
+    encode_movetypei(vd, simm, ctx)
 }
-fn parse_vmv_v_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmv_v_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs1) = parse_args_vd_vs1_7f41c887(parser)?;
-    encode_movetypev(vs1, vd)
+    encode_movetypev(vs1, vd, ctx)
 }
-fn parse_vmv_v_x(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmv_v_x(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, rs1) = parse_args_vd_rs1_b453ba13(parser)?;
-    encode_movetypex(rs1, vd)
+    encode_movetypex(rs1, vd, ctx)
 }
-fn parse_vmv_x_s(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmv_x_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, vs2) = parse_args_rd_vs2_9b7e63a7(parser)?;
-    encode_vmvxs(vs2, rd)
+    encode_vmvxs(vs2, rd, ctx)
 }
-fn parse_vmv1r_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmv1r_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nreg = 1;
     let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
-    encode_vmvrtype(vs2, nreg, vd)
+    encode_vmvrtype(vs2, nreg, vd, ctx)
 }
-fn parse_vmv2r_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmv2r_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nreg = 2;
     let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
-    encode_vmvrtype(vs2, nreg, vd)
+    encode_vmvrtype(vs2, nreg, vd, ctx)
 }
-fn parse_vmv4r_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmv4r_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nreg = 4;
     let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
-    encode_vmvrtype(vs2, nreg, vd)
+    encode_vmvrtype(vs2, nreg, vd, ctx)
 }
-fn parse_vmv8r_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmv8r_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nreg = 8;
     let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
-    encode_vmvrtype(vs2, nreg, vd)
+    encode_vmvrtype(vs2, nreg, vd, ctx)
 }
-fn parse_vmxnor_mm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmxnor_mm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMXNOR;
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_mmtype(funct6, vs2, vs1, vd)
+    encode_mmtype(funct6, vs2, vs1, vd, ctx)
 }
-fn parse_vmxor_mm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vmxor_mm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMXOR;
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_mmtype(funct6, vs2, vs1, vd)
+    encode_mmtype(funct6, vs2, vs1, vd, ctx)
 }
-fn parse_vnclip_wi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnclip_wi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = nifunct6::NI_VNCLIP;
     let (vd, vs2, uimm, vm) = parse_args_vd_vs2_uimm_vm_a78ec3c7(parser)?;
-    encode_nitype(funct6, vm, vs2, uimm, vd)
+    encode_nitype(funct6, vm, vs2, uimm, vd, ctx)
 }
-fn parse_vnclip_wv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnclip_wv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = nvfunct6::NV_VNCLIP;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_nvtype(funct6, vm, vs2, vs1, vd)
+    encode_nvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vnclip_wx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnclip_wx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = nxfunct6::NX_VNCLIP;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_nxtype(funct6, vm, vs2, rs1, vd)
+    encode_nxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vnclipu_wi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnclipu_wi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = nifunct6::NI_VNCLIPU;
     let (vd, vs2, uimm, vm) = parse_args_vd_vs2_uimm_vm_a78ec3c7(parser)?;
-    encode_nitype(funct6, vm, vs2, uimm, vd)
+    encode_nitype(funct6, vm, vs2, uimm, vd, ctx)
 }
-fn parse_vnclipu_wv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnclipu_wv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = nvfunct6::NV_VNCLIPU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_nvtype(funct6, vm, vs2, vs1, vd)
+    encode_nvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vnclipu_wx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnclipu_wx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = nxfunct6::NX_VNCLIPU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_nxtype(funct6, vm, vs2, rs1, vd)
+    encode_nxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vncvt_x_x_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vncvt_x_x_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_nxstype(nxsfunct6::NXS_VNSRL, vm, vs2, x0, vd)
+    encode_nxstype(nxsfunct6::NXS_VNSRL, vm, vs2, x0, vd, ctx)
 }
-fn parse_vneg_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vneg_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vxtype(vxfunct6::VX_VRSUB, vm, vs2, x0, vd)
+    encode_vxtype(vxfunct6::VX_VRSUB, vm, vs2, x0, vd, ctx)
 }
-fn parse_vnmsac_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnmsac_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvvmafunct6::MVV_VNMSAC;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_mvvmatype(funct6, vm, vs2, vs1, vd)
+    encode_mvvmatype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vnmsac_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnmsac_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxmafunct6::MVX_VNMSAC;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_4f263889(parser)?;
-    encode_mvxmatype(funct6, vm, vs2, rs1, vd)
+    encode_mvxmatype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vnmsub_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnmsub_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvvmafunct6::MVV_VNMSUB;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_mvvmatype(funct6, vm, vs2, vs1, vd)
+    encode_mvvmatype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vnmsub_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnmsub_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxmafunct6::MVX_VNMSUB;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_4f263889(parser)?;
-    encode_mvxmatype(funct6, vm, vs2, rs1, vd)
+    encode_mvxmatype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vnot_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnot_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vitype(
         vifunct6::VI_VXOR,
@@ -11894,136 +11894,137 @@ fn parse_vnot_v(parser: &mut Parser) -> crate::Result<u32> {
         vs2,
         BitVector::<5>::new_safe(0b11111),
         vd,
+        ctx,
     )
 }
-fn parse_vnsra_wi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnsra_wi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = nisfunct6::NIS_VNSRA;
     let (vd, vs2, uimm, vm) = parse_args_vd_vs2_uimm_vm_a78ec3c7(parser)?;
-    encode_nistype(funct6, vm, vs2, uimm, vd)
+    encode_nistype(funct6, vm, vs2, uimm, vd, ctx)
 }
-fn parse_vnsra_wv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnsra_wv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = nvsfunct6::NVS_VNSRA;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_nvstype(funct6, vm, vs2, vs1, vd)
+    encode_nvstype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vnsra_wx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnsra_wx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = nxsfunct6::NXS_VNSRA;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_nxstype(funct6, vm, vs2, rs1, vd)
+    encode_nxstype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vnsrl_wi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnsrl_wi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = nisfunct6::NIS_VNSRL;
     let (vd, vs2, uimm, vm) = parse_args_vd_vs2_uimm_vm_a78ec3c7(parser)?;
-    encode_nistype(funct6, vm, vs2, uimm, vd)
+    encode_nistype(funct6, vm, vs2, uimm, vd, ctx)
 }
-fn parse_vnsrl_wv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnsrl_wv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = nvsfunct6::NVS_VNSRL;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_nvstype(funct6, vm, vs2, vs1, vd)
+    encode_nvstype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vnsrl_wx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vnsrl_wx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = nxsfunct6::NXS_VNSRL;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_nxstype(funct6, vm, vs2, rs1, vd)
+    encode_nxstype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vor_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vor_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VOR;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vitype(funct6, vm, vs2, simm, vd)
+    encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vor_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vor_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VOR;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vor_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vor_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VOR;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vredand_vs(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vredand_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = rmvvfunct6::MVV_VREDAND;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_rmvvtype(funct6, vm, vs2, vs1, vd)
+    encode_rmvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vredmax_vs(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vredmax_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = rmvvfunct6::MVV_VREDMAX;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_rmvvtype(funct6, vm, vs2, vs1, vd)
+    encode_rmvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vredmaxu_vs(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vredmaxu_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = rmvvfunct6::MVV_VREDMAXU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_rmvvtype(funct6, vm, vs2, vs1, vd)
+    encode_rmvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vredmin_vs(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vredmin_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = rmvvfunct6::MVV_VREDMIN;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_rmvvtype(funct6, vm, vs2, vs1, vd)
+    encode_rmvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vredminu_vs(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vredminu_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = rmvvfunct6::MVV_VREDMINU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_rmvvtype(funct6, vm, vs2, vs1, vd)
+    encode_rmvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vredor_vs(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vredor_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = rmvvfunct6::MVV_VREDOR;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_rmvvtype(funct6, vm, vs2, vs1, vd)
+    encode_rmvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vredsum_vs(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vredsum_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = rmvvfunct6::MVV_VREDSUM;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_rmvvtype(funct6, vm, vs2, vs1, vd)
+    encode_rmvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vredxor_vs(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vredxor_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = rmvvfunct6::MVV_VREDXOR;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_rmvvtype(funct6, vm, vs2, vs1, vd)
+    encode_rmvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vrem_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vrem_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VREM;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_mvvtype(funct6, vm, vs2, vs1, vd)
+    encode_mvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vrem_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vrem_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VREM;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_mvxtype(funct6, vm, vs2, rs1, vd)
+    encode_mvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vremu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vremu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvvfunct6::MVV_VREMU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_mvvtype(funct6, vm, vs2, vs1, vd)
+    encode_mvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vremu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vremu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VREMU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_mvxtype(funct6, vm, vs2, rs1, vd)
+    encode_mvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
 fn parse_vrev8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vrev8_v(vm, vs2, vd, ctx)
 }
-fn parse_vrgather_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vrgather_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = visgfunct6::VI_VRGATHER;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_visg(funct6, vm, vs2, simm, vd)
+    encode_visg(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vrgather_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vrgather_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VRGATHER;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vrgather_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vrgather_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxsgfunct6::VX_VRGATHER;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxsg(funct6, vm, vs2, rs1, vd)
+    encode_vxsg(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vrgatherei16_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vrgatherei16_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VRGATHEREI16;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
 fn parse_vrol_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
@@ -12045,15 +12046,15 @@ fn parse_vror_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vror_vx(vm, vs2, rs1, vd, ctx)
 }
-fn parse_vrsub_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vrsub_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VRSUB;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vitype(funct6, vm, vs2, simm, vd)
+    encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vrsub_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vrsub_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VRSUB;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
 fn parse_vs1r_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
@@ -12075,69 +12076,69 @@ fn parse_vs8r_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vs3, rs1) = parse_args_vs3_rs1_7b0543f8(parser)?;
     encode_vsretype(nf, rs1, vs3, ctx)
 }
-fn parse_vsadd_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsadd_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSADD;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vitype(funct6, vm, vs2, simm, vd)
+    encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vsadd_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsadd_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSADD;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vsadd_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsadd_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSADD;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vsaddu_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsaddu_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSADDU;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vitype(funct6, vm, vs2, simm, vd)
+    encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vsaddu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsaddu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSADDU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vsaddu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsaddu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSADDU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vsbc_vvm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsbc_vvm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvmsfunct6::VVMS_VSBC;
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_5af518e9(parser)?;
-    encode_vvmstype(funct6, vs2, vs1, vd)
+    encode_vvmstype(funct6, vs2, vs1, vd, ctx)
 }
-fn parse_vsbc_vxm(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsbc_vxm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxmsfunct6::VXMS_VSBC;
     let (vd, vs2, rs1) = parse_args_vd_vs2_rs1_51e5dc29(parser)?;
-    encode_vxmstype(funct6, vs2, rs1, vd)
+    encode_vxmstype(funct6, vs2, rs1, vd, ctx)
 }
-fn parse_vse16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vse16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE16;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vse32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vse32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE32;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vse64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vse64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE64;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vse8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vse8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE8;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
 fn parse_vsetivli(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, uimm, lmul, sew, ta, ma, vtr) =
@@ -12152,79 +12153,79 @@ fn parse_vsetvli(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, lmul, sew, ta, ma, vtr) = parse_args_rd_rs1_lmul_sew_ta_ma_vtr_1379185f(parser)?;
     encode_vsetvli(vtr, ma, ta, sew, lmul, rs1, rd, ctx)
 }
-fn parse_vsext_vf2(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsext_vf2(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vextfunct6::VEXT2_SVF2;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vexttype(funct6, vm, vs2, vd)
+    encode_vexttype(funct6, vm, vs2, vd, ctx)
 }
-fn parse_vsext_vf4(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsext_vf4(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vextfunct6::VEXT4_SVF4;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vexttype(funct6, vm, vs2, vd)
+    encode_vexttype(funct6, vm, vs2, vd, ctx)
 }
-fn parse_vsext_vf8(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsext_vf8(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vextfunct6::VEXT8_SVF8;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vexttype(funct6, vm, vs2, vd)
+    encode_vexttype(funct6, vm, vs2, vd, ctx)
 }
-fn parse_vsha2ch_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsha2ch_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = zvk_vsha2_funct6::ZVK_VSHA2CH_VV;
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_zvksha2type(funct6, vs2, vs1, vd)
+    encode_zvksha2type(funct6, vs2, vs1, vd, ctx)
 }
-fn parse_vsha2cl_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsha2cl_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = zvk_vsha2_funct6::ZVK_VSHA2CL_VV;
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_zvksha2type(funct6, vs2, vs1, vd)
+    encode_zvksha2type(funct6, vs2, vs1, vd, ctx)
 }
-fn parse_vsha2ms_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsha2ms_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_vsha2ms_vv(vs2, vs1, vd)
+    encode_vsha2ms_vv(vs2, vs1, vd, ctx)
 }
-fn parse_vslide1down_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vslide1down_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VSLIDE1DOWN;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_mvxtype(funct6, vm, vs2, rs1, vd)
+    encode_mvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vslide1up_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vslide1up_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mvxfunct6::MVX_VSLIDE1UP;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_mvxtype(funct6, vm, vs2, rs1, vd)
+    encode_mvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vslidedown_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vslidedown_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = visgfunct6::VI_VSLIDEDOWN;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_visg(funct6, vm, vs2, simm, vd)
+    encode_visg(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vslidedown_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vslidedown_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxsgfunct6::VX_VSLIDEDOWN;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxsg(funct6, vm, vs2, rs1, vd)
+    encode_vxsg(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vslideup_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vslideup_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = visgfunct6::VI_VSLIDEUP;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_visg(funct6, vm, vs2, simm, vd)
+    encode_visg(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vslideup_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vslideup_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxsgfunct6::VX_VSLIDEUP;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxsg(funct6, vm, vs2, rs1, vd)
+    encode_vxsg(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vsll_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsll_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSLL;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vitype(funct6, vm, vs2, simm, vd)
+    encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vsll_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsll_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSLL;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vsll_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsll_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSLL;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
 fn parse_vsm_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = vmlsop::VSM;
@@ -12253,15 +12254,15 @@ fn parse_vsm4r_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2) = parse_args_vd_vs2_d682cb3f(parser)?;
     encode_zvksm4rtype(funct6, vs2, vd, ctx)
 }
-fn parse_vsmul_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsmul_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSMUL;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vsmul_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsmul_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSMUL;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
 fn parse_vsoxei16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_ORDERED;
@@ -12487,455 +12488,455 @@ fn parse_vsoxseg8ei8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32>
     let (vs3, rs1, vs2, vm) = parse_args_vs3_rs1_vs2_vm_c6a03b5e(parser)?;
     encode_vsxsegtype(nf, vm, vs2, rs1, width, vs3, mop, ctx)
 }
-fn parse_vsra_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsra_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSRA;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vitype(funct6, vm, vs2, simm, vd)
+    encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vsra_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsra_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSRA;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vsra_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsra_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSRA;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vsrl_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsrl_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSRL;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vitype(funct6, vm, vs2, simm, vd)
+    encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vsrl_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsrl_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSRL;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vsrl_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsrl_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSRL;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vsse16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsse16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE16;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vsse32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsse32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE32;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vsse64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsse64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE64;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vsse8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsse8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 1;
     let width = vlewidth::VLE8;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vsseg2e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg2e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE16;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg2e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg2e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE32;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg2e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg2e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE64;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg2e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg2e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE8;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg3e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg3e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE16;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg3e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg3e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE32;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg3e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg3e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE64;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg3e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg3e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE8;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg4e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg4e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE16;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg4e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg4e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE32;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg4e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg4e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE64;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg4e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg4e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE8;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg5e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg5e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE16;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg5e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg5e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE32;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg5e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg5e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE64;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg5e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg5e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE8;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg6e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg6e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE16;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg6e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg6e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE32;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg6e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg6e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE64;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg6e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg6e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE8;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg7e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg7e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE16;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg7e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg7e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE32;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg7e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg7e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE64;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg7e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg7e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE8;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg8e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg8e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE16;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg8e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg8e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE32;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg8e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg8e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE64;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vsseg8e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsseg8e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE8;
     let (vs3, rs1, vm) = parse_args_vs3_rs1_vm_7dd4e828(parser)?;
-    encode_vssegtype(nf, vm, rs1, width, vs3)
+    encode_vssegtype(nf, vm, rs1, width, vs3, ctx)
 }
-fn parse_vssra_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssra_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSSRA;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vitype(funct6, vm, vs2, simm, vd)
+    encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vssra_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssra_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSSRA;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vssra_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssra_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSSRA;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vssrl_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssrl_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSSRL;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vitype(funct6, vm, vs2, simm, vd)
+    encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vssrl_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssrl_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSSRL;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vssrl_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssrl_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSSRL;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vssseg2e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg2e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE16;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg2e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg2e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE32;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg2e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg2e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE64;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg2e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg2e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 2;
     let width = vlewidth::VLE8;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg3e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg3e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE16;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg3e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg3e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE32;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg3e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg3e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE64;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg3e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg3e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 3;
     let width = vlewidth::VLE8;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg4e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg4e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE16;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg4e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg4e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE32;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg4e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg4e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE64;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg4e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg4e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 4;
     let width = vlewidth::VLE8;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg5e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg5e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE16;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg5e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg5e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE32;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg5e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg5e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE64;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg5e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg5e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 5;
     let width = vlewidth::VLE8;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg6e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg6e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE16;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg6e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg6e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE32;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg6e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg6e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE64;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg6e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg6e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 6;
     let width = vlewidth::VLE8;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg7e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg7e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE16;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg7e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg7e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE32;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg7e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg7e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE64;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg7e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg7e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 7;
     let width = vlewidth::VLE8;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg8e16_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg8e16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE16;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg8e32_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg8e32_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE32;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg8e64_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg8e64_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE64;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssseg8e8_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssseg8e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let nf = 8;
     let width = vlewidth::VLE8;
     let (vs3, rs1, rs2, vm) = parse_args_vs3_rs1_rs2_vm_3ab2468e(parser)?;
-    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3)
+    encode_vsssegtype(nf, vm, rs2, rs1, width, vs3, ctx)
 }
-fn parse_vssub_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssub_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSSUB;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vssub_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssub_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSSUB;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vssubu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssubu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSSUBU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vssubu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vssubu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSSUBU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vsub_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsub_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VSUB;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vsub_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vsub_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VSUB;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
 fn parse_vsuxei16_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mop = indexed_mop::INDEXED_UNORDERED;
@@ -13181,128 +13182,128 @@ fn parse_vwabdau_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_zvwabda_vx(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vwadd_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwadd_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvvfunct6::WVV_VADD;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_wvvtype(funct6, vm, vs2, vs1, vd)
+    encode_wvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vwadd_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwadd_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvxfunct6::WVX_VADD;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_wvxtype(funct6, vm, vs2, rs1, vd)
+    encode_wvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vwadd_wv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwadd_wv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvfunct6::WV_VADD;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_wvtype(funct6, vm, vs2, vs1, vd)
+    encode_wvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vwadd_wx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwadd_wx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wxfunct6::WX_VADD;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_wxtype(funct6, vm, vs2, rs1, vd)
+    encode_wxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vwaddu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwaddu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvvfunct6::WVV_VADDU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_wvvtype(funct6, vm, vs2, vs1, vd)
+    encode_wvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vwaddu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwaddu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvxfunct6::WVX_VADDU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_wvxtype(funct6, vm, vs2, rs1, vd)
+    encode_wvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vwaddu_wv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwaddu_wv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvfunct6::WV_VADDU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_wvtype(funct6, vm, vs2, vs1, vd)
+    encode_wvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vwaddu_wx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwaddu_wx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wxfunct6::WX_VADDU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_wxtype(funct6, vm, vs2, rs1, vd)
+    encode_wxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vwcvt_x_x_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwcvt_x_x_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_wvxtype(wvxfunct6::WVX_VADD, vm, vs2, x0, vd)
+    encode_wvxtype(wvxfunct6::WVX_VADD, vm, vs2, x0, vd, ctx)
 }
-fn parse_vwcvtu_x_x_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwcvtu_x_x_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_wvxtype(wvxfunct6::WVX_VADDU, vm, vs2, x0, vd)
+    encode_wvxtype(wvxfunct6::WVX_VADDU, vm, vs2, x0, vd, ctx)
 }
-fn parse_vwmacc_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwmacc_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wmvvfunct6::WMVV_VWMACC;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_wmvvtype(funct6, vm, vs2, vs1, vd)
+    encode_wmvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vwmacc_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwmacc_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wmvxfunct6::WMVX_VWMACC;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_4f263889(parser)?;
-    encode_wmvxtype(funct6, vm, vs2, rs1, vd)
+    encode_wmvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vwmaccsu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwmaccsu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wmvvfunct6::WMVV_VWMACCSU;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_wmvvtype(funct6, vm, vs2, vs1, vd)
+    encode_wmvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vwmaccsu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwmaccsu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wmvxfunct6::WMVX_VWMACCSU;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_4f263889(parser)?;
-    encode_wmvxtype(funct6, vm, vs2, rs1, vd)
+    encode_wmvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vwmaccu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwmaccu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wmvvfunct6::WMVV_VWMACCU;
     let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
-    encode_wmvvtype(funct6, vm, vs2, vs1, vd)
+    encode_wmvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vwmaccu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwmaccu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wmvxfunct6::WMVX_VWMACCU;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_4f263889(parser)?;
-    encode_wmvxtype(funct6, vm, vs2, rs1, vd)
+    encode_wmvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vwmaccus_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwmaccus_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wmvxfunct6::WMVX_VWMACCUS;
     let (vd, rs1, vs2, vm) = parse_args_vd_rs1_vs2_vm_4f263889(parser)?;
-    encode_wmvxtype(funct6, vm, vs2, rs1, vd)
+    encode_wmvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vwmul_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwmul_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvvfunct6::WVV_VWMUL;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_wvvtype(funct6, vm, vs2, vs1, vd)
+    encode_wvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vwmul_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwmul_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvxfunct6::WVX_VWMUL;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_wvxtype(funct6, vm, vs2, rs1, vd)
+    encode_wvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vwmulsu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwmulsu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvvfunct6::WVV_VWMULSU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_wvvtype(funct6, vm, vs2, vs1, vd)
+    encode_wvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vwmulsu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwmulsu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvxfunct6::WVX_VWMULSU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_wvxtype(funct6, vm, vs2, rs1, vd)
+    encode_wvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vwmulu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwmulu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvvfunct6::WVV_VWMULU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_wvvtype(funct6, vm, vs2, vs1, vd)
+    encode_wvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vwmulu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwmulu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvxfunct6::WVX_VWMULU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_wvxtype(funct6, vm, vs2, rs1, vd)
+    encode_wvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vwredsum_vs(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwredsum_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = rivvfunct6::IVV_VWREDSUM;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_rivvtype(funct6, vm, vs2, vs1, vd)
+    encode_rivvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vwredsumu_vs(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwredsumu_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = rivvfunct6::IVV_VWREDSUMU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_rivvtype(funct6, vm, vs2, vs1, vd)
+    encode_rivvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
 fn parse_vwsll_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, uimm, vm) = parse_args_vd_vs2_uimm_vm_a78ec3c7(parser)?;
@@ -13316,75 +13317,75 @@ fn parse_vwsll_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vwsll_vx(vm, vs2, rs1, vd, ctx)
 }
-fn parse_vwsub_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwsub_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvvfunct6::WVV_VSUB;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_wvvtype(funct6, vm, vs2, vs1, vd)
+    encode_wvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vwsub_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwsub_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvxfunct6::WVX_VSUB;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_wvxtype(funct6, vm, vs2, rs1, vd)
+    encode_wvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vwsub_wv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwsub_wv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvfunct6::WV_VSUB;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_wvtype(funct6, vm, vs2, vs1, vd)
+    encode_wvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vwsub_wx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwsub_wx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wxfunct6::WX_VSUB;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_wxtype(funct6, vm, vs2, rs1, vd)
+    encode_wxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vwsubu_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwsubu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvvfunct6::WVV_VSUBU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_wvvtype(funct6, vm, vs2, vs1, vd)
+    encode_wvvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vwsubu_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwsubu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvxfunct6::WVX_VSUBU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_wvxtype(funct6, vm, vs2, rs1, vd)
+    encode_wvxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vwsubu_wv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwsubu_wv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wvfunct6::WV_VSUBU;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_wvtype(funct6, vm, vs2, vs1, vd)
+    encode_wvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vwsubu_wx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vwsubu_wx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = wxfunct6::WX_VSUBU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_wxtype(funct6, vm, vs2, rs1, vd)
+    encode_wxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vxor_vi(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vxor_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VXOR;
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
-    encode_vitype(funct6, vm, vs2, simm, vd)
+    encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
-fn parse_vxor_vv(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vxor_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvfunct6::VV_VXOR;
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvtype(funct6, vm, vs2, vs1, vd)
+    encode_vvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vxor_vx(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vxor_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxfunct6::VX_VXOR;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
-    encode_vxtype(funct6, vm, vs2, rs1, vd)
+    encode_vxtype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vzext_vf2(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vzext_vf2(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vextfunct6::VEXT2_ZVF2;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vexttype(funct6, vm, vs2, vd)
+    encode_vexttype(funct6, vm, vs2, vd, ctx)
 }
-fn parse_vzext_vf4(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vzext_vf4(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vextfunct6::VEXT4_ZVF4;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vexttype(funct6, vm, vs2, vd)
+    encode_vexttype(funct6, vm, vs2, vd, ctx)
 }
-fn parse_vzext_vf8(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vzext_vf8(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vextfunct6::VEXT8_ZVF8;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vexttype(funct6, vm, vs2, vd)
+    encode_vexttype(funct6, vm, vs2, vd, ctx)
 }
 fn parse_wfi() -> crate::Result<u32> {
     encode_wfi()
@@ -14198,6 +14199,12 @@ fn encode_zba_rtypeuw(
             if !(ctx.extensions.Ext_Zba) {
                 return err!("required extension Zba");
             }
+            if !(ctx.is_64bit()) {
+                return err!("available only in 64-bit mode");
+            }
+            if !(shamt != BitVector::<2>::new(0b00)) {
+                return err!("argument `shamt` must not be equal 0b00");
+            }
 
             Ok(0b0111011_u32
                 | (encdec_reg(rd).val << 7)
@@ -14449,7 +14456,18 @@ fn encode_aes64im(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> 
         | (encdec_reg(rs1).val << 15)
         | (0b001100000000_u32 << 20))
 }
-fn encode_aes64ks1i(rnum: BitVector<4>, rs1: regidx, rd: regidx) -> crate::Result<u32> {
+fn encode_aes64ks1i(
+    rnum: BitVector<4>,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zkne) || (ctx.extensions.Ext_Zknd)) {
+        return err!("required extension Zkne or required extension Zknd");
+    }
+    if !(ctx.is_64bit()) {
+        return err!("available only in 64-bit mode");
+    }
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
@@ -14458,6 +14476,9 @@ fn encode_aes64ks1i(rnum: BitVector<4>, rs1: regidx, rd: regidx) -> crate::Resul
         | (0b00110001_u32 << 24))
 }
 fn encode_aes64ks2(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zkne) || (ctx.extensions.Ext_Zknd)) {
+        return err!("required extension Zkne or required extension Zknd");
+    }
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -14495,10 +14516,8 @@ fn encode_zbb_rtype(
 ) -> crate::Result<u32> {
     match arg3 {
         brop_zbb::ANDN => {
-            if !(ctx.extensions.Ext_Zbb || ctx.extensions.Ext_Zbkb) {
-                return err!(
-                    "none conditions met: required extension Zbb nor required extension Zbkb"
-                );
+            if !((ctx.extensions.Ext_Zbb) || (ctx.extensions.Ext_Zbkb)) {
+                return err!("required extension Zbb or required extension Zbkb");
             }
 
             Ok(0b0110011_u32
@@ -14509,10 +14528,8 @@ fn encode_zbb_rtype(
                 | (0b0100000_u32 << 25))
         }
         brop_zbb::ORN => {
-            if !(ctx.extensions.Ext_Zbb || ctx.extensions.Ext_Zbkb) {
-                return err!(
-                    "none conditions met: required extension Zbb nor required extension Zbkb"
-                );
+            if !((ctx.extensions.Ext_Zbb) || (ctx.extensions.Ext_Zbkb)) {
+                return err!("required extension Zbb or required extension Zbkb");
             }
 
             Ok(0b0110011_u32
@@ -14523,10 +14540,8 @@ fn encode_zbb_rtype(
                 | (0b0100000_u32 << 25))
         }
         brop_zbb::XNOR => {
-            if !(ctx.extensions.Ext_Zbb || ctx.extensions.Ext_Zbkb) {
-                return err!(
-                    "none conditions met: required extension Zbb nor required extension Zbkb"
-                );
+            if !((ctx.extensions.Ext_Zbb) || (ctx.extensions.Ext_Zbkb)) {
+                return err!("required extension Zbb or required extension Zbkb");
             }
 
             Ok(0b0110011_u32
@@ -14585,10 +14600,8 @@ fn encode_zbb_rtype(
                 | (0b0000101_u32 << 25))
         }
         brop_zbb::ROL => {
-            if !(ctx.extensions.Ext_Zbb || ctx.extensions.Ext_Zbkb) {
-                return err!(
-                    "none conditions met: required extension Zbb nor required extension Zbkb"
-                );
+            if !((ctx.extensions.Ext_Zbb) || (ctx.extensions.Ext_Zbkb)) {
+                return err!("required extension Zbb or required extension Zbkb");
             }
 
             Ok(0b0110011_u32
@@ -14599,10 +14612,8 @@ fn encode_zbb_rtype(
                 | (0b0110000_u32 << 25))
         }
         brop_zbb::ROR => {
-            if !(ctx.extensions.Ext_Zbb || ctx.extensions.Ext_Zbkb) {
-                return err!(
-                    "none conditions met: required extension Zbb nor required extension Zbkb"
-                );
+            if !((ctx.extensions.Ext_Zbb) || (ctx.extensions.Ext_Zbkb)) {
+                return err!("required extension Zbb or required extension Zbkb");
             }
 
             Ok(0b0110011_u32
@@ -14837,9 +14848,15 @@ fn encode_c_addi4spn(rd: cregidx, nzimm: BitVector<8>, ctx: &Context) -> crate::
         | (((nzimm.val >> 2) & 0b11) << 11)
         | (0b000_u32 << 13))
 }
-fn encode_c_addiw(imm: BitVector<6>, rsd: regidx) -> crate::Result<u32> {
+fn encode_c_addiw(imm: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rsd != zreg) {
         return err!("argument `rsd` must not be equal x0");
+    }
+    if !(ctx.is_64bit()) {
+        return err!("available only in 64-bit mode");
+    }
+    if !(ctx.extensions.Ext_Zca) {
+        return err!("required extension Zca");
     }
     Ok(0b01_u32
         | (((imm.val >> 0) & 0b11111) << 2)
@@ -15105,9 +15122,15 @@ fn encode_c_ld(uimm: BitVector<5>, rs1: cregidx, rd: cregidx, ctx: &Context) -> 
         | (((uimm.val >> 0) & 0b111) << 10)
         | (0b011_u32 << 13))
 }
-fn encode_c_ldsp(uimm: BitVector<6>, rd: regidx) -> crate::Result<u32> {
+fn encode_c_ldsp(uimm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rd != zreg) {
         return err!("argument `rd` must not be equal x0");
+    }
+    if !(ctx.is_64bit()) {
+        return err!("available only in 64-bit mode");
+    }
+    if !(ctx.extensions.Ext_Zca) {
+        return err!("required extension Zca");
     }
     Ok(0b10_u32
         | (((uimm.val >> 3) & 0b111) << 2)
@@ -15170,9 +15193,15 @@ fn encode_c_li(imm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u3
         | (((imm.val >> 5) & 0b1) << 12)
         | (0b010_u32 << 13))
 }
-fn encode_c_lui(imm: BitVector<6>, rd: regidx) -> crate::Result<u32> {
+fn encode_c_lui(imm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rd != sp) {
         return err!("argument `rd` must not be equal sp");
+    }
+    if !(imm != BitVector::<6>::new(0b000000)) {
+        return err!("argument `imm` must not be equal 0b000000");
+    }
+    if !(ctx.extensions.Ext_Zca) {
+        return err!("required extension Zca");
     }
     Ok(0b01_u32
         | (((imm.val >> 0) & 0b11111) << 2)
@@ -15215,6 +15244,9 @@ fn encode_zcmop(mop: BitVector<3>, ctx: &Context) -> crate::Result<u32> {
 fn encode_c_mul(rsdc: cregidx, rsc2: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(ctx.extensions.Ext_Zcb) {
         return err!("required extension Zcb");
+    }
+    if !((ctx.extensions.Ext_M) || (ctx.extensions.Ext_Zmmul)) {
+        return err!("required extension M or required extension Zmmul");
     }
     Ok(0b01_u32
         | (encdec_creg(rsc2).val << 2)
@@ -15390,11 +15422,17 @@ fn encode_c_sspopchk(ctx: &Context) -> crate::Result<u32> {
     if !(ctx.extensions.Ext_Zicfiss) {
         return err!("required extension Zicfiss");
     }
+    if !(ctx.extensions.Ext_Zcmop) {
+        return err!("required extension Zcmop");
+    }
     Ok(0b0110001010000001_u32)
 }
 fn encode_c_sspush(ctx: &Context) -> crate::Result<u32> {
     if !(ctx.extensions.Ext_Zicfiss) {
         return err!("required extension Zicfiss");
+    }
+    if !(ctx.extensions.Ext_Zcmop) {
+        return err!("required extension Zcmop");
     }
     Ok(0b0110000010000001_u32)
 }
@@ -15477,6 +15515,12 @@ fn encode_c_zext_w(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(ctx.extensions.Ext_Zcb) {
         return err!("required extension Zcb");
     }
+    if !(ctx.extensions.Ext_Zba) {
+        return err!("required extension Zba");
+    }
+    if !(ctx.is_64bit()) {
+        return err!("available only in 64-bit mode");
+    }
     Ok(0b1110001_u32 | (encdec_creg(rsdc).val << 7) | (0b100111_u32 << 10))
 }
 fn encode_zicbom(cbop: cbop_zicbom, rs1: regidx, ctx: &Context) -> crate::Result<u32> {
@@ -15492,8 +15536,8 @@ fn encode_zicboz(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
     Ok(0b010000000001111_u32 | (encdec_reg(rs1).val << 15) | (0b000000000100_u32 << 20))
 }
 fn encode_clmul(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
-    if !(ctx.extensions.Ext_Zbc || ctx.extensions.Ext_Zbkc) {
-        return err!("none conditions met: required extension Zbc nor required extension Zbkc");
+    if !((ctx.extensions.Ext_Zbc) || (ctx.extensions.Ext_Zbkc)) {
+        return err!("required extension Zbc or required extension Zbkc");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -15503,8 +15547,8 @@ fn encode_clmul(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::R
         | (0b0000101_u32 << 25))
 }
 fn encode_clmulh(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
-    if !(ctx.extensions.Ext_Zbc || ctx.extensions.Ext_Zbkc) {
-        return err!("none conditions met: required extension Zbc nor required extension Zbkc");
+    if !((ctx.extensions.Ext_Zbc) || (ctx.extensions.Ext_Zbkc)) {
+        return err!("required extension Zbc or required extension Zbkc");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -16129,10 +16173,8 @@ fn encode_f_un_x_type_h(
                 | (0b111001000000_u32 << 20))
         }
         f_un_x_op_H::FMV_X_H => {
-            if !(ctx.extensions.Ext_Zfhmin || ctx.extensions.Ext_Zfbfmin) {
-                return err!(
-                    "none conditions met: required extension Zfhmin nor required extension Zfbfmin"
-                );
+            if !((ctx.extensions.Ext_Zfhmin) || (ctx.extensions.Ext_Zfbfmin)) {
+                return err!("required extension Zfhmin or required extension Zfbfmin");
             }
 
             Ok(0b1010011_u32
@@ -16231,6 +16273,9 @@ fn encode_f_un_rm_ff_type_h(
             {
                 return err!("required extension Zfh or Zhinx or Zfhmin or Zhinxmin");
             }
+            if !(ctx.extensions.Ext_D || ctx.extensions.Ext_Zdinx) {
+                return err!("required extension D or Zdinx");
+            }
 
             Ok(0b1010011_u32
                 | (encdec_freg(rd).val << 7)
@@ -16260,6 +16305,9 @@ fn encode_f_un_rm_ff_type_h(
                 || ctx.extensions.Ext_Zhinxmin)
             {
                 return err!("required extension Zfh or Zhinx or Zfhmin or Zhinxmin");
+            }
+            if !(ctx.extensions.Ext_D || ctx.extensions.Ext_Zdinx) {
+                return err!("required extension D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -17275,10 +17323,8 @@ fn encode_f_un_f_type_h(
     arg2: f_un_f_op_H,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    if !(ctx.extensions.Ext_Zfhmin || ctx.extensions.Ext_Zfbfmin) {
-        return err!(
-            "none conditions met: required extension Zfhmin nor required extension Zfbfmin"
-        );
+    if !((ctx.extensions.Ext_Zfhmin) || (ctx.extensions.Ext_Zfbfmin)) {
+        return err!("required extension Zfhmin or required extension Zfbfmin");
     }
     Ok(0b1010011_u32
         | (encdec_freg(rd).val << 7)
@@ -17305,6 +17351,12 @@ fn encode_fmvh_x_d(rs1: fregidx, rd: regidx, ctx: &Context) -> crate::Result<u32
     if !(ctx.extensions.Ext_D) {
         return err!("required extension D");
     }
+    if !(ctx.extensions.Ext_Zfa) {
+        return err!("required extension Zfa");
+    }
+    if !(ctx.is_32bit()) {
+        return err!("available only in 32-bit mode");
+    }
     Ok(0b1010011_u32
         | (encdec_reg(rd).val << 7)
         | (0b000_u32 << 12)
@@ -17314,6 +17366,12 @@ fn encode_fmvh_x_d(rs1: fregidx, rd: regidx, ctx: &Context) -> crate::Result<u32
 fn encode_fmvp_d_x(rs2: regidx, rs1: regidx, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
     if !(ctx.extensions.Ext_D) {
         return err!("required extension D");
+    }
+    if !(ctx.extensions.Ext_Zfa) {
+        return err!("required extension Zfa");
+    }
+    if !(ctx.is_32bit()) {
+        return err!("available only in 32-bit mode");
     }
     Ok(0b1010011_u32
         | (encdec_freg(rd).val << 7)
@@ -17688,8 +17746,8 @@ fn encode_mul(
     mul_op: mul_op,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    if !(ctx.extensions.Ext_M || ctx.extensions.Ext_Zmmul) {
-        return err!("none conditions met: required extension M nor required extension Zmmul");
+    if !((ctx.extensions.Ext_M) || (ctx.extensions.Ext_Zmmul)) {
+        return err!("required extension M or required extension Zmmul");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -17701,6 +17759,9 @@ fn encode_mul(
 fn encode_mulw(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
+    }
+    if !((ctx.extensions.Ext_M) || (ctx.extensions.Ext_Zmmul)) {
+        return err!("required extension M or required extension Zmmul");
     }
     Ok(0b0111011_u32
         | (encdec_reg(rd).val << 7)
@@ -17864,6 +17925,9 @@ fn encode_zbb_rtypew(
 ) -> crate::Result<u32> {
     match arg3 {
         bropw_zbb::ROLW => {
+            if !((ctx.extensions.Ext_Zbb) || (ctx.extensions.Ext_Zbkb)) {
+                return err!("required extension Zbb or required extension Zbkb");
+            }
             if !(ctx.is_64bit()) {
                 return err!("available only in 64-bit mode");
             }
@@ -17876,6 +17940,9 @@ fn encode_zbb_rtypew(
                 | (0b0110000_u32 << 25))
         }
         bropw_zbb::RORW => {
+            if !((ctx.extensions.Ext_Zbb) || (ctx.extensions.Ext_Zbkb)) {
+                return err!("required extension Zbb or required extension Zbkb");
+            }
             if !(ctx.is_64bit()) {
                 return err!("available only in 64-bit mode");
             }
@@ -17889,7 +17956,10 @@ fn encode_zbb_rtypew(
         }
     }
 }
-fn encode_rori(shamt: BitVector<6>, rs1: regidx, rd: regidx) -> crate::Result<u32> {
+fn encode_rori(shamt: BitVector<6>, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zbb) || (ctx.extensions.Ext_Zbkb)) {
+        return err!("required extension Zbb or required extension Zbkb");
+    }
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
         | (0b101_u32 << 12)
@@ -17898,6 +17968,9 @@ fn encode_rori(shamt: BitVector<6>, rs1: regidx, rd: regidx) -> crate::Result<u3
         | (0b011000_u32 << 26))
 }
 fn encode_roriw(shamt: BitVector<5>, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zbb) || (ctx.extensions.Ext_Zbkb)) {
+        return err!("required extension Zbb or required extension Zbkb");
+    }
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
     }
@@ -18221,50 +18294,26 @@ fn encode_sinval_vma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u
         | (encdec_reg(rs2).val << 20)
         | (0b0001011_u32 << 25))
 }
-fn encode_shiftiop(
-    shamt: BitVector<6>,
-    rs1: regidx,
-    rd: regidx,
-    arg3: sop,
-    ctx: &Context,
-) -> crate::Result<u32> {
+fn encode_shiftiop(shamt: BitVector<6>, rs1: regidx, rd: regidx, arg3: sop) -> crate::Result<u32> {
     match arg3 {
-        sop::SLLI => {
-            if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
-            }
-
-            Ok(0b0010011_u32
-                | (encdec_reg(rd).val << 7)
-                | (0b001_u32 << 12)
-                | (encdec_reg(rs1).val << 15)
-                | (shamt.val << 20)
-                | (0b000000_u32 << 26))
-        }
-        sop::SRLI => {
-            if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
-            }
-
-            Ok(0b0010011_u32
-                | (encdec_reg(rd).val << 7)
-                | (0b101_u32 << 12)
-                | (encdec_reg(rs1).val << 15)
-                | (shamt.val << 20)
-                | (0b000000_u32 << 26))
-        }
-        sop::SRAI => {
-            if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
-            }
-
-            Ok(0b0010011_u32
-                | (encdec_reg(rd).val << 7)
-                | (0b101_u32 << 12)
-                | (encdec_reg(rs1).val << 15)
-                | (shamt.val << 20)
-                | (0b010000_u32 << 26))
-        }
+        sop::SLLI => Ok(0b0010011_u32
+            | (encdec_reg(rd).val << 7)
+            | (0b001_u32 << 12)
+            | (encdec_reg(rs1).val << 15)
+            | (shamt.val << 20)
+            | (0b000000_u32 << 26)),
+        sop::SRLI => Ok(0b0010011_u32
+            | (encdec_reg(rd).val << 7)
+            | (0b101_u32 << 12)
+            | (encdec_reg(rs1).val << 15)
+            | (shamt.val << 20)
+            | (0b000000_u32 << 26)),
+        sop::SRAI => Ok(0b0010011_u32
+            | (encdec_reg(rd).val << 7)
+            | (0b101_u32 << 12)
+            | (encdec_reg(rs1).val << 15)
+            | (shamt.val << 20)
+            | (0b010000_u32 << 26)),
     }
 }
 fn encode_slliuw(
@@ -18413,10 +18462,16 @@ fn encode_ssamoswap(
         | (bool_bit(aq).val << 26)
         | (0b01001_u32 << 27))
 }
-fn encode_sspopchk(rs1: regidx) -> crate::Result<u32> {
+fn encode_sspopchk(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
+    if !(ctx.extensions.Ext_Zicfiss) {
+        return err!("required extension Zicfiss");
+    }
     Ok(0b100000001110011_u32 | (encdec_reg(rs1).val << 15) | (0b110011011100_u32 << 20))
 }
-fn encode_sspush(rs2: regidx) -> crate::Result<u32> {
+fn encode_sspush(rs2: regidx, ctx: &Context) -> crate::Result<u32> {
+    if !(ctx.extensions.Ext_Zicfiss) {
+        return err!("required extension Zicfiss");
+    }
     Ok(0b00000100000001110011_u32 | (encdec_reg(rs2).val << 20) | (0b1100111_u32 << 25))
 }
 fn encode_ssrdp(rd: regidx, ctx: &Context) -> crate::Result<u32> {
@@ -18444,7 +18499,11 @@ fn encode_mvvtype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b010_u32 << 12)
@@ -18459,7 +18518,11 @@ fn encode_mvxtype(
     vs2: vregidx,
     rs1: regidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b110_u32 << 12)
@@ -18511,7 +18574,11 @@ fn encode_vimstype(
     vs2: vregidx,
     simm: BitVector<5>,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b011_u32 << 12)
@@ -18525,7 +18592,11 @@ fn encode_vvmstype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b000_u32 << 12)
@@ -18539,7 +18610,11 @@ fn encode_vxmstype(
     vs2: vregidx,
     rs1: regidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b100_u32 << 12)
@@ -18554,7 +18629,11 @@ fn encode_vitype(
     vs2: vregidx,
     simm: BitVector<5>,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b011_u32 << 12)
@@ -18569,7 +18648,11 @@ fn encode_vvtype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b000_u32 << 12)
@@ -18584,7 +18667,11 @@ fn encode_vxtype(
     vs2: vregidx,
     rs1: regidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b100_u32 << 12)
@@ -18850,7 +18937,15 @@ fn encode_vclz_v(vm: BitVector<1>, vs2: vregidx, vd: vregidx, ctx: &Context) -> 
         | (vm.val << 25)
         | (0b010010_u32 << 26))
 }
-fn encode_mvvcompress(vs2: vregidx, vs1: vregidx, vd: vregidx) -> crate::Result<u32> {
+fn encode_mvvcompress(
+    vs2: vregidx,
+    vs1: vregidx,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b010_u32 << 12)
@@ -18858,7 +18953,10 @@ fn encode_mvvcompress(vs2: vregidx, vs1: vregidx, vd: vregidx) -> crate::Result<
         | (encdec_vreg(vs2).val << 20)
         | (0b0101111_u32 << 25))
 }
-fn encode_vcpop_m(vm: BitVector<1>, vs2: vregidx, rd: regidx) -> crate::Result<u32> {
+fn encode_vcpop_m(vm: BitVector<1>, vs2: vregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_reg(rd).val << 7)
         | (0b10000010_u32 << 12)
@@ -18899,7 +18997,14 @@ fn encode_fvvtype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || ((ctx.extensions.Ext_Zve32f) || (ctx.extensions.Ext_Zve64d)))
+    {
+        return err!(
+            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
+        );
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b001_u32 << 12)
@@ -18914,7 +19019,14 @@ fn encode_fvftype(
     vs2: vregidx,
     rs1: fregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || ((ctx.extensions.Ext_Zve32f) || (ctx.extensions.Ext_Zve64d)))
+    {
+        return err!(
+            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
+        );
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b101_u32 << 12)
@@ -18928,7 +19040,14 @@ fn encode_vfunary1(
     vs2: vregidx,
     vfunary1: vfunary1,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || ((ctx.extensions.Ext_Zve32f) || (ctx.extensions.Ext_Zve64d)))
+    {
+        return err!(
+            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
+        );
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b001_u32 << 12)
@@ -18942,7 +19061,14 @@ fn encode_vfunary0(
     vs2: vregidx,
     vfunary0: vfunary0,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || ((ctx.extensions.Ext_Zve32f) || (ctx.extensions.Ext_Zve64d)))
+    {
+        return err!(
+            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
+        );
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b001_u32 << 12)
@@ -18951,7 +19077,15 @@ fn encode_vfunary0(
         | (vm.val << 25)
         | (0b010010_u32 << 26))
 }
-fn encode_vfirst_m(vm: BitVector<1>, vs2: vregidx, rd: regidx) -> crate::Result<u32> {
+fn encode_vfirst_m(
+    vm: BitVector<1>,
+    vs2: vregidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_reg(rd).val << 7)
         | (0b10001010_u32 << 12)
@@ -18965,7 +19099,14 @@ fn encode_fvfmatype(
     vs2: vregidx,
     rs1: fregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || ((ctx.extensions.Ext_Zve32f) || (ctx.extensions.Ext_Zve64d)))
+    {
+        return err!(
+            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
+        );
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b101_u32 << 12)
@@ -18980,7 +19121,14 @@ fn encode_fvvmatype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || ((ctx.extensions.Ext_Zve32f) || (ctx.extensions.Ext_Zve64d)))
+    {
+        return err!(
+            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
+        );
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b001_u32 << 12)
@@ -18989,7 +19137,13 @@ fn encode_fvvmatype(
         | (vm.val << 25)
         | (encdec_fvvmafunct6(funct6).val << 26))
 }
-fn encode_vfmerge(vs2: vregidx, rs1: fregidx, vd: vregidx) -> crate::Result<u32> {
+fn encode_vfmerge(vs2: vregidx, rs1: fregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || ((ctx.extensions.Ext_Zve32f) || (ctx.extensions.Ext_Zve64d)))
+    {
+        return err!(
+            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
+        );
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b101_u32 << 12)
@@ -18997,21 +19151,39 @@ fn encode_vfmerge(vs2: vregidx, rs1: fregidx, vd: vregidx) -> crate::Result<u32>
         | (encdec_vreg(vs2).val << 20)
         | (0b0101110_u32 << 25))
 }
-fn encode_vfmvfs(vs2: vregidx, rd: fregidx) -> crate::Result<u32> {
+fn encode_vfmvfs(vs2: vregidx, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || ((ctx.extensions.Ext_Zve32f) || (ctx.extensions.Ext_Zve64d)))
+    {
+        return err!(
+            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
+        );
+    }
     Ok(0b1010111_u32
         | (encdec_freg(rd).val << 7)
         | (0b00000001_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (0b0100001_u32 << 25))
 }
-fn encode_vfmvsf(rs1: fregidx, vd: vregidx) -> crate::Result<u32> {
+fn encode_vfmvsf(rs1: fregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || ((ctx.extensions.Ext_Zve32f) || (ctx.extensions.Ext_Zve64d)))
+    {
+        return err!(
+            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
+        );
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b101_u32 << 12)
         | (encdec_freg(rs1).val << 15)
         | (0b010000100000_u32 << 20))
 }
-fn encode_vfmv(rs1: fregidx, vd: vregidx) -> crate::Result<u32> {
+fn encode_vfmv(rs1: fregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || ((ctx.extensions.Ext_Zve32f) || (ctx.extensions.Ext_Zve64d)))
+    {
+        return err!(
+            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
+        );
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b101_u32 << 12)
@@ -19054,7 +19226,14 @@ fn encode_rfvvtype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || ((ctx.extensions.Ext_Zve32f) || (ctx.extensions.Ext_Zve64d)))
+    {
+        return err!(
+            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
+        );
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b001_u32 << 12)
@@ -19069,7 +19248,11 @@ fn encode_fwvftype(
     vs2: vregidx,
     rs1: fregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || (ctx.extensions.Ext_Zve64d)) {
+        return err!("required extension Zvfh or required extension Zve64d");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b101_u32 << 12)
@@ -19084,7 +19267,11 @@ fn encode_fwvvtype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || (ctx.extensions.Ext_Zve64d)) {
+        return err!("required extension Zvfh or required extension Zve64d");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b001_u32 << 12)
@@ -19099,7 +19286,11 @@ fn encode_fwftype(
     vs2: vregidx,
     rs1: fregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || (ctx.extensions.Ext_Zve64d)) {
+        return err!("required extension Zvfh or required extension Zve64d");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b101_u32 << 12)
@@ -19114,7 +19305,11 @@ fn encode_fwvtype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || (ctx.extensions.Ext_Zve64d)) {
+        return err!("required extension Zvfh or required extension Zve64d");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b001_u32 << 12)
@@ -19159,7 +19354,11 @@ fn encode_fwvfmatype(
     rs1: fregidx,
     vs2: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || (ctx.extensions.Ext_Zve64d)) {
+        return err!("required extension Zvfh or required extension Zve64d");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b101_u32 << 12)
@@ -19174,7 +19373,11 @@ fn encode_fwvvmatype(
     vs1: vregidx,
     vs2: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || (ctx.extensions.Ext_Zve64d)) {
+        return err!("required extension Zvfh or required extension Zve64d");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b001_u32 << 12)
@@ -19225,7 +19428,11 @@ fn encode_rfwvvtype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || (ctx.extensions.Ext_Zve64d)) {
+        return err!("required extension Zvfh or required extension Zve64d");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b001_u32 << 12)
@@ -19255,14 +19462,25 @@ fn encode_vgmul_vv(vs2: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u3
         | (encdec_vreg(vs2).val << 20)
         | (0b1010001_u32 << 25))
 }
-fn encode_vid_v(vm: BitVector<1>, vd: vregidx) -> crate::Result<u32> {
+fn encode_vid_v(vm: BitVector<1>, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b0000010001010_u32 << 12)
         | (vm.val << 25)
         | (0b010100_u32 << 26))
 }
-fn encode_viota_m(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
+fn encode_viota_m(
+    vm: BitVector<1>,
+    vs2: vregidx,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b10000010_u32 << 12)
@@ -19275,7 +19493,11 @@ fn encode_vlretype(
     rs1: regidx,
     width: vlewidth,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b0000111_u32
         | (encdec_vreg(vd).val << 7)
         | (encdec_vlewidth(width).val << 12)
@@ -19289,7 +19511,11 @@ fn encode_vlsegtype(
     rs1: regidx,
     width: vlewidth,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b0000111_u32
         | (encdec_vreg(vd).val << 7)
         | (encdec_vlewidth(width).val << 12)
@@ -19305,7 +19531,11 @@ fn encode_vlsegfftype(
     rs1: regidx,
     width: vlewidth,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b0000111_u32
         | (encdec_vreg(vd).val << 7)
         | (encdec_vlewidth(width).val << 12)
@@ -19355,7 +19585,11 @@ fn encode_vlssegtype(
     rs1: regidx,
     width: vlewidth,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b0000111_u32
         | (encdec_vreg(vd).val << 7)
         | (encdec_vlewidth(width).val << 12)
@@ -19371,7 +19605,11 @@ fn encode_mvvmatype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b010_u32 << 12)
@@ -19386,7 +19624,11 @@ fn encode_mvxmatype(
     vs2: vregidx,
     rs1: regidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b110_u32 << 12)
@@ -19400,7 +19642,11 @@ fn encode_vimctype(
     vs2: vregidx,
     simm: BitVector<5>,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b011_u32 << 12)
@@ -19414,7 +19660,11 @@ fn encode_vimtype(
     vs2: vregidx,
     simm: BitVector<5>,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b011_u32 << 12)
@@ -19428,7 +19678,11 @@ fn encode_vvmctype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b000_u32 << 12)
@@ -19442,7 +19696,11 @@ fn encode_vvmtype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b000_u32 << 12)
@@ -19456,7 +19714,11 @@ fn encode_vxmctype(
     vs2: vregidx,
     rs1: regidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b100_u32 << 12)
@@ -19465,7 +19727,16 @@ fn encode_vxmctype(
         | (0b1_u32 << 25)
         | (encdec_vxmcfunct6(funct6).val << 26))
 }
-fn encode_vxmtype(funct6: vxmfunct6, vs2: vregidx, rs1: regidx, vd: vregidx) -> crate::Result<u32> {
+fn encode_vxmtype(
+    funct6: vxmfunct6,
+    vs2: vregidx,
+    rs1: regidx,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b100_u32 << 12)
@@ -19474,7 +19745,16 @@ fn encode_vxmtype(funct6: vxmfunct6, vs2: vregidx, rs1: regidx, vd: vregidx) -> 
         | (0b0_u32 << 25)
         | (encdec_vxmfunct6(funct6).val << 26))
 }
-fn encode_mmtype(funct6: mmfunct6, vs2: vregidx, vs1: vregidx, vd: vregidx) -> crate::Result<u32> {
+fn encode_mmtype(
+    funct6: mmfunct6,
+    vs2: vregidx,
+    vs1: vregidx,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b010_u32 << 12)
@@ -19483,7 +19763,15 @@ fn encode_mmtype(funct6: mmfunct6, vs2: vregidx, vs1: vregidx, vd: vregidx) -> c
         | (0b1_u32 << 25)
         | (encdec_mmfunct6(funct6).val << 26))
 }
-fn encode_masktypei(vs2: vregidx, simm: BitVector<5>, vd: vregidx) -> crate::Result<u32> {
+fn encode_masktypei(
+    vs2: vregidx,
+    simm: BitVector<5>,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b011_u32 << 12)
@@ -19491,7 +19779,10 @@ fn encode_masktypei(vs2: vregidx, simm: BitVector<5>, vd: vregidx) -> crate::Res
         | (encdec_vreg(vs2).val << 20)
         | (0b0101110_u32 << 25))
 }
-fn encode_masktypev(vs2: vregidx, vs1: vregidx, vd: vregidx) -> crate::Result<u32> {
+fn encode_masktypev(vs2: vregidx, vs1: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b000_u32 << 12)
@@ -19499,7 +19790,10 @@ fn encode_masktypev(vs2: vregidx, vs1: vregidx, vd: vregidx) -> crate::Result<u3
         | (encdec_vreg(vs2).val << 20)
         | (0b0101110_u32 << 25))
 }
-fn encode_masktypex(vs2: vregidx, rs1: regidx, vd: vregidx) -> crate::Result<u32> {
+fn encode_masktypex(vs2: vregidx, rs1: regidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b100_u32 << 12)
@@ -19513,7 +19807,14 @@ fn encode_fvfmtype(
     vs2: vregidx,
     rs1: fregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || ((ctx.extensions.Ext_Zve32f) || (ctx.extensions.Ext_Zve64d)))
+    {
+        return err!(
+            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
+        );
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b101_u32 << 12)
@@ -19528,7 +19829,14 @@ fn encode_fvvmtype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvfh) || ((ctx.extensions.Ext_Zve32f) || (ctx.extensions.Ext_Zve64d)))
+    {
+        return err!(
+            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
+        );
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b001_u32 << 12)
@@ -19537,7 +19845,15 @@ fn encode_fvvmtype(
         | (vm.val << 25)
         | (encdec_fvvmfunct6(funct6).val << 26))
 }
-fn encode_vmsbf_m(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
+fn encode_vmsbf_m(
+    vm: BitVector<1>,
+    vs2: vregidx,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b00001010_u32 << 12)
@@ -19551,7 +19867,11 @@ fn encode_vicmptype(
     vs2: vregidx,
     simm: BitVector<5>,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b011_u32 << 12)
@@ -19566,7 +19886,11 @@ fn encode_vvcmptype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b000_u32 << 12)
@@ -19581,7 +19905,11 @@ fn encode_vxcmptype(
     vs2: vregidx,
     rs1: regidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b100_u32 << 12)
@@ -19590,7 +19918,15 @@ fn encode_vxcmptype(
         | (vm.val << 25)
         | (encdec_vxcmpfunct6(funct6).val << 26))
 }
-fn encode_vmsif_m(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
+fn encode_vmsif_m(
+    vm: BitVector<1>,
+    vs2: vregidx,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b00011010_u32 << 12)
@@ -19598,7 +19934,15 @@ fn encode_vmsif_m(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<
         | (vm.val << 25)
         | (0b010100_u32 << 26))
 }
-fn encode_vmsof_m(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<u32> {
+fn encode_vmsof_m(
+    vm: BitVector<1>,
+    vs2: vregidx,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b00010010_u32 << 12)
@@ -19606,42 +19950,60 @@ fn encode_vmsof_m(vm: BitVector<1>, vs2: vregidx, vd: vregidx) -> crate::Result<
         | (vm.val << 25)
         | (0b010100_u32 << 26))
 }
-fn encode_vmvsx(rs1: regidx, vd: vregidx) -> crate::Result<u32> {
+fn encode_vmvsx(rs1: regidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b110_u32 << 12)
         | (encdec_reg(rs1).val << 15)
         | (0b010000100000_u32 << 20))
 }
-fn encode_movetypei(vd: vregidx, simm: BitVector<5>) -> crate::Result<u32> {
+fn encode_movetypei(vd: vregidx, simm: BitVector<5>, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b011_u32 << 12)
         | (simm.val << 15)
         | (0b010111100000_u32 << 20))
 }
-fn encode_movetypev(vs1: vregidx, vd: vregidx) -> crate::Result<u32> {
+fn encode_movetypev(vs1: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b000_u32 << 12)
         | (encdec_vreg(vs1).val << 15)
         | (0b010111100000_u32 << 20))
 }
-fn encode_movetypex(rs1: regidx, vd: vregidx) -> crate::Result<u32> {
+fn encode_movetypex(rs1: regidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b100_u32 << 12)
         | (encdec_reg(rs1).val << 15)
         | (0b010111100000_u32 << 20))
 }
-fn encode_vmvxs(vs2: vregidx, rd: regidx) -> crate::Result<u32> {
+fn encode_vmvxs(vs2: vregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_reg(rd).val << 7)
         | (0b00000010_u32 << 12)
         | (encdec_vreg(vs2).val << 20)
         | (0b0100001_u32 << 25))
 }
-fn encode_vmvrtype(vs2: vregidx, nreg: usize, vd: vregidx) -> crate::Result<u32> {
+fn encode_vmvrtype(vs2: vregidx, nreg: usize, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b011_u32 << 12)
@@ -19655,7 +20017,11 @@ fn encode_nitype(
     vs2: vregidx,
     uimm: BitVector<5>,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b011_u32 << 12)
@@ -19670,7 +20036,11 @@ fn encode_nvtype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b000_u32 << 12)
@@ -19685,7 +20055,11 @@ fn encode_nxtype(
     vs2: vregidx,
     rs1: regidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b100_u32 << 12)
@@ -19700,7 +20074,11 @@ fn encode_nxstype(
     vs2: vregidx,
     rs1: regidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b100_u32 << 12)
@@ -19715,7 +20093,11 @@ fn encode_nistype(
     vs2: vregidx,
     uimm: BitVector<5>,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b011_u32 << 12)
@@ -19730,7 +20112,11 @@ fn encode_nvstype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b000_u32 << 12)
@@ -19745,7 +20131,11 @@ fn encode_rmvvtype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b010_u32 << 12)
@@ -19776,7 +20166,11 @@ fn encode_visg(
     vs2: vregidx,
     simm: BitVector<5>,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b011_u32 << 12)
@@ -19791,7 +20185,11 @@ fn encode_vxsg(
     vs2: vregidx,
     rs1: regidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b100_u32 << 12)
@@ -19913,7 +20311,11 @@ fn encode_vssegtype(
     rs1: regidx,
     width: vlewidth,
     vs3: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b0100111_u32
         | (encdec_vreg(vs3).val << 7)
         | (encdec_vlewidth(width).val << 12)
@@ -19993,7 +20395,11 @@ fn encode_vexttype(
     vm: BitVector<1>,
     vs2: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b010_u32 << 12)
@@ -20007,7 +20413,11 @@ fn encode_zvksha2type(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvknha) || (ctx.extensions.Ext_Zvknhb)) {
+        return err!("required extension Zvknha or required extension Zvknhb");
+    }
     Ok(0b1110111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b010_u32 << 12)
@@ -20016,7 +20426,10 @@ fn encode_zvksha2type(
         | (0b1_u32 << 25)
         | (encdec_vsha2(funct6).val << 26))
 }
-fn encode_vsha2ms_vv(vs2: vregidx, vs1: vregidx, vd: vregidx) -> crate::Result<u32> {
+fn encode_vsha2ms_vv(vs2: vregidx, vs1: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zvknha) || (ctx.extensions.Ext_Zvknhb)) {
+        return err!("required extension Zvknha or required extension Zvknhb");
+    }
     Ok(0b1110111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b010_u32 << 12)
@@ -20128,7 +20541,11 @@ fn encode_vsssegtype(
     rs1: regidx,
     width: vlewidth,
     vs3: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b0100111_u32
         | (encdec_vreg(vs3).val << 7)
         | (encdec_vlewidth(width).val << 12)
@@ -20182,7 +20599,11 @@ fn encode_wvvtype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b010_u32 << 12)
@@ -20197,7 +20618,11 @@ fn encode_wvxtype(
     vs2: vregidx,
     rs1: regidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b110_u32 << 12)
@@ -20212,7 +20637,11 @@ fn encode_wvtype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b010_u32 << 12)
@@ -20227,7 +20656,11 @@ fn encode_wxtype(
     vs2: vregidx,
     rs1: regidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b110_u32 << 12)
@@ -20242,7 +20675,11 @@ fn encode_wmvvtype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b010_u32 << 12)
@@ -20257,7 +20694,11 @@ fn encode_wmvxtype(
     vs2: vregidx,
     rs1: regidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b110_u32 << 12)
@@ -20272,7 +20713,11 @@ fn encode_rivvtype(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)) {
+        return err!("required extension Zve32x or required extension Zve64x");
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b000_u32 << 12)

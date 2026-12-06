@@ -4,10 +4,9 @@ use crate::generator::Extensions;
 use crate::generator::Instruction;
 use crate::generator::TypesRepository;
 use crate::generator::csr::CsrList;
-use crate::generator::resolve_conditions::Condition;
 use crate::generator::resolve_conditions::resolve_arch_condition;
-use crate::generator::resolve_conditions::resolve_runtime_cond;
 use crate::generator::resolve_conditions::simplify_condition;
+use crate::generator::resolve_conditions::translate_condition;
 use crate::generator::rust;
 use crate::generator::rust::evaluate_bitvector_cast;
 use crate::generator::rust_signature::RustSignatureBuilder;
@@ -24,7 +23,6 @@ use crate::sail::Sail;
 use crate::types_repository::ResolvedEnum;
 use log::debug;
 use log::error;
-use log::warn;
 use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 use std::collections::HashSet;
@@ -882,71 +880,12 @@ impl CodeGenerator {
     fn emit_condition(cond: &Value, needs_ctx: &mut bool) -> crate::Result<String> {
         let mut f = String::new();
 
-        enum Mode {
-            BoolAnd,
-            BoolOr,
-        }
+        for cond in translate_condition(cond) {
+            *needs_ctx |= cond.uses_context;
 
-        let mut resolved = Vec::<Condition>::new();
-        let mut resolve_condition = |cond: &Value| {
-            if let Some(c) = resolve_arch_condition(cond) {
-                resolved.push(c);
-                *needs_ctx = true;
-            } else if let Some(c) = resolve_runtime_cond(cond) {
-                resolved.push(c);
-            } else {
-                warn!("unsupported condition {cond:?}");
-            }
-        };
-
-        let mut mode = Mode::BoolAnd;
-
-        if let Ok(FunctionInvocation { name, args }) = &cond.as_fn_call() {
-            if name == "and_bool" {
-                for arg in args.iter() {
-                    resolve_condition(arg);
-                }
-                mode = Mode::BoolAnd;
-            } else if name == "or_bool" {
-                for arg in args.iter() {
-                    resolve_condition(arg);
-                }
-                mode = Mode::BoolOr
-            } else {
-                resolve_condition(cond);
-            }
-        } else {
-            resolve_condition(cond);
-        }
-
-        if resolved.len() <= 1 {
-            mode = Mode::BoolAnd;
-        }
-
-        match mode {
-            Mode::BoolAnd => {
-                for cond in resolved {
-                    w!(f, "if !({}) {{", cond.rust_expr);
-                    w!(f, "return err!(\"{}\");", cond.error_msg);
-                    w!(f, "}}");
-                }
-            }
-            Mode::BoolOr => {
-                let rust_expr = resolved
-                    .iter()
-                    .map(|cond| cond.rust_expr.clone())
-                    .collect::<Vec<_>>()
-                    .join(" || ");
-                let error_msg = resolved
-                    .iter()
-                    .map(|cond| cond.error_msg.clone())
-                    .collect::<Vec<_>>()
-                    .join(" nor ");
-
-                w!(f, "if !({}) {{", rust_expr);
-                w!(f, "return err!(\"none conditions met: {}\");", error_msg);
-                w!(f, "}}");
-            }
+            w!(f, "if !({}) {{", cond.rust_expr);
+            w!(f, "return err!(\"{}\");", cond.error_msg);
+            w!(f, "}}");
         }
 
         Ok(f)

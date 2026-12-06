@@ -2,6 +2,7 @@ use crate::generator::rust;
 use crate::model::FunctionInvocation;
 use crate::model::Value;
 use crate::model::rewrite;
+use log::debug;
 
 pub struct Condition {
     /// A rust code fragment using `Context` fields/methods
@@ -9,6 +10,94 @@ pub struct Condition {
 
     /// An error message when the condition is not met
     pub error_msg: String,
+
+    /// Whether `rust_expr` refers to `ctx`
+    pub uses_context: bool,
+}
+
+/// Translates a Sail guard into conditions which all have to be met.
+///
+/// A part which can't be translated is "unknown" and treated as met, so the
+/// assembler never rejects what Sail accepts:
+/// - unknown operands of `and_bool` are dropped,
+/// - an `or_bool` with an unknown operand is unknown as a whole,
+/// - the negation of an unknown condition is unknown.
+pub fn translate_condition(cond: &Value) -> Vec<Condition> {
+    let mut result = Vec::new();
+    collect_conjuncts(cond, &mut result);
+
+    result
+}
+
+fn collect_conjuncts(cond: &Value, result: &mut Vec<Condition>) {
+    let cond = strip_casts(cond);
+    match cond.as_fn_call() {
+        Ok(FunctionInvocation { name, args }) if name == "and_bool" => {
+            for arg in args {
+                collect_conjuncts(arg, result);
+            }
+        }
+        _ => result.extend(translate(cond)),
+    }
+}
+
+fn strip_casts(cond: &Value) -> &Value {
+    match cond {
+        Value::Cast(inner, _) => strip_casts(inner),
+        _ => cond,
+    }
+}
+
+fn translate(cond: &Value) -> Option<Condition> {
+    let cond = strip_casts(cond);
+
+    if let Ok(FunctionInvocation { name, args }) = cond.as_fn_call() {
+        match (name.as_str(), args.len()) {
+            ("and_bool", _) => {
+                let parts: Vec<_> = args.iter().filter_map(translate).collect();
+
+                return combine(parts, " && ", " and ");
+            }
+            ("or_bool", _) => {
+                let parts: Option<Vec<_>> = args.iter().map(translate).collect();
+
+                return combine(parts?, " || ", " or ");
+            }
+            ("not", 1) => {
+                let inner = translate(&args[0])?;
+
+                return Some(Condition {
+                    rust_expr: format!("!({})", inner.rust_expr),
+                    error_msg: format!("not ({})", inner.error_msg),
+                    uses_context: inner.uses_context,
+                });
+            }
+            _ => (),
+        }
+    }
+
+    let resolved = resolve_arch_condition(cond).or_else(|| resolve_runtime_cond(cond));
+    if resolved.is_none() {
+        debug!("unknown condition {cond:?} is not checked");
+    }
+
+    resolved
+}
+
+fn combine(mut parts: Vec<Condition>, operator: &str, word: &str) -> Option<Condition> {
+    if parts.len() <= 1 {
+        return parts.pop();
+    }
+
+    let join = |f: &dyn Fn(&Condition) -> String, sep: &str| {
+        parts.iter().map(f).collect::<Vec<_>>().join(sep)
+    };
+
+    Some(Condition {
+        rust_expr: join(&|c| format!("({})", c.rust_expr), operator),
+        error_msg: join(&|c| c.error_msg.clone(), word),
+        uses_context: parts.iter().any(|c| c.uses_context),
+    })
 }
 
 pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
@@ -18,6 +107,7 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
         Some(Condition {
             rust_expr,
             error_msg,
+            uses_context: true,
         })
     }
 
@@ -63,6 +153,12 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
                 );
             }
         }
+        ("in32BitMode", 0) => {
+            return value(
+                "ctx.is_32bit()".into(),
+                "available only in 32-bit mode".into(),
+            );
+        }
         ("haveSingleFPU", 0) => {
             return value(
                 "ctx.extensions.Ext_F || ctx.extensions.Ext_Zfinx".into(),
@@ -100,6 +196,7 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
         Some(Condition {
             rust_expr,
             error_msg,
+            uses_context: false,
         })
     }
 
@@ -181,5 +278,106 @@ fn simplify_aux(v: &Value) -> Option<Value> {
             name: name.clone(),
             args: newargs,
         })),
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    fn call(name: &str, args: Vec<Value>) -> Value {
+        Value::FunctionInvocation(FunctionInvocation {
+            name: name.to_owned(),
+            args,
+        })
+    }
+
+    fn ext(name: &str) -> Value {
+        call(
+            "currentlyEnabled",
+            vec![Value::Symbol(format!("Ext_{name}"))],
+        )
+    }
+
+    /// Something which can't be translated
+    fn unknown() -> Value {
+        call("get_sew", vec![])
+    }
+
+    fn exprs(cond: &Value) -> Vec<String> {
+        translate_condition(cond)
+            .into_iter()
+            .map(|c| c.rust_expr)
+            .collect()
+    }
+
+    #[test]
+    fn test_nested_and_gives_separate_checks() {
+        let cond = call(
+            "and_bool",
+            vec![
+                ext("D"),
+                call("and_bool", vec![ext("Zfa"), call("in32BitMode", vec![])]),
+            ],
+        );
+
+        assert_eq!(
+            exprs(&cond),
+            [
+                "ctx.extensions.Ext_D",
+                "ctx.extensions.Ext_Zfa",
+                "ctx.is_32bit()"
+            ]
+        );
+    }
+
+    #[test]
+    fn test_unknown_operand_of_and_is_dropped() {
+        let cond = call("and_bool", vec![ext("D"), unknown()]);
+
+        assert_eq!(exprs(&cond), ["ctx.extensions.Ext_D"]);
+        assert!(exprs(&unknown()).is_empty());
+    }
+
+    #[test]
+    fn test_or_with_unknown_operand_is_unknown() {
+        let cond = call("or_bool", vec![ext("D"), unknown()]);
+
+        assert!(exprs(&cond).is_empty());
+    }
+
+    #[test]
+    fn test_unknown_is_dropped_before_or_is_considered() {
+        let branch = |name| call("and_bool", vec![ext(name), unknown()]);
+        let cond = call("or_bool", vec![branch("Zve32x"), branch("Zve64x")]);
+
+        assert_eq!(
+            exprs(&cond),
+            ["(ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)"]
+        );
+    }
+
+    #[test]
+    fn test_not() {
+        assert_eq!(
+            exprs(&call("not", vec![ext("D")])),
+            ["!(ctx.extensions.Ext_D)"]
+        );
+        assert!(exprs(&call("not", vec![unknown()])).is_empty());
+    }
+
+    #[test]
+    fn test_uses_context() {
+        let runtime = call(
+            "neq_anything",
+            vec![Value::Symbol("rd".into()), Value::Symbol("zreg".into())],
+        );
+        let both = call("and_bool", vec![runtime.clone(), ext("D")]);
+
+        let flags: Vec<_> = translate_condition(&both)
+            .iter()
+            .map(|c| c.uses_context)
+            .collect();
+        assert_eq!(flags, [false, true]);
     }
 }
