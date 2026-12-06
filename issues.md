@@ -2,15 +2,15 @@
 
 ## Generated assembler
 
-### Extension requirements are often not enforced
+### Implied extensions are not known
 
-`emit_instruction_encoder` (`generator/code_generator.rs`) emits a binary
-condition only when an instruction has more than one binary form. With a single
-form the condition is silently ignored, so e.g. `encode_zicboz` doesn't check
-`Ext_Zicboz`. `vsm4k.vi` and `vsha2ms.vv` are affected too. The number of
-affected instructions hasn't been counted.
+`Extensions` is a flat set of flags, while in Sail an extension may be enabled
+by another one. For instance, `c.addi` requires `Ext_Zca`, setting just `Ext_C`
+is not enough. `Context` enables everything by default.
 
-Fixing it changes `assembler.rs`: many encoders will need `ctx`.
+### Typo in error messages
+
+"requried extension" (`generator/resolve_conditions.rs`).
 
 ### Unsupported conditions are only logged
 
@@ -18,6 +18,9 @@ Fixing it changes `assembler.rs`: many encoders will need `ctx`.
 also looks only at the operands of the top-level `and_bool`/`or_bool`, nested
 expressions are not resolved. Dropping an operand of `or_bool` makes the check
 stricter than the original one.
+
+Because of that some instructions, mostly vector ones, don't check any extension:
+their condition is an `or_bool` of `and_bool`s, e.g. `vsha2ms.vv`.
 
 ## Sail parser
 

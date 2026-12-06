@@ -826,6 +826,10 @@ impl CodeGenerator {
                 );
             }
         } else {
+            if let Some(cond) = &instruction.binary[0].cond {
+                f += &Self::emit_condition(cond, &mut needs_ctx)?;
+            }
+
             f += "Ok(";
             if Self::is_illegal(instruction) {
                 f += &Self::emit_illegal_encoding(instruction)?;
