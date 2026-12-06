@@ -1240,19 +1240,26 @@ fn make_binary_concatenation_deconstruction(
                 w!(f, "if actual != expected {{");
                 let lo = offset;
                 let hi = offset + bit_width - 1;
-                if bit_width > 1 {
-                    w!(
-                        f,
-                        "  return err!(\"bits [{hi}:{lo}] have to be {}, got 0b{{:0{bit_width}b}}\", actual.val);",
-                        rust::bitvector_value(bv)
-                    );
+                let expected = rust::bitvector_value(bv);
+                let got = format!("got 0b{{:0{bit_width}b}}");
+                let range = if bit_width > 1 {
+                    format!("bits [{hi}:{lo}]")
                 } else {
-                    w!(
-                        f,
-                        "  return err!(\"bit #{lo} has to be {}, got 0b{{:0{bit_width}b}}\", actual.val);",
-                        rust::bitvector_value(bv)
-                    );
-                }
+                    format!("bit #{lo}")
+                };
+                let verb = if bit_width > 1 { "have" } else { "has" };
+                let details = format!("{range} {verb} to be {expected}, {got}");
+
+                // zeros at the bottom make the value a multiple of a power of two
+                let message = if lo == 0 && bv.val == 0 {
+                    let multiple = 1_u64 << bit_width;
+
+                    format!("immediate must be a multiple of {multiple} ({details})")
+                } else {
+                    details
+                };
+
+                w!(f, "  return err!(\"{message}\", actual.val);");
                 w!(f, "}}");
 
                 offset += bit_width;
@@ -1368,5 +1375,36 @@ mod test {
             common_parser_name(&ParserBindings::default(), "a"),
             "parse_args_e40c292c"
         );
+    }
+
+    #[test]
+    fn test_messages_of_constant_bits() {
+        let bits = |val, bit_width| Value::BitVector(crate::model::BitVector { val, bit_width });
+        let cast = |name: &str, width| {
+            Value::Cast(
+                Box::new(Value::Symbol(name.to_owned())),
+                Type::BitVector(width),
+            )
+        };
+        let deconstruct = |values: Vec<Value>| {
+            let mut bindings = ParserBindings::default();
+            let bc = BinaryConcatenation(values);
+
+            make_binary_concatenation_deconstruction("tmp", &bc, &mut bindings, false).unwrap()
+        };
+
+        // `(uimm : bitvector(5)) @ 0b00` has zeros at the bottom
+        let code = deconstruct(vec![cast("uimm", 5), bits(0, 2)]);
+        assert!(
+            code.contains("immediate must be a multiple of 4 (bits [1:0] have to be 0b00, got")
+        );
+
+        let code = deconstruct(vec![cast("uimm", 5), bits(0, 1)]);
+        assert!(code.contains("immediate must be a multiple of 2 (bit #0 has to be 0b0, got"));
+
+        // constant bits above the bottom
+        let code = deconstruct(vec![bits(0, 1), cast("uimm", 5)]);
+        assert!(code.contains("\"bit #5 has to be 0b0, got"));
+        assert!(!code.contains("multiple"));
     }
 }

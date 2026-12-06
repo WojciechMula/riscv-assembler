@@ -104,3 +104,16 @@ fn test_extensions_depend_on_xlen() {
     assert!(ctx64.extensions.has(Extension::Ext_Sv39));
     assert!(!ctx64.extensions.has(Extension::Ext_Zcf));
 }
+
+/// A message about an immediate whose lowest bits have to be zero.
+#[test]
+fn test_message_of_misaligned_immediate() {
+    let ctx = Context::xlen64();
+    assert!(assemble("c.lw x8, 8(x9)", &ctx, &mut NoLabels).is_ok());
+
+    let err = assemble("c.lw x8, 6(x9)", &ctx, &mut NoLabels).unwrap_err();
+    assert_eq!(
+        err.to_string(),
+        "immediate must be a multiple of 4 (bits [1:0] have to be 0b00, got 0b10)"
+    );
+}

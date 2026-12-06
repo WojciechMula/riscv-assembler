@@ -4120,17 +4120,6 @@ fn parse_args_imm_294a9662(parser: &mut Parser) -> crate::Result<BitVector<6>> {
 
     Ok(imm)
 }
-fn parse_args_imm_806b0516(parser: &mut Parser) -> crate::Result<(BitVector<12>, BitVector<11>)> {
-    let tmp = parser.expect_signed_immediate::<12>()?;
-    let actual = BitVector::<1>::from_subword(tmp.val);
-    let expected = BitVector::<1>::new(0b0);
-    if actual != expected {
-        return err!("bit #0 has to be 0b0, got 0b{:01b}", actual.val);
-    }
-    let imm = BitVector::<11>::from_subword(tmp.val >> 1);
-
-    Ok((tmp, imm))
-}
 fn parse_args_imm_a73595bb(parser: &mut Parser) -> crate::Result<BitVector<5>> {
     let imm = parser.expect_unsigned_immediate::<5>()?;
 
@@ -4144,16 +4133,33 @@ fn parse_args_imm_aceed4a0(
 
     Ok(imm)
 }
-fn parse_args_imm_cb3b157e(parser: &mut Parser) -> crate::Result<(BitVector<10>, BitVector<6>)> {
+fn parse_args_imm_be88090d(parser: &mut Parser) -> crate::Result<(BitVector<10>, BitVector<6>)> {
     sp_reg_name(parser)?;
     parser.expect_comma()?;
     let tmp = parser.expect_signed_immediate::<10>()?;
     let actual = BitVector::<4>::from_subword(tmp.val);
     let expected = BitVector::<4>::new(0b0000);
     if actual != expected {
-        return err!("bits [3:0] have to be 0b0000, got 0b{:04b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 16 (bits [3:0] have to be 0b0000, got 0b{:04b})",
+            actual.val
+        );
     }
     let imm = BitVector::<6>::from_subword(tmp.val >> 4);
+
+    Ok((tmp, imm))
+}
+fn parse_args_imm_f56be242(parser: &mut Parser) -> crate::Result<(BitVector<12>, BitVector<11>)> {
+    let tmp = parser.expect_signed_immediate::<12>()?;
+    let actual = BitVector::<1>::from_subword(tmp.val);
+    let expected = BitVector::<1>::new(0b0);
+    if actual != expected {
+        return err!(
+            "immediate must be a multiple of 2 (bit #0 has to be 0b0, got 0b{:01b})",
+            actual.val
+        );
+    }
+    let imm = BitVector::<11>::from_subword(tmp.val >> 1);
 
     Ok((tmp, imm))
 }
@@ -4230,24 +4236,6 @@ fn parse_args_rd_imm_3fb31d75(parser: &mut Parser) -> crate::Result<(regidx, Bit
 
     Ok((rd, imm))
 }
-fn parse_args_rd_imm_49e39aed(
-    parser: &mut Parser,
-) -> crate::Result<(fregidx, BitVector<8>, BitVector<6>)> {
-    let rd = freg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<8>()?;
-    let actual = BitVector::<2>::from_subword(tmp.val);
-    let expected = BitVector::<2>::new(0b00);
-    if actual != expected {
-        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
-    }
-    let imm = BitVector::<6>::from_subword(tmp.val >> 2);
-    parser.expect("(")?;
-    sp_reg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rd, tmp, imm))
-}
 fn parse_args_rd_imm_50eace7a(parser: &mut Parser) -> crate::Result<(regidx, BitVector<6>)> {
     let rd = reg_name(parser)?;
     parser.expect_comma()?;
@@ -4261,6 +4249,27 @@ fn parse_args_rd_imm_8a044d0a(parser: &mut Parser) -> crate::Result<(regidx, Bit
     let imm = parser.expect_signed_immediate::<21>()?;
 
     Ok((rd, imm))
+}
+fn parse_args_rd_imm_eed7f53b(
+    parser: &mut Parser,
+) -> crate::Result<(fregidx, BitVector<8>, BitVector<6>)> {
+    let rd = freg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<8>()?;
+    let actual = BitVector::<2>::from_subword(tmp.val);
+    let expected = BitVector::<2>::new(0b00);
+    if actual != expected {
+        return err!(
+            "immediate must be a multiple of 4 (bits [1:0] have to be 0b00, got 0b{:02b})",
+            actual.val
+        );
+    }
+    let imm = BitVector::<6>::from_subword(tmp.val >> 2);
+    parser.expect("(")?;
+    sp_reg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rd, tmp, imm))
 }
 fn parse_args_rd_imm_ff66023c(parser: &mut Parser) -> crate::Result<(regidx, BitVector<20>)> {
     let rd = reg_name(parser)?;
@@ -4630,43 +4639,7 @@ fn parse_args_rd_rs_acbae58f(parser: &mut Parser) -> crate::Result<(fregidx, fre
 
     Ok((rd, rs))
 }
-fn parse_args_rd_uimm_22a29c11(
-    parser: &mut Parser,
-) -> crate::Result<(regidx, BitVector<8>, BitVector<6>)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<8>()?;
-    let actual = BitVector::<2>::from_subword(tmp.val);
-    let expected = BitVector::<2>::new(0b00);
-    if actual != expected {
-        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
-    }
-    let uimm = BitVector::<6>::from_subword(tmp.val >> 2);
-    parser.expect("(")?;
-    sp_reg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rd, tmp, uimm))
-}
-fn parse_args_rd_uimm_8c8e5338(
-    parser: &mut Parser,
-) -> crate::Result<(regidx, BitVector<9>, BitVector<6>)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<9>()?;
-    let actual = BitVector::<3>::from_subword(tmp.val);
-    let expected = BitVector::<3>::new(0b000);
-    if actual != expected {
-        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
-    }
-    let uimm = BitVector::<6>::from_subword(tmp.val >> 3);
-    parser.expect("(")?;
-    sp_reg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rd, tmp, uimm))
-}
-fn parse_args_rd_uimm_93dd2840(
+fn parse_args_rd_uimm_94508120(
     parser: &mut Parser,
 ) -> crate::Result<(fregidx, BitVector<9>, BitVector<6>)> {
     let rd = freg_name(parser)?;
@@ -4675,9 +4648,54 @@ fn parse_args_rd_uimm_93dd2840(
     let actual = BitVector::<3>::from_subword(tmp.val);
     let expected = BitVector::<3>::new(0b000);
     if actual != expected {
-        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 8 (bits [2:0] have to be 0b000, got 0b{:03b})",
+            actual.val
+        );
     }
     let uimm = BitVector::<6>::from_subword(tmp.val >> 3);
+    parser.expect("(")?;
+    sp_reg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rd, tmp, uimm))
+}
+fn parse_args_rd_uimm_d6011b68(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, BitVector<9>, BitVector<6>)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<9>()?;
+    let actual = BitVector::<3>::from_subword(tmp.val);
+    let expected = BitVector::<3>::new(0b000);
+    if actual != expected {
+        return err!(
+            "immediate must be a multiple of 8 (bits [2:0] have to be 0b000, got 0b{:03b})",
+            actual.val
+        );
+    }
+    let uimm = BitVector::<6>::from_subword(tmp.val >> 3);
+    parser.expect("(")?;
+    sp_reg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rd, tmp, uimm))
+}
+fn parse_args_rd_uimm_db94ca77(
+    parser: &mut Parser,
+) -> crate::Result<(regidx, BitVector<8>, BitVector<6>)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<8>()?;
+    let actual = BitVector::<2>::from_subword(tmp.val);
+    let expected = BitVector::<2>::new(0b00);
+    if actual != expected {
+        return err!(
+            "immediate must be a multiple of 4 (bits [1:0] have to be 0b00, got 0b{:02b})",
+            actual.val
+        );
+    }
+    let uimm = BitVector::<6>::from_subword(tmp.val >> 2);
     parser.expect("(")?;
     sp_reg_name(parser)?;
     parser.expect(")")?;
@@ -4737,7 +4755,7 @@ fn parse_args_rd_vs2_vm_8faadf27(
 
     Ok((rd, vs2, vm))
 }
-fn parse_args_rdc_nzimm_272e6eab(
+fn parse_args_rdc_nzimm_605428f5(
     parser: &mut Parser,
 ) -> crate::Result<(cregidx, BitVector<10>, BitVector<8>)> {
     let rdc = creg_name(parser)?;
@@ -4748,7 +4766,10 @@ fn parse_args_rdc_nzimm_272e6eab(
     let actual = BitVector::<2>::from_subword(tmp.val);
     let expected = BitVector::<2>::new(0b00);
     if actual != expected {
-        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 4 (bits [1:0] have to be 0b00, got 0b{:02b})",
+            actual.val
+        );
     }
     let nzimm = BitVector::<8>::from_subword(tmp.val >> 2);
 
@@ -4769,25 +4790,7 @@ fn parse_args_rdc_uimm_rsc1_0232b286(
 
     Ok((rdc, uimm, rsc1))
 }
-fn parse_args_rdc_uimm_rsc_16a652f3(
-    parser: &mut Parser,
-) -> crate::Result<(cfregidx, BitVector<8>, BitVector<5>, cregidx)> {
-    let rdc = cfreg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<8>()?;
-    let actual = BitVector::<3>::from_subword(tmp.val);
-    let expected = BitVector::<3>::new(0b000);
-    if actual != expected {
-        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
-    }
-    let uimm = BitVector::<5>::from_subword(tmp.val >> 3);
-    parser.expect("(")?;
-    let rsc = creg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rdc, tmp, uimm, rsc))
-}
-fn parse_args_rdc_uimm_rsc_4b9b7b47(
+fn parse_args_rdc_uimm_rsc_17613f9f(
     parser: &mut Parser,
 ) -> crate::Result<(cregidx, BitVector<8>, BitVector<5>, cregidx)> {
     let rdc = creg_name(parser)?;
@@ -4796,7 +4799,10 @@ fn parse_args_rdc_uimm_rsc_4b9b7b47(
     let actual = BitVector::<3>::from_subword(tmp.val);
     let expected = BitVector::<3>::new(0b000);
     if actual != expected {
-        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 8 (bits [2:0] have to be 0b000, got 0b{:03b})",
+            actual.val
+        );
     }
     let uimm = BitVector::<5>::from_subword(tmp.val >> 3);
     parser.expect("(")?;
@@ -4805,25 +4811,28 @@ fn parse_args_rdc_uimm_rsc_4b9b7b47(
 
     Ok((rdc, tmp, uimm, rsc))
 }
-fn parse_args_rdc_uimm_rsc_5c083792(
+fn parse_args_rdc_uimm_rsc_4e2abb4b(
     parser: &mut Parser,
-) -> crate::Result<(cfregidx, BitVector<7>, BitVector<5>, cregidx)> {
+) -> crate::Result<(cfregidx, BitVector<8>, BitVector<5>, cregidx)> {
     let rdc = cfreg_name(parser)?;
     parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<7>()?;
-    let actual = BitVector::<2>::from_subword(tmp.val);
-    let expected = BitVector::<2>::new(0b00);
+    let tmp = parser.expect_unsigned_immediate::<8>()?;
+    let actual = BitVector::<3>::from_subword(tmp.val);
+    let expected = BitVector::<3>::new(0b000);
     if actual != expected {
-        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 8 (bits [2:0] have to be 0b000, got 0b{:03b})",
+            actual.val
+        );
     }
-    let uimm = BitVector::<5>::from_subword(tmp.val >> 2);
+    let uimm = BitVector::<5>::from_subword(tmp.val >> 3);
     parser.expect("(")?;
     let rsc = creg_name(parser)?;
     parser.expect(")")?;
 
     Ok((rdc, tmp, uimm, rsc))
 }
-fn parse_args_rdc_uimm_rsc_be89e2f0(
+fn parse_args_rdc_uimm_rsc_a9b31802(
     parser: &mut Parser,
 ) -> crate::Result<(cregidx, BitVector<7>, BitVector<5>, cregidx)> {
     let rdc = creg_name(parser)?;
@@ -4832,7 +4841,31 @@ fn parse_args_rdc_uimm_rsc_be89e2f0(
     let actual = BitVector::<2>::from_subword(tmp.val);
     let expected = BitVector::<2>::new(0b00);
     if actual != expected {
-        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 4 (bits [1:0] have to be 0b00, got 0b{:02b})",
+            actual.val
+        );
+    }
+    let uimm = BitVector::<5>::from_subword(tmp.val >> 2);
+    parser.expect("(")?;
+    let rsc = creg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rdc, tmp, uimm, rsc))
+}
+fn parse_args_rdc_uimm_rsc_f5515c44(
+    parser: &mut Parser,
+) -> crate::Result<(cfregidx, BitVector<7>, BitVector<5>, cregidx)> {
+    let rdc = cfreg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<7>()?;
+    let actual = BitVector::<2>::from_subword(tmp.val);
+    let expected = BitVector::<2>::new(0b00);
+    if actual != expected {
+        return err!(
+            "immediate must be a multiple of 4 (bits [1:0] have to be 0b00, got 0b{:02b})",
+            actual.val
+        );
     }
     let uimm = BitVector::<5>::from_subword(tmp.val >> 2);
     parser.expect("(")?;
@@ -4959,25 +4992,7 @@ fn parse_args_rs2_rs1_e89edcc4(parser: &mut Parser) -> crate::Result<(regidx, re
 
     Ok((rs2, rs1))
 }
-fn parse_args_rs2_uimm_043503f7(
-    parser: &mut Parser,
-) -> crate::Result<(fregidx, BitVector<8>, BitVector<6>)> {
-    let rs2 = freg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<8>()?;
-    let actual = BitVector::<2>::from_subword(tmp.val);
-    let expected = BitVector::<2>::new(0b00);
-    if actual != expected {
-        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
-    }
-    let uimm = BitVector::<6>::from_subword(tmp.val >> 2);
-    parser.expect("(")?;
-    sp_reg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rs2, tmp, uimm))
-}
-fn parse_args_rs2_uimm_838d2e2c(
+fn parse_args_rs2_uimm_19b57c64(
     parser: &mut Parser,
 ) -> crate::Result<(fregidx, BitVector<9>, BitVector<6>)> {
     let rs2 = freg_name(parser)?;
@@ -4986,7 +5001,10 @@ fn parse_args_rs2_uimm_838d2e2c(
     let actual = BitVector::<3>::from_subword(tmp.val);
     let expected = BitVector::<3>::new(0b000);
     if actual != expected {
-        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 8 (bits [2:0] have to be 0b000, got 0b{:03b})",
+            actual.val
+        );
     }
     let uimm = BitVector::<6>::from_subword(tmp.val >> 3);
     parser.expect("(")?;
@@ -4995,7 +5013,7 @@ fn parse_args_rs2_uimm_838d2e2c(
 
     Ok((rs2, tmp, uimm))
 }
-fn parse_args_rs2_uimm_8dbdea9e(
+fn parse_args_rs2_uimm_20f95db6(
     parser: &mut Parser,
 ) -> crate::Result<(regidx, BitVector<9>, BitVector<6>)> {
     let rs2 = reg_name(parser)?;
@@ -5004,7 +5022,10 @@ fn parse_args_rs2_uimm_8dbdea9e(
     let actual = BitVector::<3>::from_subword(tmp.val);
     let expected = BitVector::<3>::new(0b000);
     if actual != expected {
-        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 8 (bits [2:0] have to be 0b000, got 0b{:03b})",
+            actual.val
+        );
     }
     let uimm = BitVector::<6>::from_subword(tmp.val >> 3);
     parser.expect("(")?;
@@ -5013,7 +5034,28 @@ fn parse_args_rs2_uimm_8dbdea9e(
 
     Ok((rs2, tmp, uimm))
 }
-fn parse_args_rs2_uimm_e3318a8f(
+fn parse_args_rs2_uimm_29a55f09(
+    parser: &mut Parser,
+) -> crate::Result<(fregidx, BitVector<8>, BitVector<6>)> {
+    let rs2 = freg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<8>()?;
+    let actual = BitVector::<2>::from_subword(tmp.val);
+    let expected = BitVector::<2>::new(0b00);
+    if actual != expected {
+        return err!(
+            "immediate must be a multiple of 4 (bits [1:0] have to be 0b00, got 0b{:02b})",
+            actual.val
+        );
+    }
+    let uimm = BitVector::<6>::from_subword(tmp.val >> 2);
+    parser.expect("(")?;
+    sp_reg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rs2, tmp, uimm))
+}
+fn parse_args_rs2_uimm_e88c3ac1(
     parser: &mut Parser,
 ) -> crate::Result<(regidx, BitVector<8>, BitVector<6>)> {
     let rs2 = reg_name(parser)?;
@@ -5022,7 +5064,10 @@ fn parse_args_rs2_uimm_e3318a8f(
     let actual = BitVector::<2>::from_subword(tmp.val);
     let expected = BitVector::<2>::new(0b00);
     if actual != expected {
-        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 4 (bits [1:0] have to be 0b00, got 0b{:02b})",
+            actual.val
+        );
     }
     let uimm = BitVector::<6>::from_subword(tmp.val >> 2);
     parser.expect("(")?;
@@ -5036,7 +5081,7 @@ fn parse_args_rs_3854e33d(parser: &mut Parser) -> crate::Result<regidx> {
 
     Ok(rs)
 }
-fn parse_args_rs_imm_c7be5558(
+fn parse_args_rs_imm_51ff4d18(
     parser: &mut Parser,
 ) -> crate::Result<(cregidx, BitVector<9>, BitVector<8>)> {
     let rs = creg_name(parser)?;
@@ -5045,7 +5090,10 @@ fn parse_args_rs_imm_c7be5558(
     let actual = BitVector::<1>::from_subword(tmp.val);
     let expected = BitVector::<1>::new(0b0);
     if actual != expected {
-        return err!("bit #0 has to be 0b0, got 0b{:01b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 2 (bit #0 has to be 0b0, got 0b{:01b})",
+            actual.val
+        );
     }
     let imm = BitVector::<8>::from_subword(tmp.val >> 1);
 
@@ -5066,43 +5114,7 @@ fn parse_args_rsc2_uimm_rsc1_07aea572(
 
     Ok((rsc2, uimm, rsc1))
 }
-fn parse_args_rsc2_uimm_rsc1_086e9db4(
-    parser: &mut Parser,
-) -> crate::Result<(cregidx, BitVector<7>, BitVector<5>, cregidx)> {
-    let rsc2 = creg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<7>()?;
-    let actual = BitVector::<2>::from_subword(tmp.val);
-    let expected = BitVector::<2>::new(0b00);
-    if actual != expected {
-        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
-    }
-    let uimm = BitVector::<5>::from_subword(tmp.val >> 2);
-    parser.expect("(")?;
-    let rsc1 = creg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rsc2, tmp, uimm, rsc1))
-}
-fn parse_args_rsc2_uimm_rsc1_1b0d54af(
-    parser: &mut Parser,
-) -> crate::Result<(cregidx, BitVector<8>, BitVector<5>, cregidx)> {
-    let rsc2 = creg_name(parser)?;
-    parser.expect_comma()?;
-    let tmp = parser.expect_unsigned_immediate::<8>()?;
-    let actual = BitVector::<3>::from_subword(tmp.val);
-    let expected = BitVector::<3>::new(0b000);
-    if actual != expected {
-        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
-    }
-    let uimm = BitVector::<5>::from_subword(tmp.val >> 3);
-    parser.expect("(")?;
-    let rsc1 = creg_name(parser)?;
-    parser.expect(")")?;
-
-    Ok((rsc2, tmp, uimm, rsc1))
-}
-fn parse_args_rsc2_uimm_rsc1_c59030e5(
+fn parse_args_rsc2_uimm_rsc1_1911897d(
     parser: &mut Parser,
 ) -> crate::Result<(cfregidx, BitVector<8>, BitVector<5>, cregidx)> {
     let rsc2 = cfreg_name(parser)?;
@@ -5111,7 +5123,10 @@ fn parse_args_rsc2_uimm_rsc1_c59030e5(
     let actual = BitVector::<3>::from_subword(tmp.val);
     let expected = BitVector::<3>::new(0b000);
     if actual != expected {
-        return err!("bits [2:0] have to be 0b000, got 0b{:03b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 8 (bits [2:0] have to be 0b000, got 0b{:03b})",
+            actual.val
+        );
     }
     let uimm = BitVector::<5>::from_subword(tmp.val >> 3);
     parser.expect("(")?;
@@ -5120,7 +5135,49 @@ fn parse_args_rsc2_uimm_rsc1_c59030e5(
 
     Ok((rsc2, tmp, uimm, rsc1))
 }
-fn parse_args_rsc2_uimm_rsc1_d4c85438(
+fn parse_args_rsc2_uimm_rsc1_958cbae7(
+    parser: &mut Parser,
+) -> crate::Result<(cregidx, BitVector<8>, BitVector<5>, cregidx)> {
+    let rsc2 = creg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<8>()?;
+    let actual = BitVector::<3>::from_subword(tmp.val);
+    let expected = BitVector::<3>::new(0b000);
+    if actual != expected {
+        return err!(
+            "immediate must be a multiple of 8 (bits [2:0] have to be 0b000, got 0b{:03b})",
+            actual.val
+        );
+    }
+    let uimm = BitVector::<5>::from_subword(tmp.val >> 3);
+    parser.expect("(")?;
+    let rsc1 = creg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rsc2, tmp, uimm, rsc1))
+}
+fn parse_args_rsc2_uimm_rsc1_a3f75e72(
+    parser: &mut Parser,
+) -> crate::Result<(cregidx, BitVector<7>, BitVector<5>, cregidx)> {
+    let rsc2 = creg_name(parser)?;
+    parser.expect_comma()?;
+    let tmp = parser.expect_unsigned_immediate::<7>()?;
+    let actual = BitVector::<2>::from_subword(tmp.val);
+    let expected = BitVector::<2>::new(0b00);
+    if actual != expected {
+        return err!(
+            "immediate must be a multiple of 4 (bits [1:0] have to be 0b00, got 0b{:02b})",
+            actual.val
+        );
+    }
+    let uimm = BitVector::<5>::from_subword(tmp.val >> 2);
+    parser.expect("(")?;
+    let rsc1 = creg_name(parser)?;
+    parser.expect(")")?;
+
+    Ok((rsc2, tmp, uimm, rsc1))
+}
+fn parse_args_rsc2_uimm_rsc1_c229efbe(
     parser: &mut Parser,
 ) -> crate::Result<(cfregidx, BitVector<7>, BitVector<5>, cregidx)> {
     let rsc2 = cfreg_name(parser)?;
@@ -5129,7 +5186,10 @@ fn parse_args_rsc2_uimm_rsc1_d4c85438(
     let actual = BitVector::<2>::from_subword(tmp.val);
     let expected = BitVector::<2>::new(0b00);
     if actual != expected {
-        return err!("bits [1:0] have to be 0b00, got 0b{:02b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 4 (bits [1:0] have to be 0b00, got 0b{:02b})",
+            actual.val
+        );
     }
     let uimm = BitVector::<5>::from_subword(tmp.val >> 2);
     parser.expect("(")?;
@@ -7529,7 +7589,7 @@ fn parse_c_addi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_addi(imm, rsd, ctx)
 }
 fn parse_c_addi16sp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (tmp, imm) = parse_args_imm_cb3b157e(parser)?;
+    let (tmp, imm) = parse_args_imm_be88090d(parser)?;
     if !(imm != BitVector::<6>::new(0b000000)) {
         return err!("argument `imm` must not be zero");
     }
@@ -7537,7 +7597,7 @@ fn parse_c_addi16sp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_addi16sp(imm, ctx)
 }
 fn parse_c_addi4spn(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rdc, tmp, nzimm) = parse_args_rdc_nzimm_272e6eab(parser)?;
+    let (rdc, tmp, nzimm) = parse_args_rdc_nzimm_605428f5(parser)?;
     if !(nzimm != BitVector::<8>::new(0b00000000)) {
         return err!("argument `nzimm` must not be zero");
     }
@@ -7569,26 +7629,26 @@ fn parse_c_andi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_andi(imm, rsd, ctx)
 }
 fn parse_c_beqz(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rs, tmp, imm) = parse_args_rs_imm_c7be5558(parser)?;
+    let (rs, tmp, imm) = parse_args_rs_imm_51ff4d18(parser)?;
     encode_c_beqz(imm, rs, ctx)
 }
 fn parse_c_bnez(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rs, tmp, imm) = parse_args_rs_imm_c7be5558(parser)?;
+    let (rs, tmp, imm) = parse_args_rs_imm_51ff4d18(parser)?;
     encode_c_bnez(imm, rs, ctx)
 }
 fn parse_c_ebreak(ctx: &Context) -> crate::Result<u32> {
     encode_c_ebreak(ctx)
 }
 fn parse_c_fld(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_16a652f3(parser)?;
+    let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_4e2abb4b(parser)?;
     encode_c_fld(uimm, rsc, rdc, ctx)
 }
 fn parse_c_fldsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, tmp, uimm) = parse_args_rd_uimm_93dd2840(parser)?;
+    let (rd, tmp, uimm) = parse_args_rd_uimm_94508120(parser)?;
     encode_c_fldsp(uimm, rd, ctx)
 }
 fn parse_c_flw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_5c083792(parser)?;
+    let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_f5515c44(parser)?;
     if !(ctx.is_32bit()) {
         return err!("requires 32-bit mode (the context is 64-bit)");
     }
@@ -7596,7 +7656,7 @@ fn parse_c_flw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_flw(uimm, rsc, rdc, ctx)
 }
 fn parse_c_flwsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, tmp, imm) = parse_args_rd_imm_49e39aed(parser)?;
+    let (rd, tmp, imm) = parse_args_rd_imm_eed7f53b(parser)?;
     if !(ctx.is_32bit()) {
         return err!("requires 32-bit mode (the context is 64-bit)");
     }
@@ -7604,15 +7664,15 @@ fn parse_c_flwsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_flwsp(imm, rd, ctx)
 }
 fn parse_c_fsd(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_c59030e5(parser)?;
+    let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_1911897d(parser)?;
     encode_c_fsd(uimm, rsc1, rsc2, ctx)
 }
 fn parse_c_fsdsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rs2, tmp, uimm) = parse_args_rs2_uimm_838d2e2c(parser)?;
+    let (rs2, tmp, uimm) = parse_args_rs2_uimm_19b57c64(parser)?;
     encode_c_fsdsp(uimm, rs2, ctx)
 }
 fn parse_c_fsw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_d4c85438(parser)?;
+    let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_c229efbe(parser)?;
     if !(ctx.is_32bit()) {
         return err!("requires 32-bit mode (the context is 64-bit)");
     }
@@ -7620,7 +7680,7 @@ fn parse_c_fsw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_fsw(uimm, rsc1, rsc2, ctx)
 }
 fn parse_c_fswsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rs2, tmp, uimm) = parse_args_rs2_uimm_043503f7(parser)?;
+    let (rs2, tmp, uimm) = parse_args_rs2_uimm_29a55f09(parser)?;
     if !(ctx.is_32bit()) {
         return err!("requires 32-bit mode (the context is 64-bit)");
     }
@@ -7632,11 +7692,11 @@ fn parse_c_illegal(parser: &mut Parser) -> crate::Result<u32> {
     encode_c_illegal(s)
 }
 fn parse_c_j(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (tmp, imm) = parse_args_imm_806b0516(parser)?;
+    let (tmp, imm) = parse_args_imm_f56be242(parser)?;
     encode_c_j(imm, ctx)
 }
 fn parse_c_jal(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (tmp, imm) = parse_args_imm_806b0516(parser)?;
+    let (tmp, imm) = parse_args_imm_f56be242(parser)?;
     if !(ctx.is_32bit()) {
         return err!("requires 32-bit mode (the context is 64-bit)");
     }
@@ -7664,7 +7724,7 @@ fn parse_c_lbu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_lbu(uimm, rdc, rsc1, ctx)
 }
 fn parse_c_ld(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_4b9b7b47(parser)?;
+    let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_17613f9f(parser)?;
     if !(ctx.is_64bit()) {
         return err!("requires 64-bit mode (the context is 32-bit)");
     }
@@ -7672,7 +7732,7 @@ fn parse_c_ld(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_ld(uimm, rsc, rdc, ctx)
 }
 fn parse_c_ldsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, tmp, uimm) = parse_args_rd_uimm_8c8e5338(parser)?;
+    let (rd, tmp, uimm) = parse_args_rd_uimm_d6011b68(parser)?;
     if !(rd != zreg) {
         return err!("argument `rd` must not be x0");
     }
@@ -7706,11 +7766,11 @@ fn parse_c_lui(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_lui(imm, rd, ctx)
 }
 fn parse_c_lw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_be89e2f0(parser)?;
+    let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_a9b31802(parser)?;
     encode_c_lw(uimm, rsc, rdc, ctx)
 }
 fn parse_c_lwsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, tmp, uimm) = parse_args_rd_uimm_22a29c11(parser)?;
+    let (rd, tmp, uimm) = parse_args_rd_uimm_db94ca77(parser)?;
     if !(rd != zreg) {
         return err!("argument `rd` must not be x0");
     }
@@ -7794,7 +7854,7 @@ fn parse_c_sb(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_sb(uimm, rsc1, rsc2, ctx)
 }
 fn parse_c_sd(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_1b0d54af(parser)?;
+    let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_958cbae7(parser)?;
     if !(ctx.is_64bit()) {
         return err!("requires 64-bit mode (the context is 32-bit)");
     }
@@ -7802,7 +7862,7 @@ fn parse_c_sd(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_sd(uimm, rsc1, rsc2, ctx)
 }
 fn parse_c_sdsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rs2, tmp, uimm) = parse_args_rs2_uimm_8dbdea9e(parser)?;
+    let (rs2, tmp, uimm) = parse_args_rs2_uimm_20f95db6(parser)?;
     if !(ctx.is_64bit()) {
         return err!("requires 64-bit mode (the context is 32-bit)");
     }
@@ -7854,11 +7914,11 @@ fn parse_c_subw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_subw(rsd, rs2, ctx)
 }
 fn parse_c_sw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_086e9db4(parser)?;
+    let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_a3f75e72(parser)?;
     encode_c_sw(uimm, rsc1, rsc2, ctx)
 }
 fn parse_c_swsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rs2, tmp, uimm) = parse_args_rs2_uimm_e3318a8f(parser)?;
+    let (rs2, tmp, uimm) = parse_args_rs2_uimm_e88c3ac1(parser)?;
     encode_c_swsp(uimm, rs2, ctx)
 }
 fn parse_c_xor(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -15605,7 +15665,10 @@ fn encode_btype(arg0: BitVector<13>, rs2: regidx, rs1: regidx, op: bop) -> crate
     let actual = BitVector::<1>::from_subword(arg0.val);
     let expected = BitVector::<1>::new(0b0);
     if actual != expected {
-        return err!("bit #0 has to be 0b0, got 0b{:01b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 2 (bit #0 has to be 0b0, got 0b{:01b})",
+            actual.val
+        );
     }
     let imm = BitVector::<12>::from_subword(arg0.val >> 1);
     Ok(0b1100011_u32
@@ -15627,7 +15690,10 @@ fn encode_bitype(
     let actual = BitVector::<1>::from_subword(arg0.val);
     let expected = BitVector::<1>::new(0b0);
     if actual != expected {
-        return err!("bit #0 has to be 0b0, got 0b{:01b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 2 (bit #0 has to be 0b0, got 0b{:01b})",
+            actual.val
+        );
     }
     let imm = BitVector::<12>::from_subword(arg0.val >> 1);
     if !(is_extension_enabled(ctx, Extension::Ext_Zibi)) {
@@ -16005,7 +16071,10 @@ fn encode_c_lh(
     let actual = BitVector::<1>::from_subword(arg0.val);
     let expected = BitVector::<1>::new(0b0);
     if actual != expected {
-        return err!("bit #0 has to be 0b0, got 0b{:01b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 2 (bit #0 has to be 0b0, got 0b{:01b})",
+            actual.val
+        );
     }
     let uimm1 = BitVector::<1>::from_subword(arg0.val >> 1);
     if !(is_extension_enabled(ctx, Extension::Ext_Zcb)) {
@@ -16027,7 +16096,10 @@ fn encode_c_lhu(
     let actual = BitVector::<1>::from_subword(arg0.val);
     let expected = BitVector::<1>::new(0b0);
     if actual != expected {
-        return err!("bit #0 has to be 0b0, got 0b{:01b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 2 (bit #0 has to be 0b0, got 0b{:01b})",
+            actual.val
+        );
     }
     let uimm1 = BitVector::<1>::from_subword(arg0.val >> 1);
     if !(is_extension_enabled(ctx, Extension::Ext_Zcb)) {
@@ -16232,7 +16304,10 @@ fn encode_c_sh(
     let actual = BitVector::<1>::from_subword(arg0.val);
     let expected = BitVector::<1>::new(0b0);
     if actual != expected {
-        return err!("bit #0 has to be 0b0, got 0b{:01b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 2 (bit #0 has to be 0b0, got 0b{:01b})",
+            actual.val
+        );
     }
     let uimm1 = BitVector::<1>::from_subword(arg0.val >> 1);
     if !(is_extension_enabled(ctx, Extension::Ext_Zcb)) {
@@ -18650,7 +18725,10 @@ fn encode_jal(arg0: BitVector<21>, rd: regidx) -> crate::Result<u32> {
     let actual = BitVector::<1>::from_subword(arg0.val);
     let expected = BitVector::<1>::new(0b0);
     if actual != expected {
-        return err!("bit #0 has to be 0b0, got 0b{:01b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 2 (bit #0 has to be 0b0, got 0b{:01b})",
+            actual.val
+        );
     }
     let imm = BitVector::<20>::from_subword(arg0.val >> 1);
     Ok(0b1101111_u32
@@ -18892,7 +18970,10 @@ fn encode_zicbop(
     let actual = BitVector::<5>::from_subword(arg2.val);
     let expected = BitVector::<5>::new(0b00000);
     if actual != expected {
-        return err!("bits [4:0] have to be 0b00000, got 0b{:05b}", actual.val);
+        return err!(
+            "immediate must be a multiple of 32 (bits [4:0] have to be 0b00000, got 0b{:05b})",
+            actual.val
+        );
     }
     let offset11_5 = BitVector::<7>::from_subword(arg2.val >> 5);
     if !(is_extension_enabled(ctx, Extension::Ext_Zicbop)) {
