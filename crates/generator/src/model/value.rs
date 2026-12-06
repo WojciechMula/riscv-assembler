@@ -7,6 +7,13 @@ use crate::model::FunctionInvocation;
 use crate::model::Struct;
 use crate::model::Type;
 
+/// An arm of `match`; the pattern is `None` for the wildcard `_`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MatchArm {
+    pub pattern: Option<Value>,
+    pub value: Value,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Value {
     Unit,
@@ -18,6 +25,8 @@ pub enum Value {
     Cast(Box<Value>, Type),
     /// `if condition then a else b`
     If(Box<Value>, Box<Value>, Box<Value>),
+    /// `match scrutinee { pattern => value, _ => value }`
+    Match(Box<Value>, Vec<MatchArm>),
     Symbol(String),
     StringConcatenation(Vec<Value>),
     BinaryConcatenation(BinaryConcatenation),
@@ -111,6 +120,7 @@ impl Value {
             Self::EnumLabel(..) => "enum label",
             Self::Cast(..) => "cast",
             Self::If(..) => "if",
+            Self::Match(..) => "match",
             Self::Symbol(..) => "symbol",
             Self::StringConcatenation(..) => "string concatenation",
             Self::BinaryConcatenation(..) => "binary concatenation",

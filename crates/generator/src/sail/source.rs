@@ -5,6 +5,7 @@ use super::index::Index;
 use super::utils::error_at;
 use crate::err;
 use crate::model::Enum;
+use crate::model::FunctionDefinition;
 use crate::model::Mapping;
 use crate::model::MappingSignature;
 use crate::model::StructSignature;
@@ -104,6 +105,34 @@ impl Sail {
                 }
                 p.word("and")?;
             }
+        })
+    }
+
+    /// Returns a function defined by one clause, which can have parameters:
+    ///
+    /// ```text
+    /// function name (a : A, b) = expression
+    /// function name a : A = expression
+    /// function name () = expression
+    /// ```
+    ///
+    /// Parameters can't be patterns, so a function matching on its arguments,
+    /// such as `function f Ext_A = ...`, is rejected.
+    pub fn get_function(&self, name: &str) -> crate::Result<FunctionDefinition> {
+        self.parse_definition(&self.index.functions, "function", name, |p| {
+            p.word(name)?;
+
+            let params = if p.try_consume(Token::OpenParen) {
+                p.separated(Token::CloseParen, |p| p.parameter())?
+            } else {
+                vec![p.parameter()?]
+            };
+            p.expect(Token::Equals)?;
+
+            Ok(FunctionDefinition {
+                params,
+                body: p.expression()?,
+            })
         })
     }
 
@@ -238,5 +267,38 @@ mod test {
         assert!(matches!(&clauses[1].1, Value::FunctionInvocation(_)));
 
         assert!(sail.get_function_clauses("g").is_err());
+    }
+
+    #[test]
+    fn test_function_definition() {
+        let code = r#"
+            val f : (int, bool) -> bool
+            function f (width : word_width, flag, other : bool) = flag
+            val g : unit -> bool
+            function g () = true
+            val h : int -> bool
+            function h width : word_width = match width { 4 => true, _ => false }
+            function k Ext_A = true
+            and k Ext_B = false
+            function m Regidx(r) : regidx = true
+        "#;
+        let sail = Sail::new(code.to_owned()).unwrap();
+
+        let f = sail.get_function("f").unwrap();
+        let names: Vec<_> = f.params.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, ["width", "flag", "other"]);
+        assert_eq!(f.params[0].typ, Some(Type::Ident("word_width".to_owned())));
+        assert_eq!(f.params[1].typ, None);
+        assert_eq!(f.body, Value::Symbol("flag".to_owned()));
+
+        assert!(sail.get_function("g").unwrap().params.is_empty());
+
+        let h = sail.get_function("h").unwrap();
+        assert_eq!(h.params.len(), 1);
+        assert!(matches!(h.body, Value::Match(..)));
+
+        // functions defined by matching on arguments are not supported
+        assert!(sail.get_function("k").is_err());
+        assert!(sail.get_function("m").is_err());
     }
 }

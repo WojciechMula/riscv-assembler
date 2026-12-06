@@ -1,6 +1,8 @@
 use crate::model::BinaryConcatenation;
 use crate::model::BitVector;
 use crate::model::Builtin;
+use crate::model::MatchArm;
+use crate::model::Parameter;
 use crate::model::Value;
 use crate::sail::Parser;
 use crate::sail::Token;
@@ -36,6 +38,60 @@ impl Parser<'_> {
         }
 
         Ok(Value::StringConcatenation(exprs))
+    }
+
+    /// Parses the rest of `match scrutinee { pattern => value, _ => value }`.
+    fn match_expression(&mut self) -> crate::Result<Value> {
+        let scrutinee = self.expression()?;
+        self.expect(Token::OpenCurlyParen)?;
+
+        let arms = self.separated(Token::CloseCurlyParen, |p| {
+            let pattern = p.pattern()?;
+            p.expect(Token::ForwardArrow)?;
+
+            Ok(MatchArm {
+                pattern,
+                value: p.expression()?,
+            })
+        })?;
+
+        Ok(Value::Match(Box::new(scrutinee), arms))
+    }
+
+    /// Parses a pattern of `match`, which is `None` for the wildcard `_`.
+    fn pattern(&mut self) -> crate::Result<Option<Value>> {
+        if self.try_consume(Token::Placeholder) {
+            return Ok(None);
+        }
+
+        // the wildcard of a number is in parentheses, e.g. `($[int_wildcard 8] _)`
+        if matches!(self.peek(), Token::OpenParen)
+            && matches!(self.lookahead(1), Token::Placeholder)
+        {
+            self.consume();
+            self.consume();
+            self.expect(Token::CloseParen)?;
+
+            return Ok(None);
+        }
+
+        self.expression().map(Some)
+    }
+
+    /// Parses `name` or `name : type`, a parameter of a function.
+    pub fn parameter(&mut self) -> crate::Result<Parameter> {
+        let name = self.identifier()?;
+        if matches!(self.peek(), Token::OpenParen) {
+            return fail!("patterns of parameters are not supported: `{name}(`");
+        }
+
+        let typ = if self.try_consume(Token::Colon) {
+            Some(self.ty()?)
+        } else {
+            None
+        };
+
+        Ok(Parameter { name, typ })
     }
 
     fn cast_expression(&mut self) -> crate::Result<Value> {
@@ -82,6 +138,11 @@ impl Parser<'_> {
                 self.consume();
                 self.invocation()
             }
+            Token::OpenCurlyParen => {
+                self.consume();
+
+                self.block()
+            }
             Token::If => {
                 self.consume();
                 let cond = self.expression()?;
@@ -100,6 +161,11 @@ impl Parser<'_> {
                 self.consume();
                 let val = self.struct_value()?;
                 Ok(Value::Struct(val))
+            }
+            Token::Identifier(ident) if ident == "match" => {
+                self.consume();
+
+                self.match_expression()
             }
             Token::Identifier(ident) => {
                 let ident = ident.to_owned();
@@ -273,6 +339,44 @@ mod test {
         let want = Value::If(Box::new(call), Box::new(sym("a")), Box::new(otherwise));
         assert_eq!(got, want);
         assert_eq!(*parser.peek(), Token::End);
+    }
+
+    #[test]
+    fn test_parse_match() {
+        let code = "match width { 4 => true, ($[int_wildcard 8] _) => a, _ => b }";
+        let sail = Sail::new(code.to_owned()).unwrap();
+        let mut parser = sail.parser(0);
+
+        let got = parser.expression().unwrap();
+
+        let sym = |s: &str| Value::Symbol(s.to_owned());
+        let arm = |pattern, value| MatchArm { pattern, value };
+        let want = Value::Match(
+            Box::new(sym("width")),
+            vec![
+                arm(Some(Value::Integer(4)), Value::Boolean(true)),
+                arm(None, sym("a")),
+                arm(None, sym("b")),
+            ],
+        );
+        assert_eq!(got, want);
+        assert_eq!(*parser.peek(), Token::End);
+    }
+
+    #[test]
+    fn test_parse_block_and_nested_match() {
+        let code = "{ let x = f(a); match x { A => if c then 1 else 2, _ => 3 } }";
+        let sail = Sail::new(code.to_owned()).unwrap();
+
+        let got = sail.parser(0).expression().unwrap();
+
+        let Value::Match(scrutinee, arms) = got else {
+            panic!("expected match");
+        };
+        // the binding is substituted
+        assert!(matches!(*scrutinee, Value::FunctionInvocation(_)));
+        assert_eq!(arms.len(), 2);
+        assert!(matches!(arms[0].value, Value::If(..)));
     }
 
     #[test]

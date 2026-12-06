@@ -86,7 +86,7 @@ impl Parser<'_> {
 
     /// Parses the rest of `{ let a = x; let b = y; expression }` and returns
     /// the expression with all the bindings substituted.
-    fn block(&mut self) -> crate::Result<Value> {
+    pub fn block(&mut self) -> crate::Result<Value> {
         let mut bindings = Vec::new();
         while matches!(self.peek(), Token::Identifier(ident) if ident == "let") {
             self.consume();

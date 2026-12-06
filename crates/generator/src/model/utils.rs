@@ -1,6 +1,7 @@
 use super::Value;
 use crate::model::BinaryConcatenation;
 use crate::model::FunctionInvocation;
+use crate::model::MatchArm;
 use crate::model::Struct;
 use std::collections::BTreeMap;
 
@@ -50,6 +51,21 @@ pub fn rewrite(value: &Value, callback: &dyn Fn(&Value) -> Option<Value>) -> Val
                 typename: typename.clone(),
                 values: newvalues,
             });
+
+            callback(&newval).unwrap_or(newval)
+        }
+        Value::Match(scrutinee, arms) => {
+            let arms = arms
+                .iter()
+                .map(|arm| MatchArm {
+                    pattern: arm
+                        .pattern
+                        .as_ref()
+                        .map(|pattern| rewrite(pattern, callback)),
+                    value: rewrite(&arm.value, callback),
+                })
+                .collect();
+            let newval = Value::Match(Box::new(rewrite(scrutinee, callback)), arms);
 
             callback(&newval).unwrap_or(newval)
         }
