@@ -78,6 +78,37 @@ fn extensions_message(names: &[String]) -> String {
     }
 }
 
+/// Functions whose result depends on the state of a hart at run time, e.g. on
+/// `vtype`, `vl` or `menvcfg`. The assembler can't know it, so a condition which
+/// uses one of them is deliberately not checked.
+const RUNTIME_DEPENDENT_FUNCTIONS: [&str; 6] = [
+    // the vector configuration
+    "get_sew",
+    "get_lmul_pow",
+    // these check `vl`, `vstart` and the vector configuration
+    "zvk_check_encdec",
+    "zvknhab_check_encdec",
+    "zvk_valid_reg_overlap",
+    // reads `menvcfg`, `henvcfg` and `senvcfg`
+    "zicfiss_xSSE",
+];
+
+/// Tells if the value uses a function which depends on the state of a hart.
+fn depends_on_runtime_state(value: &Value) -> bool {
+    match value {
+        Value::FunctionInvocation(FunctionInvocation { name, args }) => {
+            RUNTIME_DEPENDENT_FUNCTIONS.contains(&name.as_str())
+                || args.iter().any(depends_on_runtime_state)
+        }
+        Value::Cast(inner, _) => depends_on_runtime_state(inner),
+        Value::If(cond, then, otherwise) => [cond, then, otherwise]
+            .into_iter()
+            .any(|value| depends_on_runtime_state(value)),
+        Value::Tuple(values) => values.iter().any(depends_on_runtime_state),
+        _ => false,
+    }
+}
+
 /// Translates a Sail guard into conditions which all have to be met.
 ///
 /// A part which can't be translated is "unknown" and treated as met, so the
@@ -143,7 +174,11 @@ fn translate(cond: &Value) -> Option<Condition> {
 
     let resolved = resolve_arch_condition(cond).or_else(|| resolve_runtime_cond(cond));
     if resolved.is_none() {
-        debug!("unknown condition {cond:?} is not checked");
+        if depends_on_runtime_state(cond) {
+            debug!("run-time condition {cond:?} is ignored");
+        } else {
+            debug!("unknown condition {cond:?} is not checked");
+        }
     }
 
     resolved
@@ -708,5 +743,31 @@ mod test {
             messages(&cond("neq_anything", symbol("sp"))),
             ["argument `x` must not be sp"]
         );
+    }
+
+    #[test]
+    fn test_runtime_dependent_conditions() {
+        let symbol = |name: &str| Value::Symbol(name.to_owned());
+
+        // directly, as an argument and under a cast
+        assert!(depends_on_runtime_state(&unknown()));
+        let limit = call("lteq_int", vec![unknown(), Value::Integer(32)]);
+        assert!(depends_on_runtime_state(&limit));
+        let cast = Value::Cast(Box::new(limit), crate::model::Type::Boolean);
+        assert!(depends_on_runtime_state(&cast));
+
+        let helper = call(
+            "zvk_check_encdec",
+            vec![Value::Integer(128), Value::Integer(4)],
+        );
+        assert!(depends_on_runtime_state(&helper));
+
+        // a function of arguments only
+        let pure = call(
+            "valid_load_encdec",
+            vec![symbol("width"), symbol("is_unsigned")],
+        );
+        assert!(!depends_on_runtime_state(&pure));
+        assert!(!depends_on_runtime_state(&symbol("get_sew")));
     }
 }

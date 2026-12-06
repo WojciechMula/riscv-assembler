@@ -14,20 +14,25 @@ out. Parts of `currentlyEnabled` which depend on the state of a hart (`misa`,
 ### Some conditions are not checked
 
 A part of a guard which can't be translated is treated as met, so the assembler
-never rejects what Sail accepts. The vector configuration (`get_sew()`,
-`get_lmul_pow()`, about 205 occurrences) is ignored on purpose: it depends on
-`vtype`, which is a run-time state and not known when assembling.
+never rejects what Sail accepts.
 
-Other parts which are not enforced (about 110 occurrences, the generator prints
-all unknown parts at the debug level):
+Conditions which depend on the state of a hart at run time are ignored on purpose
+(about 230 occurrences): the vector configuration (`get_sew()`, `get_lmul_pow()`,
+checks of `vl` and `vstart`) and the CSRs `menvcfg`, `henvcfg`, `senvcfg`. The
+list of such functions is `RUNTIME_DEPENDENT_FUNCTIONS` in
+`resolve_conditions.rs`.
+
+The generator prints the other parts, which are really unknown, at the debug
+level ("unknown condition", 84 occurrences):
 
 - functions defined in Sail, which could be inlined: `validDoubleRegs` (26),
-  `zilx_encoding_valid` (25), `zvk_check_encdec` and `zvk_valid_reg_overlap`
-  (partly depend on the vector configuration), `zicfiss_xSSE` (reads
-  `menvcfg`), `valid_load_encdec`, `lrsc_width_valid`, `amo_encoding_valid`,
-  `valid_wide_*type` and a few more.
+  `zilx_encoding_valid` (25), `valid_load_encdec`, `lrsc_width_valid`,
+  `float_load_store_width_supported`, `amo_encoding_valid`,
+  `valid_wide_*type`, `valid_widening_fp_conversion`,
+  `valid_narrowing_fp_conversion`, `virtual_memory_supported`.
 - `lteq_int(vlewidth_pow_forwards(width), ...)` (14), which needs a mapping of
   an enumeration to a number.
+- `eq_anything(funct6, ZVK_...)` (4), a comparison with an enumeration label.
 
 ### The message of an instruction with alternative forms is not helpful
 
