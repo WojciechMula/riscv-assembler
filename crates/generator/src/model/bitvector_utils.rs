@@ -28,6 +28,7 @@ mod test {
         Value::BitVector(bv)
     }
 
+    #[allow(clippy::unusual_byte_groupings)]
     #[test]
     fn test_join_bitvectors() {
         let concat = vec![

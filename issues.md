@@ -54,7 +54,7 @@ wrong function still compiles.
 
 ## Code hygiene
 
-- `cargo clippy --all-targets` reports a few warnings, e.g. a duplicated
-  attribute in `sail/token.rs` and assertions which are always false in
-  `generator/expand_mnemonics.rs`.
+- `cargo clippy` is clean for the generator, but reports about 30 warnings for
+  the generated `assembler.rs`: unused variables (`tmp`, `arg2`), functions with
+  too many arguments, an unnecessary cast.
 - The generator writes unformatted code, `cargo fmt` has to be run afterwards.

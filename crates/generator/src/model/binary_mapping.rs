@@ -88,7 +88,7 @@ mod test {
                 "{name}"
             );
             assert_eq!(mapping.width, 2, "{name}");
-            assert_eq!(mapping.pairs, [want.clone()], "{name}");
+            assert_eq!(mapping.pairs, std::slice::from_ref(&want), "{name}");
         }
     }
 

@@ -1250,7 +1250,7 @@ fn make_binary_matches(
     }
 
     // 3. render the final result into fragments Rust expressions
-    fn format_tuple(v: &Vec<String>) -> String {
+    fn format_tuple(v: &[String]) -> String {
         if v.len() > 1 {
             format!("({})", v.join(", "))
         } else {
@@ -1258,7 +1258,7 @@ fn make_binary_matches(
         }
     }
 
-    let fragments = tmp.iter().map(format_tuple).collect();
+    let fragments = tmp.iter().map(|v| format_tuple(v)).collect();
 
     Ok(fragments)
 }

@@ -7,13 +7,13 @@ macro_rules! fail {
 
 mod index;
 mod parser;
-mod sail;
+mod source;
 mod token;
 mod utils;
 
 mod parse;
 
 pub use parser::Parser;
-pub use sail::IdentifierKind;
-pub use sail::Sail;
+pub use source::IdentifierKind;
+pub use source::Sail;
 pub use token::Token;

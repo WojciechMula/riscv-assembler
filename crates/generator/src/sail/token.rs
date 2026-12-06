@@ -161,9 +161,9 @@ pub enum Token {
     #[regex(r#""([^"\\]|\\(.|\n))*""#, capture_quoted_string)]
     String(String),
 
-    #[regex("[a-zA-Z_][a-zA-Z0-9_#']*", capture_identifier)]
-    // names of signed/unsigned comparison operators, such as `<_s` or `>=_u`
-    #[regex("[<>]=?_[a-zA-Z0-9_]+", capture_identifier)]
+    // the second alternative are names of signed and unsigned comparison
+    // operators, such as `<_s` or `>=_u`
+    #[regex("[a-zA-Z_][a-zA-Z0-9_#']*|[<>]=?_[a-zA-Z0-9_]+", capture_identifier)]
     Identifier(String),
 
     #[regex("'[a-zA-Z_][a-zA-Z0-9_#]*", capture_identifier)]

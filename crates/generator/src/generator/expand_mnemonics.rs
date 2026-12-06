@@ -398,6 +398,8 @@ mod test {
         Value::EnumLabel(el)
     }
 
+    // the literals are grouped like the fields of the encoding
+    #[allow(clippy::unusual_byte_groupings)]
     #[test]
     fn test_match_binary_case1() {
         let bv = BitVector::try_new(0b11_1101_010, 9).unwrap();
@@ -409,7 +411,7 @@ mod test {
 
         match match_bitconcatenation(&bv, &bc) {
             MatchResult::Match(set) => assert!(set.is_empty()),
-            _ => assert!(false),
+            other => panic!("expected a match, got {other:?}"),
         }
     }
 
@@ -417,6 +419,7 @@ mod test {
         Box::new(Value::Symbol(s.into()))
     }
 
+    #[allow(clippy::unusual_byte_groupings)]
     #[test]
     fn test_match_binary_case2() {
         let bv = BitVector::try_new(0b11_110_1_010, 9).unwrap();
@@ -440,7 +443,7 @@ mod test {
                     BitVector::try_new(0b1, 1).unwrap()
                 );
             }
-            _ => assert!(false, "{got:?}"),
+            _ => panic!("expected a match, got {got:?}"),
         }
     }
 }
