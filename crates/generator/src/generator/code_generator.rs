@@ -335,6 +335,7 @@ impl CodeGenerator {
         let mut f = File::create(output)?;
 
         writeln!(f, "#![allow(clippy::identity_op)]")?;
+        writeln!(f, "#![allow(clippy::too_many_arguments)]")?;
         writeln!(f, "#![allow(clippy::upper_case_acronyms)]")?;
         writeln!(f, "// Code generated automatically; DO NOT EDIT")?;
         writeln!(f, "use crate::helpers::*;")?;
@@ -664,7 +665,8 @@ impl CodeGenerator {
         let fn_name = common_parser_name(&bindings, &definition);
         let body = format!("fn {fn_name}{definition}");
 
-        let invocation = format!("let {ret_val} = {fn_name}({invocation_args})?;");
+        let pattern = bindings.pattern();
+        let invocation = format!("let {pattern} = {fn_name}({invocation_args})?;");
 
         // different arguments might result in the same code, which is fine
         if let Some(previous) = self
@@ -880,7 +882,7 @@ impl CodeGenerator {
         let ident = instr.binary[0].args[0].as_symbol()?; // it should be BitVector<32> or BitVector<16>
         match bit_width {
             32 => Ok(format!("{ident}.val")),
-            16 => Ok(format!("{ident}.val as u32")),
+            16 => Ok(format!("{ident}.val")),
             _ => err!("unsupported type"),
         }
     }
@@ -1040,6 +1042,28 @@ impl ParserBindings {
             format!("({typ})")
         } else {
             typ
+        }
+    }
+
+    /// The pattern which receives the returned value: the internal `tmp`
+    /// variables are not bound.
+    fn pattern(&self) -> RustCode {
+        let names: Vec<_> = self
+            .0
+            .iter()
+            .map(|item| {
+                if item.binding == "tmp" {
+                    "_"
+                } else {
+                    item.binding.as_str()
+                }
+            })
+            .collect();
+
+        if names.len() != 1 {
+            format!("({})", names.join(", "))
+        } else {
+            names[0].to_string()
         }
     }
 

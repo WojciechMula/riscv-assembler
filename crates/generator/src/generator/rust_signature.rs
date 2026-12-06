@@ -55,7 +55,8 @@ impl RustSignatureBuilder {
             if let Some(name) = arg {
                 result.push(name.clone());
             } else {
-                result.push(format!("arg{i}"));
+                // the argument is not used by the encoder
+                result.push(format!("_arg{i}"));
             }
         }
 
@@ -104,8 +105,8 @@ mod test {
         let got = builder.capture();
         let want = [
             "a".to_string(),
-            "arg1".to_string(),
-            "arg2".to_string(),
+            "_arg1".to_string(),
+            "_arg2".to_string(),
             "d".to_string(),
         ];
 

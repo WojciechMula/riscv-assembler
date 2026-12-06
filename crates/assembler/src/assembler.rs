@@ -1,4 +1,5 @@
 #![allow(clippy::identity_op)]
+#![allow(clippy::too_many_arguments)]
 #![allow(clippy::upper_case_acronyms)]
 // Code generated automatically; DO NOT EDIT
 use crate::err;
@@ -7698,7 +7699,7 @@ fn parse_c_addi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_addi(imm, rsd, ctx)
 }
 fn parse_c_addi16sp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (tmp, imm) = parse_args_imm_be88090d(parser)?;
+    let (_, imm) = parse_args_imm_be88090d(parser)?;
     if !(imm != BitVector::<6>::new(0b000000)) {
         return err!("argument `imm` must not be zero");
     }
@@ -7706,7 +7707,7 @@ fn parse_c_addi16sp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_addi16sp(imm, ctx)
 }
 fn parse_c_addi4spn(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rdc, tmp, nzimm) = parse_args_rdc_nzimm_605428f5(parser)?;
+    let (rdc, _, nzimm) = parse_args_rdc_nzimm_605428f5(parser)?;
     if !(nzimm != BitVector::<8>::new(0b00000000)) {
         return err!("argument `nzimm` must not be zero");
     }
@@ -7738,26 +7739,26 @@ fn parse_c_andi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_andi(imm, rsd, ctx)
 }
 fn parse_c_beqz(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rs, tmp, imm) = parse_args_rs_imm_51ff4d18(parser)?;
+    let (rs, _, imm) = parse_args_rs_imm_51ff4d18(parser)?;
     encode_c_beqz(imm, rs, ctx)
 }
 fn parse_c_bnez(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rs, tmp, imm) = parse_args_rs_imm_51ff4d18(parser)?;
+    let (rs, _, imm) = parse_args_rs_imm_51ff4d18(parser)?;
     encode_c_bnez(imm, rs, ctx)
 }
 fn parse_c_ebreak(ctx: &Context) -> crate::Result<u32> {
     encode_c_ebreak(ctx)
 }
 fn parse_c_fld(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_4e2abb4b(parser)?;
+    let (rdc, _, uimm, rsc) = parse_args_rdc_uimm_rsc_4e2abb4b(parser)?;
     encode_c_fld(uimm, rsc, rdc, ctx)
 }
 fn parse_c_fldsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, tmp, uimm) = parse_args_rd_uimm_94508120(parser)?;
+    let (rd, _, uimm) = parse_args_rd_uimm_94508120(parser)?;
     encode_c_fldsp(uimm, rd, ctx)
 }
 fn parse_c_flw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_f5515c44(parser)?;
+    let (rdc, _, uimm, rsc) = parse_args_rdc_uimm_rsc_f5515c44(parser)?;
     if !(ctx.is_32bit()) {
         return err!("requires 32-bit mode (the context is 64-bit)");
     }
@@ -7765,7 +7766,7 @@ fn parse_c_flw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_flw(uimm, rsc, rdc, ctx)
 }
 fn parse_c_flwsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, tmp, imm) = parse_args_rd_imm_eed7f53b(parser)?;
+    let (rd, _, imm) = parse_args_rd_imm_eed7f53b(parser)?;
     if !(ctx.is_32bit()) {
         return err!("requires 32-bit mode (the context is 64-bit)");
     }
@@ -7773,15 +7774,15 @@ fn parse_c_flwsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_flwsp(imm, rd, ctx)
 }
 fn parse_c_fsd(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_1911897d(parser)?;
+    let (rsc2, _, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_1911897d(parser)?;
     encode_c_fsd(uimm, rsc1, rsc2, ctx)
 }
 fn parse_c_fsdsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rs2, tmp, uimm) = parse_args_rs2_uimm_19b57c64(parser)?;
+    let (rs2, _, uimm) = parse_args_rs2_uimm_19b57c64(parser)?;
     encode_c_fsdsp(uimm, rs2, ctx)
 }
 fn parse_c_fsw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_c229efbe(parser)?;
+    let (rsc2, _, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_c229efbe(parser)?;
     if !(ctx.is_32bit()) {
         return err!("requires 32-bit mode (the context is 64-bit)");
     }
@@ -7789,7 +7790,7 @@ fn parse_c_fsw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_fsw(uimm, rsc1, rsc2, ctx)
 }
 fn parse_c_fswsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rs2, tmp, uimm) = parse_args_rs2_uimm_29a55f09(parser)?;
+    let (rs2, _, uimm) = parse_args_rs2_uimm_29a55f09(parser)?;
     if !(ctx.is_32bit()) {
         return err!("requires 32-bit mode (the context is 64-bit)");
     }
@@ -7801,11 +7802,11 @@ fn parse_c_illegal(parser: &mut Parser) -> crate::Result<u32> {
     encode_c_illegal(s)
 }
 fn parse_c_j(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (tmp, imm) = parse_args_imm_f56be242(parser)?;
+    let (_, imm) = parse_args_imm_f56be242(parser)?;
     encode_c_j(imm, ctx)
 }
 fn parse_c_jal(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (tmp, imm) = parse_args_imm_f56be242(parser)?;
+    let (_, imm) = parse_args_imm_f56be242(parser)?;
     if !(ctx.is_32bit()) {
         return err!("requires 32-bit mode (the context is 64-bit)");
     }
@@ -7833,7 +7834,7 @@ fn parse_c_lbu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_lbu(uimm, rdc, rsc1, ctx)
 }
 fn parse_c_ld(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_17613f9f(parser)?;
+    let (rdc, _, uimm, rsc) = parse_args_rdc_uimm_rsc_17613f9f(parser)?;
     if !(ctx.is_64bit()) {
         return err!("requires 64-bit mode (the context is 32-bit)");
     }
@@ -7841,7 +7842,7 @@ fn parse_c_ld(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_ld(uimm, rsc, rdc, ctx)
 }
 fn parse_c_ldsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, tmp, uimm) = parse_args_rd_uimm_d6011b68(parser)?;
+    let (rd, _, uimm) = parse_args_rd_uimm_d6011b68(parser)?;
     if !(rd != zreg) {
         return err!("argument `rd` must not be x0");
     }
@@ -7875,11 +7876,11 @@ fn parse_c_lui(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_lui(imm, rd, ctx)
 }
 fn parse_c_lw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_a9b31802(parser)?;
+    let (rdc, _, uimm, rsc) = parse_args_rdc_uimm_rsc_a9b31802(parser)?;
     encode_c_lw(uimm, rsc, rdc, ctx)
 }
 fn parse_c_lwsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rd, tmp, uimm) = parse_args_rd_uimm_db94ca77(parser)?;
+    let (rd, _, uimm) = parse_args_rd_uimm_db94ca77(parser)?;
     if !(rd != zreg) {
         return err!("argument `rd` must not be x0");
     }
@@ -7963,7 +7964,7 @@ fn parse_c_sb(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_sb(uimm, rsc1, rsc2, ctx)
 }
 fn parse_c_sd(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_958cbae7(parser)?;
+    let (rsc2, _, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_958cbae7(parser)?;
     if !(ctx.is_64bit()) {
         return err!("requires 64-bit mode (the context is 32-bit)");
     }
@@ -7971,7 +7972,7 @@ fn parse_c_sd(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_sd(uimm, rsc1, rsc2, ctx)
 }
 fn parse_c_sdsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rs2, tmp, uimm) = parse_args_rs2_uimm_20f95db6(parser)?;
+    let (rs2, _, uimm) = parse_args_rs2_uimm_20f95db6(parser)?;
     if !(ctx.is_64bit()) {
         return err!("requires 64-bit mode (the context is 32-bit)");
     }
@@ -8023,11 +8024,11 @@ fn parse_c_subw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_c_subw(rsd, rs2, ctx)
 }
 fn parse_c_sw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_a3f75e72(parser)?;
+    let (rsc2, _, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_a3f75e72(parser)?;
     encode_c_sw(uimm, rsc1, rsc2, ctx)
 }
 fn parse_c_swsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (rs2, tmp, uimm) = parse_args_rs2_uimm_e88c3ac1(parser)?;
+    let (rs2, _, uimm) = parse_args_rs2_uimm_e88c3ac1(parser)?;
     encode_c_swsp(uimm, rs2, ctx)
 }
 fn parse_c_xor(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -15450,8 +15451,8 @@ fn encdec_vsha2(v: zvk_vsha2_funct6) -> BitVector<6> {
         zvk_vsha2_funct6::ZVK_VSHA2CL_VV => BitVector::<6>::new(0b101111),
     }
 }
-fn encode_rtype(rs2: regidx, rs1: regidx, rd: regidx, arg3: rop) -> crate::Result<u32> {
-    match arg3 {
+fn encode_rtype(rs2: regidx, rs1: regidx, rd: regidx, _arg3: rop) -> crate::Result<u32> {
+    match _arg3 {
         rop::ADD => Ok(0b0110011_u32
             | (encdec_reg(rd).val << 7)
             | (0b000_u32 << 12)
@@ -15579,10 +15580,10 @@ fn encode_rtypew(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
-    arg3: ropw,
+    _arg3: ropw,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         ropw::ADDW => {
             if !(ctx.is_64bit()) {
                 return err!("requires 64-bit mode (the context is 32-bit)");
@@ -15860,10 +15861,10 @@ fn encode_zbb_rtype(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
-    arg3: brop_zbb,
+    _arg3: brop_zbb,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         brop_zbb::ANDN => {
             if !((is_extension_enabled(ctx, Extension::Ext_Zbb))
                 || (is_extension_enabled(ctx, Extension::Ext_Zbkb)))
@@ -15991,10 +15992,10 @@ fn encode_zbs_rtype(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
-    arg3: brop_zbs,
+    _arg3: brop_zbs,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         brop_zbs::BCLR => {
             if !(is_extension_enabled(ctx, Extension::Ext_Zbs)) {
                 return err!("required extension Zbs");
@@ -16049,10 +16050,10 @@ fn encode_zbs_iop(
     shamt: BitVector<6>,
     rs1: regidx,
     rd: regidx,
-    arg3: biop_zbs,
+    _arg3: biop_zbs,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         biop_zbs::BCLRI => {
             if !(is_extension_enabled(ctx, Extension::Ext_Zbs)) {
                 return err!("required extension Zbs");
@@ -16123,8 +16124,8 @@ fn encode_zbs_iop(
         }
     }
 }
-fn encode_btype(arg0: BitVector<13>, rs2: regidx, rs1: regidx, op: bop) -> crate::Result<u32> {
-    let actual = BitVector::<1>::from_subword(arg0.val);
+fn encode_btype(_arg0: BitVector<13>, rs2: regidx, rs1: regidx, op: bop) -> crate::Result<u32> {
+    let actual = BitVector::<1>::from_subword(_arg0.val);
     let expected = BitVector::<1>::new(0b0);
     if actual != expected {
         return err!(
@@ -16132,7 +16133,7 @@ fn encode_btype(arg0: BitVector<13>, rs2: regidx, rs1: regidx, op: bop) -> crate
             actual.val
         );
     }
-    let imm = BitVector::<12>::from_subword(arg0.val >> 1);
+    let imm = BitVector::<12>::from_subword(_arg0.val >> 1);
     Ok(0b1100011_u32
         | (((imm.val >> 10) & 0b1) << 7)
         | (((imm.val >> 0) & 0b1111) << 8)
@@ -16143,13 +16144,13 @@ fn encode_btype(arg0: BitVector<13>, rs2: regidx, rs1: regidx, op: bop) -> crate
         | (((imm.val >> 11) & 0b1) << 31))
 }
 fn encode_bitype(
-    arg0: BitVector<13>,
+    _arg0: BitVector<13>,
     cimm: BitVector<5>,
     rs1: regidx,
     op: biop,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    let actual = BitVector::<1>::from_subword(arg0.val);
+    let actual = BitVector::<1>::from_subword(_arg0.val);
     let expected = BitVector::<1>::new(0b0);
     if actual != expected {
         return err!(
@@ -16157,7 +16158,7 @@ fn encode_bitype(
             actual.val
         );
     }
-    let imm = BitVector::<12>::from_subword(arg0.val >> 1);
+    let imm = BitVector::<12>::from_subword(_arg0.val >> 1);
     if !(is_extension_enabled(ctx, Extension::Ext_Zibi)) {
         return err!("required extension Zibi");
     }
@@ -16424,7 +16425,7 @@ fn encode_c_fswsp(uimm: BitVector<6>, rs2: fregidx, ctx: &Context) -> crate::Res
         | (0b111_u32 << 13))
 }
 fn encode_c_illegal(s: BitVector<16>) -> crate::Result<u32> {
-    Ok(s.val as u32)
+    Ok(s.val)
 }
 fn encode_c_j(imm: BitVector<11>, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
@@ -16525,12 +16526,12 @@ fn encode_c_ldsp(uimm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result
         | (0b011_u32 << 13))
 }
 fn encode_c_lh(
-    arg0: BitVector<2>,
+    _arg0: BitVector<2>,
     rdc: cregidx,
     rsc1: cregidx,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    let actual = BitVector::<1>::from_subword(arg0.val);
+    let actual = BitVector::<1>::from_subword(_arg0.val);
     let expected = BitVector::<1>::new(0b0);
     if actual != expected {
         return err!(
@@ -16538,7 +16539,7 @@ fn encode_c_lh(
             actual.val
         );
     }
-    let uimm1 = BitVector::<1>::from_subword(arg0.val >> 1);
+    let uimm1 = BitVector::<1>::from_subword(_arg0.val >> 1);
     if !(is_extension_enabled(ctx, Extension::Ext_Zcb)) {
         return err!("required extension Zcb");
     }
@@ -16550,12 +16551,12 @@ fn encode_c_lh(
         | (0b100001_u32 << 10))
 }
 fn encode_c_lhu(
-    arg0: BitVector<2>,
+    _arg0: BitVector<2>,
     rdc: cregidx,
     rsc1: cregidx,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    let actual = BitVector::<1>::from_subword(arg0.val);
+    let actual = BitVector::<1>::from_subword(_arg0.val);
     let expected = BitVector::<1>::new(0b0);
     if actual != expected {
         return err!(
@@ -16563,7 +16564,7 @@ fn encode_c_lhu(
             actual.val
         );
     }
-    let uimm1 = BitVector::<1>::from_subword(arg0.val >> 1);
+    let uimm1 = BitVector::<1>::from_subword(_arg0.val >> 1);
     if !(is_extension_enabled(ctx, Extension::Ext_Zcb)) {
         return err!("required extension Zcb");
     }
@@ -16758,12 +16759,12 @@ fn encode_c_sext_h(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
     Ok(0b1101101_u32 | (encdec_creg(rsdc).val << 7) | (0b100111_u32 << 10))
 }
 fn encode_c_sh(
-    arg0: BitVector<2>,
+    _arg0: BitVector<2>,
     rsc1: cregidx,
     rsc2: cregidx,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    let actual = BitVector::<1>::from_subword(arg0.val);
+    let actual = BitVector::<1>::from_subword(_arg0.val);
     let expected = BitVector::<1>::new(0b0);
     if actual != expected {
         return err!(
@@ -16771,7 +16772,7 @@ fn encode_c_sh(
             actual.val
         );
     }
-    let uimm1 = BitVector::<1>::from_subword(arg0.val >> 1);
+    let uimm1 = BitVector::<1>::from_subword(_arg0.val >> 1);
     if !(is_extension_enabled(ctx, Extension::Ext_Zcb)) {
         return err!("required extension Zcb");
     }
@@ -17152,10 +17153,10 @@ fn encode_f_bin_f_type_d(
     rs2: fregidx,
     rs1: fregidx,
     rd: fregidx,
-    arg3: f_bin_f_op_D,
+    _arg3: f_bin_f_op_D,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         f_bin_f_op_D::FSGNJ_D => {
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
@@ -17232,10 +17233,10 @@ fn encode_f_bin_f_type_h(
     rs2: fregidx,
     rs1: fregidx,
     rd: fregidx,
-    arg3: f_bin_f_op_H,
+    _arg3: f_bin_f_op_H,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         f_bin_f_op_H::FSGNJ_H => {
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
@@ -17312,10 +17313,10 @@ fn encode_f_bin_type_f_s(
     rs2: fregidx,
     rs1: fregidx,
     rd: fregidx,
-    arg3: f_bin_op_f_S,
+    _arg3: f_bin_op_f_S,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         f_bin_op_f_S::FSGNJ_S => {
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
@@ -17393,10 +17394,10 @@ fn encode_f_bin_rm_type_d(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
-    arg4: f_bin_rm_op_D,
+    _arg4: f_bin_rm_op_D,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg4 {
+    match _arg4 {
         f_bin_rm_op_D::FADD_D => {
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
@@ -17460,10 +17461,10 @@ fn encode_f_bin_rm_type_h(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
-    arg4: f_bin_rm_op_H,
+    _arg4: f_bin_rm_op_H,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg4 {
+    match _arg4 {
         f_bin_rm_op_H::FADD_H => {
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
@@ -17527,10 +17528,10 @@ fn encode_f_bin_rm_type_s(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
-    arg4: f_bin_rm_op_S,
+    _arg4: f_bin_rm_op_S,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg4 {
+    match _arg4 {
         f_bin_rm_op_S::FADD_S => {
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
@@ -17592,10 +17593,10 @@ fn encode_f_bin_rm_type_s(
 fn encode_f_un_x_type_d(
     rs1: fregidx,
     rd: regidx,
-    arg2: f_un_x_op_D,
+    _arg2: f_un_x_op_D,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg2 {
+    match _arg2 {
         f_un_x_op_D::FCLASS_D => {
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
@@ -17628,10 +17629,10 @@ fn encode_f_un_x_type_d(
 fn encode_f_un_x_type_h(
     rs1: fregidx,
     rd: regidx,
-    arg2: f_un_x_op_H,
+    _arg2: f_un_x_op_H,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg2 {
+    match _arg2 {
         f_un_x_op_H::FCLASS_H => {
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
@@ -17663,10 +17664,10 @@ fn encode_f_un_x_type_h(
 fn encode_f_un_type_x_s(
     rs1: fregidx,
     rd: regidx,
-    arg2: f_un_op_x_S,
+    _arg2: f_un_op_x_S,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg2 {
+    match _arg2 {
         f_un_op_x_S::FCLASS_S => {
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
@@ -17712,10 +17713,10 @@ fn encode_f_un_rm_ff_type_h(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
-    arg3: f_un_rm_ff_op_H,
+    _arg3: f_un_rm_ff_op_H,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         f_un_rm_ff_op_H::FSQRT_H => {
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
@@ -17813,10 +17814,10 @@ fn encode_f_un_rm_xf_type_d(
     rs1: regidx,
     rm: rounding_mode,
     rd: fregidx,
-    arg3: f_un_rm_xf_op_D,
+    _arg3: f_un_rm_xf_op_D,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         f_un_rm_xf_op_D::FCVT_D_W => {
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
@@ -17881,10 +17882,10 @@ fn encode_f_un_rm_ff_type_d(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
-    arg3: f_un_rm_ff_op_D,
+    _arg3: f_un_rm_ff_op_D,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         f_un_rm_ff_op_D::FSQRT_D => {
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
@@ -17930,10 +17931,10 @@ fn encode_f_un_rm_xf_type_h(
     rs1: regidx,
     rm: rounding_mode,
     rd: fregidx,
-    arg3: f_un_rm_xf_op_H,
+    _arg3: f_un_rm_xf_op_H,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         f_un_rm_xf_op_H::FCVT_H_W => {
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
@@ -17998,10 +17999,10 @@ fn encode_f_un_rm_fx_type_d(
     rs1: fregidx,
     rm: rounding_mode,
     rd: regidx,
-    arg3: f_un_rm_fx_op_D,
+    _arg3: f_un_rm_fx_op_D,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         f_un_rm_fx_op_D::FCVT_W_D => {
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
@@ -18066,10 +18067,10 @@ fn encode_f_un_rm_fx_type_h(
     rs1: fregidx,
     rm: rounding_mode,
     rd: regidx,
-    arg3: f_un_rm_fx_op_H,
+    _arg3: f_un_rm_fx_op_H,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         f_un_rm_fx_op_H::FCVT_W_H => {
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
@@ -18134,10 +18135,10 @@ fn encode_f_un_rm_fx_type_s(
     rs1: fregidx,
     rm: rounding_mode,
     rd: regidx,
-    arg3: f_un_rm_fx_op_S,
+    _arg3: f_un_rm_fx_op_S,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         f_un_rm_fx_op_S::FCVT_W_S => {
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
@@ -18217,10 +18218,10 @@ fn encode_f_un_rm_xf_type_s(
     rs1: regidx,
     rm: rounding_mode,
     rd: fregidx,
-    arg3: f_un_rm_xf_op_S,
+    _arg3: f_un_rm_xf_op_S,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         f_un_rm_xf_op_S::FCVT_S_W => {
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
@@ -18316,10 +18317,10 @@ fn encode_f_bin_x_type_d(
     rs2: fregidx,
     rs1: fregidx,
     rd: regidx,
-    arg3: f_bin_x_op_D,
+    _arg3: f_bin_x_op_D,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         f_bin_x_op_D::FEQ_D => {
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
@@ -18368,10 +18369,10 @@ fn encode_f_bin_x_type_h(
     rs2: fregidx,
     rs1: fregidx,
     rd: regidx,
-    arg3: f_bin_x_op_H,
+    _arg3: f_bin_x_op_H,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         f_bin_x_op_H::FEQ_H => {
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
@@ -18420,10 +18421,10 @@ fn encode_f_bin_type_x_s(
     rs2: fregidx,
     rs1: fregidx,
     rd: regidx,
-    arg3: f_bin_op_x_S,
+    _arg3: f_bin_op_x_S,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         f_bin_op_x_S::FEQ_S => {
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
@@ -18615,10 +18616,10 @@ fn encode_f_madd_type_d(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
-    arg5: f_madd_op_D,
+    _arg5: f_madd_op_D,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg5 {
+    match _arg5 {
         f_madd_op_D::FMADD_D => {
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
@@ -18687,10 +18688,10 @@ fn encode_f_madd_type_h(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
-    arg5: f_madd_op_H,
+    _arg5: f_madd_op_H,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg5 {
+    match _arg5 {
         f_madd_op_H::FMADD_H => {
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
@@ -18759,10 +18760,10 @@ fn encode_f_madd_type_s(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
-    arg5: f_madd_op_S,
+    _arg5: f_madd_op_S,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg5 {
+    match _arg5 {
         f_madd_op_S::FMADD_S => {
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
@@ -18906,7 +18907,7 @@ fn encode_fminm_s(rs2: fregidx, rs1: fregidx, rd: fregidx, ctx: &Context) -> cra
 fn encode_f_un_f_type_d(
     rs1: regidx,
     rd: fregidx,
-    arg2: f_un_f_op_D,
+    _arg2: f_un_f_op_D,
     ctx: &Context,
 ) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_D)) {
@@ -18924,7 +18925,7 @@ fn encode_f_un_f_type_d(
 fn encode_f_un_f_type_h(
     rs1: regidx,
     rd: fregidx,
-    arg2: f_un_f_op_H,
+    _arg2: f_un_f_op_H,
     ctx: &Context,
 ) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zfhmin))
@@ -18941,7 +18942,7 @@ fn encode_f_un_f_type_h(
 fn encode_f_un_type_f_s(
     rs1: regidx,
     rd: fregidx,
-    arg2: f_un_op_f_S,
+    _arg2: f_un_op_f_S,
     ctx: &Context,
 ) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_F)) {
@@ -19118,7 +19119,7 @@ fn encode_f_un_rm_ff_type_s(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
-    arg3: f_un_rm_ff_op_S,
+    _arg3: f_un_rm_ff_op_S,
     ctx: &Context,
 ) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_F)
@@ -19176,13 +19177,13 @@ fn encode_hinval_vvma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<
 }
 fn encode_hlvtype(
     width: word_width,
-    arg1: hlvop,
+    _arg1: hlvop,
     is_unsigned: bool,
     rs1: regidx,
     rd: regidx,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match (arg1, is_unsigned) {
+    match (_arg1, is_unsigned) {
         (hlvop::HLV, _) => {
             if !(is_extension_enabled(ctx, Extension::Ext_H)) {
                 return err!("required extension H");
@@ -19238,8 +19239,8 @@ fn encode_hsv(width: word_width, rs1: regidx, rs2: regidx, ctx: &Context) -> cra
 fn encode_illegal(s: BitVector<32>) -> crate::Result<u32> {
     Ok(s.val)
 }
-fn encode_jal(arg0: BitVector<21>, rd: regidx) -> crate::Result<u32> {
-    let actual = BitVector::<1>::from_subword(arg0.val);
+fn encode_jal(_arg0: BitVector<21>, rd: regidx) -> crate::Result<u32> {
+    let actual = BitVector::<1>::from_subword(_arg0.val);
     let expected = BitVector::<1>::new(0b0);
     if actual != expected {
         return err!(
@@ -19247,7 +19248,7 @@ fn encode_jal(arg0: BitVector<21>, rd: regidx) -> crate::Result<u32> {
             actual.val
         );
     }
-    let imm = BitVector::<20>::from_subword(arg0.val >> 1);
+    let imm = BitVector::<20>::from_subword(_arg0.val >> 1);
     Ok(0b1101111_u32
         | (encdec_reg(rd).val << 7)
         | (((imm.val >> 11) & 0b11111111) << 12)
@@ -19349,14 +19350,14 @@ fn encode_zilx_load(
         | (encdec_zilx_mode(mode).val << 27))
 }
 fn encode_zimop_mop_r(
-    arg0: BitVector<5>,
+    _arg0: BitVector<5>,
     rs1: regidx,
     rd: regidx,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    let mop_21_20 = BitVector::<2>::from_subword(arg0.val);
-    let mop_27_26 = BitVector::<2>::from_subword(arg0.val >> 2);
-    let mop_30 = BitVector::<1>::from_subword(arg0.val >> 4);
+    let mop_21_20 = BitVector::<2>::from_subword(_arg0.val);
+    let mop_27_26 = BitVector::<2>::from_subword(_arg0.val >> 2);
+    let mop_30 = BitVector::<1>::from_subword(_arg0.val >> 4);
     if !(is_extension_enabled(ctx, Extension::Ext_Zimop)) {
         return err!("required extension Zimop");
     }
@@ -19372,14 +19373,14 @@ fn encode_zimop_mop_r(
         | (0b1_u32 << 31))
 }
 fn encode_zimop_mop_rr(
-    arg0: BitVector<3>,
+    _arg0: BitVector<3>,
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    let mop_27_26 = BitVector::<2>::from_subword(arg0.val);
-    let mop_30 = BitVector::<1>::from_subword(arg0.val >> 2);
+    let mop_27_26 = BitVector::<2>::from_subword(_arg0.val);
+    let mop_30 = BitVector::<1>::from_subword(_arg0.val >> 2);
     if !(is_extension_enabled(ctx, Extension::Ext_Zimop)) {
         return err!("required extension Zimop");
     }
@@ -19452,10 +19453,10 @@ fn encode_zbkb_rtype(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
-    arg3: brop_zbkb,
+    _arg3: brop_zbkb,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         brop_zbkb::PACK => {
             if !(is_extension_enabled(ctx, Extension::Ext_Zbkb)) {
                 return err!("required extension Zbkb");
@@ -19505,10 +19506,10 @@ fn encode_pause(ctx: &Context) -> crate::Result<u32> {
 fn encode_zicbop(
     cbop: cbop_zicbop,
     rs1: regidx,
-    arg2: BitVector<12>,
+    _arg2: BitVector<12>,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    let actual = BitVector::<5>::from_subword(arg2.val);
+    let actual = BitVector::<5>::from_subword(_arg2.val);
     let expected = BitVector::<5>::new(0b00000);
     if actual != expected {
         return err!(
@@ -19516,7 +19517,7 @@ fn encode_zicbop(
             actual.val
         );
     }
-    let offset11_5 = BitVector::<7>::from_subword(arg2.val >> 5);
+    let offset11_5 = BitVector::<7>::from_subword(_arg2.val >> 5);
     if !(is_extension_enabled(ctx, Extension::Ext_Zicbop)) {
         return err!("required extension Zicbop");
     }
@@ -19587,10 +19588,10 @@ fn encode_zbb_rtypew(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
-    arg3: bropw_zbb,
+    _arg3: bropw_zbb,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         bropw_zbb::ROLW => {
             if !((is_extension_enabled(ctx, Extension::Ext_Zbb))
                 || (is_extension_enabled(ctx, Extension::Ext_Zbkb)))
@@ -19706,8 +19707,13 @@ fn encode_storecon(
         | (bool_bit(aq).val << 26)
         | (0b00011_u32 << 27))
 }
-fn encode_zbb_extop(rs1: regidx, rd: regidx, arg2: extop_zbb, ctx: &Context) -> crate::Result<u32> {
-    if matches!(arg2, extop_zbb::SEXTB) {
+fn encode_zbb_extop(
+    rs1: regidx,
+    rd: regidx,
+    _arg2: extop_zbb,
+    ctx: &Context,
+) -> crate::Result<u32> {
+    if matches!(_arg2, extop_zbb::SEXTB) {
         if !(is_extension_enabled(ctx, Extension::Ext_Zbb)) {
             return err!("required extension Zbb");
         }
@@ -19718,7 +19724,7 @@ fn encode_zbb_extop(rs1: regidx, rd: regidx, arg2: extop_zbb, ctx: &Context) -> 
             | (encdec_reg(rs1).val << 15)
             | (0b011000000100_u32 << 20));
     }
-    if matches!(arg2, extop_zbb::SEXTH) {
+    if matches!(_arg2, extop_zbb::SEXTH) {
         if !(is_extension_enabled(ctx, Extension::Ext_Zbb)) {
             return err!("required extension Zbb");
         }
@@ -19729,7 +19735,7 @@ fn encode_zbb_extop(rs1: regidx, rd: regidx, arg2: extop_zbb, ctx: &Context) -> 
             | (encdec_reg(rs1).val << 15)
             | (0b011000000101_u32 << 20));
     }
-    if matches!(arg2, extop_zbb::ZEXTH) {
+    if matches!(_arg2, extop_zbb::ZEXTH) {
         if !(is_extension_enabled(ctx, Extension::Ext_Zbb)) {
             return err!("required extension Zbb");
         }
@@ -19743,7 +19749,7 @@ fn encode_zbb_extop(rs1: regidx, rd: regidx, arg2: extop_zbb, ctx: &Context) -> 
             | (encdec_reg(rs1).val << 15)
             | (0b000010000000_u32 << 20));
     }
-    if matches!(arg2, extop_zbb::ZEXTH) {
+    if matches!(_arg2, extop_zbb::ZEXTH) {
         if !(is_extension_enabled(ctx, Extension::Ext_Zbb)) {
             return err!("required extension Zbb");
         }
@@ -19994,10 +20000,10 @@ fn encode_shiftiop(
     shamt: BitVector<6>,
     rs1: regidx,
     rd: regidx,
-    arg3: sop,
+    _arg3: sop,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         sop::SLLI => {
             if !((ctx.is_64bit()) || (((shamt.val >> 5) & 1) == 0)) {
                 return err!(
@@ -20065,10 +20071,10 @@ fn encode_shiftiwop(
     shamt: BitVector<5>,
     rs1: regidx,
     rd: regidx,
-    arg3: sopw,
+    _arg3: sopw,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg3 {
+    match _arg3 {
         sopw::SLLIW => {
             if !(ctx.is_64bit()) {
                 return err!("requires 64-bit mode (the context is 32-bit)");
@@ -22266,7 +22272,7 @@ fn encode_vssegtype(
         | (encdec_nfields(nf).val << 29))
 }
 fn encode_vsetivli(
-    arg0: BitVector<3>,
+    _arg0: BitVector<3>,
     ma: BitVector<1>,
     ta: BitVector<1>,
     sew: BitVector<3>,
@@ -22275,8 +22281,8 @@ fn encode_vsetivli(
     rd: regidx,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    let vtr = BitVector::<2>::from_subword(arg0.val);
-    let actual = BitVector::<1>::from_subword(arg0.val >> 2);
+    let vtr = BitVector::<2>::from_subword(_arg0.val);
+    let actual = BitVector::<1>::from_subword(_arg0.val >> 2);
     let expected = BitVector::<1>::new(0b0);
     if actual != expected {
         return err!("bit #2 has to be 0b0, got 0b{:01b}", actual.val);
@@ -22427,12 +22433,12 @@ fn encode_vsm4k_vi(
         | (0b1000011_u32 << 25))
 }
 fn encode_zvksm4rtype(
-    arg0: zvk_vsm4r_funct6,
+    _arg0: zvk_vsm4r_funct6,
     vs2: vregidx,
     vd: vregidx,
     ctx: &Context,
 ) -> crate::Result<u32> {
-    match arg0 {
+    match _arg0 {
         zvk_vsm4r_funct6::ZVK_VSM4R_VV => {
             if !(is_extension_enabled(ctx, Extension::Ext_Zvksed)) {
                 return err!("required extension Zvksed");

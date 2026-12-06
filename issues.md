@@ -34,12 +34,3 @@ level ("unknown condition", 41 occurrences):
   with an odd register is also chosen by a platform parameter.
 
 ## Sail parser
-
-## Code hygiene
-
-### Clippy warnings in the generated code
-
-`cargo clippy` is clean for the generator, but reports about 30 warnings for the
-generated `assembler.rs`: unused variables (`tmp`, `arg2`, `arg3`), functions
-with too many arguments, an unnecessary cast. They come from the code emitted by
-the generator, so fixing them changes `assembler.rs`.
