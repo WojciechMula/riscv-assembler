@@ -251,6 +251,31 @@ fn determine_number_base(s: &str) -> (&str, u32) {
     }
 }
 
+// Classes of bytes, a table is faster than a chain of comparisons
+const NAME: u8 = 0; // letters, digits and '.', which a mnemonic is made of
+const OTHER: u8 = 1;
+const SPACE: u8 = 2;
+const COMMA: u8 = 3;
+const COMMENT: u8 = 4;
+
+const CLASSES: [u8; 256] = {
+    let mut table = [OTHER; 256];
+    let mut i = 0;
+    while i < 256 {
+        let b = i as u8;
+        if b.is_ascii_alphanumeric() || b == b'.' {
+            table[i] = NAME;
+        } else if b.is_ascii_whitespace() {
+            table[i] = SPACE;
+        }
+        i += 1;
+    }
+    table[b',' as usize] = COMMA;
+    table[b'#' as usize] = COMMENT;
+
+    table
+};
+
 /// The most operands any instruction has (`vsetvli` has six), the rest of them
 /// is only counted.
 const MAX_OPERANDS: usize = 8;
@@ -278,19 +303,9 @@ pub struct Operands<'a> {
 impl<'a> Operands<'a> {
     pub fn split(line: &'a str) -> Self {
         let bytes = line.as_bytes();
-        let mut i = 0;
-        while i < bytes.len() && (bytes[i].is_ascii_alphanumeric() || bytes[i] == b'.') {
-            i += 1;
-        }
-        let name_end = i;
-
-        // everything up to the comment, without the trailing spaces
-        let mut end = bytes[i..]
-            .iter()
-            .position(|&b| b == b'#')
-            .map_or(bytes.len(), |n| i + n);
-        while end > i && bytes[end - 1].is_ascii_whitespace() {
-            end -= 1;
+        let mut name_end = 0;
+        while name_end < bytes.len() && CLASSES[bytes[name_end] as usize] == NAME {
+            name_end += 1;
         }
 
         let mut result = Self {
@@ -298,45 +313,54 @@ impl<'a> Operands<'a> {
             line,
             spans: [(0, 0); MAX_OPERANDS],
             count: 0,
-            end,
+            end: name_end,
             parsed: Cell::new(0),
         };
 
-        while i < end && bytes[i].is_ascii_whitespace() {
+        // A single pass: the operand starts at its first character which is not a
+        // space and ends after the last one, so the spaces around it are skipped.
+        let mut start = usize::MAX;
+        let mut last = 0;
+        let mut i = name_end;
+        while i < bytes.len() {
+            match CLASSES[bytes[i] as usize] {
+                COMMENT => break,
+                COMMA => {
+                    result.push(start, last, i);
+                    start = usize::MAX;
+                    result.end = i + 1;
+                }
+                SPACE => {}
+                _ => {
+                    if start == usize::MAX {
+                        start = i;
+                    }
+                    last = i + 1;
+                    result.end = last;
+                }
+            }
+
             i += 1;
         }
 
-        if i < end {
-            // `end` is not after the last space of an operand, so only the leading
-            // spaces and the ones before a comma have to be removed
-            let mut start = i;
-            loop {
-                let mut stop = start;
-                while stop < end && bytes[stop] != b',' {
-                    stop += 1;
-                }
-
-                let mut last = stop;
-                while last > start && bytes[last - 1].is_ascii_whitespace() {
-                    last -= 1;
-                }
-                if result.count < MAX_OPERANDS {
-                    result.spans[result.count] = (start, last);
-                }
-                result.count += 1;
-
-                if stop == end {
-                    break;
-                }
-
-                start = stop + 1;
-                while start < end && bytes[start].is_ascii_whitespace() {
-                    start += 1;
-                }
-            }
+        // the last operand, unless there is nothing but spaces
+        if start != usize::MAX || result.count > 0 {
+            result.push(start, last, result.end);
         }
 
         result
+    }
+
+    /// Adds an operand: `start..last` is its text, `at` is its position if it's empty.
+    fn push(&mut self, start: usize, last: usize, at: usize) {
+        if self.count < MAX_OPERANDS {
+            self.spans[self.count] = if start == usize::MAX {
+                (at, at)
+            } else {
+                (start, last)
+            };
+        }
+        self.count += 1;
     }
 
     pub const fn mnemonic(&self) -> &'a str {
