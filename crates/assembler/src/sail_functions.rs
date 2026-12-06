@@ -9,7 +9,6 @@ use crate::LabelResolverTrait;
 use crate::bitvector::BitVector;
 use crate::err;
 use crate::parser::Parser;
-use crate::parser::parse_i64;
 use crate::sail_types::*;
 
 pub fn encdec_reg(reg: regidx) -> BitVector<5> {
@@ -283,23 +282,14 @@ pub fn resolve_label<const N: usize>(
     let min = -k;
     let max = k - 1;
 
-    if let Some(offset) = p.try_signed_number()? {
+    let offset = if let Some(offset) = p.try_number()? {
         if offset < min || offset > max {
             return err!("offset '{offset}' outside range {min}..{max}");
         }
 
-        return Ok(BitVector::<N>::new_safe(offset as u32));
-    }
-
-    let ident = p.expect_label()?;
-
-    let offset = if let Ok(offset) = parse_i64(ident) {
-        if offset < min || offset > max {
-            return err!("offset '{ident}' outside range {min}..{max}");
-        }
-
         offset
     } else {
+        let ident = p.expect_label()?;
         let offset = l.lookup(ident);
         if offset < min || offset > max {
             return err!(

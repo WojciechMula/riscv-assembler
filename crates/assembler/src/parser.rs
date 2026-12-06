@@ -182,9 +182,13 @@ impl<'a> Parser<'a> {
         Ok((positive, v))
     }
 
-    /// Parses a number with an explicit sign, if there is one.
-    pub fn try_signed_number(&mut self) -> crate::Result<Option<i64>> {
-        if !self.string.starts_with(['+', '-']) {
+    /// Parses a number if the input starts with a sign or a decimal digit (which
+    /// covers the `0x` and `0b` prefixes too), otherwise returns `None`.
+    pub fn try_number(&mut self) -> crate::Result<Option<i64>> {
+        if !self
+            .string
+            .starts_with(|c: char| c == '+' || c == '-' || c.is_ascii_digit())
+        {
             return Ok(None);
         }
 
@@ -276,44 +280,6 @@ pub fn parse_u64(s: &str) -> crate::Result<u64> {
     match u64::from_str_radix(s, radix) {
         Ok(v) => Ok(v),
         Err(_) => err!("'{initial}': expected an usigned number"),
-    }
-}
-
-pub fn parse_i64(s: &str) -> crate::Result<i64> {
-    let initial = s;
-    let (positive, s) = if let Some(s) = s.strip_prefix('+') {
-        (true, s)
-    } else if let Some(s) = s.strip_prefix('-') {
-        (false, s)
-    } else {
-        (true, s)
-    };
-
-    let (s, radix) = determine_number_base(s);
-    match u64::from_str_radix(s, radix) {
-        Ok(v) => {
-            let pos_mag_max = i64::MAX as u64;
-            let neg_mag_max = pos_mag_max + 1;
-
-            if positive {
-                if v > pos_mag_max {
-                    err!("{initial}: overflow i64 range")
-                } else {
-                    Ok(v as i64)
-                }
-            } else {
-                if v > neg_mag_max {
-                    return err!("{initial}: overflow i64 range");
-                }
-
-                if v == neg_mag_max {
-                    Ok(i64::MIN)
-                } else {
-                    Ok(-(v as i64))
-                }
-            }
-        }
-        Err(_) => err!("'{initial}': expected a signed number"),
     }
 }
 
