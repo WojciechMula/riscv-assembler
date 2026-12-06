@@ -202,3 +202,15 @@ fn test_no_spaces_around_parentheses() {
         assert!(assemble(bad, &ctx, &mut NoLabels).is_err(), "{bad}");
     }
 }
+
+#[test]
+fn test_signed_numeric_offsets_as_labels() {
+    let ctx = Context::xlen64();
+    let word = |s: &str| assemble(s, &ctx, &mut NoLabels).unwrap();
+
+    assert_eq!(word("j -8"), word("jal x0, -8"));
+    assert_eq!(word("beqz x1, -8"), word("beq x1, x0, -8"));
+    assert_eq!(word("j +8"), word("j 8"));
+    assert!(assemble("j -0x200000", &ctx, &mut NoLabels).is_err());
+    assert!(assemble("j -", &ctx, &mut NoLabels).is_err());
+}

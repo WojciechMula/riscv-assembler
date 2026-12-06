@@ -279,11 +279,19 @@ pub fn resolve_label<const N: usize>(
     p: &mut Parser,
     l: &mut dyn LabelResolverTrait,
 ) -> crate::Result<BitVector<N>> {
-    let ident = p.expect_label()?;
-
     let k = 1_i64 << (N - 1);
     let min = -k;
     let max = k - 1;
+
+    if let Some(offset) = p.try_signed_number()? {
+        if offset < min || offset > max {
+            return err!("offset '{offset}' outside range {min}..{max}");
+        }
+
+        return Ok(BitVector::<N>::new_safe(offset as u32));
+    }
+
+    let ident = p.expect_label()?;
 
     let offset = if let Ok(offset) = parse_i64(ident) {
         if offset < min || offset > max {

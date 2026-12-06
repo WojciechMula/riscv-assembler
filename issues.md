@@ -48,12 +48,6 @@ The assembler parses the text by hand, without a lexer (`parser.rs`, the helpers
 `sail_functions.rs` and the generated `parse_args_*`). Each item was reproduced
 with the current build.
 
-### Negative numeric offsets are rejected where a label is expected
-
-`j -8` and `beqz x1, -8` fail with "expected a label", while `j 8` works and so do
-`beq x1, x2, -8` and `jal x1, -8`. `resolve_label` reads a label (letters, digits
-and `_`) before it tries a number, so the sign is never seen.
-
 ### A line with leading spaces reports an empty mnemonic
 
 ` add x1, x2, x3` fails with "`` is not a recognized instruction". The leading

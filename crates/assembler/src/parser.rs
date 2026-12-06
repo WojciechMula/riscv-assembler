@@ -182,6 +182,19 @@ impl<'a> Parser<'a> {
         Ok((positive, v))
     }
 
+    /// Parses a number with an explicit sign, if there is one.
+    pub fn try_signed_number(&mut self) -> crate::Result<Option<i64>> {
+        if !self.string.starts_with(['+', '-']) {
+            return Ok(None);
+        }
+
+        let (positive, magnitude) = self.expect_i64()?;
+        let magnitude = i64::try_from(magnitude)
+            .map_err(|_| Error::Generic(self.column(), format!("{magnitude} is too large")))?;
+
+        Ok(Some(if positive { magnitude } else { -magnitude }))
+    }
+
     pub fn expect_signed_immediate<const N: usize>(&mut self) -> crate::Result<BitVector<N>> {
         let (positive, magnitude) = self.expect_i64()?;
 
