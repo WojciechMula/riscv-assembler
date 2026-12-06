@@ -145,60 +145,17 @@ fn test_message_of_misaligned_immediate() {
     );
 }
 
-/// `beqi` has two variants with three operands each, the message comes from
-/// the one which parsed more of them.
+/// `beqi` has two variants, the message comes from the one which got furthest.
 #[test]
 fn test_message_of_instruction_with_alternative_forms() {
     let ctx = Context::xlen64();
     let message = |s: &str| assemble(s, &ctx, &mut NoLabels).err().unwrap().to_string();
 
     assert!(assemble("beqi x1, 5, 8", &ctx, &mut NoLabels).is_ok());
-    assert!(assemble("beqi x1, -1, 8", &ctx, &mut NoLabels).is_ok());
 
-    // all the operands are read, then a condition fails
+    // all the arguments are read, then a condition fails
     assert_eq!(message("beqi x1, 0, 8"), "argument `cimm` must not be zero");
 
-    assert_eq!(message("beqi x1, 5"), "`beqi` takes 3 operands, got 2");
-}
-
-#[test]
-fn test_number_of_operands() {
-    let ctx = Context::xlen64();
-    let message = |s: &str| assemble(s, &ctx, &mut NoLabels).err().unwrap().to_string();
-
-    assert_eq!(message("nop x1"), "`nop` takes no operands, got 1");
-    assert_eq!(message("add x1, x2"), "`add` takes 3 operands, got 2");
-    assert_eq!(message("add x1, x2, x3,"), "`add` takes 3 operands, got 4");
-
-    // the mask is optional
-    assert!(assemble("vadd.vv v1, v2, v3", &ctx, &mut NoLabels).is_ok());
-    assert!(assemble("vadd.vv v1, v2, v3, v0.t", &ctx, &mut NoLabels).is_ok());
-    assert_eq!(
-        message("vadd.vv v1, v2"),
-        "`vadd.vv` takes 3 or 4 operands, got 2"
-    );
-    assert_eq!(message("vadd.vv v1, v2, v3, v0.x"), "expected 'v0.t'");
-
-    // the vector type has up to four operands
-    assert!(assemble("vsetvli x1, x2, e32", &ctx, &mut NoLabels).is_ok());
-    assert!(assemble("vsetvli x1, x2, e32, m1, ta, ma", &ctx, &mut NoLabels).is_ok());
-    assert_eq!(
-        message("vsetvli x1, x2, e32, m1, ta, ma, x"),
-        "`vsetvli` takes 3, 4, 5 or 6 operands, got 7"
-    );
-}
-
-#[test]
-fn test_input_must_be_consumed() {
-    let ctx = Context::xlen64();
-    let message = |s: &str| assemble(s, &ctx, &mut NoLabels).err().unwrap().to_string();
-
-    assert_eq!(message("add x1, x2, x3 junk"), "unexpected ` junk`");
-    assert_eq!(message("lw x1, 4(x2)x"), "unexpected `x`");
-    // an immediate which can be omitted is still checked
-    assert_eq!(message("c.nop 64"), "64 exceedes 2^6)");
-
-    // comments and spaces are fine
-    assert!(assemble("add x1,x2 ,  x3 # x4, x5", &ctx, &mut NoLabels).is_ok());
-    assert!(assemble("lw x1, (x2)", &ctx, &mut NoLabels).is_ok());
+    // the input ends too early
+    assert_eq!(message("beqi x1, 5"), "expected ','");
 }

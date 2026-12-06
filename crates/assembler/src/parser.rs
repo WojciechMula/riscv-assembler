@@ -1,39 +1,36 @@
 use crate::Error;
 use crate::bitvector::BitVector;
 use crate::err;
-use std::cell::Cell;
 
-/// Parses a single operand.
 pub struct Parser<'a> {
     original: &'a str,
     string: &'a str,
-    /// The offset of `original` in the whole line, so that errors point at the line
-    base: usize,
+}
+
+pub struct ParserState {
+    consumed: usize,
 }
 
 impl<'a> Parser<'a> {
-    #[cfg(test)]
-    pub fn of_text(text: &'a str) -> Self {
-        Self::in_line(text, 0, text.len())
-    }
-
-    /// A parser of `line[start..end]`
-    fn in_line(line: &'a str, start: usize, end: usize) -> Self {
-        let operand = &line[start..end];
-
+    pub fn new(s: &'a str) -> Self {
         Self {
-            original: operand,
-            string: operand,
-            base: start,
+            original: s,
+            string: s,
         }
     }
 
     pub const fn column(&self) -> usize {
-        self.base + self.original.len() - self.string.len()
+        self.original.len() - self.string.len()
     }
 
-    pub const fn at_end(&self) -> bool {
-        self.string.is_empty()
+    pub fn save(&self) -> ParserState {
+        ParserState {
+            consumed: self.original.len() - self.string.len(),
+        }
+    }
+
+    pub fn restore(&mut self, s: ParserState) {
+        self.string = &self.original[s.consumed..];
     }
 
     pub fn skip_ws(&mut self) {
@@ -47,6 +44,24 @@ impl<'a> Parser<'a> {
                 Ok(())
             }
             None => Err(Error::Expected(self.column(), literal.to_string())),
+        }
+    }
+
+    pub fn expect_comma(&mut self) -> crate::Result<()> {
+        self.skip_ws();
+        self.expect(",")?;
+        self.skip_ws();
+
+        Ok(())
+    }
+
+    pub fn try_consume(&mut self, prefix: &str) -> bool {
+        match self.string.strip_prefix(prefix) {
+            Some(suffix) => {
+                self.string = suffix;
+                true
+            }
+            None => false,
         }
     }
 
@@ -104,6 +119,27 @@ impl<'a> Parser<'a> {
         }
     }
 
+    pub fn consume_instruction(&mut self) -> &str {
+        match self
+            .string
+            .char_indices()
+            .find(|(_, chr)| !(chr.is_ascii_alphanumeric() || *chr == '.'))
+        {
+            Some((index, _)) => {
+                let (ident, rest) = self.string.split_at(index);
+                self.string = rest.trim_start();
+
+                ident
+            }
+            None => {
+                let res = self.string;
+                self.string = "";
+
+                res
+            }
+        }
+    }
+
     pub fn expect_unsigned_immediate<const N: usize>(&mut self) -> crate::Result<BitVector<N>> {
         let s = self.expect_alpha_num()?;
         let v = parse_u64(s)?;
@@ -153,27 +189,34 @@ impl<'a> Parser<'a> {
         }
     }
 
-    /// A signed immediate which can be left out: it's zero when the operand
-    /// doesn't start with a number, as in `(x1)` for `0(x1)`.
     pub fn optional_signed<const N: usize>(&mut self) -> crate::Result<BitVector<N>> {
-        if self.starts_a_number() {
-            self.expect_signed_immediate::<N>()
+        if self.string.starts_with(['+', '-']) {
+            return self.expect_signed_immediate::<N>();
+        }
+
+        let prev = self.string;
+        if let Ok(value) = self.expect_signed_immediate::<N>() {
+            Ok(value)
         } else {
+            self.string = prev;
+
             Ok(BitVector::<N>::zero())
         }
     }
 
     pub fn optional_unsigned_nonzero<const N: usize>(&mut self) -> crate::Result<BitVector<N>> {
-        if self.starts_a_number() {
-            self.expect_unsigned_immediate::<N>()
+        if self.string.starts_with(['+', '-']) {
+            return self.expect_unsigned_immediate::<N>();
+        }
+
+        let prev = self.string;
+        if let Ok(value) = self.expect_unsigned_immediate::<N>() {
+            Ok(value)
         } else {
+            self.string = prev;
+
             Ok(BitVector::<N>::zero())
         }
-    }
-
-    fn starts_a_number(&self) -> bool {
-        self.string
-            .starts_with(|chr: char| chr.is_ascii_alphanumeric() || chr == '+' || chr == '-')
     }
 
     pub fn simm5_plus_1(&mut self) -> crate::Result<BitVector<5>> {
@@ -256,222 +299,31 @@ fn determine_number_base(s: &str) -> (&str, u32) {
     }
 }
 
-/// The most operands any instruction has (`vsetvli` has six), the rest of them
-/// is only counted.
-const MAX_OPERANDS: usize = 8;
-
-/// An instruction line split into the mnemonic and the operands:
-///
-/// ```text
-/// mnemonic <spaces> operand [, operand]*  [# comment]
-/// ```
-///
-/// An operand is trimmed, but its inner structure (like `4(x1)`) is left for
-/// the parsers of the operands.
-pub struct Operands<'a> {
-    mnemonic: &'a str,
-    line: &'a str,
-    /// Start and end of the operands in the line
-    spans: [(usize, usize); MAX_OPERANDS],
-    count: usize,
-    /// The end of the code: where the missing operands would be
-    end: usize,
-    /// How many operands the variant being tried parsed successfully
-    parsed: Cell<usize>,
-}
-
-impl<'a> Operands<'a> {
-    pub fn split(line: &'a str) -> Self {
-        let bytes = line.as_bytes();
-        let mut i = 0;
-        while i < bytes.len() && (bytes[i].is_ascii_alphanumeric() || bytes[i] == b'.') {
-            i += 1;
-        }
-        let name_end = i;
-
-        // everything up to the comment, without the trailing spaces
-        let mut end = bytes[i..]
-            .iter()
-            .position(|&b| b == b'#')
-            .map_or(bytes.len(), |n| i + n);
-        while end > i && bytes[end - 1].is_ascii_whitespace() {
-            end -= 1;
-        }
-
-        let mut result = Self {
-            mnemonic: &line[..name_end],
-            line,
-            spans: [(0, 0); MAX_OPERANDS],
-            count: 0,
-            end,
-            parsed: Cell::new(0),
-        };
-
-        while i < end && bytes[i].is_ascii_whitespace() {
-            i += 1;
-        }
-
-        if i < end {
-            // `end` is not after the last space of an operand, so only the leading
-            // spaces and the ones before a comma have to be removed
-            let mut start = i;
-            loop {
-                let mut stop = start;
-                while stop < end && bytes[stop] != b',' {
-                    stop += 1;
-                }
-
-                let mut last = stop;
-                while last > start && bytes[last - 1].is_ascii_whitespace() {
-                    last -= 1;
-                }
-                if result.count < MAX_OPERANDS {
-                    result.spans[result.count] = (start, last);
-                }
-                result.count += 1;
-
-                if stop == end {
-                    break;
-                }
-
-                start = stop + 1;
-                while start < end && bytes[start].is_ascii_whitespace() {
-                    start += 1;
-                }
-            }
-        }
-
-        result
-    }
-
-    pub const fn mnemonic(&self) -> &'a str {
-        self.mnemonic
-    }
-
-    pub const fn len(&self) -> usize {
-        self.count
-    }
-
-    /// The parser of the operand. A missing operand is empty, that's how
-    /// optional operands are recognized.
-    pub fn operand(&self, index: usize) -> Parser<'a> {
-        let (start, end) = if index < self.count.min(MAX_OPERANDS) {
-            self.spans[index]
-        } else {
-            (self.end, self.end)
-        };
-
-        Parser::in_line(self.line, start, end)
-    }
-
-    /// Checks that the operand was parsed to the end.
-    pub fn finish(&self, parser: &Parser, index: usize) -> crate::Result<()> {
-        if !parser.at_end() {
-            return Err(Error::Generic(
-                parser.column(),
-                format!("unexpected `{}`", parser.string),
-            ));
-        }
-
-        self.parsed.set(self.parsed.get().max(index + 1));
-
-        Ok(())
-    }
-
-    /// Checks the number of operands: `min..=max` are accepted.
-    pub fn expect_arity(&self, min: usize, max: usize) -> crate::Result<()> {
-        if (min..=max).contains(&self.count) {
-            Ok(())
-        } else {
-            Err(self.arity_error(arity_mask(min, max)))
-        }
-    }
-
-    /// The error of a wrong number of operands, `accepted` has a bit per
-    /// accepted number.
-    fn arity_error(&self, accepted: u32) -> Error {
-        let numbers: Vec<_> = (0..u32::BITS)
-            .filter(|n| accepted & (1 << n) != 0)
-            .map(|n| n as usize)
-            .collect();
-
-        let takes = match numbers[..] {
-            [0] => "no operands".to_string(),
-            [1] => "1 operand".to_string(),
-            [n] => format!("{n} operands"),
-            _ => {
-                let (last, init) = numbers.split_last().expect("some number is accepted");
-                let init: Vec<_> = init.iter().map(usize::to_string).collect();
-
-                format!("{} or {last} operands", init.join(", "))
-            }
-        };
-
-        let got = if self.count == 0 {
-            "none".to_string()
-        } else {
-            self.count.to_string()
-        };
-
-        // too many operands: the first redundant one, otherwise the end of the line
-        let column = match numbers.last() {
-            Some(&max) if self.count > max && max < MAX_OPERANDS => self.spans[max].0,
-            _ => self.end,
-        };
-
-        Error::Generic(
-            column,
-            format!("`{}` takes {takes}, got {got}", self.mnemonic),
-        )
-    }
-}
-
-fn arity_mask(min: usize, max: usize) -> u32 {
-    (min..=max).fold(0, |mask, n| mask | (1 << n))
-}
-
 /// Tries the variants of an instruction one after another.
 ///
-/// Only the variants which accept the number of operands are tried. When all of
-/// them fail, the error of the variant which parsed the most operands is the
-/// most helpful one: it is a missing extension or a wrong value instead of a
-/// mismatch of the first operand.
-pub struct Alternatives<'o, 'a> {
-    operands: &'o Operands<'a>,
-    /// The numbers of operands the variants accept
-    accepted: u32,
-    /// How many operands the variant parsed and its error
+/// When all of them fail, the error of the variant which got furthest into the
+/// input is the most helpful one: it is a missing extension or a wrong value
+/// instead of a syntax error on the first character.
+#[derive(Default)]
+pub struct Alternatives {
+    /// How far the variant got and its error
     furthest: Option<(usize, Error)>,
 }
 
-impl<'o, 'a> Alternatives<'o, 'a> {
-    pub const fn new(operands: &'o Operands<'a>) -> Self {
-        Self {
-            operands,
-            accepted: 0,
-            furthest: None,
-        }
-    }
-
-    /// Returns the result of the variant which takes from `min` to `max`
-    /// operands, `None` when it doesn't apply or fails.
+impl Alternatives {
+    /// Returns the result of the variant, or `None` after restoring the parser.
     pub fn attempt<T>(
         &mut self,
-        min: usize,
-        max: usize,
-        variant: impl FnOnce() -> crate::Result<T>,
+        parser: &mut Parser,
+        variant: impl FnOnce(&mut Parser) -> crate::Result<T>,
     ) -> Option<T> {
-        self.accepted |= arity_mask(min, max);
-        if !(min..=max).contains(&self.operands.len()) {
-            return None;
-        }
+        let state = parser.save();
 
-        self.operands.parsed.set(0);
-
-        match variant() {
+        match variant(parser) {
             Ok(value) => Some(value),
             Err(error) => {
-                let reached = self.operands.parsed.get();
+                let reached = parser.column();
+                parser.restore(state);
 
                 // on a tie the first variant wins
                 if self
@@ -491,124 +343,8 @@ impl<'o, 'a> Alternatives<'o, 'a> {
     pub fn failure<T>(self) -> crate::Result<T> {
         match self.furthest {
             Some((_, error)) => Err(error),
-            None => Err(self.operands.arity_error(self.accepted)),
+            None => err!("invalid syntax"),
         }
-    }
-}
-
-#[cfg(test)]
-mod test_operands {
-    use super::*;
-
-    fn split(line: &str) -> (String, Vec<String>) {
-        let ops = Operands::split(line);
-        let operands = (0..ops.len())
-            .map(|i| {
-                let p = ops.operand(i);
-
-                format!("{}@{}", p.string, p.column())
-            })
-            .collect();
-
-        (ops.mnemonic().to_string(), operands)
-    }
-
-    #[test]
-    fn test_split() {
-        assert_eq!(split("nop"), ("nop".into(), vec![]));
-        assert_eq!(split("nop   "), ("nop".into(), vec![]));
-        assert_eq!(
-            split("add x1, x2,x3"),
-            (
-                "add".into(),
-                vec!["x1@4".into(), "x2@8".into(), "x3@11".into()]
-            )
-        );
-        assert_eq!(
-            split("lw  x1 ,  4(x2) "),
-            ("lw".into(), vec!["x1@4".into(), "4(x2)@10".into()])
-        );
-        assert_eq!(split("fence.tso"), ("fence.tso".into(), vec![]));
-        assert_eq!(split(""), ("".into(), vec![]));
-    }
-
-    #[test]
-    fn test_split_comments_and_empty_operands() {
-        assert_eq!(split("ret # x1, x2"), ("ret".into(), vec![]));
-        assert_eq!(
-            split("mv x1, x2 # swap, maybe"),
-            ("mv".into(), vec!["x1@3".into(), "x2@7".into()])
-        );
-        assert_eq!(
-            split("add x1, ,x3,"),
-            (
-                "add".into(),
-                vec!["x1@4".into(), "@8".into(), "x3@9".into(), "@12".into()]
-            )
-        );
-    }
-
-    #[test]
-    fn test_many_operands_are_counted() {
-        let ops = Operands::split("x 1,2,3,4,5,6,7,8,9,10");
-
-        assert_eq!(ops.len(), 10);
-        assert_eq!(ops.operand(9).string, "");
-    }
-
-    fn message(result: crate::Result<()>) -> String {
-        result.err().unwrap().to_string()
-    }
-
-    #[test]
-    fn test_arity_messages() {
-        let ops = Operands::split("add x1, x2");
-
-        assert!(ops.expect_arity(2, 2).is_ok());
-        assert_eq!(
-            message(ops.expect_arity(3, 3)),
-            "`add` takes 3 operands, got 2"
-        );
-        assert_eq!(
-            message(ops.expect_arity(0, 0)),
-            "`add` takes no operands, got 2"
-        );
-        assert_eq!(
-            message(ops.expect_arity(1, 1)),
-            "`add` takes 1 operand, got 2"
-        );
-        assert_eq!(
-            message(ops.expect_arity(3, 5)),
-            "`add` takes 3, 4 or 5 operands, got 2"
-        );
-        assert_eq!(
-            message(Operands::split("nop").expect_arity(1, 2)),
-            "`nop` takes 1 or 2 operands, got none"
-        );
-    }
-
-    #[test]
-    fn test_arity_error_column() {
-        let column = |line: &str, min, max| {
-            Operands::split(line)
-                .expect_arity(min, max)
-                .err()
-                .unwrap()
-                .column()
-        };
-
-        // the first redundant operand, or the end
-        assert_eq!(column("add x1, x2, x3", 2, 2), Some(12));
-        assert_eq!(column("add x1, x2 ", 3, 3), Some(10));
-    }
-
-    #[test]
-    fn test_finish_requires_the_whole_operand() {
-        let ops = Operands::split("lw x1, 4(x2)y");
-        let mut parser = ops.operand(1);
-        parser.expect("4(x2)").unwrap();
-
-        assert_eq!(message(ops.finish(&parser, 1)), "unexpected `y`");
     }
 }
 
@@ -616,43 +352,34 @@ mod test_operands {
 mod test_alternatives {
     use super::*;
 
-    fn run(line: &str) -> crate::Result<u32> {
-        let ops = Operands::split(line);
-        let mut alternatives = Alternatives::new(&ops);
+    fn expect_a_then_b(parser: &mut Parser) -> crate::Result<u32> {
+        parser.expect("a")?;
+        parser.expect("b")?;
 
-        // `a, b` | `a, c` | `x` | `a, b, c`
-        if let Some(code) = alternatives.attempt(2, 2, || {
-            let mut p = ops.operand(0);
-            p.expect("a")?;
-            ops.finish(&p, 0)?;
-            let mut p = ops.operand(1);
-            p.expect("b")?;
-            ops.finish(&p, 1)?;
+        Ok(1)
+    }
 
-            Ok(1)
-        }) {
-            return Ok(code);
-        }
-        if let Some(code) = alternatives.attempt(2, 2, || {
-            let mut p = ops.operand(0);
-            p.expect("a")?;
-            ops.finish(&p, 0)?;
-            let mut p = ops.operand(1);
-            p.expect("c")?;
-            ops.finish(&p, 1)?;
+    fn expect_a_then_c(parser: &mut Parser) -> crate::Result<u32> {
+        parser.expect("a")?;
+        parser.expect("c")?;
 
-            Ok(2)
-        }) {
-            return Ok(code);
-        }
-        if let Some(code) = alternatives.attempt(1, 1, || {
-            let mut p = ops.operand(0);
-            p.expect("x")?;
-            ops.finish(&p, 0)?;
+        Ok(2)
+    }
 
-            Ok(3)
-        }) {
-            return Ok(code);
+    fn expect_x(parser: &mut Parser) -> crate::Result<u32> {
+        parser.expect("x")?;
+
+        Ok(3)
+    }
+
+    fn run(input: &str) -> crate::Result<u32> {
+        let mut parser = Parser::new(input);
+        let mut alternatives = Alternatives::default();
+
+        for variant in [expect_x, expect_a_then_b, expect_a_then_c] {
+            if let Some(value) = alternatives.attempt(&mut parser, variant) {
+                return Ok(value);
+            }
         }
 
         alternatives.failure()
@@ -660,26 +387,29 @@ mod test_alternatives {
 
     #[test]
     fn test_first_successful_variant_wins() {
-        assert_eq!(run("m a, b").ok(), Some(1));
-        assert_eq!(run("m a, c").ok(), Some(2));
-        assert_eq!(run("m x").ok(), Some(3));
+        assert_eq!(run("ab").ok().unwrap(), 1);
+        assert_eq!(run("ac").ok().unwrap(), 2);
+        assert_eq!(run("x").ok().unwrap(), 3);
     }
 
     #[test]
-    fn test_error_of_the_variant_which_parsed_more() {
-        // both of the first variants parse `a`, the first one is reported
-        let err = run("m a, z").err().unwrap();
+    fn test_error_of_the_furthest_variant() {
+        // `a` is read by two variants, the first one of them reports `b`
+        let err = run("az").err().unwrap();
         assert_eq!(err.to_string(), "expected 'b'");
 
-        // only the third one takes one operand
-        let err = run("m q").err().unwrap();
+        // nothing matches, so the first variant reports
+        let err = run("q").err().unwrap();
         assert_eq!(err.to_string(), "expected 'x'");
     }
 
     #[test]
-    fn test_no_variant_takes_that_many_operands() {
-        let err = run("m a, b, c").err().unwrap();
+    fn test_no_variants() {
+        let alternatives = Alternatives::default();
 
-        assert_eq!(err.to_string(), "`m` takes 1 or 2 operands, got 3");
+        assert_eq!(
+            alternatives.failure::<u32>().err().unwrap().to_string(),
+            "invalid syntax"
+        );
     }
 }
