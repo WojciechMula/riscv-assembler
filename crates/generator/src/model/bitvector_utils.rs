@@ -28,6 +28,7 @@ mod test {
         Value::BitVector(bv)
     }
 
+    #[test]
     fn test_join_bitvectors() {
         let concat = vec![
             bitvector(0b101, 3),

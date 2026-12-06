@@ -54,8 +54,6 @@ wrong function still compiles.
 
 ## Code hygiene
 
-- `test_join_bitvectors` (`model/bitvector_utils.rs`) lacks `#[test]`, it never
-  runs.
 - `cargo clippy --all-targets` reports a few warnings, e.g. a duplicated
   attribute in `sail/token.rs` and assertions which are always false in
   `generator/expand_mnemonics.rs`.
