@@ -7549,19 +7549,14 @@ fn parse_beqi_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_bitype(imm, cimm, rs1, op, ctx)
 }
 fn parse_beqi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let state = parser.save();
-    if let Ok(code) = parse_beqi_case0(parser, ctx) {
+    let mut alternatives = Alternatives::default();
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_beqi_case0(parser, ctx)) {
         return Ok(code);
-    } else {
-        parser.restore(state)
     }
-    let state = parser.save();
-    if let Ok(code) = parse_beqi_case1(parser, ctx) {
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_beqi_case1(parser, ctx)) {
         return Ok(code);
-    } else {
-        parser.restore(state)
     }
-    err!("invalid syntax")
+    alternatives.failure()
 }
 fn parse_beqz(parser: &mut Parser, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
     let (rs1, imm) = parse_args_rs1_imm_3500444a(parser, l)?;
@@ -7659,19 +7654,14 @@ fn parse_bnei_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_bitype(imm, cimm, rs1, op, ctx)
 }
 fn parse_bnei(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let state = parser.save();
-    if let Ok(code) = parse_bnei_case0(parser, ctx) {
+    let mut alternatives = Alternatives::default();
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_bnei_case0(parser, ctx)) {
         return Ok(code);
-    } else {
-        parser.restore(state)
     }
-    let state = parser.save();
-    if let Ok(code) = parse_bnei_case1(parser, ctx) {
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_bnei_case1(parser, ctx)) {
         return Ok(code);
-    } else {
-        parser.restore(state)
     }
-    err!("invalid syntax")
+    alternatives.failure()
 }
 fn parse_bnez(parser: &mut Parser, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
     let (rs1, imm) = parse_args_rs1_imm_3500444a(parser, l)?;
@@ -8810,19 +8800,14 @@ fn parse_fscsr_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_csrreg(fcsr, rs, x0, csrop::CSRRW, ctx)
 }
 fn parse_fscsr(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let state = parser.save();
-    if let Ok(code) = parse_fscsr_case0(parser, ctx) {
+    let mut alternatives = Alternatives::default();
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_fscsr_case0(parser, ctx)) {
         return Ok(code);
-    } else {
-        parser.restore(state)
     }
-    let state = parser.save();
-    if let Ok(code) = parse_fscsr_case1(parser, ctx) {
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_fscsr_case1(parser, ctx)) {
         return Ok(code);
-    } else {
-        parser.restore(state)
     }
-    err!("invalid syntax")
+    alternatives.failure()
 }
 fn parse_fsd(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let width = 8;
@@ -8838,19 +8823,14 @@ fn parse_fsflags_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32>
     encode_csrreg(fflags, rs, x0, csrop::CSRRW, ctx)
 }
 fn parse_fsflags(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let state = parser.save();
-    if let Ok(code) = parse_fsflags_case0(parser, ctx) {
+    let mut alternatives = Alternatives::default();
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_fsflags_case0(parser, ctx)) {
         return Ok(code);
-    } else {
-        parser.restore(state)
     }
-    let state = parser.save();
-    if let Ok(code) = parse_fsflags_case1(parser, ctx) {
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_fsflags_case1(parser, ctx)) {
         return Ok(code);
-    } else {
-        parser.restore(state)
     }
-    err!("invalid syntax")
+    alternatives.failure()
 }
 fn parse_fsflagsi_case0(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, imm) = parse_args_rd_imm_3fb31d75(parser)?;
@@ -8861,19 +8841,14 @@ fn parse_fsflagsi_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32
     encode_csrimm(fflags, imm, x0, csrop::CSRRW, ctx)
 }
 fn parse_fsflagsi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let state = parser.save();
-    if let Ok(code) = parse_fsflagsi_case0(parser, ctx) {
+    let mut alternatives = Alternatives::default();
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_fsflagsi_case0(parser, ctx)) {
         return Ok(code);
-    } else {
-        parser.restore(state)
     }
-    let state = parser.save();
-    if let Ok(code) = parse_fsflagsi_case1(parser, ctx) {
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_fsflagsi_case1(parser, ctx)) {
         return Ok(code);
-    } else {
-        parser.restore(state)
     }
-    err!("invalid syntax")
+    alternatives.failure()
 }
 fn parse_fsgnj_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_f_op_D::FSGNJ_D;
@@ -8948,19 +8923,14 @@ fn parse_fsrm_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_csrreg(frm, rs, x0, csrop::CSRRW, ctx)
 }
 fn parse_fsrm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let state = parser.save();
-    if let Ok(code) = parse_fsrm_case0(parser, ctx) {
+    let mut alternatives = Alternatives::default();
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_fsrm_case0(parser, ctx)) {
         return Ok(code);
-    } else {
-        parser.restore(state)
     }
-    let state = parser.save();
-    if let Ok(code) = parse_fsrm_case1(parser, ctx) {
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_fsrm_case1(parser, ctx)) {
         return Ok(code);
-    } else {
-        parser.restore(state)
     }
-    err!("invalid syntax")
+    alternatives.failure()
 }
 fn parse_fsrmi_case0(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, imm) = parse_args_rd_imm_3fb31d75(parser)?;
@@ -8971,19 +8941,14 @@ fn parse_fsrmi_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_csrimm(frm, imm, x0, csrop::CSRRW, ctx)
 }
 fn parse_fsrmi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let state = parser.save();
-    if let Ok(code) = parse_fsrmi_case0(parser, ctx) {
+    let mut alternatives = Alternatives::default();
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_fsrmi_case0(parser, ctx)) {
         return Ok(code);
-    } else {
-        parser.restore(state)
     }
-    let state = parser.save();
-    if let Ok(code) = parse_fsrmi_case1(parser, ctx) {
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_fsrmi_case1(parser, ctx)) {
         return Ok(code);
-    } else {
-        parser.restore(state)
     }
-    err!("invalid syntax")
+    alternatives.failure()
 }
 fn parse_fsub_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_rm_op_D::FSUB_D;
@@ -12989,19 +12954,14 @@ fn parse_vmsge_vi_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32
     encode_vicmptype(vicmpfunct6::VICMP_VMSGTU, vm, vs2, simm, vd, ctx)
 }
 fn parse_vmsge_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let state = parser.save();
-    if let Ok(code) = parse_vmsge_vi_case0(parser, ctx) {
+    let mut alternatives = Alternatives::default();
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_vmsge_vi_case0(parser, ctx)) {
         return Ok(code);
-    } else {
-        parser.restore(state)
     }
-    let state = parser.save();
-    if let Ok(code) = parse_vmsge_vi_case1(parser, ctx) {
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_vmsge_vi_case1(parser, ctx)) {
         return Ok(code);
-    } else {
-        parser.restore(state)
     }
-    err!("invalid syntax")
+    alternatives.failure()
 }
 fn parse_vmsge_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
@@ -19619,7 +19579,9 @@ fn encode_rev8(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
             | (encdec_reg(rs1).val << 15)
             | (0b011010111000_u32 << 20));
     }
-    err!("instruction is available conditionally, none of conditions met")
+    err!(
+        "instruction is available conditionally, none of conditions is met: requires 32-bit mode (the context is 64-bit) or requires 64-bit mode (the context is 32-bit)"
+    )
 }
 fn encode_zbb_rtypew(
     rs2: regidx,

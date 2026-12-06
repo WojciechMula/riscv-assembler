@@ -144,3 +144,18 @@ fn test_message_of_misaligned_immediate() {
         "immediate must be a multiple of 4 (bits [1:0] have to be 0b00, got 0b10)"
     );
 }
+
+/// `beqi` has two variants, the message comes from the one which got furthest.
+#[test]
+fn test_message_of_instruction_with_alternative_forms() {
+    let ctx = Context::xlen64();
+    let message = |s: &str| assemble(s, &ctx, &mut NoLabels).err().unwrap().to_string();
+
+    assert!(assemble("beqi x1, 5, 8", &ctx, &mut NoLabels).is_ok());
+
+    // all the arguments are read, then a condition fails
+    assert_eq!(message("beqi x1, 0, 8"), "argument `cimm` must not be zero");
+
+    // the input ends too early
+    assert_eq!(message("beqi x1, 5"), "expected ','");
+}

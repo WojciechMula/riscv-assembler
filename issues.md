@@ -33,14 +33,6 @@ level ("unknown condition", 41 occurrences):
 - `amo_encoding_valid` (1): it has patterns in the parameters, and what it does
   with an odd register is also chosen by a platform parameter.
 
-### The message of an instruction with alternative forms is not helpful
-
-When none of the forms of an instruction can be assembled, the generated code
-returns `invalid syntax` or `instruction is available conditionally, none of
-conditions met`. The errors of the individual forms (e.g. a missing extension or
-an argument which is out of range) are dropped, and the message doesn't say what
-was expected.
-
 ## Sail parser
 
 ## Code hygiene

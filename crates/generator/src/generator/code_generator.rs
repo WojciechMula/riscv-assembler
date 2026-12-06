@@ -232,19 +232,22 @@ impl CodeGenerator {
 
         let mut s = String::new();
         w!(s, "fn {parser_name}({args}) -> crate::Result<u32> {{");
+        w!(s, "let mut alternatives = Alternatives::default();");
         for (id, funct) in functions.iter().enumerate() {
             if self.emit_comments {
                 w!(s, "// variant #{}", id + 1);
             }
-            w!(s, "let state = parser.save();");
-            w!(s, "if let Ok(code) = {} {{", funct.invocation());
+            w!(
+                s,
+                "if let Some(code) = alternatives.attempt(parser, |parser| {}) {{",
+                funct.invocation()
+            );
             w!(s, "return Ok(code);");
-            w!(s, "}} else {{");
-            w!(s, "parser.restore(state)");
             w!(s, "}}");
         }
 
-        w!(s, "err!(\"invalid syntax\")");
+        // the error of the variant which got furthest
+        w!(s, "alternatives.failure()");
         w!(s, "}}");
 
         self.parsers.push(s);
@@ -802,6 +805,7 @@ impl CodeGenerator {
                 //       REV8 the constructors are exactly the same, only the conditions
                 //       are used to distinguish the cases. Added minimal code to support
                 //       this special case.
+                let mut requirements = Vec::<String>::new();
                 for binary in &instruction.binary {
                     let Some(cond) = &binary.cond else {
                         continue;
@@ -820,11 +824,14 @@ impl CodeGenerator {
                         Self::emit_binary_encoding(binary, sail)?
                     );
                     w!(f, "}}");
+
+                    requirements.push(c.error_msg);
                 }
 
                 w!(
                     f,
-                    "err!(\"instruction is available conditionally, none of conditions met\")"
+                    "err!(\"instruction is available conditionally, none of conditions is met: {}\")",
+                    requirements.join(" or ")
                 );
             }
         } else {

@@ -298,3 +298,118 @@ fn determine_number_base(s: &str) -> (&str, u32) {
         (s, 10)
     }
 }
+
+/// Tries the variants of an instruction one after another.
+///
+/// When all of them fail, the error of the variant which got furthest into the
+/// input is the most helpful one: it is a missing extension or a wrong value
+/// instead of a syntax error on the first character.
+#[derive(Default)]
+pub struct Alternatives {
+    /// How far the variant got and its error
+    furthest: Option<(usize, Error)>,
+}
+
+impl Alternatives {
+    /// Returns the result of the variant, or `None` after restoring the parser.
+    pub fn attempt<T>(
+        &mut self,
+        parser: &mut Parser,
+        variant: impl FnOnce(&mut Parser) -> crate::Result<T>,
+    ) -> Option<T> {
+        let state = parser.save();
+
+        match variant(parser) {
+            Ok(value) => Some(value),
+            Err(error) => {
+                let reached = parser.column();
+                parser.restore(state);
+
+                // on a tie the first variant wins
+                if self
+                    .furthest
+                    .as_ref()
+                    .is_none_or(|(best, _)| reached > *best)
+                {
+                    self.furthest = Some((reached, error));
+                }
+
+                None
+            }
+        }
+    }
+
+    /// The error to return when no variant succeeded.
+    pub fn failure<T>(self) -> crate::Result<T> {
+        match self.furthest {
+            Some((_, error)) => Err(error),
+            None => err!("invalid syntax"),
+        }
+    }
+}
+
+#[cfg(test)]
+mod test_alternatives {
+    use super::*;
+
+    fn expect_a_then_b(parser: &mut Parser) -> crate::Result<u32> {
+        parser.expect("a")?;
+        parser.expect("b")?;
+
+        Ok(1)
+    }
+
+    fn expect_a_then_c(parser: &mut Parser) -> crate::Result<u32> {
+        parser.expect("a")?;
+        parser.expect("c")?;
+
+        Ok(2)
+    }
+
+    fn expect_x(parser: &mut Parser) -> crate::Result<u32> {
+        parser.expect("x")?;
+
+        Ok(3)
+    }
+
+    fn run(input: &str) -> crate::Result<u32> {
+        let mut parser = Parser::new(input);
+        let mut alternatives = Alternatives::default();
+
+        for variant in [expect_x, expect_a_then_b, expect_a_then_c] {
+            if let Some(value) = alternatives.attempt(&mut parser, variant) {
+                return Ok(value);
+            }
+        }
+
+        alternatives.failure()
+    }
+
+    #[test]
+    fn test_first_successful_variant_wins() {
+        assert_eq!(run("ab").ok().unwrap(), 1);
+        assert_eq!(run("ac").ok().unwrap(), 2);
+        assert_eq!(run("x").ok().unwrap(), 3);
+    }
+
+    #[test]
+    fn test_error_of_the_furthest_variant() {
+        // `a` is read by two variants, the first one of them reports `b`
+        let err = run("az").err().unwrap();
+        assert_eq!(err.to_string(), "expected 'b'");
+
+        // nothing matches, so the first variant reports
+        let err = run("q").err().unwrap();
+        assert_eq!(err.to_string(), "expected 'x'");
+    }
+
+    #[test]
+    fn test_no_variants() {
+        let alternatives = Alternatives::default();
+
+        assert_eq!(
+            alternatives.failure::<u32>().err().unwrap().to_string(),
+            "invalid syntax"
+        );
+    }
+}
