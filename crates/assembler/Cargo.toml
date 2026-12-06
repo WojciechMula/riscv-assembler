@@ -11,3 +11,7 @@ criterion = "0.8.2"
 [[bench]]
 name = "assemble"
 harness = false
+
+[[bench]]
+name = "compare"
+harness = false
