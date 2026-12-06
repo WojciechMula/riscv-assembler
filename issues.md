@@ -14,12 +14,13 @@ out. Parts of `currentlyEnabled` which depend on the state of a hart (`misa`,
 ### Some conditions are not checked
 
 A part of a guard which can't be translated is treated as met, so the assembler
-never rejects what Sail accepts. Parts which are still not enforced (316
-occurrences in the guards, the number is printed by the generator at the debug
-level):
+never rejects what Sail accepts. The vector configuration (`get_sew()`,
+`get_lmul_pow()`, about 205 occurrences) is ignored on purpose: it depends on
+`vtype`, which is a run-time state and not known when assembling.
 
-- the vector configuration, `get_sew()` and `get_lmul_pow()` (about 205). It
-  depends on `vtype`, which is not known when assembling.
+Other parts which are not enforced (about 110 occurrences, the generator prints
+all unknown parts at the debug level):
+
 - functions defined in Sail, which could be inlined: `validDoubleRegs` (26),
   `zilx_encoding_valid` (25), `zvk_check_encdec` and `zvk_valid_reg_overlap`
   (partly depend on the vector configuration), `zicfiss_xSSE` (reads
