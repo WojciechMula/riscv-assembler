@@ -17,6 +17,10 @@ pub struct Condition {
     /// Names of extensions, if the condition is that at least one of them is
     /// enabled
     any_of_extensions: Option<Vec<String>>,
+
+    /// An argument and values, if the condition is that the argument is equal
+    /// to one of them
+    any_of_values: Option<(String, Vec<String>)>,
 }
 
 /// The condition that at least one of the extensions is enabled.
@@ -36,6 +40,7 @@ fn any_of_extensions(labels: &[&str]) -> Condition {
         error_msg: extensions_message(&names),
         uses_context: true,
         any_of_extensions: Some(names),
+        any_of_values: None,
     }
 }
 
@@ -51,6 +56,18 @@ fn mode_condition(bits: u32) -> Condition {
         error_msg: format!("requires {bits}-bit mode (the context is {other}-bit)"),
         uses_context: true,
         any_of_extensions: None,
+        any_of_values: None,
+    }
+}
+
+/// The condition that the argument is equal to the value.
+fn equality(variable: &str, value: &str) -> Condition {
+    Condition {
+        rust_expr: format!("{variable} == {value}"),
+        error_msg: format!("argument `{variable}` must be {value}"),
+        uses_context: false,
+        any_of_extensions: None,
+        any_of_values: Some((variable.to_owned(), vec![value.to_owned()])),
     }
 }
 
@@ -117,6 +134,7 @@ fn translate(cond: &Value) -> Option<Condition> {
                     error_msg: format!("not ({})", inner.error_msg),
                     uses_context: inner.uses_context,
                     any_of_extensions: None,
+                    any_of_values: None,
                 });
             }
             _ => (),
@@ -145,33 +163,61 @@ fn combine(mut parts: Vec<Condition>, operator: &str, word: &str) -> Option<Cond
         error_msg: join(&|c| c.error_msg.clone(), word),
         uses_context: parts.iter().any(|c| c.uses_context),
         any_of_extensions: None,
+        any_of_values: None,
     })
 }
 
 /// Combines conditions of which at least one has to be met. When all of them
 /// are about extensions, the result is one condition on all these extensions.
 fn combine_alternatives(parts: Vec<Condition>) -> Condition {
-    let lists: Option<Vec<&Vec<String>>> = parts
-        .iter()
-        .map(|part| part.any_of_extensions.as_ref())
-        .collect();
+    let extensions = merged_extensions(&parts);
+    let values = merged_values(&parts);
 
-    let Some(lists) = lists else {
-        return combine(parts, " || ", " or ").expect("a condition has parts");
-    };
+    let mut result = combine(parts, " || ", " or ").expect("a condition has parts");
+    if let Some(names) = extensions {
+        result.error_msg = extensions_message(&names);
+        result.any_of_extensions = Some(names);
+    } else if let Some((variable, values)) = values {
+        result.error_msg = format!("argument `{variable}` must be {}", values.join(" or "));
+        result.any_of_values = Some((variable, values));
+    }
 
+    result
+}
+
+/// Names of extensions, when all the conditions are about extensions.
+fn merged_extensions(parts: &[Condition]) -> Option<Vec<String>> {
     let mut names = Vec::<String>::new();
-    for name in lists.into_iter().flatten() {
-        if !names.contains(name) {
-            names.push(name.clone());
+    for part in parts {
+        for name in part.any_of_extensions.as_ref()? {
+            if !names.contains(name) {
+                names.push(name.clone());
+            }
         }
     }
 
-    let mut result = combine(parts, " || ", " or ").expect("a condition has parts");
-    result.error_msg = extensions_message(&names);
-    result.any_of_extensions = Some(names);
+    Some(names)
+}
 
-    result
+/// The argument and its values, when all the conditions are about one argument.
+fn merged_values(parts: &[Condition]) -> Option<(String, Vec<String>)> {
+    let (variable, _) = parts.first()?.any_of_values.as_ref()?;
+
+    let mut values = Vec::<String>::new();
+    for part in parts {
+        let (other, part_values) = part.any_of_values.as_ref()?;
+        if other != variable {
+            return None;
+        }
+
+        for value in part_values {
+            if !values.contains(value) {
+                values.push(value.clone());
+            }
+        }
+    }
+
+    Some((variable.clone(), values))
 }
 
 pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
@@ -197,6 +243,17 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
                 return Some(any_of_extensions(&[sym]));
             }
         }
+        ("lteq_int", 2) => {
+            if let (Value::Symbol(variable), true) = (&args[0], is_symbol(&args[1], "xlen_bytes")) {
+                return Some(Condition {
+                    rust_expr: format!("{variable} <= ctx.xlen_bytes()"),
+                    error_msg: format!("argument `{variable}` must not exceed XLEN/8 bytes"),
+                    uses_context: true,
+                    any_of_extensions: None,
+                    any_of_values: None,
+                });
+            }
+        }
         ("in32BitMode", 0) => return Some(mode_condition(32)),
         ("haveSingleFPU", 0) => return Some(any_of_extensions(&["Ext_F", "Ext_Zfinx"])),
         ("haveDoubleFPU", 0) => return Some(any_of_extensions(&["Ext_D", "Ext_Zdinx"])),
@@ -215,6 +272,12 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
     None
 }
 
+/// Registers which are defined in `sail_types.rs`
+const REGISTER_CONSTANTS: [&str; 5] = ["zreg", "sp", "ra", "t0", "x1"];
+
+/// Names which are not arguments of an instruction
+const SYSTEM_PARAMETERS: [&str; 5] = ["xlen", "flen", "vlen", "elen", "xlen_bytes"];
+
 pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
     let FunctionInvocation { name, args } = cond.as_fn_call().ok()?;
 
@@ -224,6 +287,7 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
             error_msg,
             uses_context: false,
             any_of_extensions: None,
+            any_of_values: None,
         })
     }
 
@@ -240,6 +304,63 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
                     return value(
                         format!("{variable} != {}", rust::constructor(&args[1])),
                         format!("argument `{variable}` must not be {forbidden}"),
+                    );
+                }
+            }
+        }
+        ("eq_anything", 2) => {
+            if let (Value::Symbol(variable), Value::Symbol(constant)) = (&args[0], &args[1]) {
+                // only registers are known, other values are enumeration labels
+                if REGISTER_CONSTANTS.contains(&constant.as_str()) {
+                    let name = if constant == "zreg" { "x0" } else { constant };
+
+                    return Some(equality(variable, name));
+                }
+            }
+        }
+        ("eq_int" | "neq_int" | "lteq_int" | "gteq_int" | "lt_int" | "gt_int", 2) => {
+            if let (Value::Symbol(variable), Value::Integer(n)) = (&args[0], &args[1]) {
+                // system parameters, e.g. `xlen`, are not arguments
+                if !SYSTEM_PARAMETERS.contains(&variable.as_str()) {
+                    if name == "eq_int" {
+                        return Some(equality(variable, &n.to_string()));
+                    }
+
+                    let (operator, text) = match name.as_str() {
+                        "neq_int" => ("!=", "must not be"),
+                        "lteq_int" => ("<=", "must be at most"),
+                        "gteq_int" => (">=", "must be at least"),
+                        "lt_int" => ("<", "must be less than"),
+                        _ => (">", "must be greater than"),
+                    };
+
+                    return value(
+                        format!("{variable} {operator} {n}"),
+                        format!("argument `{variable}` {text} {n}"),
+                    );
+                }
+            }
+        }
+        ("<_u", 2) => {
+            if let (Value::Symbol(variable), Value::Integer(n)) = (&args[0], &args[1]) {
+                return value(
+                    format!("{variable}.val < {n}"),
+                    format!("argument `{variable}` must be less than {n}"),
+                );
+            }
+        }
+        ("eq_bits", 2) => {
+            if let (Value::FunctionInvocation(access), Value::BitVector(bv)) = (&args[0], &args[1])
+            {
+                if let ("bitvector_access", [Value::Symbol(variable), Value::Integer(bit)]) =
+                    (access.name.as_str(), access.args.as_slice())
+                {
+                    return value(
+                        format!("(({variable}.val >> {bit}) & 1) == {}", bv.val),
+                        format!(
+                            "bit #{bit} of argument `{variable}` has to be {}",
+                            rust::bitvector_value(bv)
+                        ),
                     );
                 }
             }
@@ -475,6 +596,63 @@ mod test {
             messages(&cond),
             ["required extension A or requires 32-bit mode (the context is 64-bit)"]
         );
+    }
+
+    #[test]
+    fn test_message_of_values_of_argument() {
+        let symbol = |name: &str| Value::Symbol(name.to_owned());
+        let width_is = |n| call("eq_int", vec![symbol("width"), Value::Integer(n)]);
+
+        assert_eq!(messages(&width_is(4)), ["argument `width` must be 4"]);
+
+        let cond = call(
+            "or_bool",
+            vec![width_is(4), call("or_bool", vec![width_is(8), width_is(4)])],
+        );
+        assert_eq!(messages(&cond), ["argument `width` must be 4 or 8"]);
+
+        let registers = call(
+            "or_bool",
+            ["ra", "t0"]
+                .map(|r| call("eq_anything", vec![symbol("rs1"), symbol(r)]))
+                .to_vec(),
+        );
+        assert_eq!(messages(&registers), ["argument `rs1` must be ra or t0"]);
+
+        // different arguments are not merged
+        let other = call("eq_int", vec![symbol("size"), Value::Integer(2)]);
+        let mixed = call("or_bool", vec![width_is(4), other]);
+        assert_eq!(
+            messages(&mixed),
+            ["argument `width` must be 4 or argument `size` must be 2"]
+        );
+    }
+
+    #[test]
+    fn test_comparisons_of_arguments() {
+        let symbol = |name: &str| Value::Symbol(name.to_owned());
+        let compare = |function: &str, variable: &str, n| {
+            exprs(&call(function, vec![symbol(variable), Value::Integer(n)]))
+        };
+
+        assert_eq!(compare("lteq_int", "width", 8), ["width <= 8"]);
+        assert_eq!(compare("<_u", "rnum", 11), ["rnum.val < 11"]);
+        // system parameters are not arguments
+        assert!(compare("lteq_int", "flen", 64).is_empty());
+        assert!(compare("neq_int", "xlen", 32).is_empty());
+
+        let bit = call(
+            "eq_bits",
+            vec![
+                call("bitvector_access", vec![symbol("shamt"), Value::Integer(5)]),
+                Value::BitVector(crate::model::BitVector {
+                    val: 0,
+                    bit_width: 1,
+                }),
+            ],
+        );
+        assert_eq!(exprs(&bit), ["((shamt.val >> 5) & 1) == 0"]);
+        assert_eq!(messages(&bit), ["bit #5 of argument `shamt` has to be 0b0"]);
     }
 
     #[test]

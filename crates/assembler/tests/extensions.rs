@@ -71,6 +71,33 @@ fn test_extension_depending_on_another_one() {
 fn test_slli_in_32bit_mode() {
     let ctx = Context::xlen32();
     assert!(assemble("slli x1, x2, 3", &ctx, &mut NoLabels).is_ok());
+    assert!(assemble("slli x1, x2, 31", &ctx, &mut NoLabels).is_ok());
+
+    let err = assemble("slli x1, x2, 32", &ctx, &mut NoLabels).unwrap_err();
+    assert_eq!(
+        err.to_string(),
+        "requires 64-bit mode (the context is 32-bit) or bit #5 of argument `shamt` has to be 0b0"
+    );
+
+    let ctx = Context::xlen64();
+    assert!(assemble("slli x1, x2, 32", &ctx, &mut NoLabels).is_ok());
+}
+
+/// Conditions on arguments of an instruction.
+#[test]
+fn test_conditions_on_arguments() {
+    let ctx = Context::xlen64();
+
+    // `rnum < 0xB`
+    assert!(assemble("aes64ks1i x1, x2, 10", &ctx, &mut NoLabels).is_ok());
+    let err = assemble("aes64ks1i x1, x2, 11", &ctx, &mut NoLabels).unwrap_err();
+    assert_eq!(err.to_string(), "argument `rnum` must be less than 11");
+
+    // `rs1 == ra | rs1 == t0`
+    assert!(assemble("sspopchk x1", &ctx, &mut NoLabels).is_ok());
+    assert!(assemble("sspopchk x5", &ctx, &mut NoLabels).is_ok());
+    let err = assemble("sspopchk x3", &ctx, &mut NoLabels).unwrap_err();
+    assert_eq!(err.to_string(), "argument `rs1` must be ra or t0");
 }
 
 /// `D` needs `F`, an extension whose requirements are not met is not supported.

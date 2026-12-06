@@ -49,6 +49,14 @@ impl Context {
             .collect()
     }
 
+    /// The width of a register in bytes
+    pub const fn xlen_bytes(&self) -> u8 {
+        match self.xlen {
+            Xlen::Xlen32 => 4,
+            Xlen::Xlen64 => 8,
+        }
+    }
+
     pub const fn is_32bit(&self) -> bool {
         matches!(&self.xlen, Xlen::Xlen32)
     }

@@ -667,7 +667,7 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "rori" => parse_rori(&mut p, ctx),
         "roriw" => parse_roriw(&mut p, ctx),
         "rorw" => parse_rorw(&mut p, ctx),
-        "sb" => parse_sb(&mut p),
+        "sb" => parse_sb(&mut p, ctx),
         "sc.b" => parse_sc_b(&mut p, ctx),
         "sc.b.aq" => parse_sc_b_aq(&mut p, ctx),
         "sc.b.aqrl" => parse_sc_b_aqrl(&mut p, ctx),
@@ -684,7 +684,7 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "sc.w.aq" => parse_sc_w_aq(&mut p, ctx),
         "sc.w.aqrl" => parse_sc_w_aqrl(&mut p, ctx),
         "sc.w.rl" => parse_sc_w_rl(&mut p, ctx),
-        "sd" => parse_sd(&mut p),
+        "sd" => parse_sd(&mut p, ctx),
         "seqz" => parse_seqz(&mut p),
         "sext.b" => parse_sext_b(&mut p, ctx),
         "sext.h" => parse_sext_h(&mut p, ctx),
@@ -693,7 +693,7 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "sfence.vma" => parse_sfence_vma(&mut p),
         "sfence.w.inval" => parse_sfence_w_inval(ctx),
         "sgtz" => parse_sgtz(&mut p),
-        "sh" => parse_sh(&mut p),
+        "sh" => parse_sh(&mut p, ctx),
         "sh1add" => parse_sh1add(&mut p, ctx),
         "sh1add.uw" => parse_sh1add_uw(&mut p, ctx),
         "sh2add" => parse_sh2add(&mut p, ctx),
@@ -716,7 +716,7 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "sha512sum1r" => parse_sha512sum1r(&mut p, ctx),
         "sinval.vma" => parse_sinval_vma(&mut p, ctx),
         "sll" => parse_sll(&mut p),
-        "slli" => parse_slli(&mut p),
+        "slli" => parse_slli(&mut p, ctx),
         "slli.uw" => parse_slli_uw(&mut p, ctx),
         "slliw" => parse_slliw(&mut p, ctx),
         "sllw" => parse_sllw(&mut p, ctx),
@@ -731,12 +731,12 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "sm4ks" => parse_sm4ks(&mut p, ctx),
         "snez" => parse_snez(&mut p),
         "sra" => parse_sra(&mut p),
-        "srai" => parse_srai(&mut p),
+        "srai" => parse_srai(&mut p, ctx),
         "sraiw" => parse_sraiw(&mut p, ctx),
         "sraw" => parse_sraw(&mut p, ctx),
         "sret" => parse_sret(),
         "srl" => parse_srl(&mut p),
-        "srli" => parse_srli(&mut p),
+        "srli" => parse_srli(&mut p, ctx),
         "srliw" => parse_srliw(&mut p, ctx),
         "srlw" => parse_srlw(&mut p, ctx),
         "ssamoswap.b" => parse_ssamoswap_b(&mut p, ctx),
@@ -760,7 +760,7 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "ssrdp" => parse_ssrdp(&mut p, ctx),
         "sub" => parse_sub(&mut p),
         "subw" => parse_subw(&mut p, ctx),
-        "sw" => parse_sw(&mut p),
+        "sw" => parse_sw(&mut p, ctx),
         "unzip" => parse_unzip(&mut p, ctx),
         "vaadd.vv" => parse_vaadd_vv(&mut p, ctx),
         "vaadd.vx" => parse_vaadd_vx(&mut p, ctx),
@@ -9835,10 +9835,10 @@ fn parse_rorw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_zbb_rtypew(rs2, rs1, rd, op, ctx)
 }
-fn parse_sb(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_sb(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let width = 1;
     let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_8b3bed3b(parser)?;
-    encode_store(imm, rs2, rs1, width)
+    encode_store(imm, rs2, rs1, width, ctx)
 }
 fn parse_sc_b(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
@@ -9952,10 +9952,10 @@ fn parse_sc_w_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
     encode_storecon(aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_sd(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_sd(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let width = 8;
     let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_8b3bed3b(parser)?;
-    encode_store(imm, rs2, rs1, width)
+    encode_store(imm, rs2, rs1, width, ctx)
 }
 fn parse_seqz(parser: &mut Parser) -> crate::Result<u32> {
     let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
@@ -9994,10 +9994,10 @@ fn parse_sgtz(parser: &mut Parser) -> crate::Result<u32> {
     let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
     encode_rtype(rs, x0, rd, rop::SLT)
 }
-fn parse_sh(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_sh(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let width = 2;
     let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_8b3bed3b(parser)?;
-    encode_store(imm, rs2, rs1, width)
+    encode_store(imm, rs2, rs1, width, ctx)
 }
 fn parse_sh1add(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let shamt = BitVector::<2>::new(0b01);
@@ -10094,10 +10094,10 @@ fn parse_sll(parser: &mut Parser) -> crate::Result<u32> {
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rtype(rs2, rs1, rd, op)
 }
-fn parse_slli(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_slli(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = sop::SLLI;
     let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
-    encode_shiftiop(shamt, rs1, rd, op)
+    encode_shiftiop(shamt, rs1, rd, op, ctx)
 }
 fn parse_slli_uw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
@@ -10170,10 +10170,10 @@ fn parse_sra(parser: &mut Parser) -> crate::Result<u32> {
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rtype(rs2, rs1, rd, op)
 }
-fn parse_srai(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_srai(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = sop::SRAI;
     let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
-    encode_shiftiop(shamt, rs1, rd, op)
+    encode_shiftiop(shamt, rs1, rd, op, ctx)
 }
 fn parse_sraiw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = sopw::SRAIW;
@@ -10201,10 +10201,10 @@ fn parse_srl(parser: &mut Parser) -> crate::Result<u32> {
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_rtype(rs2, rs1, rd, op)
 }
-fn parse_srli(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_srli(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = sop::SRLI;
     let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_79e330b7(parser)?;
-    encode_shiftiop(shamt, rs1, rd, op)
+    encode_shiftiop(shamt, rs1, rd, op, ctx)
 }
 fn parse_srliw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = sopw::SRLIW;
@@ -10229,6 +10229,9 @@ fn parse_ssamoswap_b(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
+    if !((width == 4) || (width == 8)) {
+        return err!("argument `width` must be 4 or 8");
+    }
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
@@ -10237,6 +10240,9 @@ fn parse_ssamoswap_b_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
+    if !((width == 4) || (width == 8)) {
+        return err!("argument `width` must be 4 or 8");
+    }
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
@@ -10245,6 +10251,9 @@ fn parse_ssamoswap_b_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
+    if !((width == 4) || (width == 8)) {
+        return err!("argument `width` must be 4 or 8");
+    }
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
@@ -10253,6 +10262,9 @@ fn parse_ssamoswap_b_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
+    if !((width == 4) || (width == 8)) {
+        return err!("argument `width` must be 4 or 8");
+    }
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
@@ -10261,6 +10273,9 @@ fn parse_ssamoswap_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
+    if !((width == 4) || (width == 8)) {
+        return err!("argument `width` must be 4 or 8");
+    }
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
@@ -10269,6 +10284,9 @@ fn parse_ssamoswap_d_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
+    if !((width == 4) || (width == 8)) {
+        return err!("argument `width` must be 4 or 8");
+    }
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
@@ -10277,6 +10295,9 @@ fn parse_ssamoswap_d_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
+    if !((width == 4) || (width == 8)) {
+        return err!("argument `width` must be 4 or 8");
+    }
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
@@ -10285,6 +10306,9 @@ fn parse_ssamoswap_d_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
+    if !((width == 4) || (width == 8)) {
+        return err!("argument `width` must be 4 or 8");
+    }
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
@@ -10293,6 +10317,9 @@ fn parse_ssamoswap_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
+    if !((width == 4) || (width == 8)) {
+        return err!("argument `width` must be 4 or 8");
+    }
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
@@ -10301,6 +10328,9 @@ fn parse_ssamoswap_h_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
+    if !((width == 4) || (width == 8)) {
+        return err!("argument `width` must be 4 or 8");
+    }
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
@@ -10309,6 +10339,9 @@ fn parse_ssamoswap_h_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
+    if !((width == 4) || (width == 8)) {
+        return err!("argument `width` must be 4 or 8");
+    }
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
@@ -10317,6 +10350,9 @@ fn parse_ssamoswap_h_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
+    if !((width == 4) || (width == 8)) {
+        return err!("argument `width` must be 4 or 8");
+    }
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
@@ -10325,6 +10361,9 @@ fn parse_ssamoswap_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
+    if !((width == 4) || (width == 8)) {
+        return err!("argument `width` must be 4 or 8");
+    }
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
@@ -10333,6 +10372,9 @@ fn parse_ssamoswap_w_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
+    if !((width == 4) || (width == 8)) {
+        return err!("argument `width` must be 4 or 8");
+    }
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
@@ -10341,6 +10383,9 @@ fn parse_ssamoswap_w_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
+    if !((width == 4) || (width == 8)) {
+        return err!("argument `width` must be 4 or 8");
+    }
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
@@ -10349,6 +10394,9 @@ fn parse_ssamoswap_w_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_216d5388(parser)?;
+    if !((width == 4) || (width == 8)) {
+        return err!("argument `width` must be 4 or 8");
+    }
 
     encode_ssamoswap(aq, rl, rs2, rs1, width, rd, ctx)
 }
@@ -10378,10 +10426,10 @@ fn parse_subw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 
     encode_rtypew(rs2, rs1, rd, op, ctx)
 }
-fn parse_sw(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_sw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let width = 4;
     let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_8b3bed3b(parser)?;
-    encode_store(imm, rs2, rs1, width)
+    encode_store(imm, rs2, rs1, width, ctx)
 }
 fn parse_unzip(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
@@ -15373,6 +15421,9 @@ fn encode_aes64ks1i(
     if !(ctx.is_64bit()) {
         return err!("requires 64-bit mode (the context is 32-bit)");
     }
+    if !(rnum.val < 11) {
+        return err!("argument `rnum` must be less than 11");
+    }
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
         | (0b001_u32 << 12)
@@ -15615,6 +15666,11 @@ fn encode_zbs_iop(
             if !(is_extension_enabled(ctx, Extension::Ext_Zbs)) {
                 return err!("required extension Zbs");
             }
+            if !((ctx.is_64bit()) || (((shamt.val >> 5) & 1) == 0)) {
+                return err!(
+                    "requires 64-bit mode (the context is 32-bit) or bit #5 of argument `shamt` has to be 0b0"
+                );
+            }
 
             Ok(0b0010011_u32
                 | (encdec_reg(rd).val << 7)
@@ -15626,6 +15682,11 @@ fn encode_zbs_iop(
         biop_zbs::BEXTI => {
             if !(is_extension_enabled(ctx, Extension::Ext_Zbs)) {
                 return err!("required extension Zbs");
+            }
+            if !((ctx.is_64bit()) || (((shamt.val >> 5) & 1) == 0)) {
+                return err!(
+                    "requires 64-bit mode (the context is 32-bit) or bit #5 of argument `shamt` has to be 0b0"
+                );
             }
 
             Ok(0b0010011_u32
@@ -15639,6 +15700,11 @@ fn encode_zbs_iop(
             if !(is_extension_enabled(ctx, Extension::Ext_Zbs)) {
                 return err!("required extension Zbs");
             }
+            if !((ctx.is_64bit()) || (((shamt.val >> 5) & 1) == 0)) {
+                return err!(
+                    "requires 64-bit mode (the context is 32-bit) or bit #5 of argument `shamt` has to be 0b0"
+                );
+            }
 
             Ok(0b0010011_u32
                 | (encdec_reg(rd).val << 7)
@@ -15650,6 +15716,11 @@ fn encode_zbs_iop(
         biop_zbs::BSETI => {
             if !(is_extension_enabled(ctx, Extension::Ext_Zbs)) {
                 return err!("required extension Zbs");
+            }
+            if !((ctx.is_64bit()) || (((shamt.val >> 5) & 1) == 0)) {
+                return err!(
+                    "requires 64-bit mode (the context is 32-bit) or bit #5 of argument `shamt` has to be 0b0"
+                );
             }
 
             Ok(0b0010011_u32
@@ -16321,6 +16392,11 @@ fn encode_c_sh(
         | (0b100011_u32 << 10))
 }
 fn encode_c_slli(shamt: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.is_64bit()) || (((shamt.val >> 5) & 1) == 0)) {
+        return err!(
+            "requires 64-bit mode (the context is 32-bit) or bit #5 of argument `shamt` has to be 0b0"
+        );
+    }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
     }
@@ -16331,6 +16407,11 @@ fn encode_c_slli(shamt: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Resu
         | (0b000_u32 << 13))
 }
 fn encode_c_srai(shamt: BitVector<6>, rsd: cregidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.is_64bit()) || (((shamt.val >> 5) & 1) == 0)) {
+        return err!(
+            "requires 64-bit mode (the context is 32-bit) or bit #5 of argument `shamt` has to be 0b0"
+        );
+    }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
     }
@@ -16342,6 +16423,11 @@ fn encode_c_srai(shamt: BitVector<6>, rsd: cregidx, ctx: &Context) -> crate::Res
         | (0b100_u32 << 13))
 }
 fn encode_c_srli(shamt: BitVector<6>, rsd: cregidx, ctx: &Context) -> crate::Result<u32> {
+    if !((ctx.is_64bit()) || (((shamt.val >> 5) & 1) == 0)) {
+        return err!(
+            "requires 64-bit mode (the context is 32-bit) or bit #5 of argument `shamt` has to be 0b0"
+        );
+    }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
     }
@@ -18695,6 +18781,9 @@ fn encode_hlvtype(
             if !(is_extension_enabled(ctx, Extension::Ext_H)) {
                 return err!("required extension H");
             }
+            if !((width == 2) || (width == 4)) {
+                return err!("argument `width` must be 2 or 4");
+            }
 
             Ok(0b1110011_u32
                 | (encdec_reg(rd).val << 7)
@@ -18710,6 +18799,9 @@ fn encode_hlvtype(
 fn encode_hsv(width: word_width, rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_H)) {
         return err!("required extension H");
+    }
+    if !(width <= ctx.xlen_bytes()) {
+        return err!("argument `width` must not exceed XLEN/8 bytes");
     }
     Ok(0b100000001110011_u32
         | (encdec_reg(rs1).val << 15)
@@ -19090,6 +19182,11 @@ fn encode_rori(shamt: BitVector<6>, rs1: regidx, rd: regidx, ctx: &Context) -> c
     {
         return err!("required at least one of extension: Zbb or Zbkb");
     }
+    if !((ctx.is_64bit()) || (((shamt.val >> 5) & 1) == 0)) {
+        return err!(
+            "requires 64-bit mode (the context is 32-bit) or bit #5 of argument `shamt` has to be 0b0"
+        );
+    }
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
         | (0b101_u32 << 12)
@@ -19118,7 +19215,11 @@ fn encode_store(
     rs2: regidx,
     rs1: regidx,
     width: word_width,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !(width <= ctx.xlen_bytes()) {
+        return err!("argument `width` must not exceed XLEN/8 bytes");
+    }
     Ok(0b0100011_u32
         | (((imm.val >> 0) & 0b11111) << 7)
         | (width_enc(width).val << 12)
@@ -19426,26 +19527,56 @@ fn encode_sinval_vma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u
         | (encdec_reg(rs2).val << 20)
         | (0b0001011_u32 << 25))
 }
-fn encode_shiftiop(shamt: BitVector<6>, rs1: regidx, rd: regidx, arg3: sop) -> crate::Result<u32> {
+fn encode_shiftiop(
+    shamt: BitVector<6>,
+    rs1: regidx,
+    rd: regidx,
+    arg3: sop,
+    ctx: &Context,
+) -> crate::Result<u32> {
     match arg3 {
-        sop::SLLI => Ok(0b0010011_u32
-            | (encdec_reg(rd).val << 7)
-            | (0b001_u32 << 12)
-            | (encdec_reg(rs1).val << 15)
-            | (shamt.val << 20)
-            | (0b000000_u32 << 26)),
-        sop::SRLI => Ok(0b0010011_u32
-            | (encdec_reg(rd).val << 7)
-            | (0b101_u32 << 12)
-            | (encdec_reg(rs1).val << 15)
-            | (shamt.val << 20)
-            | (0b000000_u32 << 26)),
-        sop::SRAI => Ok(0b0010011_u32
-            | (encdec_reg(rd).val << 7)
-            | (0b101_u32 << 12)
-            | (encdec_reg(rs1).val << 15)
-            | (shamt.val << 20)
-            | (0b010000_u32 << 26)),
+        sop::SLLI => {
+            if !((ctx.is_64bit()) || (((shamt.val >> 5) & 1) == 0)) {
+                return err!(
+                    "requires 64-bit mode (the context is 32-bit) or bit #5 of argument `shamt` has to be 0b0"
+                );
+            }
+
+            Ok(0b0010011_u32
+                | (encdec_reg(rd).val << 7)
+                | (0b001_u32 << 12)
+                | (encdec_reg(rs1).val << 15)
+                | (shamt.val << 20)
+                | (0b000000_u32 << 26))
+        }
+        sop::SRLI => {
+            if !((ctx.is_64bit()) || (((shamt.val >> 5) & 1) == 0)) {
+                return err!(
+                    "requires 64-bit mode (the context is 32-bit) or bit #5 of argument `shamt` has to be 0b0"
+                );
+            }
+
+            Ok(0b0010011_u32
+                | (encdec_reg(rd).val << 7)
+                | (0b101_u32 << 12)
+                | (encdec_reg(rs1).val << 15)
+                | (shamt.val << 20)
+                | (0b000000_u32 << 26))
+        }
+        sop::SRAI => {
+            if !((ctx.is_64bit()) || (((shamt.val >> 5) & 1) == 0)) {
+                return err!(
+                    "requires 64-bit mode (the context is 32-bit) or bit #5 of argument `shamt` has to be 0b0"
+                );
+            }
+
+            Ok(0b0010011_u32
+                | (encdec_reg(rd).val << 7)
+                | (0b101_u32 << 12)
+                | (encdec_reg(rs1).val << 15)
+                | (shamt.val << 20)
+                | (0b010000_u32 << 26))
+        }
     }
 }
 fn encode_slliuw(
@@ -19581,6 +19712,11 @@ fn encode_ssamoswap(
     rd: regidx,
     ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((width == 4) || ((ctx.is_64bit()) && (width == 8))) {
+        return err!(
+            "argument `width` must be 4 or requires 64-bit mode (the context is 32-bit) and argument `width` must be 8"
+        );
+    }
     if !(is_extension_enabled(ctx, Extension::Ext_Zicfiss)) {
         return err!("required extension Zicfiss");
     }
@@ -19595,12 +19731,18 @@ fn encode_ssamoswap(
         | (0b01001_u32 << 27))
 }
 fn encode_sspopchk(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
+    if !((rs1 == ra) || (rs1 == t0)) {
+        return err!("argument `rs1` must be ra or t0");
+    }
     if !(is_extension_enabled(ctx, Extension::Ext_Zicfiss)) {
         return err!("required extension Zicfiss");
     }
     Ok(0b100000001110011_u32 | (encdec_reg(rs1).val << 15) | (0b110011011100_u32 << 20))
 }
 fn encode_sspush(rs2: regidx, ctx: &Context) -> crate::Result<u32> {
+    if !((rs2 == ra) || (rs2 == t0)) {
+        return err!("argument `rs2` must be ra or t0");
+    }
     if !(is_extension_enabled(ctx, Extension::Ext_Zicfiss)) {
         return err!("required extension Zicfiss");
     }

@@ -49,3 +49,9 @@ pub const x1: regidx = regidx(1);
 
 #[allow(non_upper_case_globals)]
 pub const sp: regidx = regidx(0b10);
+
+#[allow(non_upper_case_globals)]
+pub const ra: regidx = regidx(1);
+
+#[allow(non_upper_case_globals)]
+pub const t0: regidx = regidx(5);

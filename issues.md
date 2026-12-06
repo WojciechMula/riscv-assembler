@@ -14,10 +14,19 @@ out. Parts of `currentlyEnabled` which depend on the state of a hart (`misa`,
 ### Some conditions are not checked
 
 A part of a guard which can't be translated is treated as met, so the assembler
-never rejects what Sail accepts. It means that those parts are not enforced:
-the vector configuration (`get_sew`, `get_lmul_pow`), bit tests such as
-`shamt[5] == 0` (`slli` accepts a 6-bit shift amount in 32-bit mode) and the
-validity helpers (`valid_load_encdec`, `zvk_check_encdec`, ...).
+never rejects what Sail accepts. Parts which are still not enforced (316
+occurrences in the guards, the number is printed by the generator at the debug
+level):
+
+- the vector configuration, `get_sew()` and `get_lmul_pow()` (about 205). It
+  depends on `vtype`, which is not known when assembling.
+- functions defined in Sail, which could be inlined: `validDoubleRegs` (26),
+  `zilx_encoding_valid` (25), `zvk_check_encdec` and `zvk_valid_reg_overlap`
+  (partly depend on the vector configuration), `zicfiss_xSSE` (reads
+  `menvcfg`), `valid_load_encdec`, `lrsc_width_valid`, `amo_encoding_valid`,
+  `valid_wide_*type` and a few more.
+- `lteq_int(vlewidth_pow_forwards(width), ...)` (14), which needs a mapping of
+  an enumeration to a number.
 
 ### The message of an instruction with alternative forms is not helpful
 
