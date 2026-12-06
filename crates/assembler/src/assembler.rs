@@ -413,15 +413,15 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "fgt.d" => parse_fgt_d(&mut p, ctx),
         "fgt.h" => parse_fgt_h(&mut p, ctx),
         "fgt.s" => parse_fgt_s(&mut p, ctx),
-        "flb" => parse_flb(&mut p),
-        "fld" => parse_fld(&mut p),
+        "flb" => parse_flb(&mut p, ctx),
+        "fld" => parse_fld(&mut p, ctx),
         "fle.d" => parse_fle_d(&mut p, ctx),
         "fle.h" => parse_fle_h(&mut p, ctx),
         "fle.s" => parse_fle_s(&mut p, ctx),
         "fleq.d" => parse_fleq_d(&mut p, ctx),
         "fleq.h" => parse_fleq_h(&mut p, ctx),
         "fleq.s" => parse_fleq_s(&mut p, ctx),
-        "flh" => parse_flh(&mut p),
+        "flh" => parse_flh(&mut p, ctx),
         "fli.d" => parse_fli_d(&mut p, ctx),
         "fli.h" => parse_fli_h(&mut p, ctx),
         "fli.s" => parse_fli_s(&mut p, ctx),
@@ -431,7 +431,7 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "fltq.d" => parse_fltq_d(&mut p, ctx),
         "fltq.h" => parse_fltq_h(&mut p, ctx),
         "fltq.s" => parse_fltq_s(&mut p, ctx),
-        "flw" => parse_flw(&mut p),
+        "flw" => parse_flw(&mut p, ctx),
         "fmadd.d" => parse_fmadd_d(&mut p, ctx),
         "fmadd.h" => parse_fmadd_h(&mut p, ctx),
         "fmadd.s" => parse_fmadd_s(&mut p, ctx),
@@ -482,9 +482,9 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "froundnx.h" => parse_froundnx_h(&mut p, ctx),
         "froundnx.s" => parse_froundnx_s(&mut p, ctx),
         "frrm" => parse_frrm(&mut p, ctx),
-        "fsb" => parse_fsb(&mut p),
+        "fsb" => parse_fsb(&mut p, ctx),
         "fscsr" => parse_fscsr(&mut p, ctx),
-        "fsd" => parse_fsd(&mut p),
+        "fsd" => parse_fsd(&mut p, ctx),
         "fsflags" => parse_fsflags(&mut p, ctx),
         "fsflagsi" => parse_fsflagsi(&mut p, ctx),
         "fsgnj.d" => parse_fsgnj_d(&mut p, ctx),
@@ -496,7 +496,7 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "fsgnjx.d" => parse_fsgnjx_d(&mut p, ctx),
         "fsgnjx.h" => parse_fsgnjx_h(&mut p, ctx),
         "fsgnjx.s" => parse_fsgnjx_s(&mut p, ctx),
-        "fsh" => parse_fsh(&mut p),
+        "fsh" => parse_fsh(&mut p, ctx),
         "fsqrt.d" => parse_fsqrt_d(&mut p, ctx),
         "fsqrt.h" => parse_fsqrt_h(&mut p, ctx),
         "fsqrt.s" => parse_fsqrt_s(&mut p, ctx),
@@ -505,7 +505,7 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "fsub.d" => parse_fsub_d(&mut p, ctx),
         "fsub.h" => parse_fsub_h(&mut p, ctx),
         "fsub.s" => parse_fsub_s(&mut p, ctx),
-        "fsw" => parse_fsw(&mut p),
+        "fsw" => parse_fsw(&mut p, ctx),
         "hfence.gvma" => parse_hfence_gvma(&mut p, ctx),
         "hfence.vvma" => parse_hfence_vvma(&mut p, ctx),
         "hinval.gvma" => parse_hinval_gvma(&mut p, ctx),
@@ -535,12 +535,12 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "jal" => parse_jal(&mut p),
         "jalr" => parse_jalr(&mut p),
         "jr" => parse_jr(&mut p),
-        "lb" => parse_lb(&mut p),
-        "lbu" => parse_lbu(&mut p),
-        "ld" => parse_ld(&mut p),
-        "ldu" => parse_ldu(&mut p),
-        "lh" => parse_lh(&mut p),
-        "lhu" => parse_lhu(&mut p),
+        "lb" => parse_lb(&mut p, ctx),
+        "lbu" => parse_lbu(&mut p, ctx),
+        "ld" => parse_ld(&mut p, ctx),
+        "ldu" => parse_ldu(&mut p, ctx),
+        "lh" => parse_lh(&mut p, ctx),
+        "lhu" => parse_lhu(&mut p, ctx),
         "lpad" => parse_lpad(&mut p, ctx),
         "lr.b" => parse_lr_b(&mut p, ctx),
         "lr.b.aq" => parse_lr_b_aq(&mut p, ctx),
@@ -559,8 +559,8 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "lr.w.aqrl" => parse_lr_w_aqrl(&mut p, ctx),
         "lr.w.rl" => parse_lr_w_rl(&mut p, ctx),
         "lui" => parse_lui(&mut p),
-        "lw" => parse_lw(&mut p),
-        "lwu" => parse_lwu(&mut p),
+        "lw" => parse_lw(&mut p, ctx),
+        "lwu" => parse_lwu(&mut p, ctx),
         "lxb" => parse_lxb(&mut p, ctx),
         "lxbu" => parse_lxbu(&mut p, ctx),
         "lxd" => parse_lxd(&mut p, ctx),
@@ -690,7 +690,7 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "sext.h" => parse_sext_h(&mut p, ctx),
         "sext.w" => parse_sext_w(&mut p, ctx),
         "sfence.inval.ir" => parse_sfence_inval_ir(ctx),
-        "sfence.vma" => parse_sfence_vma(&mut p),
+        "sfence.vma" => parse_sfence_vma(&mut p, ctx),
         "sfence.w.inval" => parse_sfence_w_inval(ctx),
         "sgtz" => parse_sgtz(&mut p),
         "sh" => parse_sh(&mut p, ctx),
@@ -842,14 +842,14 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "vfmv.f.s" => parse_vfmv_f_s(&mut p, ctx),
         "vfmv.s.f" => parse_vfmv_s_f(&mut p, ctx),
         "vfmv.v.f" => parse_vfmv_v_f(&mut p, ctx),
-        "vfncvt.f.f.w" => parse_vfncvt_f_f_w(&mut p),
-        "vfncvt.f.x.w" => parse_vfncvt_f_x_w(&mut p),
-        "vfncvt.f.xu.w" => parse_vfncvt_f_xu_w(&mut p),
-        "vfncvt.rod.f.f.w" => parse_vfncvt_rod_f_f_w(&mut p),
-        "vfncvt.rtz.x.f.w" => parse_vfncvt_rtz_x_f_w(&mut p),
-        "vfncvt.rtz.xu.f.w" => parse_vfncvt_rtz_xu_f_w(&mut p),
-        "vfncvt.x.f.w" => parse_vfncvt_x_f_w(&mut p),
-        "vfncvt.xu.f.w" => parse_vfncvt_xu_f_w(&mut p),
+        "vfncvt.f.f.w" => parse_vfncvt_f_f_w(&mut p, ctx),
+        "vfncvt.f.x.w" => parse_vfncvt_f_x_w(&mut p, ctx),
+        "vfncvt.f.xu.w" => parse_vfncvt_f_xu_w(&mut p, ctx),
+        "vfncvt.rod.f.f.w" => parse_vfncvt_rod_f_f_w(&mut p, ctx),
+        "vfncvt.rtz.x.f.w" => parse_vfncvt_rtz_x_f_w(&mut p, ctx),
+        "vfncvt.rtz.xu.f.w" => parse_vfncvt_rtz_xu_f_w(&mut p, ctx),
+        "vfncvt.x.f.w" => parse_vfncvt_x_f_w(&mut p, ctx),
+        "vfncvt.xu.f.w" => parse_vfncvt_xu_f_w(&mut p, ctx),
         "vfncvtbf16.f.f.w" => parse_vfncvtbf16_f_f_w(&mut p, ctx),
         "vfneg.v" => parse_vfneg_v(&mut p, ctx),
         "vfnmacc.vf" => parse_vfnmacc_vf(&mut p, ctx),
@@ -883,13 +883,13 @@ pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate
         "vfwadd.vv" => parse_vfwadd_vv(&mut p, ctx),
         "vfwadd.wf" => parse_vfwadd_wf(&mut p, ctx),
         "vfwadd.wv" => parse_vfwadd_wv(&mut p, ctx),
-        "vfwcvt.f.f.v" => parse_vfwcvt_f_f_v(&mut p),
-        "vfwcvt.f.x.v" => parse_vfwcvt_f_x_v(&mut p),
-        "vfwcvt.f.xu.v" => parse_vfwcvt_f_xu_v(&mut p),
-        "vfwcvt.rtz.x.f.v" => parse_vfwcvt_rtz_x_f_v(&mut p),
-        "vfwcvt.rtz.xu.f.v" => parse_vfwcvt_rtz_xu_f_v(&mut p),
-        "vfwcvt.x.f.v" => parse_vfwcvt_x_f_v(&mut p),
-        "vfwcvt.xu.f.v" => parse_vfwcvt_xu_f_v(&mut p),
+        "vfwcvt.f.f.v" => parse_vfwcvt_f_f_v(&mut p, ctx),
+        "vfwcvt.f.x.v" => parse_vfwcvt_f_x_v(&mut p, ctx),
+        "vfwcvt.f.xu.v" => parse_vfwcvt_f_xu_v(&mut p, ctx),
+        "vfwcvt.rtz.x.f.v" => parse_vfwcvt_rtz_x_f_v(&mut p, ctx),
+        "vfwcvt.rtz.xu.f.v" => parse_vfwcvt_rtz_xu_f_v(&mut p, ctx),
+        "vfwcvt.x.f.v" => parse_vfwcvt_x_f_v(&mut p, ctx),
+        "vfwcvt.xu.f.v" => parse_vfwcvt_xu_f_v(&mut p, ctx),
         "vfwcvtbf16.f.f.v" => parse_vfwcvtbf16_f_f_v(&mut p, ctx),
         "vfwmacc.vf" => parse_vfwmacc_vf(&mut p, ctx),
         "vfwmacc.vv" => parse_vfwmacc_vv(&mut p, ctx),
@@ -3219,16 +3219,19 @@ pub fn is_extension_enabled(ctx: &Context, ext: Extension) -> bool {
         }
     }
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum Signedness {
     Signed,
     Unsigned,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum VectorHalf {
     High,
     Low,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum amoop {
     AMOSWAP,
@@ -3242,11 +3245,13 @@ pub(crate) enum amoop {
     AMOMAXU,
     AMOCAS,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum biop {
     BEQI,
     BNEI,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum biop_zbs {
     BCLRI,
@@ -3254,6 +3259,7 @@ pub(crate) enum biop_zbs {
     BINVI,
     BSETI,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum bop {
     BEQ,
@@ -3263,6 +3269,7 @@ pub(crate) enum bop {
     BLTU,
     BGEU,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum brop_zbb {
     ANDN,
@@ -3275,11 +3282,13 @@ pub(crate) enum brop_zbb {
     ROL,
     ROR,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum brop_zbkb {
     PACK,
     PACKH,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum brop_zbs {
     BCLR,
@@ -3287,35 +3296,41 @@ pub(crate) enum brop_zbs {
     BINV,
     BSET,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum bropw_zbb {
     ROLW,
     RORW,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum cbop_zicbom {
     CBO_CLEAN,
     CBO_FLUSH,
     CBO_INVAL,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum cbop_zicbop {
     PREFETCH_I,
     PREFETCH_R,
     PREFETCH_W,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum csrop {
     CSRRW,
     CSRRS,
     CSRRC,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum extop_zbb {
     SEXTB,
     SEXTH,
     ZEXTH,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_bin_f_op_D {
     FSGNJ_D,
@@ -3324,6 +3339,7 @@ pub(crate) enum f_bin_f_op_D {
     FMIN_D,
     FMAX_D,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_bin_f_op_H {
     FSGNJ_H,
@@ -3332,6 +3348,7 @@ pub(crate) enum f_bin_f_op_H {
     FMIN_H,
     FMAX_H,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_bin_op_f_S {
     FSGNJ_S,
@@ -3340,12 +3357,14 @@ pub(crate) enum f_bin_op_f_S {
     FMIN_S,
     FMAX_S,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_bin_op_x_S {
     FEQ_S,
     FLT_S,
     FLE_S,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_bin_rm_op_D {
     FADD_D,
@@ -3353,6 +3372,7 @@ pub(crate) enum f_bin_rm_op_D {
     FMUL_D,
     FDIV_D,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_bin_rm_op_H {
     FADD_H,
@@ -3360,6 +3380,7 @@ pub(crate) enum f_bin_rm_op_H {
     FMUL_H,
     FDIV_H,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_bin_rm_op_S {
     FADD_S,
@@ -3367,18 +3388,21 @@ pub(crate) enum f_bin_rm_op_S {
     FMUL_S,
     FDIV_S,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_bin_x_op_D {
     FEQ_D,
     FLT_D,
     FLE_D,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_bin_x_op_H {
     FEQ_H,
     FLT_H,
     FLE_H,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_madd_op_D {
     FMADD_D,
@@ -3386,6 +3410,7 @@ pub(crate) enum f_madd_op_D {
     FNMSUB_D,
     FNMADD_D,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_madd_op_H {
     FMADD_H,
@@ -3393,6 +3418,7 @@ pub(crate) enum f_madd_op_H {
     FNMSUB_H,
     FNMADD_H,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_madd_op_S {
     FMADD_S,
@@ -3400,29 +3426,35 @@ pub(crate) enum f_madd_op_S {
     FNMSUB_S,
     FNMADD_S,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_un_f_op_D {
     FMV_D_X,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_un_f_op_H {
     FMV_H_X,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_un_op_f_S {
     FMV_W_X,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_un_op_x_S {
     FCLASS_S,
     FMV_X_W,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_un_rm_ff_op_D {
     FSQRT_D,
     FCVT_S_D,
     FCVT_D_S,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_un_rm_ff_op_H {
     FSQRT_H,
@@ -3431,10 +3463,12 @@ pub(crate) enum f_un_rm_ff_op_H {
     FCVT_S_H,
     FCVT_D_H,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_un_rm_ff_op_S {
     FSQRT_S,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_un_rm_fx_op_D {
     FCVT_W_D,
@@ -3442,6 +3476,7 @@ pub(crate) enum f_un_rm_fx_op_D {
     FCVT_L_D,
     FCVT_LU_D,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_un_rm_fx_op_H {
     FCVT_W_H,
@@ -3449,6 +3484,7 @@ pub(crate) enum f_un_rm_fx_op_H {
     FCVT_L_H,
     FCVT_LU_H,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_un_rm_fx_op_S {
     FCVT_W_S,
@@ -3456,6 +3492,7 @@ pub(crate) enum f_un_rm_fx_op_S {
     FCVT_L_S,
     FCVT_LU_S,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_un_rm_xf_op_D {
     FCVT_D_W,
@@ -3463,6 +3500,7 @@ pub(crate) enum f_un_rm_xf_op_D {
     FCVT_D_L,
     FCVT_D_LU,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_un_rm_xf_op_H {
     FCVT_H_W,
@@ -3470,6 +3508,7 @@ pub(crate) enum f_un_rm_xf_op_H {
     FCVT_H_L,
     FCVT_H_LU,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_un_rm_xf_op_S {
     FCVT_S_W,
@@ -3477,16 +3516,19 @@ pub(crate) enum f_un_rm_xf_op_S {
     FCVT_S_L,
     FCVT_S_LU,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_un_x_op_D {
     FCLASS_D,
     FMV_X_D,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum f_un_x_op_H {
     FCLASS_H,
     FMV_X_H,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum fvffunct6 {
     VF_VADD,
@@ -3503,6 +3545,7 @@ pub(crate) enum fvffunct6 {
     VF_VSLIDE1UP,
     VF_VSLIDE1DOWN,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum fvfmafunct6 {
     VF_VMADD,
@@ -3514,6 +3557,7 @@ pub(crate) enum fvfmafunct6 {
     VF_VMSAC,
     VF_VNMSAC,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum fvfmfunct6 {
     VFM_VMFEQ,
@@ -3523,6 +3567,7 @@ pub(crate) enum fvfmfunct6 {
     VFM_VMFGT,
     VFM_VMFGE,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum fvvfunct6 {
     FVV_VADD,
@@ -3535,6 +3580,7 @@ pub(crate) enum fvvfunct6 {
     FVV_VDIV,
     FVV_VMUL,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum fvvmafunct6 {
     FVV_VMADD,
@@ -3546,6 +3592,7 @@ pub(crate) enum fvvmafunct6 {
     FVV_VMSAC,
     FVV_VNMSAC,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum fvvmfunct6 {
     FVVM_VMFEQ,
@@ -3553,17 +3600,20 @@ pub(crate) enum fvvmfunct6 {
     FVVM_VMFLT,
     FVVM_VMFNE,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum fwffunct6 {
     FWF_VADD,
     FWF_VSUB,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum fwvffunct6 {
     FWVF_VADD,
     FWVF_VSUB,
     FWVF_VMUL,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum fwvfmafunct6 {
     FWVF_VMACC,
@@ -3571,17 +3621,20 @@ pub(crate) enum fwvfmafunct6 {
     FWVF_VMSAC,
     FWVF_VNMSAC,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum fwvfunct6 {
     FWV_VADD,
     FWV_VSUB,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum fwvvfunct6 {
     FWVV_VADD,
     FWVV_VSUB,
     FWVV_VMUL,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum fwvvmafunct6 {
     FWVV_VMACC,
@@ -3589,16 +3642,19 @@ pub(crate) enum fwvvmafunct6 {
     FWVV_VMSAC,
     FWVV_VNMSAC,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum hlvop {
     HLV,
     HLVX,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum indexed_mop {
     INDEXED_UNORDERED,
     INDEXED_ORDERED,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum iop {
     ADDI,
@@ -3608,6 +3664,7 @@ pub(crate) enum iop {
     ORI,
     ANDI,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum mmfunct6 {
     MM_VMAND,
@@ -3619,6 +3676,7 @@ pub(crate) enum mmfunct6 {
     MM_VMORN,
     MM_VMXNOR,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum mvvfunct6 {
     MVV_VAADDU,
@@ -3634,6 +3692,7 @@ pub(crate) enum mvvfunct6 {
     MVV_VREMU,
     MVV_VREM,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum mvvmafunct6 {
     MVV_VMACC,
@@ -3641,6 +3700,7 @@ pub(crate) enum mvvmafunct6 {
     MVV_VMADD,
     MVV_VNMSUB,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum mvxfunct6 {
     MVX_VAADDU,
@@ -3658,6 +3718,7 @@ pub(crate) enum mvxfunct6 {
     MVX_VREMU,
     MVX_VREM,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum mvxmafunct6 {
     MVX_VMACC,
@@ -3665,16 +3726,19 @@ pub(crate) enum mvxmafunct6 {
     MVX_VMADD,
     MVX_VNMSUB,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum nifunct6 {
     NI_VNCLIPU,
     NI_VNCLIP,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum nisfunct6 {
     NIS_VNSRL,
     NIS_VNSRA,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum ntl_type {
     NTL_P1,
@@ -3682,26 +3746,31 @@ pub(crate) enum ntl_type {
     NTL_S1,
     NTL_ALL,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum nvfunct6 {
     NV_VNCLIPU,
     NV_VNCLIP,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum nvsfunct6 {
     NVS_VNSRL,
     NVS_VNSRA,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum nxfunct6 {
     NX_VNCLIPU,
     NX_VNCLIP,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum nxsfunct6 {
     NXS_VNSRL,
     NXS_VNSRA,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum rfvvfunct6 {
     FVV_VFREDOSUM,
@@ -3709,16 +3778,19 @@ pub(crate) enum rfvvfunct6 {
     FVV_VFREDMAX,
     FVV_VFREDMIN,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum rfwvvfunct6 {
     FVV_VFWREDOSUM,
     FVV_VFWREDUSUM,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum rivvfunct6 {
     IVV_VWREDSUMU,
     IVV_VWREDSUM,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum rmvvfunct6 {
     MVV_VREDSUM,
@@ -3730,6 +3802,7 @@ pub(crate) enum rmvvfunct6 {
     MVV_VREDMAXU,
     MVV_VREDMAX,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum rop {
     ADD,
@@ -3743,6 +3816,7 @@ pub(crate) enum rop {
     OR,
     AND,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum ropw {
     ADDW,
@@ -3751,6 +3825,7 @@ pub(crate) enum ropw {
     SRLW,
     SRAW,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum rounding_mode {
     RM_RNE,
@@ -3760,23 +3835,27 @@ pub(crate) enum rounding_mode {
     RM_RMM,
     RM_DYN,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum sop {
     SLLI,
     SRLI,
     SRAI,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum sopw {
     SLLIW,
     SRLIW,
     SRAIW,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum uop {
     LUI,
     AUIPC,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vextfunct6 {
     VEXT2_ZVF2,
@@ -3786,6 +3865,7 @@ pub(crate) enum vextfunct6 {
     VEXT8_ZVF8,
     VEXT8_SVF8,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vfnunary0 {
     FNV_CVT_XU_F,
@@ -3797,6 +3877,7 @@ pub(crate) enum vfnunary0 {
     FNV_CVT_RTZ_XU_F,
     FNV_CVT_RTZ_X_F,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vfunary0 {
     FV_CVT_XU_F,
@@ -3806,6 +3887,7 @@ pub(crate) enum vfunary0 {
     FV_CVT_RTZ_XU_F,
     FV_CVT_RTZ_X_F,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vfunary1 {
     FVV_VSQRT,
@@ -3813,6 +3895,7 @@ pub(crate) enum vfunary1 {
     FVV_VREC7,
     FVV_VCLASS,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vfwunary0 {
     FWV_CVT_XU_F,
@@ -3823,6 +3906,7 @@ pub(crate) enum vfwunary0 {
     FWV_CVT_RTZ_XU_F,
     FWV_CVT_RTZ_X_F,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vicmpfunct6 {
     VICMP_VMSEQ,
@@ -3832,6 +3916,7 @@ pub(crate) enum vicmpfunct6 {
     VICMP_VMSGTU,
     VICMP_VMSGT,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vifunct6 {
     VI_VADD,
@@ -3847,24 +3932,29 @@ pub(crate) enum vifunct6 {
     VI_VSSRL,
     VI_VSSRA,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vimcfunct6 {
     VIMC_VMADC,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vimfunct6 {
     VIM_VMADC,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vimsfunct6 {
     VIMS_VADC,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum visgfunct6 {
     VI_VSLIDEUP,
     VI_VSLIDEDOWN,
     VI_VRGATHER,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vlewidth {
     VLE8,
@@ -3872,11 +3962,13 @@ pub(crate) enum vlewidth {
     VLE32,
     VLE64,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vmlsop {
     VLM,
     VSM,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vvcmpfunct6 {
     VVCMP_VMSEQ,
@@ -3886,6 +3978,7 @@ pub(crate) enum vvcmpfunct6 {
     VVCMP_VMSLEU,
     VVCMP_VMSLE,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vvfunct6 {
     VV_VADD,
@@ -3910,21 +4003,25 @@ pub(crate) enum vvfunct6 {
     VV_VSSRL,
     VV_VSSRA,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vvmcfunct6 {
     VVMC_VMADC,
     VVMC_VMSBC,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vvmfunct6 {
     VVM_VMADC,
     VVM_VMSBC,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vvmsfunct6 {
     VVMS_VADC,
     VVMS_VSBC,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vxcmpfunct6 {
     VXCMP_VMSEQ,
@@ -3936,6 +4033,7 @@ pub(crate) enum vxcmpfunct6 {
     VXCMP_VMSGTU,
     VXCMP_VMSGT,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vxfunct6 {
     VX_VADD,
@@ -3959,33 +4057,39 @@ pub(crate) enum vxfunct6 {
     VX_VSSRL,
     VX_VSSRA,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vxmcfunct6 {
     VXMC_VMADC,
     VXMC_VMSBC,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vxmfunct6 {
     VXM_VMADC,
     VXM_VMSBC,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vxmsfunct6 {
     VXMS_VADC,
     VXMS_VSBC,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum vxsgfunct6 {
     VX_VSLIDEUP,
     VX_VSLIDEDOWN,
     VX_VRGATHER,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum wmvvfunct6 {
     WMVV_VWMACCU,
     WMVV_VWMACC,
     WMVV_VWMACCSU,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum wmvxfunct6 {
     WMVX_VWMACCU,
@@ -3993,11 +4097,13 @@ pub(crate) enum wmvxfunct6 {
     WMVX_VWMACCUS,
     WMVX_VWMACCSU,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum wrsop {
     WRS_STO,
     WRS_NTO,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum wvfunct6 {
     WV_VADD,
@@ -4005,6 +4111,7 @@ pub(crate) enum wvfunct6 {
     WV_VADDU,
     WV_VSUBU,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum wvvfunct6 {
     WVV_VADD,
@@ -4015,6 +4122,7 @@ pub(crate) enum wvvfunct6 {
     WVV_VWMULU,
     WVV_VWMULSU,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum wvxfunct6 {
     WVX_VADD,
@@ -4025,6 +4133,7 @@ pub(crate) enum wvxfunct6 {
     WVX_VWMULU,
     WVX_VWMULSU,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum wxfunct6 {
     WX_VADD,
@@ -4032,52 +4141,62 @@ pub(crate) enum wxfunct6 {
     WX_VADDU,
     WX_VSUBU,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum zicondop {
     CZERO_EQZ,
     CZERO_NEZ,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum zilx_mode {
     ZILX_UNSCALED,
     ZILX_SCALED,
     ZILX_SCALED_UW,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum zvabd_vabd_func6 {
     VABD,
     VABDU,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum zvabd_vwabda_func6 {
     VWABDA,
     VWABDAU,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum zvk_vaesdf_funct6 {
     ZVK_VAESDF_VV,
     ZVK_VAESDF_VS,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum zvk_vaesdm_funct6 {
     ZVK_VAESDM_VV,
     ZVK_VAESDM_VS,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum zvk_vaesef_funct6 {
     ZVK_VAESEF_VV,
     ZVK_VAESEF_VS,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum zvk_vaesem_funct6 {
     ZVK_VAESEM_VV,
     ZVK_VAESEM_VS,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum zvk_vsha2_funct6 {
     ZVK_VSHA2CH_VV,
     ZVK_VSHA2CL_VV,
 }
+#[derive(PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub(crate) enum zvk_vsm4r_funct6 {
     ZVK_VSM4R_VV,
@@ -8364,15 +8483,15 @@ fn parse_fgt_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_4f61ca95(parser)?;
     encode_f_bin_type_x_s(rs1, rs2, rd, f_bin_op_x_S::FLT_S, ctx)
 }
-fn parse_flb(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_flb(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let width = 1;
     let (rd, imm, rs1) = parse_args_rd_imm_rs1_16887f73(parser)?;
-    encode_load_fp(imm, rs1, rd, width)
+    encode_load_fp(imm, rs1, rd, width, ctx)
 }
-fn parse_fld(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_fld(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let width = 8;
     let (rd, imm, rs1) = parse_args_rd_imm_rs1_16887f73(parser)?;
-    encode_load_fp(imm, rs1, rd, width)
+    encode_load_fp(imm, rs1, rd, width, ctx)
 }
 fn parse_fle_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_bin_x_op_D::FLE_D;
@@ -8401,10 +8520,10 @@ fn parse_fleq_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_51e2ff6f(parser)?;
     encode_fleq_s(rs2, rs1, rd, ctx)
 }
-fn parse_flh(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_flh(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let width = 2;
     let (rd, imm, rs1) = parse_args_rd_imm_rs1_16887f73(parser)?;
-    encode_load_fp(imm, rs1, rd, width)
+    encode_load_fp(imm, rs1, rd, width, ctx)
 }
 fn parse_fli_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, constantidx) = parse_args_rd_constantidx_6f4aea1d(parser)?;
@@ -8445,10 +8564,10 @@ fn parse_fltq_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_51e2ff6f(parser)?;
     encode_fltq_s(rs2, rs1, rd, ctx)
 }
-fn parse_flw(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_flw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let width = 4;
     let (rd, imm, rs1) = parse_args_rd_imm_rs1_16887f73(parser)?;
-    encode_load_fp(imm, rs1, rd, width)
+    encode_load_fp(imm, rs1, rd, width, ctx)
 }
 fn parse_fmadd_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_madd_op_D::FMADD_D;
@@ -8677,10 +8796,10 @@ fn parse_frrm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let rd = parse_args_rd_ca79dd03(parser)?;
     encode_csrreg(frm, x0, rd, csrop::CSRRS, ctx)
 }
-fn parse_fsb(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_fsb(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let width = 1;
     let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_0709d1a3(parser)?;
-    encode_store_fp(imm, rs2, rs1, width)
+    encode_store_fp(imm, rs2, rs1, width, ctx)
 }
 fn parse_fscsr_case0(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
@@ -8705,10 +8824,10 @@ fn parse_fscsr(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     }
     err!("invalid syntax")
 }
-fn parse_fsd(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_fsd(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let width = 8;
     let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_0709d1a3(parser)?;
-    encode_store_fp(imm, rs2, rs1, width)
+    encode_store_fp(imm, rs2, rs1, width, ctx)
 }
 fn parse_fsflags_case0(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
@@ -8801,10 +8920,10 @@ fn parse_fsgnjx_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_5fa6234c(parser)?;
     encode_f_bin_type_f_s(rs2, rs1, rd, op, ctx)
 }
-fn parse_fsh(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_fsh(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let width = 2;
     let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_0709d1a3(parser)?;
-    encode_store_fp(imm, rs2, rs1, width)
+    encode_store_fp(imm, rs2, rs1, width, ctx)
 }
 fn parse_fsqrt_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = f_un_rm_ff_op_D::FSQRT_D;
@@ -8881,10 +9000,10 @@ fn parse_fsub_s(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, rs2, rm) = parse_args_rd_rs1_rs2_rm_24c37419(parser)?;
     encode_f_bin_rm_type_s(rs2, rs1, rm, rd, op, ctx)
 }
-fn parse_fsw(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_fsw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let width = 4;
     let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_0709d1a3(parser)?;
-    encode_store_fp(imm, rs2, rs1, width)
+    encode_store_fp(imm, rs2, rs1, width, ctx)
 }
 fn parse_hfence_gvma(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rs1, rs2) = parse_args_rs1_rs2_46939d4f(parser)?;
@@ -9054,41 +9173,41 @@ fn parse_jr(parser: &mut Parser) -> crate::Result<u32> {
     let (imm, rs1) = parse_args_imm_rs1_99e6a5d2(parser)?;
     encode_jalr(imm, rs1, x0)
 }
-fn parse_lb(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_lb(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
     let width = 1;
     let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
-    encode_load(imm, rs1, rd, is_unsigned, width)
+    encode_load(imm, rs1, rd, is_unsigned, width, ctx)
 }
-fn parse_lbu(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_lbu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = true;
     let width = 1;
     let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
-    encode_load(imm, rs1, rd, is_unsigned, width)
+    encode_load(imm, rs1, rd, is_unsigned, width, ctx)
 }
-fn parse_ld(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_ld(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
     let width = 8;
     let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
-    encode_load(imm, rs1, rd, is_unsigned, width)
+    encode_load(imm, rs1, rd, is_unsigned, width, ctx)
 }
-fn parse_ldu(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_ldu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = true;
     let width = 8;
     let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
-    encode_load(imm, rs1, rd, is_unsigned, width)
+    encode_load(imm, rs1, rd, is_unsigned, width, ctx)
 }
-fn parse_lh(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_lh(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
     let width = 2;
     let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
-    encode_load(imm, rs1, rd, is_unsigned, width)
+    encode_load(imm, rs1, rd, is_unsigned, width, ctx)
 }
-fn parse_lhu(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_lhu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = true;
     let width = 2;
     let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
-    encode_load(imm, rs1, rd, is_unsigned, width)
+    encode_load(imm, rs1, rd, is_unsigned, width, ctx)
 }
 fn parse_lpad(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let lpl = parse_args_lpl_3aab3a89(parser)?;
@@ -9211,23 +9330,36 @@ fn parse_lui(parser: &mut Parser) -> crate::Result<u32> {
     let (rd, imm) = parse_args_rd_imm_ff66023c(parser)?;
     encode_utype(imm, rd, op)
 }
-fn parse_lw(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_lw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
     let width = 4;
     let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
-    encode_load(imm, rs1, rd, is_unsigned, width)
+    encode_load(imm, rs1, rd, is_unsigned, width, ctx)
 }
-fn parse_lwu(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_lwu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = true;
     let width = 4;
     let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
-    encode_load(imm, rs1, rd, is_unsigned, width)
+    encode_load(imm, rs1, rd, is_unsigned, width, ctx)
 }
 fn parse_lxb(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
     let mode = zilx_mode::ZILX_UNSCALED;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9236,6 +9368,19 @@ fn parse_lxbu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_UNSCALED;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9244,6 +9389,19 @@ fn parse_lxd(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_UNSCALED;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9252,6 +9410,19 @@ fn parse_lxdu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_UNSCALED;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9260,6 +9431,19 @@ fn parse_lxh(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_UNSCALED;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9268,6 +9452,19 @@ fn parse_lxhu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_UNSCALED;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9276,6 +9473,19 @@ fn parse_lxsb(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_SCALED;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9284,6 +9494,19 @@ fn parse_lxsbu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_SCALED;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9292,6 +9515,19 @@ fn parse_lxsd(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_SCALED;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9300,6 +9536,19 @@ fn parse_lxsdu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_SCALED;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9308,6 +9557,19 @@ fn parse_lxsh(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_SCALED;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9316,6 +9578,19 @@ fn parse_lxshu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_SCALED;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9324,6 +9599,19 @@ fn parse_lxsuwb(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_SCALED_UW;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9332,6 +9620,19 @@ fn parse_lxsuwbu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_SCALED_UW;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9340,6 +9641,19 @@ fn parse_lxsuwd(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_SCALED_UW;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9348,6 +9662,19 @@ fn parse_lxsuwdu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_SCALED_UW;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9356,6 +9683,19 @@ fn parse_lxsuwh(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_SCALED_UW;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9364,6 +9704,19 @@ fn parse_lxsuwhu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_SCALED_UW;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9372,6 +9725,19 @@ fn parse_lxsuww(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_SCALED_UW;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9380,6 +9746,19 @@ fn parse_lxsuwwu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_SCALED_UW;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9388,6 +9767,19 @@ fn parse_lxsw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_SCALED;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9396,6 +9788,19 @@ fn parse_lxswu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_SCALED;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9404,6 +9809,19 @@ fn parse_lxw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_UNSCALED;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9412,6 +9830,19 @@ fn parse_lxwu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let mode = zilx_mode::ZILX_UNSCALED;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_004f032e(parser)?;
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
+    }
 
     encode_zilx_load(mode, rs2, rs1, is_unsigned, width, rd, ctx)
 }
@@ -9983,9 +10414,9 @@ fn parse_sext_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_sfence_inval_ir(ctx: &Context) -> crate::Result<u32> {
     encode_sfence_inval_ir(ctx)
 }
-fn parse_sfence_vma(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_sfence_vma(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rs1, rs2) = parse_args_rs1_rs2_46939d4f(parser)?;
-    encode_sfence_vma(rs1, rs2)
+    encode_sfence_vma(rs1, rs2, ctx)
 }
 fn parse_sfence_w_inval(ctx: &Context) -> crate::Result<u32> {
     encode_sfence_w_inval(ctx)
@@ -10813,45 +11244,45 @@ fn parse_vfmv_v_f(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, rs1) = parse_args_vd_rs1_a316f36f(parser)?;
     encode_vfmv(rs1, vd, ctx)
 }
-fn parse_vfncvt_f_f_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfncvt_f_f_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_F_F;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfnunary0(vm, vs2, vfnunary0, vd)
+    encode_vfnunary0(vm, vs2, vfnunary0, vd, ctx)
 }
-fn parse_vfncvt_f_x_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfncvt_f_x_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_F_X;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfnunary0(vm, vs2, vfnunary0, vd)
+    encode_vfnunary0(vm, vs2, vfnunary0, vd, ctx)
 }
-fn parse_vfncvt_f_xu_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfncvt_f_xu_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_F_XU;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfnunary0(vm, vs2, vfnunary0, vd)
+    encode_vfnunary0(vm, vs2, vfnunary0, vd, ctx)
 }
-fn parse_vfncvt_rod_f_f_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfncvt_rod_f_f_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_ROD_F_F;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfnunary0(vm, vs2, vfnunary0, vd)
+    encode_vfnunary0(vm, vs2, vfnunary0, vd, ctx)
 }
-fn parse_vfncvt_rtz_x_f_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfncvt_rtz_x_f_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_RTZ_X_F;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfnunary0(vm, vs2, vfnunary0, vd)
+    encode_vfnunary0(vm, vs2, vfnunary0, vd, ctx)
 }
-fn parse_vfncvt_rtz_xu_f_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfncvt_rtz_xu_f_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_RTZ_XU_F;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfnunary0(vm, vs2, vfnunary0, vd)
+    encode_vfnunary0(vm, vs2, vfnunary0, vd, ctx)
 }
-fn parse_vfncvt_x_f_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfncvt_x_f_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_X_F;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfnunary0(vm, vs2, vfnunary0, vd)
+    encode_vfnunary0(vm, vs2, vfnunary0, vd, ctx)
 }
-fn parse_vfncvt_xu_f_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfncvt_xu_f_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfnunary0 = vfnunary0::FNV_CVT_XU_F;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfnunary0(vm, vs2, vfnunary0, vd)
+    encode_vfnunary0(vm, vs2, vfnunary0, vd, ctx)
 }
 fn parse_vfncvtbf16_f_f_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_f728cd50(parser)?;
@@ -11016,40 +11447,40 @@ fn parse_vfwadd_wv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fwvtype(funct6, vm, vs2, vs1, vd, ctx)
 }
-fn parse_vfwcvt_f_f_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwcvt_f_f_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfwunary0 = vfwunary0::FWV_CVT_F_F;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfwunary0(vm, vs2, vfwunary0, vd)
+    encode_vfwunary0(vm, vs2, vfwunary0, vd, ctx)
 }
-fn parse_vfwcvt_f_x_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwcvt_f_x_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfwunary0 = vfwunary0::FWV_CVT_F_X;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfwunary0(vm, vs2, vfwunary0, vd)
+    encode_vfwunary0(vm, vs2, vfwunary0, vd, ctx)
 }
-fn parse_vfwcvt_f_xu_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwcvt_f_xu_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfwunary0 = vfwunary0::FWV_CVT_F_XU;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfwunary0(vm, vs2, vfwunary0, vd)
+    encode_vfwunary0(vm, vs2, vfwunary0, vd, ctx)
 }
-fn parse_vfwcvt_rtz_x_f_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwcvt_rtz_x_f_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfwunary0 = vfwunary0::FWV_CVT_RTZ_X_F;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfwunary0(vm, vs2, vfwunary0, vd)
+    encode_vfwunary0(vm, vs2, vfwunary0, vd, ctx)
 }
-fn parse_vfwcvt_rtz_xu_f_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwcvt_rtz_xu_f_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfwunary0 = vfwunary0::FWV_CVT_RTZ_XU_F;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfwunary0(vm, vs2, vfwunary0, vd)
+    encode_vfwunary0(vm, vs2, vfwunary0, vd, ctx)
 }
-fn parse_vfwcvt_x_f_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwcvt_x_f_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfwunary0 = vfwunary0::FWV_CVT_X_F;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfwunary0(vm, vs2, vfwunary0, vd)
+    encode_vfwunary0(vm, vs2, vfwunary0, vd, ctx)
 }
-fn parse_vfwcvt_xu_f_v(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_vfwcvt_xu_f_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let vfwunary0 = vfwunary0::FWV_CVT_XU_F;
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
-    encode_vfwunary0(vm, vs2, vfwunary0, vd)
+    encode_vfwunary0(vm, vs2, vfwunary0, vd, ctx)
 }
 fn parse_vfwcvtbf16_f_f_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_f728cd50(parser)?;
@@ -18082,7 +18513,19 @@ fn encode_load_fp(
     rs1: regidx,
     rd: fregidx,
     width: word_width,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !(((width == 2)
+        && ((is_extension_enabled(ctx, Extension::Ext_Zfhmin))
+            || (is_extension_enabled(ctx, Extension::Ext_Zfbfmin))))
+        || ((width == 4) && (is_extension_enabled(ctx, Extension::Ext_F)))
+        || ((!((width == 1) || (width == 2) || (width == 4)))
+            && (is_extension_enabled(ctx, Extension::Ext_D))))
+    {
+        return err!(
+            "(argument `width` must be 2 and required at least one of extension: Zfhmin or Zfbfmin) or (argument `width` must be 4 and required extension F) or (not (argument `width` must be 1 or 2 or 4) and required extension D)"
+        );
+    }
     Ok(0b0000111_u32
         | (encdec_freg(rd).val << 7)
         | (width_enc(width).val << 12)
@@ -18143,6 +18586,11 @@ fn encode_fli_d(constantidx: BitVector<5>, rd: fregidx, ctx: &Context) -> crate:
         | (0b111100100001_u32 << 20))
 }
 fn encode_fli_h(constantidx: BitVector<5>, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
+    if !((is_extension_enabled(ctx, Extension::Ext_Zfh))
+        || (is_extension_supported(ctx, Extension::Ext_Zvfh)))
+    {
+        return err!("required at least one of extension: Zfh or Zvfh");
+    }
     if !(is_extension_enabled(ctx, Extension::Ext_Zfa)) {
         return err!("required extension Zfa");
     }
@@ -18685,7 +19133,19 @@ fn encode_store_fp(
     rs2: fregidx,
     rs1: regidx,
     width: word_width,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !(((width == 2)
+        && ((is_extension_enabled(ctx, Extension::Ext_Zfhmin))
+            || (is_extension_enabled(ctx, Extension::Ext_Zfbfmin))))
+        || ((width == 4) && (is_extension_enabled(ctx, Extension::Ext_F)))
+        || ((!((width == 1) || (width == 2) || (width == 4)))
+            && (is_extension_enabled(ctx, Extension::Ext_D))))
+    {
+        return err!(
+            "(argument `width` must be 2 and required at least one of extension: Zfhmin or Zfbfmin) or (argument `width` must be 4 and required extension F) or (not (argument `width` must be 1 or 2 or 4) and required extension D)"
+        );
+    }
     Ok(0b0100111_u32
         | (((imm.val >> 0) & 0b11111) << 7)
         | (width_enc(width).val << 12)
@@ -18767,6 +19227,11 @@ fn encode_hlvtype(
             if !(is_extension_enabled(ctx, Extension::Ext_H)) {
                 return err!("required extension H");
             }
+            if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+                return err!(
+                    "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+                );
+            }
 
             Ok(0b1110011_u32
                 | (encdec_reg(rd).val << 7)
@@ -18843,7 +19308,13 @@ fn encode_load(
     rd: regidx,
     is_unsigned: bool,
     width: word_width,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
     Ok(0b0000011_u32
         | (encdec_reg(rd).val << 7)
         | (width_enc(width).val << 12)
@@ -18868,6 +19339,11 @@ fn encode_loadres(
     if !(is_extension_enabled(ctx, Extension::Ext_Zalrsc)) {
         return err!("required extension Zalrsc");
     }
+    if !((width == 4) || ((width == 8) && (ctx.is_64bit()))) {
+        return err!(
+            "argument `width` must be 4 or (argument `width` must be 8 and requires 64-bit mode (the context is 32-bit))"
+        );
+    }
     Ok(0b0101111_u32
         | (encdec_reg(rd).val << 7)
         | (width_enc(width).val << 12)
@@ -18889,6 +19365,19 @@ fn encode_zilx_load(
 ) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zilx)) {
         return err!("required extension Zilx");
+    }
+    if !((width < ctx.xlen_bytes()) || ((!is_unsigned) && (width <= ctx.xlen_bytes()))) {
+        return err!(
+            "argument `width` must be less than XLEN/8 bytes or (argument `is_unsigned` must be false and argument `width` must not exceed XLEN/8 bytes)"
+        );
+    }
+    if !((mode != zilx_mode::ZILX_UNSCALED) || (width != 1)) {
+        return err!("argument `mode` must not be ZILX_UNSCALED or argument `width` must not be 1");
+    }
+    if !((mode != zilx_mode::ZILX_SCALED_UW) || (ctx.is_64bit())) {
+        return err!(
+            "argument `mode` must not be ZILX_SCALED_UW or requires 64-bit mode (the context is 32-bit)"
+        );
     }
     Ok(0b0101111_u32
         | (encdec_reg(rd).val << 7)
@@ -19240,6 +19729,11 @@ fn encode_storecon(
     if !(is_extension_enabled(ctx, Extension::Ext_Zalrsc)) {
         return err!("required extension Zalrsc");
     }
+    if !((width == 4) || ((width == 8) && (ctx.is_64bit()))) {
+        return err!(
+            "argument `width` must be 4 or (argument `width` must be 8 and requires 64-bit mode (the context is 32-bit))"
+        );
+    }
     Ok(0b0101111_u32
         | (encdec_reg(rd).val << 7)
         | (width_enc(width).val << 12)
@@ -19309,7 +19803,14 @@ fn encode_sfence_inval_ir(ctx: &Context) -> crate::Result<u32> {
     }
     Ok(0b00011000000100000000000001110011_u32)
 }
-fn encode_sfence_vma(rs1: regidx, rs2: regidx) -> crate::Result<u32> {
+fn encode_sfence_vma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
+    if !((is_extension_enabled(ctx, Extension::Ext_Sv32))
+        || ((is_extension_enabled(ctx, Extension::Ext_Sv39))
+            || ((is_extension_enabled(ctx, Extension::Ext_Sv48))
+                || (is_extension_enabled(ctx, Extension::Ext_Sv57)))))
+    {
+        return err!("required at least one of extension: Sv32 or Sv39 or Sv48 or Sv57");
+    }
     Ok(0b000000001110011_u32
         | (encdec_reg(rs1).val << 15)
         | (encdec_reg(rs2).val << 20)
@@ -19714,7 +20215,7 @@ fn encode_ssamoswap(
 ) -> crate::Result<u32> {
     if !((width == 4) || ((ctx.is_64bit()) && (width == 8))) {
         return err!(
-            "argument `width` must be 4 or requires 64-bit mode (the context is 32-bit) and argument `width` must be 8"
+            "argument `width` must be 4 or (requires 64-bit mode (the context is 32-bit) and argument `width` must be 8)"
         );
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zicfiss)) {
@@ -19776,9 +20277,23 @@ fn encode_mvvtype(
     ctx: &Context,
 ) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
-        || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
+        || ((is_extension_enabled(ctx, Extension::Ext_Zve64x))
+            && (((funct6 == mvvfunct6::MVV_VMULH)
+                && ((is_extension_supported(ctx, Extension::Ext_V))
+                    && (is_extension_enabled(ctx, Extension::Ext_Zvl128b))))
+                || ((funct6 == mvvfunct6::MVV_VMULHU)
+                    && ((is_extension_supported(ctx, Extension::Ext_V))
+                        && (is_extension_enabled(ctx, Extension::Ext_Zvl128b))))
+                || ((funct6 == mvvfunct6::MVV_VMULHSU)
+                    && ((is_extension_supported(ctx, Extension::Ext_V))
+                        && (is_extension_enabled(ctx, Extension::Ext_Zvl128b))))
+                || (!((funct6 == mvvfunct6::MVV_VMULH)
+                    || (funct6 == mvvfunct6::MVV_VMULHU)
+                    || (funct6 == mvvfunct6::MVV_VMULHSU))))))
     {
-        return err!("required at least one of extension: Zve32x or Zve64x");
+        return err!(
+            "required extension Zve32x or (required extension Zve64x and ((argument `funct6` must be MVV_VMULH and (required extension V and required extension Zvl128b)) or (argument `funct6` must be MVV_VMULHU and (required extension V and required extension Zvl128b)) or (argument `funct6` must be MVV_VMULHSU and (required extension V and required extension Zvl128b)) or not (argument `funct6` must be MVV_VMULH or MVV_VMULHU or MVV_VMULHSU)))"
+        );
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -19797,9 +20312,23 @@ fn encode_mvxtype(
     ctx: &Context,
 ) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
-        || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
+        || ((is_extension_enabled(ctx, Extension::Ext_Zve64x))
+            && (((funct6 == mvxfunct6::MVX_VMULH)
+                && ((is_extension_supported(ctx, Extension::Ext_V))
+                    && (is_extension_enabled(ctx, Extension::Ext_Zvl128b))))
+                || ((funct6 == mvxfunct6::MVX_VMULHU)
+                    && ((is_extension_supported(ctx, Extension::Ext_V))
+                        && (is_extension_enabled(ctx, Extension::Ext_Zvl128b))))
+                || ((funct6 == mvxfunct6::MVX_VMULHSU)
+                    && ((is_extension_supported(ctx, Extension::Ext_V))
+                        && (is_extension_enabled(ctx, Extension::Ext_Zvl128b))))
+                || (!((funct6 == mvxfunct6::MVX_VMULH)
+                    || (funct6 == mvxfunct6::MVX_VMULHU)
+                    || (funct6 == mvxfunct6::MVX_VMULHSU))))))
     {
-        return err!("required at least one of extension: Zve32x or Zve64x");
+        return err!(
+            "required extension Zve32x or (required extension Zve64x and ((argument `funct6` must be MVX_VMULH and (required extension V and required extension Zvl128b)) or (argument `funct6` must be MVX_VMULHU and (required extension V and required extension Zvl128b)) or (argument `funct6` must be MVX_VMULHSU and (required extension V and required extension Zvl128b)) or not (argument `funct6` must be MVX_VMULH or MVX_VMULHU or MVX_VMULHSU)))"
+        );
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -19937,9 +20466,15 @@ fn encode_vvtype(
     ctx: &Context,
 ) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
-        || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
+        || ((is_extension_enabled(ctx, Extension::Ext_Zve64x))
+            && (((funct6 == vvfunct6::VV_VSMUL)
+                && ((is_extension_supported(ctx, Extension::Ext_V))
+                    && (is_extension_enabled(ctx, Extension::Ext_Zvl128b))))
+                || (!(funct6 == vvfunct6::VV_VSMUL)))))
     {
-        return err!("required at least one of extension: Zve32x or Zve64x");
+        return err!(
+            "required extension Zve32x or (required extension Zve64x and ((argument `funct6` must be VV_VSMUL and (required extension V and required extension Zvl128b)) or not (argument `funct6` must be VV_VSMUL)))"
+        );
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -19958,9 +20493,15 @@ fn encode_vxtype(
     ctx: &Context,
 ) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
-        || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
+        || ((is_extension_enabled(ctx, Extension::Ext_Zve64x))
+            && (((funct6 == vxfunct6::VX_VSMUL)
+                && ((is_extension_supported(ctx, Extension::Ext_V))
+                    && (is_extension_enabled(ctx, Extension::Ext_Zvl128b))))
+                || (!(funct6 == vxfunct6::VX_VSMUL)))))
     {
-        return err!("required at least one of extension: Zve32x or Zve64x");
+        return err!(
+            "required extension Zve32x or (required extension Zve64x and ((argument `funct6` must be VX_VSMUL and (required extension V and required extension Zvl128b)) or not (argument `funct6` must be VX_VSMUL)))"
+        );
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20491,7 +21032,32 @@ fn encode_vfnunary0(
     vs2: vregidx,
     vfnunary0: vfnunary0,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !(((vfnunary0 == vfnunary0::FNV_CVT_F_F)
+        && ((is_extension_enabled(ctx, Extension::Ext_Zvfhmin))
+            || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
+        || ((vfnunary0 == vfnunary0::FNV_CVT_ROD_F_F)
+            && ((is_extension_enabled(ctx, Extension::Ext_Zvfh))
+                || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
+        || ((vfnunary0 == vfnunary0::FNV_CVT_F_XU)
+            && ((is_extension_enabled(ctx, Extension::Ext_Zvfh))
+                || (is_extension_enabled(ctx, Extension::Ext_Zve64f))))
+        || ((vfnunary0 == vfnunary0::FNV_CVT_F_X)
+            && ((is_extension_enabled(ctx, Extension::Ext_Zvfh))
+                || (is_extension_enabled(ctx, Extension::Ext_Zve64f))))
+        || ((!((vfnunary0 == vfnunary0::FNV_CVT_F_F)
+            || (vfnunary0 == vfnunary0::FNV_CVT_ROD_F_F)
+            || (vfnunary0 == vfnunary0::FNV_CVT_F_XU)
+            || (vfnunary0 == vfnunary0::FNV_CVT_F_X)))
+            && ((is_extension_enabled(ctx, Extension::Ext_Zvfh))
+                || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
+                    || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))))
+    {
+        return err!(
+            "(argument `vfnunary0` must be FNV_CVT_F_F and required at least one of extension: Zvfhmin or Zve64d) or (argument `vfnunary0` must be FNV_CVT_ROD_F_F and required at least one of extension: Zvfh or Zve64d) or (argument `vfnunary0` must be FNV_CVT_F_XU and required at least one of extension: Zvfh or Zve64f) or (argument `vfnunary0` must be FNV_CVT_F_X and required at least one of extension: Zvfh or Zve64f) or (not (argument `vfnunary0` must be FNV_CVT_F_F or FNV_CVT_ROD_F_F or FNV_CVT_F_XU or FNV_CVT_F_X) and required at least one of extension: Zvfh or Zve32f or Zve64d)"
+        );
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b001_u32 << 12)
@@ -20627,7 +21193,29 @@ fn encode_vfwunary0(
     vs2: vregidx,
     vfwunary0: vfwunary0,
     vd: vregidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !(((vfwunary0 == vfwunary0::FWV_CVT_F_F)
+        && ((is_extension_enabled(ctx, Extension::Ext_Zvfhmin))
+            || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
+        || ((vfwunary0 == vfwunary0::FWV_CVT_F_XU)
+            && ((is_extension_enabled(ctx, Extension::Ext_Zvfh))
+                || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
+                    || (is_extension_enabled(ctx, Extension::Ext_Zve64d)))))
+        || ((vfwunary0 == vfwunary0::FWV_CVT_F_X)
+            && ((is_extension_enabled(ctx, Extension::Ext_Zvfh))
+                || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
+                    || (is_extension_enabled(ctx, Extension::Ext_Zve64d)))))
+        || ((!((vfwunary0 == vfwunary0::FWV_CVT_F_F)
+            || (vfwunary0 == vfwunary0::FWV_CVT_F_XU)
+            || (vfwunary0 == vfwunary0::FWV_CVT_F_X)))
+            && ((is_extension_enabled(ctx, Extension::Ext_Zvfh))
+                || (is_extension_enabled(ctx, Extension::Ext_Zve64f)))))
+    {
+        return err!(
+            "(argument `vfwunary0` must be FWV_CVT_F_F and required at least one of extension: Zvfhmin or Zve64d) or (argument `vfwunary0` must be FWV_CVT_F_XU and required at least one of extension: Zvfh or Zve32f or Zve64d) or (argument `vfwunary0` must be FWV_CVT_F_X and required at least one of extension: Zvfh or Zve32f or Zve64d) or (not (argument `vfwunary0` must be FWV_CVT_F_F or FWV_CVT_F_XU or FWV_CVT_F_X) and required at least one of extension: Zvfh or Zve64f)"
+        );
+    }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
         | (0b001_u32 << 12)

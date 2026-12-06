@@ -14,11 +14,14 @@ use crate::model::Union;
 use crate::model::Value;
 use logos::Logos;
 use logos::Span;
+use std::cell::OnceCell;
+use std::collections::HashMap;
 
 pub struct Sail {
     input: String,
     tokens: Vec<(Token, Span)>,
     pub(super) index: Index,
+    enum_labels: OnceCell<HashMap<String, String>>,
 }
 
 impl Sail {
@@ -40,6 +43,7 @@ impl Sail {
             input: s,
             tokens,
             index,
+            enum_labels: OnceCell::new(),
         })
     }
 
@@ -136,6 +140,24 @@ impl Sail {
         })
     }
 
+    /// Returns the name of the enumeration which has the label.
+    pub fn enum_of_label(&self, label: &str) -> crate::Result<Option<&str>> {
+        if self.enum_labels.get().is_none() {
+            let mut labels = HashMap::new();
+            for name in self.index.enums.keys() {
+                for label in self.get_enum(name)?.labels {
+                    labels.insert(label, name.clone());
+                }
+            }
+
+            let _ = self.enum_labels.set(labels);
+        }
+
+        let labels = self.enum_labels.get().expect("the labels were just set");
+
+        Ok(labels.get(label).map(String::as_str))
+    }
+
     pub fn get_enum(&self, name: &str) -> crate::Result<Enum> {
         self.parse_definition(&self.index.enums, "enum", name, |p| p.enumeration())
     }
@@ -177,6 +199,10 @@ impl Sail {
 
     pub fn mapping_names(&self) -> impl Iterator<Item = &str> {
         self.index.mappings.keys().map(String::as_str)
+    }
+
+    pub fn is_function(&self, name: &str) -> bool {
+        self.index.functions.contains_key(name)
     }
 
     pub fn is_mapping(&self, name: &str) -> bool {

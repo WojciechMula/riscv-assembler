@@ -13,26 +13,25 @@ out. Parts of `currentlyEnabled` which depend on the state of a hart (`misa`,
 
 ### Some conditions are not checked
 
-A part of a guard which can't be translated is treated as met, so the assembler
-never rejects what Sail accepts.
+A part of a guard which can't be translated is treated as met (and as not met
+under a negation), so the assembler never rejects what Sail accepts. Functions
+defined in Sail are inlined, together with their `if` and `match`.
 
 Conditions which depend on the state of a hart at run time are ignored on purpose
-(about 230 occurrences): the vector configuration (`get_sew()`, `get_lmul_pow()`,
-checks of `vl` and `vstart`) and the CSRs `menvcfg`, `henvcfg`, `senvcfg`. The
-list of such functions is `RUNTIME_DEPENDENT_FUNCTIONS` in
+(about 290 occurrences): the vector configuration (`get_sew()`, `get_lmul_pow()`,
+checks of `vl` and `vstart`), `misa` and the CSRs `menvcfg`, `henvcfg`,
+`senvcfg`. The list of such functions is `RUNTIME_DEPENDENT_FUNCTIONS` in
 `resolve_conditions.rs`.
 
 The generator prints the other parts, which are really unknown, at the debug
-level ("unknown condition", 84 occurrences):
+level ("unknown condition", 41 occurrences):
 
-- functions defined in Sail, which could be inlined: `validDoubleRegs` (26),
-  `zilx_encoding_valid` (25), `valid_load_encdec`, `lrsc_width_valid`,
-  `float_load_store_width_supported`, `amo_encoding_valid`,
-  `valid_wide_*type`, `valid_widening_fp_conversion`,
-  `valid_narrowing_fp_conversion`, `virtual_memory_supported`.
-- `lteq_int(vlewidth_pow_forwards(width), ...)` (14), which needs a mapping of
-  an enumeration to a number.
-- `eq_anything(funct6, ZVK_...)` (4), a comparison with an enumeration label.
+- `validDoubleRegs` (26): it loops over registers with `foreach`, and what it does
+  with an odd register is chosen by a platform parameter.
+- `lteq_int(vlewidth_pow_forwards(width), ...)` (14): it needs a mapping of an
+  enumeration to a number.
+- `amo_encoding_valid` (1): it has patterns in the parameters, and what it does
+  with an odd register is also chosen by a platform parameter.
 
 ### The message of an instruction with alternative forms is not helpful
 

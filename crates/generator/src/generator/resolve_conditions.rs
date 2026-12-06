@@ -2,7 +2,9 @@ use crate::generator::rust;
 use crate::model::FunctionInvocation;
 use crate::model::Value;
 use crate::model::rewrite;
+use crate::sail::Sail;
 use log::debug;
+use std::collections::HashMap;
 
 pub struct Condition {
     /// A rust code fragment using `Context` fields/methods
@@ -14,13 +16,25 @@ pub struct Condition {
     /// Whether `rust_expr` refers to `ctx`
     pub uses_context: bool,
 
-    /// Names of extensions, if the condition is that at least one of them is
-    /// enabled
-    any_of_extensions: Option<Vec<String>>,
+    /// What the condition is about, used to merge alternatives in messages
+    kind: Kind,
+}
 
-    /// An argument and values, if the condition is that the argument is equal
-    /// to one of them
-    any_of_values: Option<(String, Vec<String>)>,
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Kind {
+    Plain,
+    /// Several conditions joined with `and` or `or`, its message needs
+    /// parentheses when it's a part of another message
+    Compound,
+    /// At least one of the extensions is enabled
+    AnyOfExtensions(Vec<String>),
+    /// The argument is equal to one of the values
+    AnyOfValues {
+        variable: String,
+        values: Vec<String>,
+    },
+    /// The argument of type `bool` is true
+    BoolArgument(String),
 }
 
 /// The condition that at least one of the extensions is enabled.
@@ -39,8 +53,7 @@ fn any_of_extensions(labels: &[&str]) -> Condition {
         rust_expr,
         error_msg: extensions_message(&names),
         uses_context: true,
-        any_of_extensions: Some(names),
-        any_of_values: None,
+        kind: Kind::AnyOfExtensions(names),
     }
 }
 
@@ -55,19 +68,41 @@ fn mode_condition(bits: u32) -> Condition {
         rust_expr: format!("ctx.{check}()"),
         error_msg: format!("requires {bits}-bit mode (the context is {other}-bit)"),
         uses_context: true,
-        any_of_extensions: None,
-        any_of_values: None,
+        kind: Kind::Plain,
     }
 }
 
-/// The condition that the argument is equal to the value.
-fn equality(variable: &str, value: &str) -> Condition {
+/// The condition that the argument is equal to the value, which is written
+/// as `rust_value` in the code.
+fn equality(variable: &str, value: &str, rust_value: &str) -> Condition {
     Condition {
-        rust_expr: format!("{variable} == {value}"),
+        rust_expr: format!("{variable} == {rust_value}"),
         error_msg: format!("argument `{variable}` must be {value}"),
         uses_context: false,
-        any_of_extensions: None,
-        any_of_values: Some((variable.to_owned(), vec![value.to_owned()])),
+        kind: Kind::AnyOfValues {
+            variable: variable.to_owned(),
+            values: vec![value.to_owned()],
+        },
+    }
+}
+
+/// The condition that the argument of the type `bool` is true.
+fn bool_argument(variable: &str) -> Condition {
+    Condition {
+        rust_expr: variable.to_owned(),
+        error_msg: format!("argument `{variable}` must be true"),
+        uses_context: false,
+        kind: Kind::BoolArgument(variable.to_owned()),
+    }
+}
+
+/// The condition which is never met.
+fn never() -> Condition {
+    Condition {
+        rust_expr: "false".to_owned(),
+        error_msg: "the instruction is not available".to_owned(),
+        uses_context: false,
+        kind: Kind::Plain,
     }
 }
 
@@ -93,12 +128,18 @@ const RUNTIME_DEPENDENT_FUNCTIONS: [&str; 6] = [
     "zicfiss_xSSE",
 ];
 
+/// Prefix of functions reading fields of `misa`, which can be changed at run time.
+const MISA_GETTER_PREFIX: &str = "_get_Misa_";
+
+fn is_runtime_dependent(name: &str) -> bool {
+    RUNTIME_DEPENDENT_FUNCTIONS.contains(&name) || name.starts_with(MISA_GETTER_PREFIX)
+}
+
 /// Tells if the value uses a function which depends on the state of a hart.
 fn depends_on_runtime_state(value: &Value) -> bool {
     match value {
         Value::FunctionInvocation(FunctionInvocation { name, args }) => {
-            RUNTIME_DEPENDENT_FUNCTIONS.contains(&name.as_str())
-                || args.iter().any(depends_on_runtime_state)
+            is_runtime_dependent(name) || args.iter().any(depends_on_runtime_state)
         }
         Value::Cast(inner, _) => depends_on_runtime_state(inner),
         Value::If(cond, then, otherwise) => [cond, then, otherwise]
@@ -109,29 +150,249 @@ fn depends_on_runtime_state(value: &Value) -> bool {
     }
 }
 
-/// Translates a Sail guard into conditions which all have to be met.
-///
-/// A part which can't be translated is "unknown" and treated as met, so the
-/// assembler never rejects what Sail accepts:
-/// - unknown operands of `and_bool` are dropped,
-/// - an `or_bool` with an unknown operand is unknown as a whole,
-/// - the negation of an unknown condition is unknown.
-pub fn translate_condition(cond: &Value) -> Vec<Condition> {
-    let mut result = Vec::new();
-    collect_conjuncts(cond, &mut result);
-
-    result
+/// How the result of a translation is used: the assembler must never reject
+/// what Sail accepts, so a part which can't be translated is
+/// - met in a place where the condition is required (`Over`),
+/// - not met in a place where the condition is negated (`Under`), because then
+///   a not met condition makes the negation true.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Mode {
+    Over,
+    Under,
 }
 
-fn collect_conjuncts(cond: &Value, result: &mut Vec<Condition>) {
-    let cond = strip_casts(cond);
-    match cond.as_fn_call() {
-        Ok(FunctionInvocation { name, args }) if name == "and_bool" => {
-            for arg in args {
-                collect_conjuncts(arg, result);
+impl Mode {
+    fn negated(self) -> Mode {
+        match self {
+            Mode::Over => Mode::Under,
+            Mode::Under => Mode::Over,
+        }
+    }
+}
+
+enum Translation {
+    /// Always met
+    True,
+    /// Never met
+    False,
+    Check(Condition),
+}
+
+/// Inlined functions can call each other, this protects from endless recursion.
+const MAX_DEPTH: usize = 16;
+
+/// Translates a Sail guard into conditions which all have to be met.
+///
+/// A part which can't be translated is "unknown", see `Mode`. Functions defined
+/// in Sail are replaced with their bodies, `if` and `match` are expressed with
+/// `and_bool`, `or_bool` and `not`.
+pub fn translate_condition(cond: &Value, sail: &Sail) -> crate::Result<Vec<Condition>> {
+    let translator = Translator { sail };
+    let mut result = Vec::new();
+    translator.conjuncts(cond, 0, &mut result)?;
+
+    Ok(result)
+}
+
+struct Translator<'a> {
+    sail: &'a Sail,
+}
+
+impl Translator<'_> {
+    /// Collects the conditions which are joined with `and_bool`.
+    fn conjuncts(
+        &self,
+        cond: &Value,
+        depth: usize,
+        result: &mut Vec<Condition>,
+    ) -> crate::Result<()> {
+        let cond = strip_casts(cond);
+
+        if let Ok(FunctionInvocation { name, args }) = cond.as_fn_call() {
+            if name == "and_bool" {
+                for arg in args {
+                    self.conjuncts(arg, depth, result)?;
+                }
+
+                return Ok(());
             }
         }
-        _ => result.extend(translate(cond)),
+
+        if depth < MAX_DEPTH && self.leaf(cond)?.is_none() {
+            if let Some(expanded) = self.expand(cond)? {
+                return self.conjuncts(&expanded, depth + 1, result);
+            }
+        }
+
+        match self.translate(cond, Mode::Over, depth)? {
+            Translation::True => (),
+            Translation::False => result.push(never()),
+            Translation::Check(condition) => result.push(condition),
+        }
+
+        Ok(())
+    }
+
+    fn translate(&self, cond: &Value, mode: Mode, depth: usize) -> crate::Result<Translation> {
+        let cond = strip_casts(cond);
+
+        if let Value::Boolean(value) = cond {
+            return Ok(if *value {
+                Translation::True
+            } else {
+                Translation::False
+            });
+        }
+
+        if let Value::Symbol(variable) = cond {
+            return Ok(Translation::Check(bool_argument(variable)));
+        }
+
+        if let Ok(FunctionInvocation { name, args }) = cond.as_fn_call() {
+            let parts = |mode| {
+                args.iter()
+                    .map(|arg| self.translate(arg, mode, depth))
+                    .collect::<crate::Result<Vec<_>>>()
+            };
+
+            match (name.as_str(), args.len()) {
+                ("and_bool", _) => return Ok(and(parts(mode)?)),
+                ("or_bool", _) => return Ok(or(parts(mode)?)),
+                ("not", 1) => return Ok(not(self.translate(&args[0], mode.negated(), depth)?)),
+                _ => (),
+            }
+        }
+
+        if let Some(condition) = self.leaf(cond)? {
+            return Ok(Translation::Check(condition));
+        }
+
+        if depth < MAX_DEPTH {
+            if let Some(expanded) = self.expand(cond)? {
+                return self.translate(&expanded, mode, depth + 1);
+            }
+        }
+
+        if depends_on_runtime_state(cond) {
+            debug!("run-time condition {cond:?} is ignored");
+        } else {
+            debug!("unknown condition {cond:?} is not checked");
+        }
+
+        Ok(match mode {
+            Mode::Over => Translation::True,
+            Mode::Under => Translation::False,
+        })
+    }
+
+    /// Translates a condition which is not composed of others.
+    fn leaf(&self, cond: &Value) -> crate::Result<Option<Condition>> {
+        if let Some(condition) = self.label_comparison(cond)? {
+            return Ok(Some(condition));
+        }
+
+        Ok(resolve_arch_condition(cond).or_else(|| resolve_runtime_cond(cond)))
+    }
+
+    /// Translates `eq_anything(argument, LABEL)` and `neq_anything(argument, LABEL)`.
+    fn label_comparison(&self, cond: &Value) -> crate::Result<Option<Condition>> {
+        let Ok(FunctionInvocation { name, args }) = cond.as_fn_call() else {
+            return Ok(None);
+        };
+        let ("eq_anything" | "neq_anything", [Value::Symbol(variable), Value::Symbol(label)]) =
+            (name.as_str(), args.as_slice())
+        else {
+            return Ok(None);
+        };
+        let Some(typename) = self.sail.enum_of_label(label)? else {
+            return Ok(None);
+        };
+
+        let rust_label = format!("{typename}::{label}");
+        Ok(Some(if name == "eq_anything" {
+            equality(variable, label, &rust_label)
+        } else {
+            Condition {
+                rust_expr: format!("{variable} != {rust_label}"),
+                error_msg: format!("argument `{variable}` must not be {label}"),
+                uses_context: false,
+                kind: Kind::Plain,
+            }
+        }))
+    }
+
+    /// Replaces `if`, `match` and a call of a function defined in Sail with an
+    /// equivalent expression.
+    fn expand(&self, value: &Value) -> crate::Result<Option<Value>> {
+        let call = |name: &str, args: Vec<Value>| {
+            Value::FunctionInvocation(FunctionInvocation {
+                name: name.to_owned(),
+                args,
+            })
+        };
+        let not = |value: &Value| call("not", vec![value.clone()]);
+
+        match value {
+            Value::If(cond, then, otherwise) => Ok(Some(call(
+                "or_bool",
+                vec![
+                    call("and_bool", vec![(**cond).clone(), (**then).clone()]),
+                    call("and_bool", vec![not(cond), (**otherwise).clone()]),
+                ],
+            ))),
+            Value::Match(scrutinee, arms) => {
+                let equals = |pattern: &Value| match pattern {
+                    Value::Integer(_) => {
+                        call("eq_int", vec![(**scrutinee).clone(), pattern.clone()])
+                    }
+                    _ => call("eq_anything", vec![(**scrutinee).clone(), pattern.clone()]),
+                };
+
+                let mut previous = Vec::new();
+                let mut alternatives = Vec::new();
+                for arm in arms {
+                    let guard = match &arm.pattern {
+                        Some(pattern) => {
+                            let guard = equals(pattern);
+                            previous.push(guard.clone());
+
+                            guard
+                        }
+                        None => not(&call("or_bool", previous.clone())),
+                    };
+
+                    alternatives.push(call("and_bool", vec![guard, arm.value.clone()]));
+                }
+
+                Ok(Some(call("or_bool", alternatives)))
+            }
+            Value::FunctionInvocation(FunctionInvocation { name, args }) => {
+                if is_runtime_dependent(name) || !self.sail.is_function(name) {
+                    return Ok(None);
+                }
+
+                // functions which can't be parsed are unknown
+                let Ok(function) = self.sail.get_function(name) else {
+                    return Ok(None);
+                };
+                if function.params.len() != args.len() {
+                    return Ok(None);
+                }
+
+                let arguments: HashMap<&str, &Value> = function
+                    .params
+                    .iter()
+                    .map(|param| param.name.as_str())
+                    .zip(args)
+                    .collect();
+
+                Ok(Some(rewrite(&function.body, &|v| match v {
+                    Value::Symbol(symbol) => arguments.get(symbol.as_str()).map(|v| (*v).clone()),
+                    _ => None,
+                })))
+            }
+            _ => Ok(None),
+        }
     }
 }
 
@@ -142,46 +403,65 @@ fn strip_casts(cond: &Value) -> &Value {
     }
 }
 
-fn translate(cond: &Value) -> Option<Condition> {
-    let cond = strip_casts(cond);
-
-    if let Ok(FunctionInvocation { name, args }) = cond.as_fn_call() {
-        match (name.as_str(), args.len()) {
-            ("and_bool", _) => {
-                let parts: Vec<_> = args.iter().filter_map(translate).collect();
-
-                return combine(parts, " && ", " and ");
-            }
-            ("or_bool", _) => {
-                let parts: Vec<_> = args.iter().map(translate).collect::<Option<_>>()?;
-
-                return Some(combine_alternatives(parts));
-            }
-            ("not", 1) => {
-                let inner = translate(&args[0])?;
-
-                return Some(Condition {
-                    rust_expr: format!("!({})", inner.rust_expr),
-                    error_msg: format!("not ({})", inner.error_msg),
-                    uses_context: inner.uses_context,
-                    any_of_extensions: None,
-                    any_of_values: None,
-                });
-            }
-            _ => (),
+fn and(parts: Vec<Translation>) -> Translation {
+    let mut checks = Vec::new();
+    for part in parts {
+        match part {
+            Translation::False => return Translation::False,
+            Translation::True => (),
+            Translation::Check(condition) => checks.push(condition),
         }
     }
 
-    let resolved = resolve_arch_condition(cond).or_else(|| resolve_runtime_cond(cond));
-    if resolved.is_none() {
-        if depends_on_runtime_state(cond) {
-            debug!("run-time condition {cond:?} is ignored");
-        } else {
-            debug!("unknown condition {cond:?} is not checked");
+    match combine(checks, " && ", " and ") {
+        Some(condition) => Translation::Check(condition),
+        None => Translation::True,
+    }
+}
+
+fn or(parts: Vec<Translation>) -> Translation {
+    let mut checks = Vec::new();
+    for part in parts {
+        match part {
+            Translation::True => return Translation::True,
+            Translation::False => (),
+            Translation::Check(condition) => checks.push(condition),
         }
     }
 
-    resolved
+    if checks.is_empty() {
+        return Translation::False;
+    }
+
+    Translation::Check(combine_alternatives(checks))
+}
+
+fn not(part: Translation) -> Translation {
+    match part {
+        Translation::True => Translation::False,
+        Translation::False => Translation::True,
+        Translation::Check(condition) => Translation::Check(negate(condition)),
+    }
+}
+
+fn negate(condition: Condition) -> Condition {
+    let (error_msg, rust_expr) = match &condition.kind {
+        Kind::BoolArgument(variable) => (
+            format!("argument `{variable}` must be false"),
+            format!("!{variable}"),
+        ),
+        _ => (
+            format!("not ({})", condition.error_msg),
+            format!("!({})", condition.rust_expr),
+        ),
+    };
+
+    Condition {
+        rust_expr,
+        error_msg,
+        uses_context: condition.uses_context,
+        kind: Kind::Plain,
+    }
 }
 
 fn combine(mut parts: Vec<Condition>, operator: &str, word: &str) -> Option<Condition> {
@@ -193,17 +473,22 @@ fn combine(mut parts: Vec<Condition>, operator: &str, word: &str) -> Option<Cond
         parts.iter().map(f).collect::<Vec<_>>().join(sep)
     };
 
+    let message = |c: &Condition| match c.kind {
+        Kind::Compound => format!("({})", c.error_msg),
+        _ => c.error_msg.clone(),
+    };
+
     Some(Condition {
         rust_expr: join(&|c| format!("({})", c.rust_expr), operator),
-        error_msg: join(&|c| c.error_msg.clone(), word),
+        error_msg: join(&message, word),
         uses_context: parts.iter().any(|c| c.uses_context),
-        any_of_extensions: None,
-        any_of_values: None,
+        kind: Kind::Compound,
     })
 }
 
 /// Combines conditions of which at least one has to be met. When all of them
-/// are about extensions, the result is one condition on all these extensions.
+/// are about extensions, the result is one condition on all these extensions,
+/// and when all of them are about the values of one argument, on all the values.
 fn combine_alternatives(parts: Vec<Condition>) -> Condition {
     let extensions = merged_extensions(&parts);
     let values = merged_values(&parts);
@@ -211,10 +496,10 @@ fn combine_alternatives(parts: Vec<Condition>) -> Condition {
     let mut result = combine(parts, " || ", " or ").expect("a condition has parts");
     if let Some(names) = extensions {
         result.error_msg = extensions_message(&names);
-        result.any_of_extensions = Some(names);
+        result.kind = Kind::AnyOfExtensions(names);
     } else if let Some((variable, values)) = values {
         result.error_msg = format!("argument `{variable}` must be {}", values.join(" or "));
-        result.any_of_values = Some((variable, values));
+        result.kind = Kind::AnyOfValues { variable, values };
     }
 
     result
@@ -224,7 +509,11 @@ fn combine_alternatives(parts: Vec<Condition>) -> Condition {
 fn merged_extensions(parts: &[Condition]) -> Option<Vec<String>> {
     let mut names = Vec::<String>::new();
     for part in parts {
-        for name in part.any_of_extensions.as_ref()? {
+        let Kind::AnyOfExtensions(part_names) = &part.kind else {
+            return None;
+        };
+
+        for name in part_names {
             if !names.contains(name) {
                 names.push(name.clone());
             }
@@ -236,11 +525,19 @@ fn merged_extensions(parts: &[Condition]) -> Option<Vec<String>> {
 
 /// The argument and its values, when all the conditions are about one argument.
 fn merged_values(parts: &[Condition]) -> Option<(String, Vec<String>)> {
-    let (variable, _) = parts.first()?.any_of_values.as_ref()?;
+    let Kind::AnyOfValues { variable, .. } = &parts.first()?.kind else {
+        return None;
+    };
 
     let mut values = Vec::<String>::new();
     for part in parts {
-        let (other, part_values) = part.any_of_values.as_ref()?;
+        let Kind::AnyOfValues {
+            variable: other,
+            values: part_values,
+        } = &part.kind
+        else {
+            return None;
+        };
         if other != variable {
             return None;
         }
@@ -278,14 +575,31 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
                 return Some(any_of_extensions(&[sym]));
             }
         }
-        ("lteq_int", 2) => {
+        ("lteq_int" | "lt_int", 2) => {
             if let (Value::Symbol(variable), true) = (&args[0], is_symbol(&args[1], "xlen_bytes")) {
+                let (operator, text) = if name == "lt_int" {
+                    ("<", "be less than")
+                } else {
+                    ("<=", "not exceed")
+                };
+
                 return Some(Condition {
-                    rust_expr: format!("{variable} <= ctx.xlen_bytes()"),
-                    error_msg: format!("argument `{variable}` must not exceed XLEN/8 bytes"),
+                    rust_expr: format!("{variable} {operator} ctx.xlen_bytes()"),
+                    error_msg: format!("argument `{variable}` must {text} XLEN/8 bytes"),
                     uses_context: true,
-                    any_of_extensions: None,
-                    any_of_values: None,
+                    kind: Kind::Plain,
+                });
+            }
+        }
+        ("hartSupports", 1) => {
+            if let Value::Symbol(sym) = &args[0] {
+                let name = sym.strip_prefix("Ext_").unwrap_or(sym);
+
+                return Some(Condition {
+                    rust_expr: format!("is_extension_supported(ctx, Extension::{sym})"),
+                    error_msg: extensions_message(&[name.to_owned()]),
+                    uses_context: true,
+                    kind: Kind::AnyOfExtensions(vec![name.to_owned()]),
                 });
             }
         }
@@ -321,8 +635,7 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
             rust_expr,
             error_msg,
             uses_context: false,
-            any_of_extensions: None,
-            any_of_values: None,
+            kind: Kind::Plain,
         })
     }
 
@@ -349,7 +662,7 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
                 if REGISTER_CONSTANTS.contains(&constant.as_str()) {
                     let name = if constant == "zreg" { "x0" } else { constant };
 
-                    return Some(equality(variable, name));
+                    return Some(equality(variable, name, constant));
                 }
             }
         }
@@ -358,7 +671,7 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
                 // system parameters, e.g. `xlen`, are not arguments
                 if !SYSTEM_PARAMETERS.contains(&variable.as_str()) {
                     if name == "eq_int" {
-                        return Some(equality(variable, &n.to_string()));
+                        return Some(equality(variable, &n.to_string(), &n.to_string()));
                     }
 
                     let (operator, text) = match name.as_str() {
@@ -471,6 +784,10 @@ fn simplify_aux(v: &Value) -> Option<Value> {
 mod test {
     use super::*;
 
+    fn empty_sail() -> Sail {
+        Sail::new(String::new()).unwrap()
+    }
+
     fn call(name: &str, args: Vec<Value>) -> Value {
         Value::FunctionInvocation(FunctionInvocation {
             name: name.to_owned(),
@@ -491,7 +808,8 @@ mod test {
     }
 
     fn exprs(cond: &Value) -> Vec<String> {
-        translate_condition(cond)
+        translate_condition(cond, &empty_sail())
+            .unwrap()
             .into_iter()
             .map(|c| c.rust_expr)
             .collect()
@@ -565,7 +883,8 @@ mod test {
         );
         let both = call("and_bool", vec![runtime.clone(), ext("D")]);
 
-        let flags: Vec<_> = translate_condition(&both)
+        let flags: Vec<_> = translate_condition(&both, &empty_sail())
+            .unwrap()
             .iter()
             .map(|c| c.uses_context)
             .collect();
@@ -573,7 +892,8 @@ mod test {
     }
 
     fn messages(cond: &Value) -> Vec<String> {
-        translate_condition(cond)
+        translate_condition(cond, &empty_sail())
+            .unwrap()
             .into_iter()
             .map(|c| c.error_msg)
             .collect()
@@ -769,5 +1089,141 @@ mod test {
         );
         assert!(!depends_on_runtime_state(&pure));
         assert!(!depends_on_runtime_state(&symbol("get_sew")));
+    }
+
+    #[test]
+    fn test_messages_of_nested_conditions_have_parentheses() {
+        let width_is = |n| {
+            call(
+                "eq_int",
+                vec![Value::Symbol("width".to_owned()), Value::Integer(n)],
+            )
+        };
+        let cond = call(
+            "or_bool",
+            vec![
+                call("and_bool", vec![width_is(2), ext("A")]),
+                call("and_bool", vec![width_is(4), ext("B")]),
+            ],
+        );
+
+        assert_eq!(
+            messages(&cond),
+            [
+                "(argument `width` must be 2 and required extension A) or (argument `width` must be 4 and required extension B)"
+            ]
+        );
+    }
+
+    #[test]
+    fn test_hart_supports_is_checked() {
+        let cond = call("hartSupports", vec![Value::Symbol("Ext_V".to_owned())]);
+
+        assert_eq!(
+            exprs(&cond),
+            ["is_extension_supported(ctx, Extension::Ext_V)"]
+        );
+        assert_eq!(messages(&cond), ["required extension V"]);
+    }
+
+    fn exprs_with(code: &str, cond: &Value) -> Vec<String> {
+        let sail = Sail::new(code.to_owned()).unwrap();
+
+        translate_condition(cond, &sail)
+            .unwrap()
+            .into_iter()
+            .map(|c| c.rust_expr)
+            .collect()
+    }
+
+    fn symbol(name: &str) -> Value {
+        Value::Symbol(name.to_owned())
+    }
+
+    #[test]
+    fn test_function_is_inlined() {
+        let code = "function valid (width : word_width, is_unsigned : bool) = \
+                    or_bool(lt_int(width, xlen_bytes), and_bool(not(is_unsigned), lteq_int(width, xlen_bytes)))";
+
+        // the parameters are replaced with the arguments
+        let cond = call("valid", vec![symbol("size"), symbol("flag")]);
+
+        assert_eq!(
+            exprs_with(code, &cond),
+            ["(size < ctx.xlen_bytes()) || ((!flag) && (size <= ctx.xlen_bytes()))"]
+        );
+    }
+
+    #[test]
+    fn test_inlined_conjuncts_are_separate_checks() {
+        let code = "function both x = and_bool(eq_int(x, 1), eq_anything(rd, zreg))";
+        let cond = call("both", vec![symbol("rs")]);
+
+        assert_eq!(exprs_with(code, &cond), ["rs == 1", "rd == zreg"]);
+    }
+
+    #[test]
+    fn test_match_and_if() {
+        let code = "function width_valid width : word_width = match width { \
+                      4 => true, 8 => gteq_int(xlen, 64), _ => false }\n\
+                    function pick c = if c then currentlyEnabled(Ext_A) else currentlyEnabled(Ext_B)";
+
+        let cond = call("width_valid", vec![symbol("w")]);
+        assert_eq!(
+            exprs_with(code, &cond),
+            ["(w == 4) || ((w == 8) && (ctx.is_64bit()))"]
+        );
+
+        let cond = call("pick", vec![symbol("flag")]);
+        assert_eq!(
+            exprs_with(code, &cond),
+            [
+                "((flag) && (is_extension_enabled(ctx, Extension::Ext_A))) || ((!flag) && (is_extension_enabled(ctx, Extension::Ext_B)))"
+            ]
+        );
+    }
+
+    #[test]
+    fn test_match_on_enumeration() {
+        let code = "enum mode = { M_A, M_B }\n\
+                    function allowed (m : mode) = match m { M_A => currentlyEnabled(Ext_A), _ => true }";
+        let cond = call("allowed", vec![symbol("mode")]);
+
+        assert_eq!(
+            exprs_with(code, &cond),
+            [
+                "((mode == mode::M_A) && (is_extension_enabled(ctx, Extension::Ext_A))) || (!(mode == mode::M_A))"
+            ]
+        );
+    }
+
+    #[test]
+    fn test_unknown_part_under_negation() {
+        // `not(A and unknown)` is true when `unknown` is false, so it can't
+        // require `not A`
+        let both = call("and_bool", vec![ext("A"), unknown()]);
+        assert!(exprs(&call("not", vec![both])).is_empty());
+
+        // but `not(not(A and unknown))` requires A
+        let both = call("and_bool", vec![ext("A"), unknown()]);
+        let twice = call("not", vec![call("not", vec![both])]);
+        assert_eq!(
+            exprs(&twice),
+            ["!(!(is_extension_enabled(ctx, Extension::Ext_A)))"]
+        );
+    }
+
+    #[test]
+    fn test_functions_which_can_not_be_inlined_are_unknown() {
+        // run-time state, a recursion, a function with patterns, a missing one
+        let code = "function get_sew () = 8\n\
+                    function again () = again()\n\
+                    function with_pattern Regidx(r) : regidx = true";
+
+        for name in ["get_sew", "again", "with_pattern", "missing"] {
+            let cond = call(name, vec![]);
+
+            assert!(exprs_with(code, &cond).is_empty(), "{name}");
+        }
     }
 }

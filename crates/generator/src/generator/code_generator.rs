@@ -110,6 +110,7 @@ impl CodeGenerator {
     fn emit_enum(resolved: &ResolvedEnum) -> String {
         let mut f = String::new();
 
+        w!(f, "#[derive(PartialEq, Eq)]");
         w!(f, "#[allow(non_camel_case_types)]");
         w!(f, "pub(crate) enum {} {{", resolved.typename);
         for item in &resolved.items {
@@ -424,7 +425,7 @@ impl CodeGenerator {
         }
 
         if let Some(cond) = &instruction.string.cond {
-            w!(f, "{}", Self::emit_condition(cond, &mut needs_ctx)?);
+            w!(f, "{}", Self::emit_condition(cond, sail, &mut needs_ctx)?);
         }
 
         w!(f, "{}(", encoder_name);
@@ -755,7 +756,7 @@ impl CodeGenerator {
                     for (j, binary) in instruction.binary.iter().enumerate() {
                         w!(f, "if matches!({}, {}) {{", fragments[0], fragments[j + 1]);
                         if let Some(cond) = binary.cond.as_ref() {
-                            w!(f, "{}", Self::emit_condition(cond, &mut needs_ctx)?);
+                            w!(f, "{}", Self::emit_condition(cond, sail, &mut needs_ctx)?);
                         }
                         w!(
                             f,
@@ -777,7 +778,7 @@ impl CodeGenerator {
                     for (j, binary) in instruction.binary.iter().enumerate() {
                         if let Some(cond) = binary.cond.as_ref() {
                             w!(f, "{} => {{", fragments[j + 1]);
-                            w!(f, "{}", Self::emit_condition(cond, &mut needs_ctx)?);
+                            w!(f, "{}", Self::emit_condition(cond, sail, &mut needs_ctx)?);
                             w!(f, "Ok({})", Self::emit_binary_encoding(binary, sail)?);
                             w!(f, "}},");
                         } else {
@@ -828,7 +829,7 @@ impl CodeGenerator {
             }
         } else {
             if let Some(cond) = &instruction.binary[0].cond {
-                f += &Self::emit_condition(cond, &mut needs_ctx)?;
+                f += &Self::emit_condition(cond, sail, &mut needs_ctx)?;
             }
 
             f += "Ok(";
@@ -877,10 +878,10 @@ impl CodeGenerator {
         }
     }
 
-    fn emit_condition(cond: &Value, needs_ctx: &mut bool) -> crate::Result<String> {
+    fn emit_condition(cond: &Value, sail: &Sail, needs_ctx: &mut bool) -> crate::Result<String> {
         let mut f = String::new();
 
-        for cond in translate_condition(cond) {
+        for cond in translate_condition(cond, sail)? {
             *needs_ctx |= cond.uses_context;
 
             w!(f, "if !({}) {{", cond.rust_expr);
