@@ -157,7 +157,7 @@ impl TypesRepository {
 
     pub fn mapping(&mut self, name: &str, sail: &Sail) -> crate::Result<&Mapping> {
         if !self.mappings.contains_key(name) {
-            let mut mapping = load_mapping(sail, name)?;
+            let mut mapping = load_mapping(sail, name)?.into_inner();
             mapping.signature.lhs = self.resolve_types(&mapping.signature.lhs, sail)?;
             mapping.signature.rhs = self.resolve_types(&mapping.signature.rhs, sail)?;
             self.mappings.insert(name.to_string(), mapping);

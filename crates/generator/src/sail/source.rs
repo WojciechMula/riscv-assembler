@@ -7,7 +7,6 @@ use crate::err;
 use crate::model::Enum;
 use crate::model::Mapping;
 use crate::model::MappingSignature;
-use crate::model::StringMapping;
 use crate::model::StructSignature;
 use crate::model::Type;
 use crate::model::Union;
@@ -112,10 +111,6 @@ impl Sail {
         let sig = self.mapping_signature(name)?;
 
         self.parse_definition(&self.index.mappings, "mapping", name, |p| p.mapping(sig))
-    }
-
-    pub fn string_mapping(&self, name: &str) -> crate::Result<StringMapping> {
-        self.mapping(name)?.try_into()
     }
 
     pub fn mapping_signature(&self, name: &str) -> crate::Result<MappingSignature> {

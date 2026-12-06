@@ -1,6 +1,7 @@
 use crate::err;
 use crate::generator::rust;
 use crate::model::BitVector;
+use crate::model::StringMapping;
 use crate::model::StringPair;
 use crate::model::Value;
 use crate::sail::Sail;
@@ -26,7 +27,8 @@ pub struct CsrList {
 
 impl CsrList {
     pub fn new(sail: &Sail) -> crate::Result<Self> {
-        let mapping = sail.string_mapping(MAPPING_NAME)?;
+        // it can't be expanded, there are entries matching any CSR
+        let mapping = StringMapping::from_unexpanded(sail.mapping(MAPPING_NAME)?)?;
 
         let bit_width = mapping.value_type.as_bitvector()?;
         let max = (1_i64 << bit_width) - 1;

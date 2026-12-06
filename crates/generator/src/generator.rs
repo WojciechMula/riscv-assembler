@@ -15,9 +15,9 @@ use crate::model::BinaryConstructor;
 use crate::model::BinaryMapping;
 use crate::model::BinaryPair;
 use crate::model::EnumLabel;
+use crate::model::ExpandedMapping;
 use crate::model::FunctionInvocation;
 use crate::model::Instruction;
-use crate::model::Mapping;
 use crate::model::MappingSignature;
 use crate::model::StringMapping;
 use crate::model::Type;
@@ -244,8 +244,8 @@ fn collect_binary_mappings(sail: &Sail, typename: &str) -> crate::Result<Vec<Bin
 fn collect_mappings(
     sail: &Sail,
     pred: impl Fn(&MappingSignature) -> bool,
-) -> crate::Result<Vec<Mapping>> {
-    let mut res = Vec::<Mapping>::new();
+) -> crate::Result<Vec<ExpandedMapping>> {
+    let mut res = Vec::<ExpandedMapping>::new();
     for name in sail.mapping_names() {
         let sig = sail.mapping_signature(name)?;
 

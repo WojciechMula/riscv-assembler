@@ -1,3 +1,4 @@
+use super::ExpandedMapping;
 use super::Mapping;
 use crate::err;
 use crate::model::Type;
@@ -20,10 +21,18 @@ pub struct StringPair {
     pub cond: Option<Value>,
 }
 
-impl TryFrom<Mapping> for StringMapping {
+impl TryFrom<ExpandedMapping> for StringMapping {
     type Error = crate::Error;
 
-    fn try_from(mapping: Mapping) -> crate::Result<Self> {
+    fn try_from(mapping: ExpandedMapping) -> crate::Result<Self> {
+        Self::from_unexpanded(mapping.into_inner())
+    }
+}
+
+impl StringMapping {
+    /// Converts a mapping as it's written. Use it only for mappings which can't
+    /// be expanded, otherwise convert the result of `Mapping::expand`.
+    pub fn from_unexpanded(mapping: Mapping) -> crate::Result<Self> {
         let value_type = mapping.signature.string_value_type()?.clone();
         let string_first = mapping.signature.lhs.is_string();
 
@@ -83,11 +92,31 @@ mod test {
         let text = Value::String("ta".to_owned());
 
         for name in ["value_first", "string_first"] {
-            let mapping = sail.string_mapping(name).unwrap();
+            let mapping =
+                StringMapping::try_from(sail.mapping(name).unwrap().expand().unwrap()).unwrap();
 
             assert_eq!(mapping.value_type, Type::BitVector(1), "{name}");
             assert_eq!(mapping.text_of(&bit).unwrap(), text, "{name}");
         }
+    }
+
+    #[test]
+    fn test_unexpanded_mapping() {
+        // an entry matching any value, as in `csr_name_map`
+        let code = r#"
+            val csr_name : bitvector(12) <-> string
+            mapping csr_name = { 0x001 <-> "fflags", csr <-> hex_bits_12(csr) }
+        "#;
+        let sail = Sail::new(code.to_owned()).unwrap();
+
+        let mapping = StringMapping::from_unexpanded(sail.mapping("csr_name").unwrap()).unwrap();
+
+        assert_eq!(mapping.value_type, Type::BitVector(12));
+        assert_eq!(mapping.pairs.len(), 2);
+        assert_eq!(
+            mapping.text_of(&Value::Integer(1)).unwrap(),
+            Value::String("fflags".to_owned())
+        );
     }
 
     #[test]
@@ -98,6 +127,8 @@ mod test {
         "#;
         let sail = Sail::new(code.to_owned()).unwrap();
 
-        assert!(sail.string_mapping("no_string").is_err());
+        let mapping = sail.mapping("no_string").unwrap().expand().unwrap();
+
+        assert!(StringMapping::try_from(mapping).is_err());
     }
 }

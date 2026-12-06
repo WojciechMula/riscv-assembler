@@ -38,12 +38,6 @@ lexer, `sail/index.rs` matches them by name to find where the previous
 definition ends. A new kind of top-level definition would be appended to the
 preceding one.
 
-### Expanded and raw mappings are easy to confuse
-
-`Sail::mapping` and `Sail::string_mapping` return definitions as written. The
-generator usually needs `load_mapping`/`load_string_mapping`, but using the
-wrong function still compiles.
-
 ### Repeated parsing
 
 `get_enum` and the mapping getters parse the definition again on every call.

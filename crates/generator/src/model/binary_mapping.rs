@@ -1,4 +1,4 @@
-use super::Mapping;
+use super::ExpandedMapping;
 use crate::model::Type;
 use crate::model::Value;
 
@@ -22,10 +22,11 @@ pub struct BinaryPair {
     pub cond: Option<Value>,
 }
 
-impl TryFrom<Mapping> for BinaryMapping {
+impl TryFrom<ExpandedMapping> for BinaryMapping {
     type Error = crate::Error;
 
-    fn try_from(mapping: Mapping) -> crate::Result<Self> {
+    fn try_from(mapping: ExpandedMapping) -> crate::Result<Self> {
+        let mapping = mapping.into_inner();
         let (value_type, width) = mapping.signature.binary_value_type_and_width()?;
         let value_type = value_type.clone();
         let bits_first = matches!(mapping.signature.lhs, Type::BitVector(_));
@@ -80,7 +81,8 @@ mod test {
         };
 
         for name in ["value_first", "bits_first"] {
-            let mapping = BinaryMapping::try_from(sail.mapping(name).unwrap()).unwrap();
+            let mapping =
+                BinaryMapping::try_from(sail.mapping(name).unwrap().expand().unwrap()).unwrap();
 
             assert_eq!(
                 mapping.value_type,
@@ -107,7 +109,7 @@ mod test {
         let sail = Sail::new(code.to_owned()).unwrap();
 
         for name in ["to_string", "no_bits", "only_bits"] {
-            let mapping = sail.mapping(name).unwrap();
+            let mapping = sail.mapping(name).unwrap().expand().unwrap();
 
             assert!(BinaryMapping::try_from(mapping).is_err(), "{name}");
         }
