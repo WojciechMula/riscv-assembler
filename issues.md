@@ -33,10 +33,4 @@ level ("unknown condition", 41 occurrences):
 - `amo_encoding_valid` (1): it has patterns in the parameters, and what it does
   with an odd register is also chosen by a platform parameter.
 
-## Assembler parser
-
-The assembler parses the text by hand, without a lexer (`parser.rs`, the helpers in
-`sail_functions.rs` and the generated `parse_args_*`). Each item was reproduced
-with the current build.
-
 ## Sail parser
