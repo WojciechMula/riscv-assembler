@@ -129,29 +129,49 @@ impl Rule {
     }
 
     /// Describes the rule for a person, e.g. `Ext_Zca and (Ext_C or not 64-bit mode)`.
+    /// A chain of the same operator, such as `a and (b and c)`, is written `a and b and c`.
     fn describe(&self) -> String {
-        let join = |parts: &[Rule], word: &str| {
-            let parts: Vec<_> = parts
-                .iter()
-                .map(|part| match part {
-                    Rule::And(_) | Rule::Or(_) => format!("({})", part.describe()),
-                    _ => part.describe(),
-                })
-                .collect();
-
-            parts.join(word)
-        };
-
         match self {
             Rule::Const(b) => b.to_string(),
             Rule::Supported(ext) | Rule::Enabled(ext) => ext.clone(),
             Rule::Xlen(bits) => format!("{bits}-bit mode"),
-            Rule::And(parts) => join(parts, " and "),
-            Rule::Or(parts) => join(parts, " or "),
+            Rule::And(_) => self.describe_chain(" and ", |rule| matches!(rule, Rule::And(_))),
+            Rule::Or(_) => self.describe_chain(" or ", |rule| matches!(rule, Rule::Or(_))),
             Rule::Not(inner) => match **inner {
                 Rule::And(_) | Rule::Or(_) => format!("not ({})", inner.describe()),
                 _ => format!("not {}", inner.describe()),
             },
+        }
+    }
+
+    fn describe_chain(&self, word: &str, same_kind: fn(&Rule) -> bool) -> String {
+        let mut operands = Vec::new();
+        self.collect_chain(same_kind, &mut operands);
+
+        let operands: Vec<_> = operands
+            .into_iter()
+            .map(|operand| match operand {
+                Rule::And(_) | Rule::Or(_) => format!("({})", operand.describe()),
+                _ => operand.describe(),
+            })
+            .collect();
+
+        operands.join(word)
+    }
+
+    /// Gathers the operands of this rule and of all its operands of the same kind.
+    fn collect_chain<'a>(&'a self, same_kind: fn(&Rule) -> bool, result: &mut Vec<&'a Rule>) {
+        match self {
+            Rule::And(parts) | Rule::Or(parts) => {
+                for part in parts {
+                    if same_kind(part) {
+                        part.collect_chain(same_kind, result);
+                    } else {
+                        result.push(part);
+                    }
+                }
+            }
+            _ => result.push(self),
         }
     }
 
@@ -508,6 +528,26 @@ mod test {
         assert_eq!(
             got.unwrap().describe(),
             "Ext_Zca and (Ext_C or not 64-bit mode)"
+        );
+    }
+
+    #[test]
+    fn test_describe_chains() {
+        let got = support_rule(
+            "and_bool(hartSupports(Ext_A), and_bool(hartSupports(Ext_B), and_bool(hartSupports(Ext_C), hartSupports(Ext_D))))",
+        );
+        assert_eq!(
+            got.unwrap().describe(),
+            "Ext_A and Ext_B and Ext_C and Ext_D"
+        );
+
+        // a different operator still needs parentheses
+        let got = support_rule(
+            "and_bool(hartSupports(Ext_A), and_bool(or_bool(hartSupports(Ext_B), or_bool(hartSupports(Ext_C), hartSupports(Ext_D))), hartSupports(Ext_E)))",
+        );
+        assert_eq!(
+            got.unwrap().describe(),
+            "Ext_A and (Ext_B or Ext_C or Ext_D) and Ext_E"
         );
     }
 }

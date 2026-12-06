@@ -2269,7 +2269,7 @@ impl Extension {
             Extension::Ext_Zcf => "32-bit mode",
             Extension::Ext_Zcmop => "",
             Extension::Ext_C => {
-                "Ext_Zca and ((Ext_Zcf or (not Ext_F or not 32-bit mode)) and (Ext_Zcd or not Ext_D))"
+                "Ext_Zca and (Ext_Zcf or not Ext_F or not 32-bit mode) and (Ext_Zcd or not Ext_D)"
             }
             Extension::Ext_Zba => "",
             Extension::Ext_Zbb => "",
@@ -2324,10 +2324,10 @@ impl Extension {
             Extension::Ext_Zvksed => "",
             Extension::Ext_Zvksh => "",
             Extension::Ext_Zvkt => "",
-            Extension::Ext_Zvkn => "Ext_Zvkned and (Ext_Zvknhb and (Ext_Zvkb and Ext_Zvkt))",
+            Extension::Ext_Zvkn => "Ext_Zvkned and Ext_Zvknhb and Ext_Zvkb and Ext_Zvkt",
             Extension::Ext_Zvknc => "Ext_Zvkn and Ext_Zvbc",
             Extension::Ext_Zvkng => "Ext_Zvkn and Ext_Zvkg",
-            Extension::Ext_Zvks => "Ext_Zvksed and (Ext_Zvksh and (Ext_Zvkb and Ext_Zvkt))",
+            Extension::Ext_Zvks => "Ext_Zvksed and Ext_Zvksh and Ext_Zvkb and Ext_Zvkt",
             Extension::Ext_Zvksc => "Ext_Zvks and Ext_Zvbc",
             Extension::Ext_Zvksg => "Ext_Zvks and Ext_Zvkg",
             Extension::Ext_Ss1p12 => "Ext_S",
