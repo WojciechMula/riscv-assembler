@@ -13,6 +13,37 @@ pub struct Condition {
 
     /// Whether `rust_expr` refers to `ctx`
     pub uses_context: bool,
+
+    /// Names of extensions, if the condition is that at least one of them is
+    /// enabled
+    any_of_extensions: Option<Vec<String>>,
+}
+
+/// The condition that at least one of the extensions is enabled.
+fn any_of_extensions(labels: &[&str]) -> Condition {
+    let names: Vec<String> = labels
+        .iter()
+        .map(|label| label.strip_prefix("Ext_").unwrap_or(label).to_owned())
+        .collect();
+    let rust_expr = labels
+        .iter()
+        .map(|label| format!("is_extension_enabled(ctx, Extension::{label})"))
+        .collect::<Vec<_>>()
+        .join(" || ");
+
+    Condition {
+        rust_expr,
+        error_msg: extensions_message(&names),
+        uses_context: true,
+        any_of_extensions: Some(names),
+    }
+}
+
+fn extensions_message(names: &[String]) -> String {
+    match names {
+        [name] => format!("required extension {name}"),
+        _ => format!("required at least one of extension: {}", names.join(" or ")),
+    }
 }
 
 /// Translates a Sail guard into conditions which all have to be met.
@@ -59,9 +90,9 @@ fn translate(cond: &Value) -> Option<Condition> {
                 return combine(parts, " && ", " and ");
             }
             ("or_bool", _) => {
-                let parts: Option<Vec<_>> = args.iter().map(translate).collect();
+                let parts: Vec<_> = args.iter().map(translate).collect::<Option<_>>()?;
 
-                return combine(parts?, " || ", " or ");
+                return Some(combine_alternatives(parts));
             }
             ("not", 1) => {
                 let inner = translate(&args[0])?;
@@ -70,6 +101,7 @@ fn translate(cond: &Value) -> Option<Condition> {
                     rust_expr: format!("!({})", inner.rust_expr),
                     error_msg: format!("not ({})", inner.error_msg),
                     uses_context: inner.uses_context,
+                    any_of_extensions: None,
                 });
             }
             _ => (),
@@ -97,7 +129,34 @@ fn combine(mut parts: Vec<Condition>, operator: &str, word: &str) -> Option<Cond
         rust_expr: join(&|c| format!("({})", c.rust_expr), operator),
         error_msg: join(&|c| c.error_msg.clone(), word),
         uses_context: parts.iter().any(|c| c.uses_context),
+        any_of_extensions: None,
     })
+}
+
+/// Combines conditions of which at least one has to be met. When all of them
+/// are about extensions, the result is one condition on all these extensions.
+fn combine_alternatives(parts: Vec<Condition>) -> Condition {
+    let lists: Option<Vec<&Vec<String>>> = parts
+        .iter()
+        .map(|part| part.any_of_extensions.as_ref())
+        .collect();
+
+    let Some(lists) = lists else {
+        return combine(parts, " || ", " or ").expect("a condition has parts");
+    };
+
+    let mut names = Vec::<String>::new();
+    for name in lists.into_iter().flatten() {
+        if !names.contains(name) {
+            names.push(name.clone());
+        }
+    }
+
+    let mut result = combine(parts, " || ", " or ").expect("a condition has parts");
+    result.error_msg = extensions_message(&names);
+    result.any_of_extensions = Some(names);
+
+    result
 }
 
 pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
@@ -108,6 +167,7 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
             rust_expr,
             error_msg,
             uses_context: true,
+            any_of_extensions: None,
         })
     }
 
@@ -146,11 +206,7 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
         }
         ("currentlyEnabled", 1) => {
             if let Value::Symbol(sym) = &args[0] {
-                let name = sym.strip_prefix("Ext_").unwrap_or(sym);
-                return value(
-                    format!("is_extension_enabled(ctx, Extension::{sym})"),
-                    format!("required extension {name}"),
-                );
+                return Some(any_of_extensions(&[sym]));
             }
         }
         ("in32BitMode", 0) => {
@@ -159,32 +215,17 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
                 "available only in 32-bit mode".into(),
             );
         }
-        ("haveSingleFPU", 0) => {
-            return value(
-                "is_extension_enabled(ctx, Extension::Ext_F) || is_extension_enabled(ctx, Extension::Ext_Zfinx)".into(),
-                "required extension F or Zfinx".into(),
-            );
-        }
-        ("haveDoubleFPU", 0) => {
-            return value(
-                "is_extension_enabled(ctx, Extension::Ext_D) || is_extension_enabled(ctx, Extension::Ext_Zdinx)".into(),
-                "required extension D or Zdinx".into(),
-            );
-        }
+        ("haveSingleFPU", 0) => return Some(any_of_extensions(&["Ext_F", "Ext_Zfinx"])),
+        ("haveDoubleFPU", 0) => return Some(any_of_extensions(&["Ext_D", "Ext_Zdinx"])),
         ("haveHalfMin", 0) => {
-            return value(
-                ["Ext_Zfh", "Ext_Zhinx", "Ext_Zfhmin", "Ext_Zhinxmin"]
-                    .map(|e| format!("is_extension_enabled(ctx, Extension::{e})"))
-                    .join(" || "),
-                "required extension Zfh or Zhinx or Zfhmin or Zhinxmin".into(),
-            );
+            return Some(any_of_extensions(&[
+                "Ext_Zfh",
+                "Ext_Zhinx",
+                "Ext_Zfhmin",
+                "Ext_Zhinxmin",
+            ]));
         }
-        ("haveHalfFPU", 0) => {
-            return value(
-                "is_extension_enabled(ctx, Extension::Ext_Zfh) || is_extension_enabled(ctx, Extension::Ext_Zhinx)".into(),
-                "required extension Zfh or Zhinx".into(),
-            );
-        }
+        ("haveHalfFPU", 0) => return Some(any_of_extensions(&["Ext_Zfh", "Ext_Zhinx"])),
         _ => (),
     }
 
@@ -199,6 +240,7 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
             rust_expr,
             error_msg,
             uses_context: false,
+            any_of_extensions: None,
         })
     }
 
@@ -386,5 +428,66 @@ mod test {
             .map(|c| c.uses_context)
             .collect();
         assert_eq!(flags, [false, true]);
+    }
+
+    fn messages(cond: &Value) -> Vec<String> {
+        translate_condition(cond)
+            .into_iter()
+            .map(|c| c.error_msg)
+            .collect()
+    }
+
+    #[test]
+    fn test_message_of_alternative_extensions() {
+        let cond = call("or_bool", vec![ext("Zkne"), ext("Zknd")]);
+        assert_eq!(
+            messages(&cond),
+            ["required at least one of extension: Zkne or Zknd"]
+        );
+
+        // chains are merged, duplicates are dropped
+        let nested = call(
+            "or_bool",
+            vec![ext("A"), call("or_bool", vec![ext("B"), ext("A")])],
+        );
+        assert_eq!(
+            messages(&nested),
+            ["required at least one of extension: A or B"]
+        );
+
+        // helpers and extensions are alternatives as well
+        let cond = call("or_bool", vec![call("haveHalfFPU", vec![]), ext("Zvfh")]);
+        assert_eq!(
+            messages(&cond),
+            ["required at least one of extension: Zfh or Zhinx or Zvfh"]
+        );
+    }
+
+    #[test]
+    fn test_message_of_single_extension() {
+        assert_eq!(messages(&ext("Zkne")), ["required extension Zkne"]);
+        assert_eq!(
+            messages(&call("haveSingleFPU", vec![])),
+            ["required at least one of extension: F or Zfinx"]
+        );
+    }
+
+    #[test]
+    fn test_message_of_mixed_alternatives() {
+        let cond = call(
+            "or_bool",
+            vec![
+                ext("A"),
+                call(
+                    "eq_int",
+                    vec![Value::Symbol("xlen".into()), Value::Integer(32)],
+                ),
+            ],
+        );
+
+        assert_eq!(
+            messages(&cond),
+            ["required extension A or available only in 32-bit mode"]
+        );
     }
 }

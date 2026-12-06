@@ -15308,7 +15308,7 @@ fn encode_aes64ks1i(
     if !((is_extension_enabled(ctx, Extension::Ext_Zkne))
         || (is_extension_enabled(ctx, Extension::Ext_Zknd)))
     {
-        return err!("required extension Zkne or required extension Zknd");
+        return err!("required at least one of extension: Zkne or Zknd");
     }
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
@@ -15324,7 +15324,7 @@ fn encode_aes64ks2(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate
     if !((is_extension_enabled(ctx, Extension::Ext_Zkne))
         || (is_extension_enabled(ctx, Extension::Ext_Zknd)))
     {
-        return err!("required extension Zkne or required extension Zknd");
+        return err!("required at least one of extension: Zkne or Zknd");
     }
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
@@ -15366,7 +15366,7 @@ fn encode_zbb_rtype(
             if !((is_extension_enabled(ctx, Extension::Ext_Zbb))
                 || (is_extension_enabled(ctx, Extension::Ext_Zbkb)))
             {
-                return err!("required extension Zbb or required extension Zbkb");
+                return err!("required at least one of extension: Zbb or Zbkb");
             }
 
             Ok(0b0110011_u32
@@ -15380,7 +15380,7 @@ fn encode_zbb_rtype(
             if !((is_extension_enabled(ctx, Extension::Ext_Zbb))
                 || (is_extension_enabled(ctx, Extension::Ext_Zbkb)))
             {
-                return err!("required extension Zbb or required extension Zbkb");
+                return err!("required at least one of extension: Zbb or Zbkb");
             }
 
             Ok(0b0110011_u32
@@ -15394,7 +15394,7 @@ fn encode_zbb_rtype(
             if !((is_extension_enabled(ctx, Extension::Ext_Zbb))
                 || (is_extension_enabled(ctx, Extension::Ext_Zbkb)))
             {
-                return err!("required extension Zbb or required extension Zbkb");
+                return err!("required at least one of extension: Zbb or Zbkb");
             }
 
             Ok(0b0110011_u32
@@ -15456,7 +15456,7 @@ fn encode_zbb_rtype(
             if !((is_extension_enabled(ctx, Extension::Ext_Zbb))
                 || (is_extension_enabled(ctx, Extension::Ext_Zbkb)))
             {
-                return err!("required extension Zbb or required extension Zbkb");
+                return err!("required at least one of extension: Zbb or Zbkb");
             }
 
             Ok(0b0110011_u32
@@ -15470,7 +15470,7 @@ fn encode_zbb_rtype(
             if !((is_extension_enabled(ctx, Extension::Ext_Zbb))
                 || (is_extension_enabled(ctx, Extension::Ext_Zbkb)))
             {
-                return err!("required extension Zbb or required extension Zbkb");
+                return err!("required at least one of extension: Zbb or Zbkb");
             }
 
             Ok(0b0110011_u32
@@ -16105,7 +16105,7 @@ fn encode_c_mul(rsdc: cregidx, rsc2: cregidx, ctx: &Context) -> crate::Result<u3
     if !((is_extension_enabled(ctx, Extension::Ext_M))
         || (is_extension_enabled(ctx, Extension::Ext_Zmmul)))
     {
-        return err!("required extension M or required extension Zmmul");
+        return err!("required at least one of extension: M or Zmmul");
     }
     Ok(0b01_u32
         | (encdec_creg(rsc2).val << 2)
@@ -16398,7 +16398,7 @@ fn encode_clmul(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::R
     if !((is_extension_enabled(ctx, Extension::Ext_Zbc))
         || (is_extension_enabled(ctx, Extension::Ext_Zbkc)))
     {
-        return err!("required extension Zbc or required extension Zbkc");
+        return err!("required at least one of extension: Zbc or Zbkc");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -16411,7 +16411,7 @@ fn encode_clmulh(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::
     if !((is_extension_enabled(ctx, Extension::Ext_Zbc))
         || (is_extension_enabled(ctx, Extension::Ext_Zbkc)))
     {
-        return err!("required extension Zbc or required extension Zbkc");
+        return err!("required at least one of extension: Zbc or Zbkc");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -16608,7 +16608,7 @@ fn encode_f_bin_f_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -16622,7 +16622,7 @@ fn encode_f_bin_f_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -16636,7 +16636,7 @@ fn encode_f_bin_f_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -16650,7 +16650,7 @@ fn encode_f_bin_f_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -16664,7 +16664,7 @@ fn encode_f_bin_f_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -16688,7 +16688,7 @@ fn encode_f_bin_f_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -16702,7 +16702,7 @@ fn encode_f_bin_f_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -16716,7 +16716,7 @@ fn encode_f_bin_f_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -16730,7 +16730,7 @@ fn encode_f_bin_f_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -16744,7 +16744,7 @@ fn encode_f_bin_f_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -16768,7 +16768,7 @@ fn encode_f_bin_type_f_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -16782,7 +16782,7 @@ fn encode_f_bin_type_f_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -16796,7 +16796,7 @@ fn encode_f_bin_type_f_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -16810,7 +16810,7 @@ fn encode_f_bin_type_f_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -16824,7 +16824,7 @@ fn encode_f_bin_type_f_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -16849,7 +16849,7 @@ fn encode_f_bin_rm_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -16863,7 +16863,7 @@ fn encode_f_bin_rm_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -16877,7 +16877,7 @@ fn encode_f_bin_rm_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -16891,7 +16891,7 @@ fn encode_f_bin_rm_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -16916,7 +16916,7 @@ fn encode_f_bin_rm_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -16930,7 +16930,7 @@ fn encode_f_bin_rm_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -16944,7 +16944,7 @@ fn encode_f_bin_rm_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -16958,7 +16958,7 @@ fn encode_f_bin_rm_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -16983,7 +16983,7 @@ fn encode_f_bin_rm_type_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -16997,7 +16997,7 @@ fn encode_f_bin_rm_type_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -17011,7 +17011,7 @@ fn encode_f_bin_rm_type_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -17025,7 +17025,7 @@ fn encode_f_bin_rm_type_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -17048,7 +17048,7 @@ fn encode_f_un_x_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -17084,7 +17084,7 @@ fn encode_f_un_x_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -17097,7 +17097,7 @@ fn encode_f_un_x_type_h(
             if !((is_extension_enabled(ctx, Extension::Ext_Zfhmin))
                 || (is_extension_enabled(ctx, Extension::Ext_Zfbfmin)))
             {
-                return err!("required extension Zfhmin or required extension Zfbfmin");
+                return err!("required at least one of extension: Zfhmin or Zfbfmin");
             }
 
             Ok(0b1010011_u32
@@ -17119,7 +17119,7 @@ fn encode_f_un_type_x_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -17168,7 +17168,7 @@ fn encode_f_un_rm_ff_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -17183,7 +17183,9 @@ fn encode_f_un_rm_ff_type_h(
                 || is_extension_enabled(ctx, Extension::Ext_Zfhmin)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinxmin))
             {
-                return err!("required extension Zfh or Zhinx or Zfhmin or Zhinxmin");
+                return err!(
+                    "required at least one of extension: Zfh or Zhinx or Zfhmin or Zhinxmin"
+                );
             }
 
             Ok(0b1010011_u32
@@ -17198,12 +17200,14 @@ fn encode_f_un_rm_ff_type_h(
                 || is_extension_enabled(ctx, Extension::Ext_Zfhmin)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinxmin))
             {
-                return err!("required extension Zfh or Zhinx or Zfhmin or Zhinxmin");
+                return err!(
+                    "required at least one of extension: Zfh or Zhinx or Zfhmin or Zhinxmin"
+                );
             }
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -17218,7 +17222,9 @@ fn encode_f_un_rm_ff_type_h(
                 || is_extension_enabled(ctx, Extension::Ext_Zfhmin)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinxmin))
             {
-                return err!("required extension Zfh or Zhinx or Zfhmin or Zhinxmin");
+                return err!(
+                    "required at least one of extension: Zfh or Zhinx or Zfhmin or Zhinxmin"
+                );
             }
 
             Ok(0b1010011_u32
@@ -17233,12 +17239,14 @@ fn encode_f_un_rm_ff_type_h(
                 || is_extension_enabled(ctx, Extension::Ext_Zfhmin)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinxmin))
             {
-                return err!("required extension Zfh or Zhinx or Zfhmin or Zhinxmin");
+                return err!(
+                    "required at least one of extension: Zfh or Zhinx or Zfhmin or Zhinxmin"
+                );
             }
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -17261,7 +17269,7 @@ fn encode_f_un_rm_xf_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -17274,7 +17282,7 @@ fn encode_f_un_rm_xf_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -17287,7 +17295,7 @@ fn encode_f_un_rm_xf_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
             if !(ctx.is_64bit()) {
                 return err!("available only in 64-bit mode");
@@ -17303,7 +17311,7 @@ fn encode_f_un_rm_xf_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
             if !(ctx.is_64bit()) {
                 return err!("available only in 64-bit mode");
@@ -17329,7 +17337,7 @@ fn encode_f_un_rm_ff_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -17342,7 +17350,7 @@ fn encode_f_un_rm_ff_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -17355,7 +17363,7 @@ fn encode_f_un_rm_ff_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -17378,7 +17386,7 @@ fn encode_f_un_rm_xf_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -17391,7 +17399,7 @@ fn encode_f_un_rm_xf_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -17404,7 +17412,7 @@ fn encode_f_un_rm_xf_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
             if !(ctx.is_64bit()) {
                 return err!("available only in 64-bit mode");
@@ -17420,7 +17428,7 @@ fn encode_f_un_rm_xf_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
             if !(ctx.is_64bit()) {
                 return err!("available only in 64-bit mode");
@@ -17446,7 +17454,7 @@ fn encode_f_un_rm_fx_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -17459,7 +17467,7 @@ fn encode_f_un_rm_fx_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -17472,7 +17480,7 @@ fn encode_f_un_rm_fx_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
             if !(ctx.is_64bit()) {
                 return err!("available only in 64-bit mode");
@@ -17488,7 +17496,7 @@ fn encode_f_un_rm_fx_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
             if !(ctx.is_64bit()) {
                 return err!("available only in 64-bit mode");
@@ -17514,7 +17522,7 @@ fn encode_f_un_rm_fx_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -17527,7 +17535,7 @@ fn encode_f_un_rm_fx_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -17540,7 +17548,7 @@ fn encode_f_un_rm_fx_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
             if !(ctx.is_64bit()) {
                 return err!("available only in 64-bit mode");
@@ -17556,7 +17564,7 @@ fn encode_f_un_rm_fx_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
             if !(ctx.is_64bit()) {
                 return err!("available only in 64-bit mode");
@@ -17582,7 +17590,7 @@ fn encode_f_un_rm_fx_type_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -17595,7 +17603,7 @@ fn encode_f_un_rm_fx_type_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -17608,7 +17616,7 @@ fn encode_f_un_rm_fx_type_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
             if !(ctx.is_64bit()) {
                 return err!("available only in 64-bit mode");
@@ -17624,7 +17632,7 @@ fn encode_f_un_rm_fx_type_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
             if !(ctx.is_64bit()) {
                 return err!("available only in 64-bit mode");
@@ -17665,7 +17673,7 @@ fn encode_f_un_rm_xf_type_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -17678,7 +17686,7 @@ fn encode_f_un_rm_xf_type_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -17691,7 +17699,7 @@ fn encode_f_un_rm_xf_type_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
             if !(ctx.is_64bit()) {
                 return err!("available only in 64-bit mode");
@@ -17707,7 +17715,7 @@ fn encode_f_un_rm_xf_type_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
             if !(ctx.is_64bit()) {
                 return err!("available only in 64-bit mode");
@@ -17764,7 +17772,7 @@ fn encode_f_bin_x_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -17778,7 +17786,7 @@ fn encode_f_bin_x_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -17792,7 +17800,7 @@ fn encode_f_bin_x_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1010011_u32
@@ -17816,7 +17824,7 @@ fn encode_f_bin_x_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -17830,7 +17838,7 @@ fn encode_f_bin_x_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -17844,7 +17852,7 @@ fn encode_f_bin_x_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1010011_u32
@@ -17868,7 +17876,7 @@ fn encode_f_bin_type_x_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -17882,7 +17890,7 @@ fn encode_f_bin_type_x_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -17896,7 +17904,7 @@ fn encode_f_bin_type_x_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1010011_u32
@@ -18046,7 +18054,7 @@ fn encode_f_madd_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1000011_u32
@@ -18061,7 +18069,7 @@ fn encode_f_madd_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1000111_u32
@@ -18076,7 +18084,7 @@ fn encode_f_madd_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1001011_u32
@@ -18091,7 +18099,7 @@ fn encode_f_madd_type_d(
             if !(is_extension_enabled(ctx, Extension::Ext_D)
                 || is_extension_enabled(ctx, Extension::Ext_Zdinx))
             {
-                return err!("required extension D or Zdinx");
+                return err!("required at least one of extension: D or Zdinx");
             }
 
             Ok(0b1001111_u32
@@ -18118,7 +18126,7 @@ fn encode_f_madd_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1000011_u32
@@ -18133,7 +18141,7 @@ fn encode_f_madd_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1000111_u32
@@ -18148,7 +18156,7 @@ fn encode_f_madd_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1001011_u32
@@ -18163,7 +18171,7 @@ fn encode_f_madd_type_h(
             if !(is_extension_enabled(ctx, Extension::Ext_Zfh)
                 || is_extension_enabled(ctx, Extension::Ext_Zhinx))
             {
-                return err!("required extension Zfh or Zhinx");
+                return err!("required at least one of extension: Zfh or Zhinx");
             }
 
             Ok(0b1001111_u32
@@ -18190,7 +18198,7 @@ fn encode_f_madd_type_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1000011_u32
@@ -18205,7 +18213,7 @@ fn encode_f_madd_type_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1000111_u32
@@ -18220,7 +18228,7 @@ fn encode_f_madd_type_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1001011_u32
@@ -18235,7 +18243,7 @@ fn encode_f_madd_type_s(
             if !(is_extension_enabled(ctx, Extension::Ext_F)
                 || is_extension_enabled(ctx, Extension::Ext_Zfinx))
             {
-                return err!("required extension F or Zfinx");
+                return err!("required at least one of extension: F or Zfinx");
             }
 
             Ok(0b1001111_u32
@@ -18353,7 +18361,7 @@ fn encode_f_un_f_type_h(
     if !((is_extension_enabled(ctx, Extension::Ext_Zfhmin))
         || (is_extension_enabled(ctx, Extension::Ext_Zfbfmin)))
     {
-        return err!("required extension Zfhmin or required extension Zfbfmin");
+        return err!("required at least one of extension: Zfhmin or Zfbfmin");
     }
     Ok(0b1010011_u32
         | (encdec_freg(rd).val << 7)
@@ -18535,7 +18543,7 @@ fn encode_f_un_rm_ff_type_s(
     if !(is_extension_enabled(ctx, Extension::Ext_F)
         || is_extension_enabled(ctx, Extension::Ext_Zfinx))
     {
-        return err!("required extension F or Zfinx");
+        return err!("required at least one of extension: F or Zfinx");
     }
     Ok(0b1010011_u32
         | (encdec_freg(rd).val << 7)
@@ -18780,7 +18788,7 @@ fn encode_mul(
     if !((is_extension_enabled(ctx, Extension::Ext_M))
         || (is_extension_enabled(ctx, Extension::Ext_Zmmul)))
     {
-        return err!("required extension M or required extension Zmmul");
+        return err!("required at least one of extension: M or Zmmul");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -18796,7 +18804,7 @@ fn encode_mulw(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Re
     if !((is_extension_enabled(ctx, Extension::Ext_M))
         || (is_extension_enabled(ctx, Extension::Ext_Zmmul)))
     {
-        return err!("required extension M or required extension Zmmul");
+        return err!("required at least one of extension: M or Zmmul");
     }
     Ok(0b0111011_u32
         | (encdec_reg(rd).val << 7)
@@ -18963,7 +18971,7 @@ fn encode_zbb_rtypew(
             if !((is_extension_enabled(ctx, Extension::Ext_Zbb))
                 || (is_extension_enabled(ctx, Extension::Ext_Zbkb)))
             {
-                return err!("required extension Zbb or required extension Zbkb");
+                return err!("required at least one of extension: Zbb or Zbkb");
             }
             if !(ctx.is_64bit()) {
                 return err!("available only in 64-bit mode");
@@ -18980,7 +18988,7 @@ fn encode_zbb_rtypew(
             if !((is_extension_enabled(ctx, Extension::Ext_Zbb))
                 || (is_extension_enabled(ctx, Extension::Ext_Zbkb)))
             {
-                return err!("required extension Zbb or required extension Zbkb");
+                return err!("required at least one of extension: Zbb or Zbkb");
             }
             if !(ctx.is_64bit()) {
                 return err!("available only in 64-bit mode");
@@ -18999,7 +19007,7 @@ fn encode_rori(shamt: BitVector<6>, rs1: regidx, rd: regidx, ctx: &Context) -> c
     if !((is_extension_enabled(ctx, Extension::Ext_Zbb))
         || (is_extension_enabled(ctx, Extension::Ext_Zbkb)))
     {
-        return err!("required extension Zbb or required extension Zbkb");
+        return err!("required at least one of extension: Zbb or Zbkb");
     }
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
@@ -19012,7 +19020,7 @@ fn encode_roriw(shamt: BitVector<5>, rs1: regidx, rd: regidx, ctx: &Context) -> 
     if !((is_extension_enabled(ctx, Extension::Ext_Zbb))
         || (is_extension_enabled(ctx, Extension::Ext_Zbkb)))
     {
-        return err!("required extension Zbb or required extension Zbkb");
+        return err!("required at least one of extension: Zbb or Zbkb");
     }
     if !(ctx.is_64bit()) {
         return err!("available only in 64-bit mode");
@@ -19547,7 +19555,7 @@ fn encode_mvvtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -19568,7 +19576,7 @@ fn encode_mvxtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -19626,7 +19634,7 @@ fn encode_vimstype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -19646,7 +19654,7 @@ fn encode_vvmstype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -19666,7 +19674,7 @@ fn encode_vxmstype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -19687,7 +19695,7 @@ fn encode_vitype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -19708,7 +19716,7 @@ fn encode_vvtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -19729,7 +19737,7 @@ fn encode_vxtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20005,7 +20013,7 @@ fn encode_mvvcompress(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20018,7 +20026,7 @@ fn encode_vcpop_m(vm: BitVector<1>, vs2: vregidx, rd: regidx, ctx: &Context) -> 
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_reg(rd).val << 7)
@@ -20066,9 +20074,7 @@ fn encode_fvvtype(
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
     {
-        return err!(
-            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
-        );
+        return err!("required at least one of extension: Zvfh or Zve32f or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20090,9 +20096,7 @@ fn encode_fvftype(
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
     {
-        return err!(
-            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
-        );
+        return err!("required at least one of extension: Zvfh or Zve32f or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20113,9 +20117,7 @@ fn encode_vfunary1(
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
     {
-        return err!(
-            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
-        );
+        return err!("required at least one of extension: Zvfh or Zve32f or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20136,9 +20138,7 @@ fn encode_vfunary0(
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
     {
-        return err!(
-            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
-        );
+        return err!("required at least one of extension: Zvfh or Zve32f or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20157,7 +20157,7 @@ fn encode_vfirst_m(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_reg(rd).val << 7)
@@ -20178,9 +20178,7 @@ fn encode_fvfmatype(
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
     {
-        return err!(
-            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
-        );
+        return err!("required at least one of extension: Zvfh or Zve32f or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20202,9 +20200,7 @@ fn encode_fvvmatype(
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
     {
-        return err!(
-            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
-        );
+        return err!("required at least one of extension: Zvfh or Zve32f or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20219,9 +20215,7 @@ fn encode_vfmerge(vs2: vregidx, rs1: fregidx, vd: vregidx, ctx: &Context) -> cra
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
     {
-        return err!(
-            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
-        );
+        return err!("required at least one of extension: Zvfh or Zve32f or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20235,9 +20229,7 @@ fn encode_vfmvfs(vs2: vregidx, rd: fregidx, ctx: &Context) -> crate::Result<u32>
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
     {
-        return err!(
-            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
-        );
+        return err!("required at least one of extension: Zvfh or Zve32f or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_freg(rd).val << 7)
@@ -20250,9 +20242,7 @@ fn encode_vfmvsf(rs1: fregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32>
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
     {
-        return err!(
-            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
-        );
+        return err!("required at least one of extension: Zvfh or Zve32f or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20265,9 +20255,7 @@ fn encode_vfmv(rs1: fregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
     {
-        return err!(
-            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
-        );
+        return err!("required at least one of extension: Zvfh or Zve32f or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20317,9 +20305,7 @@ fn encode_rfvvtype(
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
     {
-        return err!(
-            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
-        );
+        return err!("required at least one of extension: Zvfh or Zve32f or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20340,7 +20326,7 @@ fn encode_fwvftype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zvfh))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64d)))
     {
-        return err!("required extension Zvfh or required extension Zve64d");
+        return err!("required at least one of extension: Zvfh or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20361,7 +20347,7 @@ fn encode_fwvvtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zvfh))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64d)))
     {
-        return err!("required extension Zvfh or required extension Zve64d");
+        return err!("required at least one of extension: Zvfh or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20382,7 +20368,7 @@ fn encode_fwftype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zvfh))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64d)))
     {
-        return err!("required extension Zvfh or required extension Zve64d");
+        return err!("required at least one of extension: Zvfh or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20403,7 +20389,7 @@ fn encode_fwvtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zvfh))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64d)))
     {
-        return err!("required extension Zvfh or required extension Zve64d");
+        return err!("required at least one of extension: Zvfh or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20454,7 +20440,7 @@ fn encode_fwvfmatype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zvfh))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64d)))
     {
-        return err!("required extension Zvfh or required extension Zve64d");
+        return err!("required at least one of extension: Zvfh or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20475,7 +20461,7 @@ fn encode_fwvvmatype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zvfh))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64d)))
     {
-        return err!("required extension Zvfh or required extension Zve64d");
+        return err!("required at least one of extension: Zvfh or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20532,7 +20518,7 @@ fn encode_rfwvvtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zvfh))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64d)))
     {
-        return err!("required extension Zvfh or required extension Zve64d");
+        return err!("required at least one of extension: Zvfh or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20567,7 +20553,7 @@ fn encode_vid_v(vm: BitVector<1>, vd: vregidx, ctx: &Context) -> crate::Result<u
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20584,7 +20570,7 @@ fn encode_viota_m(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20603,7 +20589,7 @@ fn encode_vlretype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b0000111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20623,7 +20609,7 @@ fn encode_vlsegtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b0000111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20645,7 +20631,7 @@ fn encode_vlsegfftype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b0000111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20701,7 +20687,7 @@ fn encode_vlssegtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b0000111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20723,7 +20709,7 @@ fn encode_mvvmatype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20744,7 +20730,7 @@ fn encode_mvxmatype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20764,7 +20750,7 @@ fn encode_vimctype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20784,7 +20770,7 @@ fn encode_vimtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20804,7 +20790,7 @@ fn encode_vvmctype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20824,7 +20810,7 @@ fn encode_vvmtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20844,7 +20830,7 @@ fn encode_vxmctype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20864,7 +20850,7 @@ fn encode_vxmtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20884,7 +20870,7 @@ fn encode_mmtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20903,7 +20889,7 @@ fn encode_masktypei(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20916,7 +20902,7 @@ fn encode_masktypev(vs2: vregidx, vs1: vregidx, vd: vregidx, ctx: &Context) -> c
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20929,7 +20915,7 @@ fn encode_masktypex(vs2: vregidx, rs1: regidx, vd: vregidx, ctx: &Context) -> cr
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20950,9 +20936,7 @@ fn encode_fvfmtype(
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
     {
-        return err!(
-            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
-        );
+        return err!("required at least one of extension: Zvfh or Zve32f or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20974,9 +20958,7 @@ fn encode_fvvmtype(
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
     {
-        return err!(
-            "required extension Zvfh or required extension Zve32f or required extension Zve64d"
-        );
+        return err!("required at least one of extension: Zvfh or Zve32f or Zve64d");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -20995,7 +20977,7 @@ fn encode_vmsbf_m(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21015,7 +20997,7 @@ fn encode_vicmptype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21036,7 +21018,7 @@ fn encode_vvcmptype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21057,7 +21039,7 @@ fn encode_vxcmptype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21076,7 +21058,7 @@ fn encode_vmsif_m(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21094,7 +21076,7 @@ fn encode_vmsof_m(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21107,7 +21089,7 @@ fn encode_vmvsx(rs1: regidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21119,7 +21101,7 @@ fn encode_movetypei(vd: vregidx, simm: BitVector<5>, ctx: &Context) -> crate::Re
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21131,7 +21113,7 @@ fn encode_movetypev(vs1: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21143,7 +21125,7 @@ fn encode_movetypex(rs1: regidx, vd: vregidx, ctx: &Context) -> crate::Result<u3
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21155,7 +21137,7 @@ fn encode_vmvxs(vs2: vregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_reg(rd).val << 7)
@@ -21167,7 +21149,7 @@ fn encode_vmvrtype(vs2: vregidx, nreg: usize, vd: vregidx, ctx: &Context) -> cra
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21187,7 +21169,7 @@ fn encode_nitype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21208,7 +21190,7 @@ fn encode_nvtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21229,7 +21211,7 @@ fn encode_nxtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21250,7 +21232,7 @@ fn encode_nxstype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21271,7 +21253,7 @@ fn encode_nistype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21292,7 +21274,7 @@ fn encode_nvstype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21313,7 +21295,7 @@ fn encode_rmvvtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21350,7 +21332,7 @@ fn encode_visg(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21371,7 +21353,7 @@ fn encode_vxsg(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21499,7 +21481,7 @@ fn encode_vssegtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b0100111_u32
         | (encdec_vreg(vs3).val << 7)
@@ -21585,7 +21567,7 @@ fn encode_vexttype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21605,7 +21587,7 @@ fn encode_zvksha2type(
     if !((is_extension_enabled(ctx, Extension::Ext_Zvknha))
         || (is_extension_enabled(ctx, Extension::Ext_Zvknhb)))
     {
-        return err!("required extension Zvknha or required extension Zvknhb");
+        return err!("required at least one of extension: Zvknha or Zvknhb");
     }
     Ok(0b1110111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21619,7 +21601,7 @@ fn encode_vsha2ms_vv(vs2: vregidx, vs1: vregidx, vd: vregidx, ctx: &Context) -> 
     if !((is_extension_enabled(ctx, Extension::Ext_Zvknha))
         || (is_extension_enabled(ctx, Extension::Ext_Zvknhb)))
     {
-        return err!("required extension Zvknha or required extension Zvknhb");
+        return err!("required at least one of extension: Zvknha or Zvknhb");
     }
     Ok(0b1110111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21737,7 +21719,7 @@ fn encode_vsssegtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b0100111_u32
         | (encdec_vreg(vs3).val << 7)
@@ -21797,7 +21779,7 @@ fn encode_wvvtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21818,7 +21800,7 @@ fn encode_wvxtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21839,7 +21821,7 @@ fn encode_wvtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21860,7 +21842,7 @@ fn encode_wxtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21881,7 +21863,7 @@ fn encode_wmvvtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21902,7 +21884,7 @@ fn encode_wmvxtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
@@ -21923,7 +21905,7 @@ fn encode_rivvtype(
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
-        return err!("required extension Zve32x or required extension Zve64x");
+        return err!("required at least one of extension: Zve32x or Zve64x");
     }
     Ok(0b1010111_u32
         | (encdec_vreg(vd).val << 7)
