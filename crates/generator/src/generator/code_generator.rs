@@ -31,6 +31,7 @@ use std::collections::HashSet;
 use std::fs::File;
 use std::io::Write;
 use std::path::Path;
+use std::process::Command;
 
 macro_rules! w {
     ($f:expr, $($args:expr),*) => {
@@ -362,7 +363,9 @@ impl CodeGenerator {
             f.write_all(code.as_bytes())?;
         }
 
-        Ok(())
+        drop(f);
+
+        format_file(output)
     }
 
     fn emit_instruction_parser(
@@ -1381,6 +1384,24 @@ fn is_number_conversion(sail_fn_name: &str, sig: &MappingSignature) -> Option<(u
     let is_signed = sail_fn_name.contains("signed");
 
     Some((bit_width, is_signed))
+}
+
+/// Formats the generated file, so it doesn't differ from the output of `cargo fmt`.
+fn format_file(path: &Path) -> crate::Result<()> {
+    // the generated code belongs to the crate `assembler`
+    const EDITION: &str = "2024";
+
+    let status = Command::new("rustfmt")
+        .args(["--edition", EDITION])
+        .arg(path)
+        .status()
+        .map_err(|err| format!("cannot run rustfmt: {err}"))?;
+
+    if !status.success() {
+        return err!("rustfmt failed with {status}");
+    }
+
+    Ok(())
 }
 
 #[cfg(test)]

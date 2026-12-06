@@ -57,4 +57,3 @@ wrong function still compiles.
 - `cargo clippy` is clean for the generator, but reports about 30 warnings for
   the generated `assembler.rs`: unused variables (`tmp`, `arg2`), functions with
   too many arguments, an unnecessary cast.
-- The generator writes unformatted code, `cargo fmt` has to be run afterwards.
