@@ -18,6 +18,13 @@ pub enum Builtin {
         binding: String,
     },
 
+    /// k-bit number given either as signed (-2^(k-1)..2^(k-1)-1) or as unsigned
+    /// (0..2^k-1); Sail has only the signed form
+    SignedOrUnsigned {
+        k: usize,
+        binding: String,
+    },
+
     /// Parse stack pointer register (sp or x2)
     StackPointer,
 

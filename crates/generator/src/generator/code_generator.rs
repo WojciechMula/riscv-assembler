@@ -534,6 +534,13 @@ impl CodeGenerator {
                         w!(f, "let {binding} = parser.optional_signed::<{k}>()?;");
                         bindings.add(binding, &Type::BitVector(*k));
                     }
+                    Builtin::SignedOrUnsigned { k, binding } => {
+                        w!(
+                            f,
+                            "let {binding} = parser.expect_signed_or_unsigned_immediate::<{k}>()?;"
+                        );
+                        bindings.add(binding, &Type::BitVector(*k));
+                    }
                     Builtin::MaybeNonzero { k, binding } => {
                         w!(
                             f,

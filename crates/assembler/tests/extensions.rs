@@ -241,3 +241,21 @@ fn test_message_of_immediate_out_of_range() {
     assert!(assemble("addi x1, x2, -2048", &ctx, &mut NoLabels).is_ok());
     assert!(assemble("addi x1, x2, 2047", &ctx, &mut NoLabels).is_ok());
 }
+
+#[test]
+fn test_lui_accepts_signed_and_unsigned_immediate() {
+    let ctx = Context::xlen64();
+    let word = |s: &str| assemble(s, &ctx, &mut NoLabels).unwrap();
+
+    assert_eq!(word("lui x7, 774341"), 0xBD0C53B7);
+    assert_eq!(word("lui x1, -1"), word("lui x1, 0xfffff"));
+    assert_eq!(word("auipc x1, 1048575"), word("auipc x1, -1"));
+    assert_eq!(word("lui x1, -524288"), word("lui x1, 0x80000"));
+
+    let err = assemble("lui x1, 1048576", &ctx, &mut NoLabels).unwrap_err();
+    assert_eq!(
+        err.to_string(),
+        "1048576 is outside the range -524288..1048575"
+    );
+    assert!(assemble("lui x1, -524289", &ctx, &mut NoLabels).is_err());
+}

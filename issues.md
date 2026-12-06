@@ -33,14 +33,6 @@ level ("unknown condition", 41 occurrences):
 - `amo_encoding_valid` (1): it has patterns in the parameters, and what it does
   with an odd register is also chosen by a platform parameter.
 
-### The range of the immediate of `lui` and `auipc` is unclear
-
-`lui x7, 774341` is rejected ("774341 is outside the range -524288..524287"),
-because the Sail mapping uses `hex_bits_signed_20` and the immediate is checked as
-a signed 20-bit number. The Sail model does not distinguish the signed and the
-unsigned form, so the definition would have to be patched to accept the unsigned
-range 0 to 2^20-1 as well. The benchmark uses the signed range.
-
 ## Assembler parser
 
 The assembler parses the text by hand, without a lexer (`parser.rs`, the helpers in

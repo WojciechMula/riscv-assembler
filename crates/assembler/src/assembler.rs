@@ -4381,6 +4381,13 @@ fn parse_args_rd_imm_8a044d0a(parser: &mut Parser) -> crate::Result<(regidx, Bit
 
     Ok((rd, imm))
 }
+fn parse_args_rd_imm_b91a2ed2(parser: &mut Parser) -> crate::Result<(regidx, BitVector<20>)> {
+    let rd = reg_name(parser)?;
+    parser.expect_comma()?;
+    let imm = parser.expect_signed_or_unsigned_immediate::<20>()?;
+
+    Ok((rd, imm))
+}
 fn parse_args_rd_imm_eed7f53b(
     parser: &mut Parser,
 ) -> crate::Result<(fregidx, BitVector<8>, BitVector<6>)> {
@@ -4401,13 +4408,6 @@ fn parse_args_rd_imm_eed7f53b(
     parser.expect(")")?;
 
     Ok((rd, tmp, imm))
-}
-fn parse_args_rd_imm_ff66023c(parser: &mut Parser) -> crate::Result<(regidx, BitVector<20>)> {
-    let rd = reg_name(parser)?;
-    parser.expect_comma()?;
-    let imm = parser.expect_signed_immediate::<20>()?;
-
-    Ok((rd, imm))
 }
 fn parse_args_rd_imm_rs1_2414fcc1(
     parser: &mut Parser,
@@ -7498,7 +7498,7 @@ fn parse_andn(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_auipc(parser: &mut Parser) -> crate::Result<u32> {
     let op = uop::AUIPC;
-    let (rd, imm) = parse_args_rd_imm_ff66023c(parser)?;
+    let (rd, imm) = parse_args_rd_imm_b91a2ed2(parser)?;
     encode_utype(imm, rd, op)
 }
 fn parse_bclr(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -9274,7 +9274,7 @@ fn parse_lr_w_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_lui(parser: &mut Parser) -> crate::Result<u32> {
     let op = uop::LUI;
-    let (rd, imm) = parse_args_rd_imm_ff66023c(parser)?;
+    let (rd, imm) = parse_args_rd_imm_b91a2ed2(parser)?;
     encode_utype(imm, rd, op)
 }
 fn parse_lw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {

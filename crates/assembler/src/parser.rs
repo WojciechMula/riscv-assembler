@@ -220,6 +220,29 @@ impl<'a> Parser<'a> {
         Ok(BitVector::<N>::new(v as u32))
     }
 
+    /// A number which is either signed or unsigned, e.g. -2^19..2^20-1 for N=20.
+    pub fn expect_signed_or_unsigned_immediate<const N: usize>(
+        &mut self,
+    ) -> crate::Result<BitVector<N>> {
+        let (positive, magnitude) = self.expect_i64()?;
+
+        let min = 1_u64 << (N - 1);
+        let max = (1_u64 << N) - 1;
+
+        let (limit, sign) = if positive { (max, "") } else { (min, "-") };
+        if magnitude > limit {
+            return err!("{sign}{magnitude} is outside the range -{min}..{max}");
+        }
+
+        let v = if positive {
+            magnitude as i64
+        } else {
+            -(magnitude as i64)
+        };
+
+        Ok(BitVector::<N>::new(v as u32))
+    }
+
     pub fn optional_signed<const N: usize>(&mut self) -> crate::Result<BitVector<N>> {
         if self.string.starts_with(['+', '-']) {
             return self.expect_signed_immediate::<N>();

@@ -8,6 +8,7 @@ use crate::model::rewrite;
 pub fn patch_assembly_definitions(mapping: &mut StringMapping) {
     patch_c_nop(mapping);
     patch_load(mapping);
+    patch_utype(mapping);
 }
 
 pub fn replace_known_functions(mapping: &mut StringMapping) {
@@ -138,6 +139,41 @@ fn patch_load(mapping: &mut StringMapping) {
         binding: arg.clone(),
     }
     .into();
+}
+
+fn patch_utype(mapping: &mut StringMapping) {
+    /*
+        before (lui and auipc):
+
+        UTYPE(imm, rd, op) <-> utype_mnemonic(op) ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ hex_bits_signed_20(imm)
+
+        after -- the immediate is also accepted as an unsigned number
+
+        UTYPE(imm, rd, op) <-> utype_mnemonic(op) ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ signed_or_unsigned_20(imm)
+    */
+    let pair = mapping
+        .pairs
+        .iter_mut()
+        .find(|pair| is_function(&pair.value, "UTYPE"))
+        .expect("UTYPE not found");
+
+    let Value::StringConcatenation(args) = &mut pair.text else {
+        panic!("expected string concatenation");
+    };
+
+    let pos = args
+        .iter()
+        .position(|v| is_function(v, "hex_bits_signed_20"))
+        .expect("'hex_bits_signed_20' not found");
+
+    let Value::FunctionInvocation(fun) = &args[pos] else {
+        unreachable!();
+    };
+
+    assert_eq!(fun.args.len(), 1);
+    let binding = fun.args[0].as_symbol().expect("expected symbol").clone();
+
+    args[pos] = Builtin::SignedOrUnsigned { k: 20, binding }.into();
 }
 
 fn is_function(v: &Value, name: &str) -> bool {
