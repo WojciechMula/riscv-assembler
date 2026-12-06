@@ -1,7 +1,9 @@
 //! Wall-clock comparison of the 3M mixed instructions case with GNU as.
 //!
 //! The assembly file lives in `/dev/shm` and the object file goes to `/dev/null`.
-//! GNU as also builds sections and an ELF object, ours only encodes.
+//! GNU as also builds sections and an ELF object, so there are two rows for ours:
+//! encoding only, and encoding plus an ELF relocatable written by the `object` crate
+//! (a `.text` section and one symbol), written to `/dev/null` like GNU as does.
 //!
 //! `cargo bench -p assembler --bench compare -- [runs]`, the environment variables
 //! `AS` (default `riscv64-unknown-elf-as`) and `MARCH` override the assembler and its `-march`.
@@ -57,9 +59,48 @@ fn main() {
         std::hint::black_box(sum);
     });
 
+    let ours_elf = measure(runs, || {
+        let mut text = Vec::with_capacity(COUNT * 4);
+        for line in &lines {
+            let code = assemble(line, &ctx, &mut Labels).unwrap();
+            text.extend_from_slice(&code.to_le_bytes());
+        }
+        write_elf(text, Path::new("/dev/null"));
+    });
+
     report(&program, gas);
     report("ours", ours);
+    report("ours + ELF", ours_elf);
     println!("speedup: {:.1}x", gas.as_secs_f64() / ours.as_secs_f64());
+    println!(
+        "speedup with ELF: {:.1}x",
+        gas.as_secs_f64() / ours_elf.as_secs_f64()
+    );
+}
+
+/// Writes a RISC-V relocatable object with `text` in `.text` and the `target` symbol at its start.
+fn write_elf(text: Vec<u8>, path: &Path) {
+    use object::write::{Object, Symbol, SymbolSection};
+    use object::{
+        Architecture, BinaryFormat, Endianness, SectionKind, SymbolFlags, SymbolKind, SymbolScope,
+    };
+
+    let mut obj = Object::new(BinaryFormat::Elf, Architecture::Riscv64, Endianness::Little);
+    let section = obj.add_section(vec![], b".text".to_vec(), SectionKind::Text);
+    obj.set_section_data(section, text, 4);
+    obj.add_symbol(Symbol {
+        name: b"target".to_vec(),
+        value: 0,
+        size: 0,
+        kind: SymbolKind::Text,
+        scope: SymbolScope::Compilation,
+        weak: false,
+        section: SymbolSection::Section(section),
+        flags: SymbolFlags::None,
+    });
+    let mut out = std::io::BufWriter::new(std::fs::File::create(path).unwrap());
+    obj.write_stream(&mut out).unwrap();
+    std::io::Write::flush(&mut out).unwrap();
 }
 
 /// The best of `runs`.
