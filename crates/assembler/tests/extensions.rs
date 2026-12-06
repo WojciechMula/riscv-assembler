@@ -1,6 +1,8 @@
 use assembler::Context;
+use assembler::Extension;
 use assembler::LabelResolverTrait;
 use assembler::assemble;
+use assembler::is_extension_enabled;
 
 struct NoLabels;
 
@@ -16,22 +18,51 @@ fn test_single_form_instruction_requires_extension() {
     let mut ctx = Context::xlen64();
     assert!(assemble("cbo.zero (x1)", &ctx, &mut NoLabels).is_ok());
 
-    ctx.extensions.Ext_Zicboz = false;
+    ctx.extensions.set(Extension::Ext_Zicboz, false);
     assert!(assemble("cbo.zero (x1)", &ctx, &mut NoLabels).is_err());
 }
 
 /// The condition of a vector instruction is an `or` of `and`s which also
 /// mention the current vector configuration. The extensions are still checked.
+/// In Sail `Zve64x` is enabled only together with `Zve32x`.
 #[test]
 fn test_vector_instruction_requires_one_of_extensions() {
     let mut ctx = Context::xlen64();
     assert!(assemble("vadd.vv v1, v2, v3", &ctx, &mut NoLabels).is_ok());
 
-    ctx.extensions.Ext_Zve32x = false;
+    ctx.extensions.set(Extension::Ext_Zve64x, false);
     assert!(assemble("vadd.vv v1, v2, v3", &ctx, &mut NoLabels).is_ok());
 
-    ctx.extensions.Ext_Zve64x = false;
+    ctx.extensions.set(Extension::Ext_Zve32x, false);
     assert!(assemble("vadd.vv v1, v2, v3", &ctx, &mut NoLabels).is_err());
+}
+
+/// `Zba` is enabled by `B` alone, `Ext_Zba = hartSupports(Zba) | currentlyEnabled(B)`.
+#[test]
+fn test_extension_enabled_by_another_one() {
+    let mut ctx = Context::xlen64();
+    ctx.extensions.set(Extension::Ext_Zba, false);
+    assert!(is_extension_enabled(&ctx, Extension::Ext_B));
+    assert!(is_extension_enabled(&ctx, Extension::Ext_Zba));
+    assert!(assemble("sh1add x1, x2, x3", &ctx, &mut NoLabels).is_ok());
+
+    ctx.extensions.set(Extension::Ext_B, false);
+    assert!(!is_extension_enabled(&ctx, Extension::Ext_Zba));
+    assert!(assemble("sh1add x1, x2, x3", &ctx, &mut NoLabels).is_err());
+}
+
+/// `Zca` requires `C` only if the hart supports `C`.
+#[test]
+fn test_extension_depending_on_another_one() {
+    let mut ctx = Context::xlen64();
+    assert!(is_extension_enabled(&ctx, Extension::Ext_Zca));
+
+    ctx.extensions.set(Extension::Ext_C, false);
+    assert!(is_extension_enabled(&ctx, Extension::Ext_Zca));
+
+    ctx.extensions.set(Extension::Ext_Zca, false);
+    assert!(!is_extension_enabled(&ctx, Extension::Ext_Zca));
+    assert!(assemble("c.addi x1, 1", &ctx, &mut NoLabels).is_err());
 }
 
 /// `slli` is available in the 32-bit mode for shift amounts below 32.

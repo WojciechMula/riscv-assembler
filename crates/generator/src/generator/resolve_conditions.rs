@@ -148,7 +148,7 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
             if let Value::Symbol(sym) = &args[0] {
                 let name = sym.strip_prefix("Ext_").unwrap_or(sym);
                 return value(
-                    format!("ctx.extensions.{sym}"),
+                    format!("is_extension_enabled(ctx, Extension::{sym})"),
                     format!("required extension {name}"),
                 );
             }
@@ -161,25 +161,27 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
         }
         ("haveSingleFPU", 0) => {
             return value(
-                "ctx.extensions.Ext_F || ctx.extensions.Ext_Zfinx".into(),
+                "is_extension_enabled(ctx, Extension::Ext_F) || is_extension_enabled(ctx, Extension::Ext_Zfinx)".into(),
                 "required extension F or Zfinx".into(),
             );
         }
         ("haveDoubleFPU", 0) => {
             return value(
-                "ctx.extensions.Ext_D || ctx.extensions.Ext_Zdinx".into(),
+                "is_extension_enabled(ctx, Extension::Ext_D) || is_extension_enabled(ctx, Extension::Ext_Zdinx)".into(),
                 "required extension D or Zdinx".into(),
             );
         }
         ("haveHalfMin", 0) => {
             return value(
-                "ctx.extensions.Ext_Zfh || ctx.extensions.Ext_Zhinx || ctx.extensions.Ext_Zfhmin || ctx.extensions.Ext_Zhinxmin".into(),
+                ["Ext_Zfh", "Ext_Zhinx", "Ext_Zfhmin", "Ext_Zhinxmin"]
+                    .map(|e| format!("is_extension_enabled(ctx, Extension::{e})"))
+                    .join(" || "),
                 "required extension Zfh or Zhinx or Zfhmin or Zhinxmin".into(),
             );
         }
         ("haveHalfFPU", 0) => {
             return value(
-                "ctx.extensions.Ext_Zfh || ctx.extensions.Ext_Zhinx".into(),
+                "is_extension_enabled(ctx, Extension::Ext_Zfh) || is_extension_enabled(ctx, Extension::Ext_Zhinx)".into(),
                 "required extension Zfh or Zhinx".into(),
             );
         }
@@ -324,8 +326,8 @@ mod test {
         assert_eq!(
             exprs(&cond),
             [
-                "ctx.extensions.Ext_D",
-                "ctx.extensions.Ext_Zfa",
+                "is_extension_enabled(ctx, Extension::Ext_D)",
+                "is_extension_enabled(ctx, Extension::Ext_Zfa)",
                 "ctx.is_32bit()"
             ]
         );
@@ -335,7 +337,10 @@ mod test {
     fn test_unknown_operand_of_and_is_dropped() {
         let cond = call("and_bool", vec![ext("D"), unknown()]);
 
-        assert_eq!(exprs(&cond), ["ctx.extensions.Ext_D"]);
+        assert_eq!(
+            exprs(&cond),
+            ["is_extension_enabled(ctx, Extension::Ext_D)"]
+        );
         assert!(exprs(&unknown()).is_empty());
     }
 
@@ -353,7 +358,9 @@ mod test {
 
         assert_eq!(
             exprs(&cond),
-            ["(ctx.extensions.Ext_Zve32x) || (ctx.extensions.Ext_Zve64x)"]
+            [
+                "(is_extension_enabled(ctx, Extension::Ext_Zve32x)) || (is_extension_enabled(ctx, Extension::Ext_Zve64x))"
+            ]
         );
     }
 
@@ -361,7 +368,7 @@ mod test {
     fn test_not() {
         assert_eq!(
             exprs(&call("not", vec![ext("D")])),
-            ["!(ctx.extensions.Ext_D)"]
+            ["!(is_extension_enabled(ctx, Extension::Ext_D))"]
         );
         assert!(exprs(&call("not", vec![unknown()])).is_empty());
     }

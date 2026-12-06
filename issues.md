@@ -2,11 +2,13 @@
 
 ## Generated assembler
 
-### Implied extensions are not known
+### Consistency of the extensions is not checked
 
-`Extensions` is a flat set of flags, while in Sail an extension may be enabled
-by another one. For instance, `c.addi` requires `Ext_Zca`, setting just `Ext_C`
-is not enough. `Context` enables everything by default.
+The bits in `Context` are `hartSupports` of Sail, they are set freely by the
+caller and the rules of `hartSupports` (e.g. `D` requires `F`) are not used.
+`is_extension_enabled` is derived from `currentlyEnabled` only, and parts of it
+which depend on the state of a hart (`misa`, `mstatus`, privilege) are assumed
+to be satisfied.
 
 ### Some conditions are not checked
 

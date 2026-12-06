@@ -10,7 +10,10 @@ mod sail_types;
 
 pub type Result<T> = std::result::Result<T, Error>;
 
+pub use assembler::Extension;
+pub use assembler::Extensions;
 pub use assembler::assemble;
+pub use assembler::is_extension_enabled;
 pub use context::Context;
 pub use error::Error;
 pub use label_resolver_trait::LabelResolverTrait;
