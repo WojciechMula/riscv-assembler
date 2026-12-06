@@ -38,10 +38,6 @@ lexer, `sail/index.rs` matches them by name to find where the previous
 definition ends. A new kind of top-level definition would be appended to the
 preceding one.
 
-### Repeated parsing
-
-`get_enum` and the mapping getters parse the definition again on every call.
-
 ## Code hygiene
 
 ### Clippy warnings in the generated code

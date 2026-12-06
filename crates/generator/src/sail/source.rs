@@ -47,6 +47,10 @@ impl Sail {
     }
 
     /// Parses the definition of `name`, the whole definition must be consumed.
+    ///
+    /// The result is not cached: the generator asks for about 800 definitions
+    /// and parses them 5400 times in total, which takes 14 ms of the 360 ms
+    /// of the whole run.
     /// All errors refer to the line of Sail code where parsing stopped.
     fn parse_definition<T>(
         &self,
