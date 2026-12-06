@@ -59,7 +59,7 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
                 let name = sym.strip_prefix("Ext_").unwrap_or(sym);
                 return value(
                     format!("ctx.extensions.{sym}"),
-                    format!("requried extension {name}"),
+                    format!("required extension {name}"),
                 );
             }
         }

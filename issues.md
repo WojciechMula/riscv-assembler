@@ -8,10 +8,6 @@
 by another one. For instance, `c.addi` requires `Ext_Zca`, setting just `Ext_C`
 is not enough. `Context` enables everything by default.
 
-### Typo in error messages
-
-"requried extension" (`generator/resolve_conditions.rs`).
-
 ### Unsupported conditions are only logged
 
 `emit_condition` warns about a condition it can't translate and drops it. It
