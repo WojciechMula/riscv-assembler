@@ -973,13 +973,23 @@ impl CodeGenerator {
             "pub fn assemble(s: &str, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {{"
         );
         w!(f, "let mut p = Parser::new(s);");
+        w!(f, "let code = assemble_aux(&mut p, ctx, l)?;");
+        // the parsers of instructions read what they need and stop
+        w!(f, "p.expect_end()?;");
+        w!(f, "Ok(code)");
+        w!(f, "}}");
+
+        w!(
+            f,
+            "fn assemble_aux(p: &mut Parser, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {{"
+        );
         w!(f, "let ident = p.consume_instruction();");
         w!(f, "match ident {{");
 
         for (mnemonic, parser) in &self.mnemonic2parser {
             let mut args = Vec::<&str>::with_capacity(2);
             if self.needs_parser.contains(parser) {
-                args.push("&mut p");
+                args.push("p");
             }
             if self.needs_ctx.contains(parser) {
                 args.push("ctx");

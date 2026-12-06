@@ -37,6 +37,21 @@ impl<'a> Parser<'a> {
         self.string = self.string.trim_start();
     }
 
+    /// Checks that nothing but spaces is left. Comments are not recognized, they
+    /// have to be removed before the line is assembled.
+    pub fn expect_end(&mut self) -> crate::Result<()> {
+        self.skip_ws();
+
+        if self.string.is_empty() {
+            Ok(())
+        } else {
+            Err(Error::Generic(
+                self.column(),
+                format!("unexpected `{}`", self.string),
+            ))
+        }
+    }
+
     pub fn expect(&mut self, literal: &str) -> crate::Result<()> {
         match self.string.strip_prefix(literal) {
             Some(suffix) => {
@@ -411,5 +426,34 @@ mod test_alternatives {
             alternatives.failure::<u32>().err().unwrap().to_string(),
             "invalid syntax"
         );
+    }
+}
+
+#[cfg(test)]
+mod test_end {
+    use super::*;
+
+    fn end_of(input: &str, consume: &str) -> Option<String> {
+        let mut parser = Parser::new(input);
+        parser.expect(consume).unwrap();
+
+        parser.expect_end().err().map(|e| e.to_string())
+    }
+
+    #[test]
+    fn test_expect_end() {
+        assert_eq!(end_of("x1", "x1"), None);
+        assert_eq!(end_of("x1  ", "x1"), None);
+        assert_eq!(end_of("x1 # c", "x1"), Some("unexpected `# c`".into()));
+        assert_eq!(end_of("x1 x2", "x1"), Some("unexpected `x2`".into()));
+        assert_eq!(end_of("x1, x2", "x1"), Some("unexpected `, x2`".into()));
+    }
+
+    #[test]
+    fn test_column_of_junk() {
+        let mut parser = Parser::new("add x1 junk");
+        parser.expect("add x1").unwrap();
+
+        assert_eq!(parser.expect_end().err().unwrap().column(), Some(7));
     }
 }

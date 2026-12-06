@@ -159,3 +159,19 @@ fn test_message_of_instruction_with_alternative_forms() {
     // the input ends too early
     assert_eq!(message("beqi x1, 5"), "expected ','");
 }
+
+#[test]
+fn test_trailing_input_is_rejected() {
+    let ctx = Context::xlen64();
+    let message = |s: &str| assemble(s, &ctx, &mut NoLabels).err().unwrap().to_string();
+
+    assert_eq!(message("add x1, x2, x3 junk"), "unexpected `junk`");
+    assert_eq!(message("add x1, x2, x3, x4"), "unexpected `, x4`");
+    assert_eq!(message("nop x1"), "unexpected `x1`");
+    assert_eq!(message("lw x1, 4(x2)x"), "unexpected `x`");
+    assert_eq!(message("ret x1"), "unexpected `x1`");
+
+    // trailing spaces are fine, comments are not recognized
+    assert!(assemble("add x1, x2, x3  ", &ctx, &mut NoLabels).is_ok());
+    assert_eq!(message("nop # nothing"), "unexpected `# nothing`");
+}
