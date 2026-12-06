@@ -231,12 +231,15 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
         ("neq_bits", 2) => {
             if let Value::Symbol(variable) = &args[0] {
                 if let Value::BitVector(bv) = &args[1] {
+                    let forbidden = if bv.val == 0 {
+                        "zero".to_owned()
+                    } else {
+                        rust::bitvector_value(bv)
+                    };
+
                     return value(
                         format!("{variable} != {}", rust::constructor(&args[1])),
-                        format!(
-                            "argument `{variable}` must not be equal {}",
-                            rust::bitvector_value(bv)
-                        ),
+                        format!("argument `{variable}` must not be {forbidden}"),
                     );
                 }
             }
@@ -248,7 +251,7 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
 
                     return value(
                         format!("{variable} != {constant}"),
-                        format!("argument `{variable}` must not be equal {name}"),
+                        format!("argument `{variable}` must not be {name}"),
                     );
                 }
             }
@@ -494,6 +497,38 @@ mod test {
         assert_eq!(
             messages(&call("in32BitMode", vec![])),
             ["requires 32-bit mode (the context is 64-bit)"]
+        );
+    }
+
+    #[test]
+    fn test_message_of_forbidden_values() {
+        let symbol = |name: &str| Value::Symbol(name.to_owned());
+        let zero = Value::BitVector(crate::model::BitVector {
+            val: 0,
+            bit_width: 6,
+        });
+        let five = Value::BitVector(crate::model::BitVector {
+            val: 5,
+            bit_width: 6,
+        });
+
+        let cond = |function: &str, value| call(function, vec![symbol("x"), value]);
+
+        assert_eq!(
+            messages(&cond("neq_bits", zero)),
+            ["argument `x` must not be zero"]
+        );
+        assert_eq!(
+            messages(&cond("neq_bits", five)),
+            ["argument `x` must not be 0b000101"]
+        );
+        assert_eq!(
+            messages(&cond("neq_anything", symbol("zreg"))),
+            ["argument `x` must not be x0"]
+        );
+        assert_eq!(
+            messages(&cond("neq_anything", symbol("sp"))),
+            ["argument `x` must not be sp"]
         );
     }
 }

@@ -7364,7 +7364,7 @@ fn parse_beqi_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = biop::BEQI;
     let (rs1, cimm, imm) = parse_args_rs1_cimm_imm_0c5971a6(parser)?;
     if !(cimm != BitVector::<5>::new(0b00000)) {
-        return err!("argument `cimm` must not be equal 0b00000");
+        return err!("argument `cimm` must not be zero");
     }
 
     encode_bitype(imm, cimm, rs1, op, ctx)
@@ -7474,7 +7474,7 @@ fn parse_bnei_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = biop::BNEI;
     let (rs1, cimm, imm) = parse_args_rs1_cimm_imm_0c5971a6(parser)?;
     if !(cimm != BitVector::<5>::new(0b00000)) {
-        return err!("argument `cimm` must not be equal 0b00000");
+        return err!("argument `cimm` must not be zero");
     }
 
     encode_bitype(imm, cimm, rs1, op, ctx)
@@ -7515,7 +7515,7 @@ fn parse_bseti(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_add(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rsd, rs2) = parse_args_rsd_rs2_454927f3(parser)?;
     if !(rs2 != zreg) {
-        return err!("argument `rs2` must not be equal x0");
+        return err!("argument `rs2` must not be x0");
     }
 
     encode_c_add(rsd, rs2, ctx)
@@ -7523,7 +7523,7 @@ fn parse_c_add(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_addi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rsd, imm) = parse_args_rsd_imm_0b425806(parser)?;
     if !(rsd != zreg) {
-        return err!("argument `rsd` must not be equal x0");
+        return err!("argument `rsd` must not be x0");
     }
 
     encode_c_addi(imm, rsd, ctx)
@@ -7531,7 +7531,7 @@ fn parse_c_addi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_addi16sp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (tmp, imm) = parse_args_imm_cb3b157e(parser)?;
     if !(imm != BitVector::<6>::new(0b000000)) {
-        return err!("argument `imm` must not be equal 0b000000");
+        return err!("argument `imm` must not be zero");
     }
 
     encode_c_addi16sp(imm, ctx)
@@ -7539,7 +7539,7 @@ fn parse_c_addi16sp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_addi4spn(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rdc, tmp, nzimm) = parse_args_rdc_nzimm_272e6eab(parser)?;
     if !(nzimm != BitVector::<8>::new(0b00000000)) {
-        return err!("argument `nzimm` must not be equal 0b00000000");
+        return err!("argument `nzimm` must not be zero");
     }
 
     encode_c_addi4spn(rdc, nzimm, ctx)
@@ -7646,7 +7646,7 @@ fn parse_c_jal(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_jalr(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let rs1 = parse_args_rs1_e7303f65(parser)?;
     if !(rs1 != zreg) {
-        return err!("argument `rs1` must not be equal x0");
+        return err!("argument `rs1` must not be x0");
     }
 
     encode_c_jalr(rs1, ctx)
@@ -7654,7 +7654,7 @@ fn parse_c_jalr(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_jr(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let rs1 = parse_args_rs1_e7303f65(parser)?;
     if !(rs1 != zreg) {
-        return err!("argument `rs1` must not be equal x0");
+        return err!("argument `rs1` must not be x0");
     }
 
     encode_c_jr(rs1, ctx)
@@ -7674,7 +7674,7 @@ fn parse_c_ld(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_ldsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, tmp, uimm) = parse_args_rd_uimm_8c8e5338(parser)?;
     if !(rd != zreg) {
-        return err!("argument `rd` must not be equal x0");
+        return err!("argument `rd` must not be x0");
     }
     if !(ctx.is_64bit()) {
         return err!("requires 64-bit mode (the context is 32-bit)");
@@ -7697,10 +7697,10 @@ fn parse_c_li(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_lui(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, imm) = parse_args_rd_imm_50eace7a(parser)?;
     if !(rd != sp) {
-        return err!("argument `rd` must not be equal sp");
+        return err!("argument `rd` must not be sp");
     }
     if !(imm != BitVector::<6>::new(0b000000)) {
-        return err!("argument `imm` must not be equal 0b000000");
+        return err!("argument `imm` must not be zero");
     }
 
     encode_c_lui(imm, rd, ctx)
@@ -7712,7 +7712,7 @@ fn parse_c_lw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_lwsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, tmp, uimm) = parse_args_rd_uimm_22a29c11(parser)?;
     if !(rd != zreg) {
-        return err!("argument `rd` must not be equal x0");
+        return err!("argument `rd` must not be x0");
     }
 
     encode_c_lwsp(uimm, rd, ctx)
@@ -7756,7 +7756,7 @@ fn parse_c_mul(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_mv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs2) = parse_args_rd_rs2_965afe91(parser)?;
     if !(rs2 != zreg) {
-        return err!("argument `rs2` must not be equal x0");
+        return err!("argument `rs2` must not be x0");
     }
 
     encode_c_mv(rd, rs2, ctx)
@@ -15046,7 +15046,7 @@ fn encode_zba_rtypeuw(
                 return err!("requires 64-bit mode (the context is 32-bit)");
             }
             if !(shamt != BitVector::<2>::new(0b00)) {
-                return err!("argument `shamt` must not be equal 0b00");
+                return err!("argument `shamt` must not be zero");
             }
 
             Ok(0b0111011_u32
@@ -15654,7 +15654,7 @@ fn encode_brev8(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
 }
 fn encode_c_add(rsd: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rs2 != zreg) {
-        return err!("argument `rs2` must not be equal x0");
+        return err!("argument `rs2` must not be x0");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -15663,7 +15663,7 @@ fn encode_c_add(rsd: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
 }
 fn encode_c_addi(imm: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rsd != zreg) {
-        return err!("argument `rsd` must not be equal x0");
+        return err!("argument `rsd` must not be x0");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -15676,7 +15676,7 @@ fn encode_c_addi(imm: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Result
 }
 fn encode_c_addi16sp(nzimm: BitVector<6>, ctx: &Context) -> crate::Result<u32> {
     if !(nzimm != BitVector::<6>::new(0b000000)) {
-        return err!("argument `nzimm` must not be equal 0b000000");
+        return err!("argument `nzimm` must not be zero");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -15692,7 +15692,7 @@ fn encode_c_addi16sp(nzimm: BitVector<6>, ctx: &Context) -> crate::Result<u32> {
 }
 fn encode_c_addi4spn(rd: cregidx, nzimm: BitVector<8>, ctx: &Context) -> crate::Result<u32> {
     if !(nzimm != BitVector::<8>::new(0b00000000)) {
-        return err!("argument `nzimm` must not be equal 0b00000000");
+        return err!("argument `nzimm` must not be zero");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -15707,7 +15707,7 @@ fn encode_c_addi4spn(rd: cregidx, nzimm: BitVector<8>, ctx: &Context) -> crate::
 }
 fn encode_c_addiw(imm: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rsd != zreg) {
-        return err!("argument `rsd` must not be equal x0");
+        return err!("argument `rsd` must not be x0");
     }
     if !(ctx.is_64bit()) {
         return err!("requires 64-bit mode (the context is 32-bit)");
@@ -15933,7 +15933,7 @@ fn encode_c_jal(imm: BitVector<11>, ctx: &Context) -> crate::Result<u32> {
 }
 fn encode_c_jalr(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rs1 != zreg) {
-        return err!("argument `rs1` must not be equal x0");
+        return err!("argument `rs1` must not be x0");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -15942,7 +15942,7 @@ fn encode_c_jalr(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
 }
 fn encode_c_jr(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rs1 != zreg) {
-        return err!("argument `rs1` must not be equal x0");
+        return err!("argument `rs1` must not be x0");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -15981,7 +15981,7 @@ fn encode_c_ld(uimm: BitVector<5>, rs1: cregidx, rd: cregidx, ctx: &Context) -> 
 }
 fn encode_c_ldsp(uimm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rd != zreg) {
-        return err!("argument `rd` must not be equal x0");
+        return err!("argument `rd` must not be x0");
     }
     if !(ctx.is_64bit()) {
         return err!("requires 64-bit mode (the context is 32-bit)");
@@ -16052,10 +16052,10 @@ fn encode_c_li(imm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u3
 }
 fn encode_c_lui(imm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rd != sp) {
-        return err!("argument `rd` must not be equal sp");
+        return err!("argument `rd` must not be sp");
     }
     if !(imm != BitVector::<6>::new(0b000000)) {
-        return err!("argument `imm` must not be equal 0b000000");
+        return err!("argument `imm` must not be zero");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -16080,7 +16080,7 @@ fn encode_c_lw(uimm: BitVector<5>, rs1: cregidx, rd: cregidx, ctx: &Context) -> 
 }
 fn encode_c_lwsp(uimm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rd != zreg) {
-        return err!("argument `rd` must not be equal x0");
+        return err!("argument `rd` must not be x0");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -16115,7 +16115,7 @@ fn encode_c_mul(rsdc: cregidx, rsc2: cregidx, ctx: &Context) -> crate::Result<u3
 }
 fn encode_c_mv(rd: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rs2 != zreg) {
-        return err!("argument `rs2` must not be equal x0");
+        return err!("argument `rs2` must not be x0");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -19147,7 +19147,7 @@ fn encode_zba_rtype(
     ctx: &Context,
 ) -> crate::Result<u32> {
     if !(shamt != BitVector::<2>::new(0b00)) {
-        return err!("argument `shamt` must not be equal 0b00");
+        return err!("argument `shamt` must not be zero");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zba)) {
         return err!("required extension Zba");
