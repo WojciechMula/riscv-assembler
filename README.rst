@@ -33,14 +33,17 @@ compressed, pseudo and vector ones), compared with GNU as 2.47 on AMD Ryzen 7
 ================================  ==========  ================
 assembler                         time        per instruction
 ================================  ==========  ================
-this library                      0.22 s      74 ns
-``riscv64-unknown-elf-as``        3.54 s      1179 ns
+this library, encoding only       0.22 s      75 ns
+this library, with the ELF        0.23 s      76 ns
+``riscv64-unknown-elf-as``        3.53 s      1176 ns
 ================================  ==========  ================
 
 This is about 16 times faster. The comparison isn't entirely like for like: GNU
-as also builds sections and an ELF object, while this library only encodes
-the instructions. The assembly file is placed in ``/dev/shm`` and the object
-file goes to ``/dev/null``.
+as also parses the source, handles symbols and builds sections, while this
+library gets already split instructions. "With the ELF" additionally writes a
+relocatable object (one ``.text`` section and a symbol) using the ``object``
+crate. The assembly file is placed in ``/dev/shm`` and the object file goes to
+``/dev/null``.
 
 To reproduce::
 
