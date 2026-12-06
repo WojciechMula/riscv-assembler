@@ -22,3 +22,28 @@ syntax and appropriate binary representation. The spec uses `Sail language
 The major goal when creating this library was to minimize the amount of
 manual work. Ideally, refreshing the parser with the latest spec would not
 require any manual work.
+
+Performance
+--------------------------------------------------------------------------------
+
+Assembling 3 million mixed instructions (integer, M, A, F, D, bit manipulation,
+compressed, pseudo and vector ones), compared with GNU as 2.47 on AMD Ryzen 7
+7730U, the best of 3 runs:
+
+================================  ==========  ================
+assembler                         time        per instruction
+================================  ==========  ================
+this library                      0.22 s      74 ns
+``riscv64-unknown-elf-as``        3.54 s      1179 ns
+================================  ==========  ================
+
+This is about 16 times faster. The comparison isn't entirely like for like: GNU
+as also builds sections and an ELF object, while this library only encodes
+the instructions. The assembly file is placed in ``/dev/shm`` and the object
+file goes to ``/dev/null``.
+
+To reproduce::
+
+    cargo bench -p assembler --bench compare
+
+The ``assemble`` benchmark (criterion) measures the library alone.
