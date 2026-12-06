@@ -31,10 +31,6 @@ their condition is an `or_bool` of `and_bool`s, e.g. `vsha2ms.vv`.
 In Sail a guard on the left side applies to one direction and a guard on the
 right side to the other one. `Pair::cond` stores just one of them.
 
-### Mixed `^` and `@`
-
-`a ^ b @ c` is accepted, `a @ b ^ c` leaves `^ c` unconsumed.
-
 ### Definitions recognised by name
 
 `register`, `overload`, `let`, `default` and `infix*` are not keywords of the

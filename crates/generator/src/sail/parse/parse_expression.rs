@@ -6,31 +6,36 @@ use crate::sail::Parser;
 use crate::sail::Token;
 
 impl Parser<'_> {
+    /// Parses `a @ b @ c`, whose operands may be string concatenations.
     pub fn expression(&mut self) -> crate::Result<Value> {
-        let mut expr = self.cast_expression()?;
+        let expr = self.string_concatenation()?;
 
-        if matches!(self.peek(), Token::BinXor) {
-            let mut exprs = vec![expr];
-            while self.try_consume(Token::BinXor) {
-                let expr = self.cast_expression()?;
-                exprs.push(expr);
-            }
-
-            expr = Value::StringConcatenation(exprs);
+        if !matches!(self.peek(), Token::BinConcat) {
+            return Ok(expr);
         }
 
-        if matches!(self.peek(), Token::BinConcat) {
-            let mut exprs = vec![expr];
-            while self.try_consume(Token::BinConcat) {
-                let expr = self.cast_expression()?;
-                exprs.push(expr);
-            }
-
-            let bc = BinaryConcatenation(exprs);
-            expr = Value::BinaryConcatenation(bc);
+        let mut exprs = vec![expr];
+        while self.try_consume(Token::BinConcat) {
+            exprs.push(self.string_concatenation()?);
         }
 
-        Ok(expr)
+        Ok(Value::BinaryConcatenation(BinaryConcatenation(exprs)))
+    }
+
+    /// Parses `a ^ b ^ c`. This operator binds tighter than `@`, as in Sail.
+    fn string_concatenation(&mut self) -> crate::Result<Value> {
+        let expr = self.cast_expression()?;
+
+        if !matches!(self.peek(), Token::BinXor) {
+            return Ok(expr);
+        }
+
+        let mut exprs = vec![expr];
+        while self.try_consume(Token::BinXor) {
+            exprs.push(self.cast_expression()?);
+        }
+
+        Ok(Value::StringConcatenation(exprs))
     }
 
     fn cast_expression(&mut self) -> crate::Result<Value> {
@@ -204,6 +209,38 @@ mod test {
         assert_eq!(parse("f()"), call(vec![]));
         assert_eq!(parse("f(())"), call(vec![]));
         assert_eq!(parse("f(a)"), call(vec![a()]));
+    }
+
+    #[test]
+    fn test_parse_concatenations() {
+        let parse = |input: &str| {
+            let sail = Sail::new(input.to_owned()).unwrap();
+            let mut parser = sail.parser(0);
+            let result = parser.expression().unwrap();
+
+            // the whole input is consumed
+            assert_eq!(*parser.peek(), Token::End, "input = {input:?}");
+
+            result
+        };
+        let sym = |s: &str| Value::Symbol(s.to_owned());
+        let strings = |v| Value::StringConcatenation(v);
+        let bits = |v| Value::BinaryConcatenation(BinaryConcatenation(v));
+
+        assert_eq!(parse("a"), sym("a"));
+        assert_eq!(
+            parse("a ^ b ^ c"),
+            strings(vec![sym("a"), sym("b"), sym("c")])
+        );
+        assert_eq!(parse("a @ b @ c"), bits(vec![sym("a"), sym("b"), sym("c")]));
+        assert_eq!(
+            parse("a ^ b @ c"),
+            bits(vec![strings(vec![sym("a"), sym("b")]), sym("c")])
+        );
+        assert_eq!(
+            parse("a @ b ^ c"),
+            bits(vec![sym("a"), strings(vec![sym("b"), sym("c")])])
+        );
     }
 
     #[test]
