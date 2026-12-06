@@ -82,6 +82,20 @@ impl Parser<'_> {
                 self.consume();
                 self.invocation()
             }
+            Token::If => {
+                self.consume();
+                let cond = self.expression()?;
+                self.word("then")?;
+                let then = self.expression()?;
+                self.word("else")?;
+                let otherwise = self.expression()?;
+
+                Ok(Value::If(
+                    Box::new(cond),
+                    Box::new(then),
+                    Box::new(otherwise),
+                ))
+            }
             Token::Struct => {
                 self.consume();
                 let val = self.struct_value()?;
@@ -241,6 +255,24 @@ mod test {
             parse("a @ b ^ c"),
             bits(vec![sym("a"), strings(vec![sym("b"), sym("c")])])
         );
+    }
+
+    #[test]
+    fn test_parse_if() {
+        let sail = Sail::new("if f() then a else b @ c".to_owned()).unwrap();
+        let mut parser = sail.parser(0);
+
+        let got = parser.expression().unwrap();
+
+        let call = Value::FunctionInvocation(FunctionInvocation {
+            name: "f".to_owned(),
+            args: vec![],
+        });
+        let sym = |s: &str| Value::Symbol(s.to_owned());
+        let otherwise = Value::BinaryConcatenation(BinaryConcatenation(vec![sym("b"), sym("c")]));
+        let want = Value::If(Box::new(call), Box::new(sym("a")), Box::new(otherwise));
+        assert_eq!(got, want);
+        assert_eq!(*parser.peek(), Token::End);
     }
 
     #[test]

@@ -21,6 +21,7 @@ pub type Definitions = BTreeMap<String, Range<usize>>;
 #[derive(Default)]
 pub struct Index {
     pub vals: Definitions,
+    pub functions: Definitions,
     pub mappings: Definitions,
     pub enums: Definitions,
     pub unions: Definitions,
@@ -43,6 +44,7 @@ impl Index {
     fn add(&mut self, input: &str, tokens: &[(Token, Span)], start: usize) -> crate::Result<()> {
         let (definitions, kind) = match tokens[start].0 {
             Token::Val => (&mut self.vals, "val"),
+            Token::Function => (&mut self.functions, "function"),
             Token::Mapping => (&mut self.mappings, "mapping"),
             Token::Enum => (&mut self.enums, "enum"),
             Token::Union => (&mut self.unions, "union"),

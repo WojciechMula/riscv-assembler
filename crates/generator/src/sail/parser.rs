@@ -24,6 +24,14 @@ impl<'a> Parser<'a> {
         }
     }
 
+    /// Consumes a word which is not a keyword of the lexer, such as `then`.
+    pub fn word(&mut self, expected: &str) -> crate::Result<()> {
+        match self.identifier() {
+            Ok(word) if word == expected => Ok(()),
+            _ => fail!("expected `{expected}`"),
+        }
+    }
+
     pub fn number(&mut self) -> crate::Result<u64> {
         let curr = self.peek();
         if let Token::Number(val) = curr {

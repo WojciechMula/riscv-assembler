@@ -10,6 +10,7 @@ use crate::model::MappingSignature;
 use crate::model::StructSignature;
 use crate::model::Type;
 use crate::model::Union;
+use crate::model::Value;
 use logos::Logos;
 use logos::Span;
 
@@ -79,6 +80,30 @@ impl Sail {
             let (_, span) = &self.tokens[p.position().min(range.end - 1)];
 
             error_at(&self.input, span, &format!("{kind} `{name}`: {err}"))
+        })
+    }
+
+    /// Returns the clauses of a function defined by pattern matching on a label:
+    ///
+    /// ```text
+    /// function name Label_A = expression
+    /// and name Label_B = expression
+    /// ```
+    pub fn get_function_clauses(&self, name: &str) -> crate::Result<Vec<(String, Value)>> {
+        self.parse_definition(&self.index.functions, "function", name, |p| {
+            let mut clauses = Vec::new();
+
+            loop {
+                p.word(name)?;
+                let label = p.identifier()?;
+                p.expect(Token::Equals)?;
+                clauses.push((label, p.expression()?));
+
+                if *p.peek() == Token::End {
+                    return Ok(clauses);
+                }
+                p.word("and")?;
+            }
         })
     }
 
@@ -191,5 +216,27 @@ mod test {
         };
 
         assert_eq!(err.to_string(), "line 2: unrecognized input ```");
+    }
+
+    #[test]
+    fn test_function_clauses() {
+        let code = r#"
+            val f : e -> bool
+            $[complete]
+            function f A = true
+            and f B = and_bool(g(A), if h() then x else y)
+            and f C = not(g(B))
+            val other : int
+        "#;
+        let sail = Sail::new(code.to_owned()).unwrap();
+
+        let clauses = sail.get_function_clauses("f").unwrap();
+
+        let labels: Vec<_> = clauses.iter().map(|(label, _)| label.as_str()).collect();
+        assert_eq!(labels, ["A", "B", "C"]);
+        assert_eq!(clauses[0].1, Value::Boolean(true));
+        assert!(matches!(&clauses[1].1, Value::FunctionInvocation(_)));
+
+        assert!(sail.get_function_clauses("g").is_err());
     }
 }

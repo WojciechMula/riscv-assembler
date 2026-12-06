@@ -16,6 +16,8 @@ pub enum Value {
     Boolean(bool),
     EnumLabel(EnumLabel),
     Cast(Box<Value>, Type),
+    /// `if condition then a else b`
+    If(Box<Value>, Box<Value>, Box<Value>),
     Symbol(String),
     StringConcatenation(Vec<Value>),
     BinaryConcatenation(BinaryConcatenation),
@@ -108,6 +110,7 @@ impl Value {
             Self::Boolean(..) => "bool",
             Self::EnumLabel(..) => "enum label",
             Self::Cast(..) => "cast",
+            Self::If(..) => "if",
             Self::Symbol(..) => "symbol",
             Self::StringConcatenation(..) => "string concatenation",
             Self::BinaryConcatenation(..) => "binary concatenation",

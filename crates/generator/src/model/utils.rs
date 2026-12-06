@@ -53,6 +53,15 @@ pub fn rewrite(value: &Value, callback: &dyn Fn(&Value) -> Option<Value>) -> Val
 
             callback(&newval).unwrap_or(newval)
         }
+        Value::If(cond, then, otherwise) => {
+            let newval = Value::If(
+                Box::new(rewrite(cond, callback)),
+                Box::new(rewrite(then, callback)),
+                Box::new(rewrite(otherwise, callback)),
+            );
+
+            callback(&newval).unwrap_or(newval)
+        }
         Value::Cast(val, typ) => {
             let newval = rewrite(val, callback);
 
