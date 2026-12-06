@@ -515,14 +515,20 @@ impl CodeGenerator {
         let mut needs_label = false;
 
         let mut f = String::new();
-        for val in args {
+        for (index, val) in args.iter().enumerate() {
             match val {
                 Value::Builtin(b) => match b {
                     Builtin::Separator => {
                         w!(f, "parser.expect_comma()?;");
                     }
                     Builtin::Space | Builtin::OptionalSpace => {
-                        w!(f, "parser.skip_ws();");
+                        // Spaces are not allowed around parentheses, only
+                        // `offset(base)` is accepted.
+                        let is_paren = |v: Option<&Value>| matches!(v, Some(Value::String(s)) if s == "(" || s == ")");
+                        let before = index.checked_sub(1).and_then(|i| args.get(i));
+                        if !is_paren(before) && !is_paren(args.get(index + 1)) {
+                            w!(f, "parser.skip_ws();");
+                        }
                     }
                     Builtin::OptionalSigned { k, binding } => {
                         w!(f, "let {binding} = parser.optional_signed::<{k}>()?;");

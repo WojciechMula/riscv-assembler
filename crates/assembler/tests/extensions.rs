@@ -175,3 +175,30 @@ fn test_trailing_input_is_rejected() {
     assert!(assemble("add x1, x2, x3  ", &ctx, &mut NoLabels).is_ok());
     assert_eq!(message("nop # nothing"), "unexpected `# nothing`");
 }
+
+#[test]
+fn test_no_spaces_around_parentheses() {
+    let ctx = Context::xlen64();
+
+    for ok in [
+        "lw x1, 4(x2)",
+        "flw f1, 4(x2)",
+        "sw x1, 4(x2)",
+        "fsw f1, 4(x2)",
+    ] {
+        assert!(assemble(ok, &ctx, &mut NoLabels).is_ok(), "{ok}");
+    }
+
+    for bad in [
+        "lw x1, 4 (x2)",
+        "lw x1, 4( x2)",
+        "lw x1, 4(x2 )",
+        "flw f1, 4 (x2)",
+        "flw f1, 4( x2 )",
+        "sw x1, 4 (x2)",
+        "sw x1, 4(x2 )",
+        "fsw f1, 4( x2)",
+    ] {
+        assert!(assemble(bad, &ctx, &mut NoLabels).is_err(), "{bad}");
+    }
+}

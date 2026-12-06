@@ -54,12 +54,6 @@ with the current build.
 `beq x1, x2, -8` and `jal x1, -8`. `resolve_label` reads a label (letters, digits
 and `_`) before it tries a number, so the sign is never seen.
 
-### Spaces inside `offset(base)` are handled inconsistently
-
-`lw x1, 4 (x2)`, `lw x1, 4( x2 )` and `lw x1, 4(x2 )` are rejected, but `flw` and
-`sw` accept the same spaces. Some of the generated parsers call `skip_ws` around
-the parentheses and some don't.
-
 ### A line with leading spaces reports an empty mnemonic
 
 ` add x1, x2, x3` fails with "`` is not a recognized instruction". The leading
