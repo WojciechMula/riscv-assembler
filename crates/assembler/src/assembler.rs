@@ -5662,7 +5662,7 @@ fn parse_addi(parser: &mut Parser) -> crate::Result<u32> {
 fn parse_addiw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, imm) = parse_args_rd_rs1_imm_1c80fe56(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_addiw(imm, rs1, rd, ctx)
@@ -5671,7 +5671,7 @@ fn parse_addw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = ropw::ADDW;
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_rtypew(rs2, rs1, rd, op, ctx)
@@ -7547,7 +7547,7 @@ fn parse_c_addi4spn(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_addiw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rsd, imm) = parse_args_rsd_imm_0b425806(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_c_addiw(imm, rsd, ctx)
@@ -7555,7 +7555,7 @@ fn parse_c_addiw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_addw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rsd, rs2) = parse_args_rsd_rs2_bd64bd6f(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_c_addw(rsd, rs2, ctx)
@@ -7590,7 +7590,7 @@ fn parse_c_fldsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_flw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_5c083792(parser)?;
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
 
     encode_c_flw(uimm, rsc, rdc, ctx)
@@ -7598,7 +7598,7 @@ fn parse_c_flw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_flwsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, tmp, imm) = parse_args_rd_imm_49e39aed(parser)?;
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
 
     encode_c_flwsp(imm, rd, ctx)
@@ -7614,7 +7614,7 @@ fn parse_c_fsdsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_fsw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_d4c85438(parser)?;
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
 
     encode_c_fsw(uimm, rsc1, rsc2, ctx)
@@ -7622,7 +7622,7 @@ fn parse_c_fsw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_fswsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rs2, tmp, uimm) = parse_args_rs2_uimm_043503f7(parser)?;
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
 
     encode_c_fswsp(uimm, rs2, ctx)
@@ -7638,7 +7638,7 @@ fn parse_c_j(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_jal(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (tmp, imm) = parse_args_imm_806b0516(parser)?;
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
 
     encode_c_jal(imm, ctx)
@@ -7666,7 +7666,7 @@ fn parse_c_lbu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_ld(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rdc, tmp, uimm, rsc) = parse_args_rdc_uimm_rsc_4b9b7b47(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_c_ld(uimm, rsc, rdc, ctx)
@@ -7677,7 +7677,7 @@ fn parse_c_ldsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
         return err!("argument `rd` must not be equal x0");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_c_ldsp(uimm, rd, ctx)
@@ -7796,7 +7796,7 @@ fn parse_c_sb(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_sd(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rsc2, tmp, uimm, rsc1) = parse_args_rsc2_uimm_rsc1_1b0d54af(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_c_sd(uimm, rsc1, rsc2, ctx)
@@ -7804,7 +7804,7 @@ fn parse_c_sd(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_sdsp(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rs2, tmp, uimm) = parse_args_rs2_uimm_8dbdea9e(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_c_sdsp(uimm, rs2, ctx)
@@ -7848,7 +7848,7 @@ fn parse_c_sub(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_c_subw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rsd, rs2) = parse_args_rsd_rs2_bd64bd6f(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_c_subw(rsd, rs2, ctx)
@@ -8014,7 +8014,7 @@ fn parse_divuw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = true;
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_divw(rs2, rs1, rd, is_unsigned, ctx)
@@ -8023,7 +8023,7 @@ fn parse_divw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_divw(rs2, rs1, rd, is_unsigned, ctx)
@@ -9617,7 +9617,7 @@ fn parse_mulhu(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 fn parse_mulw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_mulw(rs2, rs1, rd, ctx)
@@ -9633,7 +9633,7 @@ fn parse_neg(parser: &mut Parser) -> crate::Result<u32> {
 fn parse_negw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_rtypew(x0, rs, rd, ropw::SUBW, ctx)
@@ -9726,7 +9726,7 @@ fn parse_remuw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = true;
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_remw(rs2, rs1, rd, is_unsigned, ctx)
@@ -9735,7 +9735,7 @@ fn parse_remw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_remw(rs2, rs1, rd, is_unsigned, ctx)
@@ -10047,7 +10047,7 @@ fn parse_slliw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = sopw::SLLIW;
     let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_c8f51dc1(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_shiftiwop(shamt, rs1, rd, op, ctx)
@@ -10056,7 +10056,7 @@ fn parse_sllw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = ropw::SLLW;
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_rtypew(rs2, rs1, rd, op, ctx)
@@ -10119,7 +10119,7 @@ fn parse_sraiw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = sopw::SRAIW;
     let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_c8f51dc1(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_shiftiwop(shamt, rs1, rd, op, ctx)
@@ -10128,7 +10128,7 @@ fn parse_sraw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = ropw::SRAW;
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_rtypew(rs2, rs1, rd, op, ctx)
@@ -10150,7 +10150,7 @@ fn parse_srliw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = sopw::SRLIW;
     let (rd, rs1, shamt) = parse_args_rd_rs1_shamt_c8f51dc1(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_shiftiwop(shamt, rs1, rd, op, ctx)
@@ -10159,7 +10159,7 @@ fn parse_srlw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = ropw::SRLW;
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_rtypew(rs2, rs1, rd, op, ctx)
@@ -10313,7 +10313,7 @@ fn parse_subw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = ropw::SUBW;
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
     encode_rtypew(rs2, rs1, rd, op, ctx)
@@ -15028,7 +15028,7 @@ fn encode_zba_rtypeuw(
                 return err!("required extension Zba");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b0111011_u32
@@ -15043,7 +15043,7 @@ fn encode_zba_rtypeuw(
                 return err!("required extension Zba");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
             if !(shamt != BitVector::<2>::new(0b00)) {
                 return err!("argument `shamt` must not be equal 0b00");
@@ -15068,7 +15068,7 @@ fn encode_itype(imm: BitVector<12>, rs1: regidx, rd: regidx, op: iop) -> crate::
 }
 fn encode_addiw(imm: BitVector<12>, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0011011_u32
         | (encdec_reg(rd).val << 7)
@@ -15086,7 +15086,7 @@ fn encode_rtypew(
     match arg3 {
         ropw::ADDW => {
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b0111011_u32
@@ -15098,7 +15098,7 @@ fn encode_rtypew(
         }
         ropw::SUBW => {
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b0111011_u32
@@ -15110,7 +15110,7 @@ fn encode_rtypew(
         }
         ropw::SLLW => {
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b0111011_u32
@@ -15122,7 +15122,7 @@ fn encode_rtypew(
         }
         ropw::SRLW => {
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b0111011_u32
@@ -15134,7 +15134,7 @@ fn encode_rtypew(
         }
         ropw::SRAW => {
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b0111011_u32
@@ -15157,7 +15157,7 @@ fn encode_aes32dsi(
         return err!("required extension Zknd");
     }
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -15178,7 +15178,7 @@ fn encode_aes32dsmi(
         return err!("required extension Zknd");
     }
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -15199,7 +15199,7 @@ fn encode_aes32esi(
         return err!("required extension Zkne");
     }
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -15220,7 +15220,7 @@ fn encode_aes32esmi(
         return err!("required extension Zkne");
     }
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -15235,7 +15235,7 @@ fn encode_aes64ds(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate:
         return err!("required extension Zknd");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -15249,7 +15249,7 @@ fn encode_aes64dsm(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate
         return err!("required extension Zknd");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -15263,7 +15263,7 @@ fn encode_aes64es(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate:
         return err!("required extension Zkne");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -15277,7 +15277,7 @@ fn encode_aes64esm(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate
         return err!("required extension Zkne");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -15291,7 +15291,7 @@ fn encode_aes64im(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> 
         return err!("required extension Zknd");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
@@ -15311,7 +15311,7 @@ fn encode_aes64ks1i(
         return err!("required at least one of extension: Zkne or Zknd");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
@@ -15327,7 +15327,7 @@ fn encode_aes64ks2(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate
         return err!("required at least one of extension: Zkne or Zknd");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -15710,7 +15710,7 @@ fn encode_c_addiw(imm: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Resul
         return err!("argument `rsd` must not be equal x0");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -15723,7 +15723,7 @@ fn encode_c_addiw(imm: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Resul
 }
 fn encode_c_addw(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -15915,7 +15915,7 @@ fn encode_c_j(imm: BitVector<11>, ctx: &Context) -> crate::Result<u32> {
 }
 fn encode_c_jal(imm: BitVector<11>, ctx: &Context) -> crate::Result<u32> {
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -15967,7 +15967,7 @@ fn encode_c_lbu(
 }
 fn encode_c_ld(uimm: BitVector<5>, rs1: cregidx, rd: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -15984,7 +15984,7 @@ fn encode_c_ldsp(uimm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result
         return err!("argument `rd` must not be equal x0");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -16180,7 +16180,7 @@ fn encode_c_sd(
     ctx: &Context,
 ) -> crate::Result<u32> {
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -16194,7 +16194,7 @@ fn encode_c_sd(
 }
 fn encode_c_sdsp(uimm: BitVector<6>, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -16307,7 +16307,7 @@ fn encode_c_sub(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32>
 }
 fn encode_c_subw(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
@@ -16378,7 +16378,7 @@ fn encode_c_zext_w(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
         return err!("required extension Zba");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b1110001_u32 | (encdec_creg(rsdc).val << 7) | (0b100111_u32 << 10))
 }
@@ -16446,7 +16446,7 @@ fn encode_clzw(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         return err!("required extension Zbb");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0011011_u32
         | (encdec_reg(rd).val << 7)
@@ -16469,7 +16469,7 @@ fn encode_cpopw(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         return err!("required extension Zbb");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0011011_u32
         | (encdec_reg(rd).val << 7)
@@ -16526,7 +16526,7 @@ fn encode_ctzw(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         return err!("required extension Zbb");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0011011_u32
         | (encdec_reg(rd).val << 7)
@@ -16577,7 +16577,7 @@ fn encode_divw(
     ctx: &Context,
 ) -> crate::Result<u32> {
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_M)) {
         return err!("required extension M");
@@ -17062,7 +17062,7 @@ fn encode_f_un_x_type_d(
                 return err!("required extension D");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b1010011_u32
@@ -17298,7 +17298,7 @@ fn encode_f_un_rm_xf_type_d(
                 return err!("required at least one of extension: D or Zdinx");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b1010011_u32
@@ -17314,7 +17314,7 @@ fn encode_f_un_rm_xf_type_d(
                 return err!("required at least one of extension: D or Zdinx");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b1010011_u32
@@ -17415,7 +17415,7 @@ fn encode_f_un_rm_xf_type_h(
                 return err!("required at least one of extension: Zfh or Zhinx");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b1010011_u32
@@ -17431,7 +17431,7 @@ fn encode_f_un_rm_xf_type_h(
                 return err!("required at least one of extension: Zfh or Zhinx");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b1010011_u32
@@ -17483,7 +17483,7 @@ fn encode_f_un_rm_fx_type_d(
                 return err!("required at least one of extension: D or Zdinx");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b1010011_u32
@@ -17499,7 +17499,7 @@ fn encode_f_un_rm_fx_type_d(
                 return err!("required at least one of extension: D or Zdinx");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b1010011_u32
@@ -17551,7 +17551,7 @@ fn encode_f_un_rm_fx_type_h(
                 return err!("required at least one of extension: Zfh or Zhinx");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b1010011_u32
@@ -17567,7 +17567,7 @@ fn encode_f_un_rm_fx_type_h(
                 return err!("required at least one of extension: Zfh or Zhinx");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b1010011_u32
@@ -17619,7 +17619,7 @@ fn encode_f_un_rm_fx_type_s(
                 return err!("required at least one of extension: F or Zfinx");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b1010011_u32
@@ -17635,7 +17635,7 @@ fn encode_f_un_rm_fx_type_s(
                 return err!("required at least one of extension: F or Zfinx");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b1010011_u32
@@ -17702,7 +17702,7 @@ fn encode_f_un_rm_xf_type_s(
                 return err!("required at least one of extension: F or Zfinx");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b1010011_u32
@@ -17718,7 +17718,7 @@ fn encode_f_un_rm_xf_type_s(
                 return err!("required at least one of extension: F or Zfinx");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b1010011_u32
@@ -18344,7 +18344,7 @@ fn encode_f_un_f_type_d(
         return err!("required extension D");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b1010011_u32
         | (encdec_freg(rd).val << 7)
@@ -18392,7 +18392,7 @@ fn encode_fmvh_x_d(rs1: fregidx, rd: regidx, ctx: &Context) -> crate::Result<u32
         return err!("required extension Zfa");
     }
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
     Ok(0b1010011_u32
         | (encdec_reg(rd).val << 7)
@@ -18408,7 +18408,7 @@ fn encode_fmvp_d_x(rs2: regidx, rs1: regidx, rd: fregidx, ctx: &Context) -> crat
         return err!("required extension Zfa");
     }
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
     Ok(0b1010011_u32
         | (encdec_freg(rd).val << 7)
@@ -18799,7 +18799,7 @@ fn encode_mul(
 }
 fn encode_mulw(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     if !((is_extension_enabled(ctx, Extension::Ext_M))
         || (is_extension_enabled(ctx, Extension::Ext_Zmmul)))
@@ -18868,7 +18868,7 @@ fn encode_zbkb_packw(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> cra
         return err!("required extension Zbkb");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0111011_u32
         | (encdec_reg(rd).val << 7)
@@ -18929,7 +18929,7 @@ fn encode_remw(
     ctx: &Context,
 ) -> crate::Result<u32> {
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     if !(is_extension_enabled(ctx, Extension::Ext_M)) {
         return err!("required extension M");
@@ -18974,7 +18974,7 @@ fn encode_zbb_rtypew(
                 return err!("required at least one of extension: Zbb or Zbkb");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b0111011_u32
@@ -18991,7 +18991,7 @@ fn encode_zbb_rtypew(
                 return err!("required at least one of extension: Zbb or Zbkb");
             }
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b0111011_u32
@@ -19023,7 +19023,7 @@ fn encode_roriw(shamt: BitVector<5>, rs1: regidx, rd: regidx, ctx: &Context) -> 
         return err!("required at least one of extension: Zbb or Zbkb");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0011011_u32
         | (encdec_reg(rd).val << 7)
@@ -19096,7 +19096,7 @@ fn encode_zbb_extop(rs1: regidx, rd: regidx, arg2: extop_zbb, ctx: &Context) -> 
             return err!("required extension Zbb");
         }
         if !(ctx.is_32bit()) {
-            return err!("available only in 32-bit mode");
+            return err!("requires 32-bit mode (the context is 64-bit)");
         }
 
         return Ok(0b0110011_u32
@@ -19110,7 +19110,7 @@ fn encode_zbb_extop(rs1: regidx, rd: regidx, arg2: extop_zbb, ctx: &Context) -> 
             return err!("required extension Zbb");
         }
         if !(ctx.is_64bit()) {
-            return err!("available only in 64-bit mode");
+            return err!("requires 64-bit mode (the context is 32-bit)");
         }
 
         return Ok(0b0111011_u32
@@ -19205,7 +19205,7 @@ fn encode_sha512sig0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u3
         return err!("required extension Zknh");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
@@ -19218,7 +19218,7 @@ fn encode_sha512sig0h(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> cr
         return err!("required extension Zknh");
     }
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -19232,7 +19232,7 @@ fn encode_sha512sig0l(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> cr
         return err!("required extension Zknh");
     }
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -19246,7 +19246,7 @@ fn encode_sha512sig1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u3
         return err!("required extension Zknh");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
@@ -19259,7 +19259,7 @@ fn encode_sha512sig1h(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> cr
         return err!("required extension Zknh");
     }
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -19273,7 +19273,7 @@ fn encode_sha512sig1l(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> cr
         return err!("required extension Zknh");
     }
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -19287,7 +19287,7 @@ fn encode_sha512sum0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u3
         return err!("required extension Zknh");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
@@ -19300,7 +19300,7 @@ fn encode_sha512sum0r(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> cr
         return err!("required extension Zknh");
     }
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -19314,7 +19314,7 @@ fn encode_sha512sum1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u3
         return err!("required extension Zknh");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
@@ -19327,7 +19327,7 @@ fn encode_sha512sum1r(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> cr
         return err!("required extension Zknh");
     }
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
     Ok(0b0110011_u32
         | (encdec_reg(rd).val << 7)
@@ -19377,7 +19377,7 @@ fn encode_slliuw(
         return err!("required extension Zba");
     }
     if !(ctx.is_64bit()) {
-        return err!("available only in 64-bit mode");
+        return err!("requires 64-bit mode (the context is 32-bit)");
     }
     Ok(0b0011011_u32
         | (encdec_reg(rd).val << 7)
@@ -19396,7 +19396,7 @@ fn encode_shiftiwop(
     match arg3 {
         sopw::SLLIW => {
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b0011011_u32
@@ -19408,7 +19408,7 @@ fn encode_shiftiwop(
         }
         sopw::SRLIW => {
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b0011011_u32
@@ -19420,7 +19420,7 @@ fn encode_shiftiwop(
         }
         sopw::SRAIW => {
             if !(ctx.is_64bit()) {
-                return err!("available only in 64-bit mode");
+                return err!("requires 64-bit mode (the context is 32-bit)");
             }
 
             Ok(0b0011011_u32
@@ -19536,7 +19536,7 @@ fn encode_unzip(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         return err!("required extension Zbkb");
     }
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
@@ -22005,7 +22005,7 @@ fn encode_zip(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         return err!("required extension Zbkb");
     }
     if !(ctx.is_32bit()) {
-        return err!("available only in 32-bit mode");
+        return err!("requires 32-bit mode (the context is 64-bit)");
     }
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)

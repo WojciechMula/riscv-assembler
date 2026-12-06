@@ -39,6 +39,21 @@ fn any_of_extensions(labels: &[&str]) -> Condition {
     }
 }
 
+/// The condition that the context is in the 32-bit or 64-bit mode.
+fn mode_condition(bits: u32) -> Condition {
+    let (check, other) = match bits {
+        32 => ("is_32bit", 64),
+        _ => ("is_64bit", 32),
+    };
+
+    Condition {
+        rust_expr: format!("ctx.{check}()"),
+        error_msg: format!("requires {bits}-bit mode (the context is {other}-bit)"),
+        uses_context: true,
+        any_of_extensions: None,
+    }
+}
+
 fn extensions_message(names: &[String]) -> String {
     match names {
         [name] => format!("required extension {name}"),
@@ -162,46 +177,19 @@ fn combine_alternatives(parts: Vec<Condition>) -> Condition {
 pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
     let FunctionInvocation { name, args } = cond.as_fn_call().ok()?;
 
-    fn value(rust_expr: String, error_msg: String) -> Option<Condition> {
-        Some(Condition {
-            rust_expr,
-            error_msg,
-            uses_context: true,
-            any_of_extensions: None,
-        })
-    }
-
     match (name.as_str(), args.len()) {
         ("eq_int", 2) => {
             if is_symbol(&args[0], "xlen") {
                 match args[1].as_integer().unwrap_or(0) {
-                    32 => {
-                        return value(
-                            "ctx.is_32bit()".into(),
-                            "available only in 32-bit mode".into(),
-                        );
-                    }
-                    64 => {
-                        return value(
-                            "ctx.is_64bit()".into(),
-                            "available only in 64-bit mode".into(),
-                        );
-                    }
+                    32 => return Some(mode_condition(32)),
+                    64 => return Some(mode_condition(64)),
                     _ => (),
                 }
             }
         }
         ("gteq_int", 2) => {
-            if is_symbol(&args[0], "xlen") {
-                match args[1].as_integer().unwrap_or(0) {
-                    64 => {
-                        return value(
-                            "ctx.is_64bit()".into(),
-                            "available only in 64-bit mode".into(),
-                        );
-                    }
-                    _ => (),
-                }
+            if is_symbol(&args[0], "xlen") && args[1].as_integer().unwrap_or(0) == 64 {
+                return Some(mode_condition(64));
             }
         }
         ("currentlyEnabled", 1) => {
@@ -209,12 +197,7 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
                 return Some(any_of_extensions(&[sym]));
             }
         }
-        ("in32BitMode", 0) => {
-            return value(
-                "ctx.is_32bit()".into(),
-                "available only in 32-bit mode".into(),
-            );
-        }
+        ("in32BitMode", 0) => return Some(mode_condition(32)),
         ("haveSingleFPU", 0) => return Some(any_of_extensions(&["Ext_F", "Ext_Zfinx"])),
         ("haveDoubleFPU", 0) => return Some(any_of_extensions(&["Ext_D", "Ext_Zdinx"])),
         ("haveHalfMin", 0) => {
@@ -487,7 +470,30 @@ mod test {
 
         assert_eq!(
             messages(&cond),
-            ["required extension A or available only in 32-bit mode"]
+            ["required extension A or requires 32-bit mode (the context is 64-bit)"]
+        );
+    }
+
+    #[test]
+    fn test_message_of_mode() {
+        let xlen = |function: &str, bits| {
+            call(
+                function,
+                vec![Value::Symbol("xlen".into()), Value::Integer(bits)],
+            )
+        };
+
+        assert_eq!(
+            messages(&xlen("eq_int", 64)),
+            ["requires 64-bit mode (the context is 32-bit)"]
+        );
+        assert_eq!(
+            messages(&xlen("gteq_int", 64)),
+            ["requires 64-bit mode (the context is 32-bit)"]
+        );
+        assert_eq!(
+            messages(&call("in32BitMode", vec![])),
+            ["requires 32-bit mode (the context is 64-bit)"]
         );
     }
 }
