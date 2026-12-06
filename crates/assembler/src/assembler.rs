@@ -2057,6 +2057,162 @@ pub enum Extension {
     Ext_Sspm,
     Ext_Supm,
 }
+impl Extension {
+    pub const ALL: [Extension; 152] = [
+        Extension::Ext_M,
+        Extension::Ext_A,
+        Extension::Ext_F,
+        Extension::Ext_D,
+        Extension::Ext_B,
+        Extension::Ext_V,
+        Extension::Ext_S,
+        Extension::Ext_U,
+        Extension::Ext_H,
+        Extension::Ext_Sha,
+        Extension::Ext_Shcounterenw,
+        Extension::Ext_Shgatpa,
+        Extension::Ext_Shlcofideleg,
+        Extension::Ext_Shtvala,
+        Extension::Ext_Shvsatpa,
+        Extension::Ext_Shvstvala,
+        Extension::Ext_Shvstvecd,
+        Extension::Ext_Zibi,
+        Extension::Ext_Zic64b,
+        Extension::Ext_Zicbom,
+        Extension::Ext_Zicbop,
+        Extension::Ext_Zicboz,
+        Extension::Ext_Zicfilp,
+        Extension::Ext_Zicfiss,
+        Extension::Ext_Zicntr,
+        Extension::Ext_Zicond,
+        Extension::Ext_Zicsr,
+        Extension::Ext_Zifencei,
+        Extension::Ext_Zihintntl,
+        Extension::Ext_Zihintpause,
+        Extension::Ext_Zihpm,
+        Extension::Ext_Zilx,
+        Extension::Ext_Zimop,
+        Extension::Ext_Zmmul,
+        Extension::Ext_Zaamo,
+        Extension::Ext_Zabha,
+        Extension::Ext_Zacas,
+        Extension::Ext_Zalrsc,
+        Extension::Ext_Zama16b,
+        Extension::Ext_Zawrs,
+        Extension::Ext_Za64rs,
+        Extension::Ext_Za128rs,
+        Extension::Ext_Zfa,
+        Extension::Ext_Zfbfmin,
+        Extension::Ext_Zfh,
+        Extension::Ext_Zfhmin,
+        Extension::Ext_Zfinx,
+        Extension::Ext_Zdinx,
+        Extension::Ext_Zca,
+        Extension::Ext_Zcb,
+        Extension::Ext_Zcd,
+        Extension::Ext_Zcf,
+        Extension::Ext_Zcmop,
+        Extension::Ext_C,
+        Extension::Ext_Zba,
+        Extension::Ext_Zbb,
+        Extension::Ext_Zbc,
+        Extension::Ext_Zbkb,
+        Extension::Ext_Zbkc,
+        Extension::Ext_Zbkx,
+        Extension::Ext_Zbs,
+        Extension::Ext_Ziccamoa,
+        Extension::Ext_Ziccamoc,
+        Extension::Ext_Ziccif,
+        Extension::Ext_Zicclsm,
+        Extension::Ext_Ziccrse,
+        Extension::Ext_Zknd,
+        Extension::Ext_Zkne,
+        Extension::Ext_Zknh,
+        Extension::Ext_Zkr,
+        Extension::Ext_Zksed,
+        Extension::Ext_Zksh,
+        Extension::Ext_Zkt,
+        Extension::Ext_Zhinx,
+        Extension::Ext_Zhinxmin,
+        Extension::Ext_Zvl32b,
+        Extension::Ext_Zvl64b,
+        Extension::Ext_Zvl128b,
+        Extension::Ext_Zvl256b,
+        Extension::Ext_Zvl512b,
+        Extension::Ext_Zvl1024b,
+        Extension::Ext_Zvl2048b,
+        Extension::Ext_Zvl4096b,
+        Extension::Ext_Zvl8192b,
+        Extension::Ext_Zvl16384b,
+        Extension::Ext_Zvl32768b,
+        Extension::Ext_Zvl65536b,
+        Extension::Ext_Zve32f,
+        Extension::Ext_Zve32x,
+        Extension::Ext_Zve64d,
+        Extension::Ext_Zve64f,
+        Extension::Ext_Zve64x,
+        Extension::Ext_Zvabd,
+        Extension::Ext_Zvfbfmin,
+        Extension::Ext_Zvfbfwma,
+        Extension::Ext_Zvfh,
+        Extension::Ext_Zvfhmin,
+        Extension::Ext_Zvbb,
+        Extension::Ext_Zvbc,
+        Extension::Ext_Zvkb,
+        Extension::Ext_Zvkg,
+        Extension::Ext_Zvkned,
+        Extension::Ext_Zvknha,
+        Extension::Ext_Zvknhb,
+        Extension::Ext_Zvksed,
+        Extension::Ext_Zvksh,
+        Extension::Ext_Zvkt,
+        Extension::Ext_Zvkn,
+        Extension::Ext_Zvknc,
+        Extension::Ext_Zvkng,
+        Extension::Ext_Zvks,
+        Extension::Ext_Zvksc,
+        Extension::Ext_Zvksg,
+        Extension::Ext_Ss1p12,
+        Extension::Ext_Ss1p13,
+        Extension::Ext_Ssccptr,
+        Extension::Ext_Ssccfg,
+        Extension::Ext_Sscofpmf,
+        Extension::Ext_Sscounterenw,
+        Extension::Ext_Sscsrind,
+        Extension::Ext_Ssdbltrp,
+        Extension::Ext_Ssnpm,
+        Extension::Ext_Ssstateen,
+        Extension::Ext_Ssstrict,
+        Extension::Ext_Sdtrig,
+        Extension::Ext_Sstc,
+        Extension::Ext_Sstvala,
+        Extension::Ext_Sstvecd,
+        Extension::Ext_Ssu64xl,
+        Extension::Ext_Svbare,
+        Extension::Ext_Sv32,
+        Extension::Ext_Sv39,
+        Extension::Ext_Sv48,
+        Extension::Ext_Sv57,
+        Extension::Ext_Svade,
+        Extension::Ext_Svadu,
+        Extension::Ext_Svinval,
+        Extension::Ext_Svnapot,
+        Extension::Ext_Svpbmt,
+        Extension::Ext_Svrsw60t59b,
+        Extension::Ext_Svukte,
+        Extension::Ext_Svvptc,
+        Extension::Ext_Smcdeleg,
+        Extension::Ext_Smcntrpmf,
+        Extension::Ext_Smcsrind,
+        Extension::Ext_Smdbltrp,
+        Extension::Ext_Smmpm,
+        Extension::Ext_Smnpm,
+        Extension::Ext_Smstateen,
+        Extension::Ext_Ssqosid,
+        Extension::Ext_Sspm,
+        Extension::Ext_Supm,
+    ];
+}
 /// A bit vector, the bit of an extension says if the hart supports it
 #[derive(Default, Debug, Clone)]
 pub struct Extensions {
@@ -2243,41 +2399,235 @@ impl Extensions {
         }
     }
 }
+/// Tells if the bit of the extension is set and its requirements are met,
+/// as `hartSupports` does in Sail. For instance `D` needs `F`.
+pub fn is_extension_supported(ctx: &Context, ext: Extension) -> bool {
+    let bit = ctx.extensions.has(ext);
+    match ext {
+        Extension::Ext_M => bit,
+        Extension::Ext_A => bit,
+        Extension::Ext_F => bit,
+        Extension::Ext_D => bit && (is_extension_supported(ctx, Extension::Ext_F)),
+        Extension::Ext_B => bit,
+        Extension::Ext_V => bit,
+        Extension::Ext_S => bit,
+        Extension::Ext_U => bit,
+        Extension::Ext_H => bit,
+        Extension::Ext_Sha => bit,
+        Extension::Ext_Shcounterenw => bit,
+        Extension::Ext_Shgatpa => bit,
+        Extension::Ext_Shlcofideleg => bit,
+        Extension::Ext_Shtvala => bit,
+        Extension::Ext_Shvsatpa => bit,
+        Extension::Ext_Shvstvala => bit,
+        Extension::Ext_Shvstvecd => bit,
+        Extension::Ext_Zibi => bit,
+        Extension::Ext_Zic64b => bit,
+        Extension::Ext_Zicbom => bit,
+        Extension::Ext_Zicbop => bit,
+        Extension::Ext_Zicboz => bit,
+        Extension::Ext_Zicfilp => bit,
+        Extension::Ext_Zicfiss => bit,
+        Extension::Ext_Zicntr => bit,
+        Extension::Ext_Zicond => bit,
+        Extension::Ext_Zicsr => bit,
+        Extension::Ext_Zifencei => bit,
+        Extension::Ext_Zihintntl => bit,
+        Extension::Ext_Zihintpause => bit,
+        Extension::Ext_Zihpm => bit,
+        Extension::Ext_Zilx => bit,
+        Extension::Ext_Zimop => bit,
+        Extension::Ext_Zmmul => bit,
+        Extension::Ext_Zaamo => bit,
+        Extension::Ext_Zabha => bit,
+        Extension::Ext_Zacas => bit,
+        Extension::Ext_Zalrsc => bit,
+        Extension::Ext_Zama16b => bit,
+        Extension::Ext_Zawrs => bit,
+        Extension::Ext_Za64rs => bit,
+        Extension::Ext_Za128rs => bit,
+        Extension::Ext_Zfa => bit,
+        Extension::Ext_Zfbfmin => bit,
+        Extension::Ext_Zfh => bit,
+        Extension::Ext_Zfhmin => bit,
+        Extension::Ext_Zfinx => bit,
+        Extension::Ext_Zdinx => bit,
+        Extension::Ext_Zca => bit,
+        Extension::Ext_Zcb => bit,
+        Extension::Ext_Zcd => bit,
+        Extension::Ext_Zcf => bit && (ctx.is_32bit()),
+        Extension::Ext_Zcmop => bit,
+        Extension::Ext_C => {
+            bit && ((is_extension_supported(ctx, Extension::Ext_Zca))
+                && (((is_extension_supported(ctx, Extension::Ext_Zcf))
+                    || ((!(is_extension_supported(ctx, Extension::Ext_F)))
+                        || (!(ctx.is_32bit()))))
+                    && ((is_extension_supported(ctx, Extension::Ext_Zcd))
+                        || (!(is_extension_supported(ctx, Extension::Ext_D))))))
+        }
+        Extension::Ext_Zba => bit,
+        Extension::Ext_Zbb => bit,
+        Extension::Ext_Zbc => bit,
+        Extension::Ext_Zbkb => bit,
+        Extension::Ext_Zbkc => bit,
+        Extension::Ext_Zbkx => bit,
+        Extension::Ext_Zbs => bit,
+        Extension::Ext_Ziccamoa => bit,
+        Extension::Ext_Ziccamoc => bit,
+        Extension::Ext_Ziccif => bit,
+        Extension::Ext_Zicclsm => bit,
+        Extension::Ext_Ziccrse => bit,
+        Extension::Ext_Zknd => bit,
+        Extension::Ext_Zkne => bit,
+        Extension::Ext_Zknh => bit,
+        Extension::Ext_Zkr => bit,
+        Extension::Ext_Zksed => bit,
+        Extension::Ext_Zksh => bit,
+        Extension::Ext_Zkt => bit,
+        Extension::Ext_Zhinx => bit,
+        Extension::Ext_Zhinxmin => bit,
+        Extension::Ext_Zvl32b => bit,
+        Extension::Ext_Zvl64b => bit,
+        Extension::Ext_Zvl128b => bit,
+        Extension::Ext_Zvl256b => bit,
+        Extension::Ext_Zvl512b => bit,
+        Extension::Ext_Zvl1024b => bit,
+        Extension::Ext_Zvl2048b => bit,
+        Extension::Ext_Zvl4096b => bit,
+        Extension::Ext_Zvl8192b => bit,
+        Extension::Ext_Zvl16384b => bit,
+        Extension::Ext_Zvl32768b => bit,
+        Extension::Ext_Zvl65536b => bit,
+        Extension::Ext_Zve32f => bit,
+        Extension::Ext_Zve32x => bit,
+        Extension::Ext_Zve64d => bit,
+        Extension::Ext_Zve64f => bit,
+        Extension::Ext_Zve64x => bit,
+        Extension::Ext_Zvabd => bit,
+        Extension::Ext_Zvfbfmin => bit,
+        Extension::Ext_Zvfbfwma => bit,
+        Extension::Ext_Zvfh => bit,
+        Extension::Ext_Zvfhmin => bit,
+        Extension::Ext_Zvbb => bit,
+        Extension::Ext_Zvbc => bit,
+        Extension::Ext_Zvkb => bit,
+        Extension::Ext_Zvkg => bit,
+        Extension::Ext_Zvkned => bit,
+        Extension::Ext_Zvknha => bit,
+        Extension::Ext_Zvknhb => bit,
+        Extension::Ext_Zvksed => bit,
+        Extension::Ext_Zvksh => bit,
+        Extension::Ext_Zvkt => bit,
+        Extension::Ext_Zvkn => {
+            bit && ((is_extension_supported(ctx, Extension::Ext_Zvkned))
+                && ((is_extension_supported(ctx, Extension::Ext_Zvknhb))
+                    && ((is_extension_supported(ctx, Extension::Ext_Zvkb))
+                        && (is_extension_supported(ctx, Extension::Ext_Zvkt)))))
+        }
+        Extension::Ext_Zvknc => {
+            bit && ((is_extension_supported(ctx, Extension::Ext_Zvkn))
+                && (is_extension_supported(ctx, Extension::Ext_Zvbc)))
+        }
+        Extension::Ext_Zvkng => {
+            bit && ((is_extension_supported(ctx, Extension::Ext_Zvkn))
+                && (is_extension_supported(ctx, Extension::Ext_Zvkg)))
+        }
+        Extension::Ext_Zvks => {
+            bit && ((is_extension_supported(ctx, Extension::Ext_Zvksed))
+                && ((is_extension_supported(ctx, Extension::Ext_Zvksh))
+                    && ((is_extension_supported(ctx, Extension::Ext_Zvkb))
+                        && (is_extension_supported(ctx, Extension::Ext_Zvkt)))))
+        }
+        Extension::Ext_Zvksc => {
+            bit && ((is_extension_supported(ctx, Extension::Ext_Zvks))
+                && (is_extension_supported(ctx, Extension::Ext_Zvbc)))
+        }
+        Extension::Ext_Zvksg => {
+            bit && ((is_extension_supported(ctx, Extension::Ext_Zvks))
+                && (is_extension_supported(ctx, Extension::Ext_Zvkg)))
+        }
+        Extension::Ext_Ss1p12 => bit && (is_extension_supported(ctx, Extension::Ext_S)),
+        Extension::Ext_Ss1p13 => bit && (is_extension_supported(ctx, Extension::Ext_S)),
+        Extension::Ext_Ssccptr => bit,
+        Extension::Ext_Ssccfg => bit,
+        Extension::Ext_Sscofpmf => bit,
+        Extension::Ext_Sscounterenw => bit,
+        Extension::Ext_Sscsrind => bit,
+        Extension::Ext_Ssdbltrp => bit,
+        Extension::Ext_Ssnpm => bit && (ctx.is_64bit()),
+        Extension::Ext_Ssstateen => bit,
+        Extension::Ext_Ssstrict => bit,
+        Extension::Ext_Sdtrig => bit,
+        Extension::Ext_Sstc => bit,
+        Extension::Ext_Sstvala => bit,
+        Extension::Ext_Sstvecd => bit,
+        Extension::Ext_Ssu64xl => {
+            bit && ((is_extension_supported(ctx, Extension::Ext_S)) && (ctx.is_64bit()))
+        }
+        Extension::Ext_Svbare => bit,
+        Extension::Ext_Sv32 => bit && (ctx.is_32bit()),
+        Extension::Ext_Sv39 => bit && (ctx.is_64bit()),
+        Extension::Ext_Sv48 => bit && (ctx.is_64bit()),
+        Extension::Ext_Sv57 => bit && (ctx.is_64bit()),
+        Extension::Ext_Svade => bit,
+        Extension::Ext_Svadu => bit,
+        Extension::Ext_Svinval => bit,
+        Extension::Ext_Svnapot => bit && (ctx.is_64bit()),
+        Extension::Ext_Svpbmt => bit && (ctx.is_64bit()),
+        Extension::Ext_Svrsw60t59b => bit,
+        Extension::Ext_Svukte => bit && (ctx.is_64bit()),
+        Extension::Ext_Svvptc => bit,
+        Extension::Ext_Smcdeleg => bit,
+        Extension::Ext_Smcntrpmf => bit,
+        Extension::Ext_Smcsrind => bit,
+        Extension::Ext_Smdbltrp => bit,
+        Extension::Ext_Smmpm => bit && (ctx.is_64bit()),
+        Extension::Ext_Smnpm => bit && (ctx.is_64bit()),
+        Extension::Ext_Smstateen => bit,
+        Extension::Ext_Ssqosid => bit,
+        Extension::Ext_Sspm => {
+            bit && ((is_extension_supported(ctx, Extension::Ext_Smnpm))
+                && (is_extension_supported(ctx, Extension::Ext_S)))
+        }
+        Extension::Ext_Supm => bit && (is_extension_supported(ctx, Extension::Ext_U)),
+    }
+}
 /// Tells if the extension is enabled, as `currentlyEnabled` does in Sail.
 /// The state of the hart, such as `misa`, is not known and assumed to allow it.
 pub fn is_extension_enabled(ctx: &Context, ext: Extension) -> bool {
     match ext {
-        Extension::Ext_M => ctx.extensions.has(Extension::Ext_M),
-        Extension::Ext_A => ctx.extensions.has(Extension::Ext_A),
+        Extension::Ext_M => is_extension_supported(ctx, Extension::Ext_M),
+        Extension::Ext_A => is_extension_supported(ctx, Extension::Ext_A),
         Extension::Ext_F => {
-            (ctx.extensions.has(Extension::Ext_F))
+            (is_extension_supported(ctx, Extension::Ext_F))
                 && (is_extension_enabled(ctx, Extension::Ext_Zicsr))
         }
         Extension::Ext_D => {
-            (ctx.extensions.has(Extension::Ext_D)) && (is_extension_enabled(ctx, Extension::Ext_F))
+            (is_extension_supported(ctx, Extension::Ext_D))
+                && (is_extension_enabled(ctx, Extension::Ext_F))
         }
-        Extension::Ext_B => ctx.extensions.has(Extension::Ext_B),
+        Extension::Ext_B => is_extension_supported(ctx, Extension::Ext_B),
         Extension::Ext_V => {
-            (ctx.extensions.has(Extension::Ext_V))
+            (is_extension_supported(ctx, Extension::Ext_V))
                 && ((is_extension_enabled(ctx, Extension::Ext_Zvl128b))
                     && (is_extension_enabled(ctx, Extension::Ext_Zve64d)))
         }
         Extension::Ext_S => {
-            (ctx.extensions.has(Extension::Ext_S))
+            (is_extension_supported(ctx, Extension::Ext_S))
                 && (is_extension_enabled(ctx, Extension::Ext_Zicsr))
         }
         Extension::Ext_U => {
-            (ctx.extensions.has(Extension::Ext_U))
+            (is_extension_supported(ctx, Extension::Ext_U))
                 && (is_extension_enabled(ctx, Extension::Ext_Zicsr))
         }
         Extension::Ext_H => {
-            (ctx.extensions.has(Extension::Ext_H))
+            (is_extension_supported(ctx, Extension::Ext_H))
                 && ((is_extension_enabled(ctx, Extension::Ext_S))
                     && ((is_extension_enabled(ctx, Extension::Ext_Sv32))
                         || (is_extension_enabled(ctx, Extension::Ext_Sv39))))
         }
         Extension::Ext_Sha => {
-            (ctx.extensions.has(Extension::Ext_Sha))
+            (is_extension_supported(ctx, Extension::Ext_Sha))
                 && ((is_extension_enabled(ctx, Extension::Ext_H))
                     && ((is_extension_enabled(ctx, Extension::Ext_Ssstateen))
                         && ((is_extension_enabled(ctx, Extension::Ext_Shcounterenw))
@@ -2293,419 +2643,419 @@ pub fn is_extension_enabled(ctx: &Context, ext: Extension) -> bool {
                                         )))))))))
         }
         Extension::Ext_Shcounterenw => {
-            (ctx.extensions.has(Extension::Ext_Shcounterenw))
+            (is_extension_supported(ctx, Extension::Ext_Shcounterenw))
                 && (is_extension_enabled(ctx, Extension::Ext_H))
         }
         Extension::Ext_Shgatpa => {
-            (ctx.extensions.has(Extension::Ext_Shgatpa))
+            (is_extension_supported(ctx, Extension::Ext_Shgatpa))
                 && (is_extension_enabled(ctx, Extension::Ext_H))
         }
         Extension::Ext_Shlcofideleg => {
-            (ctx.extensions.has(Extension::Ext_Shlcofideleg))
+            (is_extension_supported(ctx, Extension::Ext_Shlcofideleg))
                 && ((is_extension_enabled(ctx, Extension::Ext_H))
                     && (is_extension_enabled(ctx, Extension::Ext_Sscofpmf)))
         }
         Extension::Ext_Shtvala => {
-            (ctx.extensions.has(Extension::Ext_Shtvala))
+            (is_extension_supported(ctx, Extension::Ext_Shtvala))
                 && (is_extension_enabled(ctx, Extension::Ext_H))
         }
         Extension::Ext_Shvsatpa => {
-            (ctx.extensions.has(Extension::Ext_Shvsatpa))
+            (is_extension_supported(ctx, Extension::Ext_Shvsatpa))
                 && (is_extension_enabled(ctx, Extension::Ext_H))
         }
         Extension::Ext_Shvstvala => {
-            (ctx.extensions.has(Extension::Ext_Shvstvala))
+            (is_extension_supported(ctx, Extension::Ext_Shvstvala))
                 && (is_extension_enabled(ctx, Extension::Ext_H))
         }
         Extension::Ext_Shvstvecd => {
-            (ctx.extensions.has(Extension::Ext_Shvstvecd))
+            (is_extension_supported(ctx, Extension::Ext_Shvstvecd))
                 && (is_extension_enabled(ctx, Extension::Ext_H))
         }
-        Extension::Ext_Zibi => ctx.extensions.has(Extension::Ext_Zibi),
-        Extension::Ext_Zic64b => ctx.extensions.has(Extension::Ext_Zic64b),
-        Extension::Ext_Zicbom => ctx.extensions.has(Extension::Ext_Zicbom),
-        Extension::Ext_Zicbop => ctx.extensions.has(Extension::Ext_Zicbop),
-        Extension::Ext_Zicboz => ctx.extensions.has(Extension::Ext_Zicboz),
+        Extension::Ext_Zibi => is_extension_supported(ctx, Extension::Ext_Zibi),
+        Extension::Ext_Zic64b => is_extension_supported(ctx, Extension::Ext_Zic64b),
+        Extension::Ext_Zicbom => is_extension_supported(ctx, Extension::Ext_Zicbom),
+        Extension::Ext_Zicbop => is_extension_supported(ctx, Extension::Ext_Zicbop),
+        Extension::Ext_Zicboz => is_extension_supported(ctx, Extension::Ext_Zicboz),
         Extension::Ext_Zicfilp => {
             (is_extension_enabled(ctx, Extension::Ext_Zicsr))
-                && (ctx.extensions.has(Extension::Ext_Zicfilp))
+                && (is_extension_supported(ctx, Extension::Ext_Zicfilp))
         }
         Extension::Ext_Zicfiss => {
-            (ctx.extensions.has(Extension::Ext_Zicfiss))
+            (is_extension_supported(ctx, Extension::Ext_Zicfiss))
                 && ((is_extension_enabled(ctx, Extension::Ext_Zicsr))
                     && ((is_extension_enabled(ctx, Extension::Ext_Zimop))
                         && (is_extension_enabled(ctx, Extension::Ext_Zaamo))))
         }
         Extension::Ext_Zicntr => {
-            (ctx.extensions.has(Extension::Ext_Zicntr))
+            (is_extension_supported(ctx, Extension::Ext_Zicntr))
                 && (is_extension_enabled(ctx, Extension::Ext_Zicsr))
         }
-        Extension::Ext_Zicond => ctx.extensions.has(Extension::Ext_Zicond),
-        Extension::Ext_Zicsr => ctx.extensions.has(Extension::Ext_Zicsr),
-        Extension::Ext_Zifencei => ctx.extensions.has(Extension::Ext_Zifencei),
-        Extension::Ext_Zihintntl => ctx.extensions.has(Extension::Ext_Zihintntl),
-        Extension::Ext_Zihintpause => ctx.extensions.has(Extension::Ext_Zihintpause),
+        Extension::Ext_Zicond => is_extension_supported(ctx, Extension::Ext_Zicond),
+        Extension::Ext_Zicsr => is_extension_supported(ctx, Extension::Ext_Zicsr),
+        Extension::Ext_Zifencei => is_extension_supported(ctx, Extension::Ext_Zifencei),
+        Extension::Ext_Zihintntl => is_extension_supported(ctx, Extension::Ext_Zihintntl),
+        Extension::Ext_Zihintpause => is_extension_supported(ctx, Extension::Ext_Zihintpause),
         Extension::Ext_Zihpm => {
-            (ctx.extensions.has(Extension::Ext_Zihpm))
+            (is_extension_supported(ctx, Extension::Ext_Zihpm))
                 && (is_extension_enabled(ctx, Extension::Ext_Zicsr))
         }
-        Extension::Ext_Zilx => ctx.extensions.has(Extension::Ext_Zilx),
-        Extension::Ext_Zimop => ctx.extensions.has(Extension::Ext_Zimop),
+        Extension::Ext_Zilx => is_extension_supported(ctx, Extension::Ext_Zilx),
+        Extension::Ext_Zimop => is_extension_supported(ctx, Extension::Ext_Zimop),
         Extension::Ext_Zmmul => {
-            (ctx.extensions.has(Extension::Ext_Zmmul))
+            (is_extension_supported(ctx, Extension::Ext_Zmmul))
                 || (is_extension_enabled(ctx, Extension::Ext_M))
         }
         Extension::Ext_Zaamo => {
-            (ctx.extensions.has(Extension::Ext_Zaamo))
+            (is_extension_supported(ctx, Extension::Ext_Zaamo))
                 || (is_extension_enabled(ctx, Extension::Ext_A))
         }
         Extension::Ext_Zabha => {
-            (ctx.extensions.has(Extension::Ext_Zabha))
+            (is_extension_supported(ctx, Extension::Ext_Zabha))
                 && (is_extension_enabled(ctx, Extension::Ext_Zaamo))
         }
         Extension::Ext_Zacas => {
-            (ctx.extensions.has(Extension::Ext_Zacas))
+            (is_extension_supported(ctx, Extension::Ext_Zacas))
                 && (is_extension_enabled(ctx, Extension::Ext_Zaamo))
         }
         Extension::Ext_Zalrsc => {
-            (ctx.extensions.has(Extension::Ext_Zalrsc))
+            (is_extension_supported(ctx, Extension::Ext_Zalrsc))
                 || (is_extension_enabled(ctx, Extension::Ext_A))
         }
-        Extension::Ext_Zama16b => ctx.extensions.has(Extension::Ext_Zama16b),
-        Extension::Ext_Zawrs => ctx.extensions.has(Extension::Ext_Zawrs),
+        Extension::Ext_Zama16b => is_extension_supported(ctx, Extension::Ext_Zama16b),
+        Extension::Ext_Zawrs => is_extension_supported(ctx, Extension::Ext_Zawrs),
         Extension::Ext_Za64rs => {
-            (ctx.extensions.has(Extension::Ext_Za64rs))
+            (is_extension_supported(ctx, Extension::Ext_Za64rs))
                 && (is_extension_enabled(ctx, Extension::Ext_Zalrsc))
         }
         Extension::Ext_Za128rs => {
-            (ctx.extensions.has(Extension::Ext_Za128rs))
+            (is_extension_supported(ctx, Extension::Ext_Za128rs))
                 && (is_extension_enabled(ctx, Extension::Ext_Zalrsc))
         }
         Extension::Ext_Zfa => {
-            (ctx.extensions.has(Extension::Ext_Zfa))
+            (is_extension_supported(ctx, Extension::Ext_Zfa))
                 && (is_extension_enabled(ctx, Extension::Ext_F))
         }
         Extension::Ext_Zfbfmin => {
-            (ctx.extensions.has(Extension::Ext_Zfbfmin))
+            (is_extension_supported(ctx, Extension::Ext_Zfbfmin))
                 && (is_extension_enabled(ctx, Extension::Ext_F))
         }
         Extension::Ext_Zfh => {
-            (ctx.extensions.has(Extension::Ext_Zfh))
+            (is_extension_supported(ctx, Extension::Ext_Zfh))
                 && (is_extension_enabled(ctx, Extension::Ext_F))
         }
         Extension::Ext_Zfhmin => {
-            ((ctx.extensions.has(Extension::Ext_Zfhmin))
+            ((is_extension_supported(ctx, Extension::Ext_Zfhmin))
                 && (is_extension_enabled(ctx, Extension::Ext_F)))
                 || (is_extension_enabled(ctx, Extension::Ext_Zfh))
         }
         Extension::Ext_Zfinx => {
-            (ctx.extensions.has(Extension::Ext_Zfinx))
+            (is_extension_supported(ctx, Extension::Ext_Zfinx))
                 && (is_extension_enabled(ctx, Extension::Ext_Zicsr))
         }
         Extension::Ext_Zdinx => {
-            (ctx.extensions.has(Extension::Ext_Zdinx))
+            (is_extension_supported(ctx, Extension::Ext_Zdinx))
                 && (is_extension_enabled(ctx, Extension::Ext_Zfinx))
         }
         Extension::Ext_Zca => {
-            (ctx.extensions.has(Extension::Ext_Zca))
+            (is_extension_supported(ctx, Extension::Ext_Zca))
                 && ((is_extension_enabled(ctx, Extension::Ext_C))
-                    || (!(ctx.extensions.has(Extension::Ext_C))))
+                    || (!(is_extension_supported(ctx, Extension::Ext_C))))
         }
         Extension::Ext_Zcb => {
-            (ctx.extensions.has(Extension::Ext_Zcb))
+            (is_extension_supported(ctx, Extension::Ext_Zcb))
                 && (is_extension_enabled(ctx, Extension::Ext_Zca))
         }
         Extension::Ext_Zcd => {
-            (ctx.extensions.has(Extension::Ext_Zcd))
+            (is_extension_supported(ctx, Extension::Ext_Zcd))
                 && ((is_extension_enabled(ctx, Extension::Ext_D))
                     && ((is_extension_enabled(ctx, Extension::Ext_Zca))
                         && ((is_extension_enabled(ctx, Extension::Ext_C))
-                            || (!(ctx.extensions.has(Extension::Ext_C))))))
+                            || (!(is_extension_supported(ctx, Extension::Ext_C))))))
         }
         Extension::Ext_Zcf => {
-            (ctx.extensions.has(Extension::Ext_Zcf))
+            (is_extension_supported(ctx, Extension::Ext_Zcf))
                 && ((is_extension_enabled(ctx, Extension::Ext_F))
                     && ((is_extension_enabled(ctx, Extension::Ext_Zca))
                         && ((is_extension_enabled(ctx, Extension::Ext_C))
-                            || (!(ctx.extensions.has(Extension::Ext_C))))))
+                            || (!(is_extension_supported(ctx, Extension::Ext_C))))))
         }
         Extension::Ext_Zcmop => {
-            (ctx.extensions.has(Extension::Ext_Zcmop))
+            (is_extension_supported(ctx, Extension::Ext_Zcmop))
                 && (is_extension_enabled(ctx, Extension::Ext_Zca))
         }
-        Extension::Ext_C => ctx.extensions.has(Extension::Ext_C),
+        Extension::Ext_C => is_extension_supported(ctx, Extension::Ext_C),
         Extension::Ext_Zba => {
-            (ctx.extensions.has(Extension::Ext_Zba))
+            (is_extension_supported(ctx, Extension::Ext_Zba))
                 || (is_extension_enabled(ctx, Extension::Ext_B))
         }
         Extension::Ext_Zbb => {
-            (ctx.extensions.has(Extension::Ext_Zbb))
+            (is_extension_supported(ctx, Extension::Ext_Zbb))
                 || (is_extension_enabled(ctx, Extension::Ext_B))
         }
-        Extension::Ext_Zbc => ctx.extensions.has(Extension::Ext_Zbc),
-        Extension::Ext_Zbkb => ctx.extensions.has(Extension::Ext_Zbkb),
-        Extension::Ext_Zbkc => ctx.extensions.has(Extension::Ext_Zbkc),
-        Extension::Ext_Zbkx => ctx.extensions.has(Extension::Ext_Zbkx),
+        Extension::Ext_Zbc => is_extension_supported(ctx, Extension::Ext_Zbc),
+        Extension::Ext_Zbkb => is_extension_supported(ctx, Extension::Ext_Zbkb),
+        Extension::Ext_Zbkc => is_extension_supported(ctx, Extension::Ext_Zbkc),
+        Extension::Ext_Zbkx => is_extension_supported(ctx, Extension::Ext_Zbkx),
         Extension::Ext_Zbs => {
-            (ctx.extensions.has(Extension::Ext_Zbs))
+            (is_extension_supported(ctx, Extension::Ext_Zbs))
                 || (is_extension_enabled(ctx, Extension::Ext_B))
         }
-        Extension::Ext_Ziccamoa => ctx.extensions.has(Extension::Ext_Ziccamoa),
-        Extension::Ext_Ziccamoc => ctx.extensions.has(Extension::Ext_Ziccamoc),
-        Extension::Ext_Ziccif => ctx.extensions.has(Extension::Ext_Ziccif),
-        Extension::Ext_Zicclsm => ctx.extensions.has(Extension::Ext_Zicclsm),
-        Extension::Ext_Ziccrse => ctx.extensions.has(Extension::Ext_Ziccrse),
-        Extension::Ext_Zknd => ctx.extensions.has(Extension::Ext_Zknd),
-        Extension::Ext_Zkne => ctx.extensions.has(Extension::Ext_Zkne),
-        Extension::Ext_Zknh => ctx.extensions.has(Extension::Ext_Zknh),
-        Extension::Ext_Zkr => ctx.extensions.has(Extension::Ext_Zkr),
-        Extension::Ext_Zksed => ctx.extensions.has(Extension::Ext_Zksed),
-        Extension::Ext_Zksh => ctx.extensions.has(Extension::Ext_Zksh),
-        Extension::Ext_Zkt => ctx.extensions.has(Extension::Ext_Zkt),
+        Extension::Ext_Ziccamoa => is_extension_supported(ctx, Extension::Ext_Ziccamoa),
+        Extension::Ext_Ziccamoc => is_extension_supported(ctx, Extension::Ext_Ziccamoc),
+        Extension::Ext_Ziccif => is_extension_supported(ctx, Extension::Ext_Ziccif),
+        Extension::Ext_Zicclsm => is_extension_supported(ctx, Extension::Ext_Zicclsm),
+        Extension::Ext_Ziccrse => is_extension_supported(ctx, Extension::Ext_Ziccrse),
+        Extension::Ext_Zknd => is_extension_supported(ctx, Extension::Ext_Zknd),
+        Extension::Ext_Zkne => is_extension_supported(ctx, Extension::Ext_Zkne),
+        Extension::Ext_Zknh => is_extension_supported(ctx, Extension::Ext_Zknh),
+        Extension::Ext_Zkr => is_extension_supported(ctx, Extension::Ext_Zkr),
+        Extension::Ext_Zksed => is_extension_supported(ctx, Extension::Ext_Zksed),
+        Extension::Ext_Zksh => is_extension_supported(ctx, Extension::Ext_Zksh),
+        Extension::Ext_Zkt => is_extension_supported(ctx, Extension::Ext_Zkt),
         Extension::Ext_Zhinx => {
-            (ctx.extensions.has(Extension::Ext_Zhinx))
+            (is_extension_supported(ctx, Extension::Ext_Zhinx))
                 && (is_extension_enabled(ctx, Extension::Ext_Zfinx))
         }
         Extension::Ext_Zhinxmin => {
-            ((ctx.extensions.has(Extension::Ext_Zhinxmin))
+            ((is_extension_supported(ctx, Extension::Ext_Zhinxmin))
                 && (is_extension_enabled(ctx, Extension::Ext_Zfinx)))
                 || (is_extension_enabled(ctx, Extension::Ext_Zhinx))
         }
-        Extension::Ext_Zvl32b => ctx.extensions.has(Extension::Ext_Zvl32b),
-        Extension::Ext_Zvl64b => ctx.extensions.has(Extension::Ext_Zvl64b),
-        Extension::Ext_Zvl128b => ctx.extensions.has(Extension::Ext_Zvl128b),
-        Extension::Ext_Zvl256b => ctx.extensions.has(Extension::Ext_Zvl256b),
-        Extension::Ext_Zvl512b => ctx.extensions.has(Extension::Ext_Zvl512b),
-        Extension::Ext_Zvl1024b => ctx.extensions.has(Extension::Ext_Zvl1024b),
-        Extension::Ext_Zvl2048b => ctx.extensions.has(Extension::Ext_Zvl2048b),
-        Extension::Ext_Zvl4096b => ctx.extensions.has(Extension::Ext_Zvl4096b),
-        Extension::Ext_Zvl8192b => ctx.extensions.has(Extension::Ext_Zvl8192b),
-        Extension::Ext_Zvl16384b => ctx.extensions.has(Extension::Ext_Zvl16384b),
-        Extension::Ext_Zvl32768b => ctx.extensions.has(Extension::Ext_Zvl32768b),
-        Extension::Ext_Zvl65536b => ctx.extensions.has(Extension::Ext_Zvl65536b),
+        Extension::Ext_Zvl32b => is_extension_supported(ctx, Extension::Ext_Zvl32b),
+        Extension::Ext_Zvl64b => is_extension_supported(ctx, Extension::Ext_Zvl64b),
+        Extension::Ext_Zvl128b => is_extension_supported(ctx, Extension::Ext_Zvl128b),
+        Extension::Ext_Zvl256b => is_extension_supported(ctx, Extension::Ext_Zvl256b),
+        Extension::Ext_Zvl512b => is_extension_supported(ctx, Extension::Ext_Zvl512b),
+        Extension::Ext_Zvl1024b => is_extension_supported(ctx, Extension::Ext_Zvl1024b),
+        Extension::Ext_Zvl2048b => is_extension_supported(ctx, Extension::Ext_Zvl2048b),
+        Extension::Ext_Zvl4096b => is_extension_supported(ctx, Extension::Ext_Zvl4096b),
+        Extension::Ext_Zvl8192b => is_extension_supported(ctx, Extension::Ext_Zvl8192b),
+        Extension::Ext_Zvl16384b => is_extension_supported(ctx, Extension::Ext_Zvl16384b),
+        Extension::Ext_Zvl32768b => is_extension_supported(ctx, Extension::Ext_Zvl32768b),
+        Extension::Ext_Zvl65536b => is_extension_supported(ctx, Extension::Ext_Zvl65536b),
         Extension::Ext_Zve32f => {
-            (ctx.extensions.has(Extension::Ext_Zve32f))
+            (is_extension_supported(ctx, Extension::Ext_Zve32f))
                 && ((is_extension_enabled(ctx, Extension::Ext_Zve32x))
                     && (is_extension_enabled(ctx, Extension::Ext_F)))
         }
         Extension::Ext_Zve32x => {
-            (ctx.extensions.has(Extension::Ext_Zve32x))
+            (is_extension_supported(ctx, Extension::Ext_Zve32x))
                 && ((is_extension_enabled(ctx, Extension::Ext_Zvl32b))
                     && (is_extension_enabled(ctx, Extension::Ext_Zicsr)))
         }
         Extension::Ext_Zve64d => {
-            (ctx.extensions.has(Extension::Ext_Zve64d))
+            (is_extension_supported(ctx, Extension::Ext_Zve64d))
                 && ((is_extension_enabled(ctx, Extension::Ext_Zve64f))
                     && (is_extension_enabled(ctx, Extension::Ext_D)))
         }
         Extension::Ext_Zve64f => {
-            (ctx.extensions.has(Extension::Ext_Zve64f))
+            (is_extension_supported(ctx, Extension::Ext_Zve64f))
                 && ((is_extension_enabled(ctx, Extension::Ext_Zve64x))
                     && (is_extension_enabled(ctx, Extension::Ext_Zve32f)))
         }
         Extension::Ext_Zve64x => {
-            (ctx.extensions.has(Extension::Ext_Zve64x))
+            (is_extension_supported(ctx, Extension::Ext_Zve64x))
                 && ((is_extension_enabled(ctx, Extension::Ext_Zvl64b))
                     && (is_extension_enabled(ctx, Extension::Ext_Zve32x)))
         }
         Extension::Ext_Zvabd => {
-            (ctx.extensions.has(Extension::Ext_Zvabd))
+            (is_extension_supported(ctx, Extension::Ext_Zvabd))
                 && (is_extension_enabled(ctx, Extension::Ext_Zve32x))
         }
         Extension::Ext_Zvfbfmin => {
-            (ctx.extensions.has(Extension::Ext_Zvfbfmin))
+            (is_extension_supported(ctx, Extension::Ext_Zvfbfmin))
                 && (is_extension_enabled(ctx, Extension::Ext_Zve32f))
         }
         Extension::Ext_Zvfbfwma => {
-            (ctx.extensions.has(Extension::Ext_Zvfbfwma))
+            (is_extension_supported(ctx, Extension::Ext_Zvfbfwma))
                 && ((is_extension_enabled(ctx, Extension::Ext_Zvfbfmin))
                     && (is_extension_enabled(ctx, Extension::Ext_Zfbfmin)))
         }
         Extension::Ext_Zvfh => {
-            (ctx.extensions.has(Extension::Ext_Zvfh))
+            (is_extension_supported(ctx, Extension::Ext_Zvfh))
                 && ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
                     && (is_extension_enabled(ctx, Extension::Ext_Zfhmin)))
         }
         Extension::Ext_Zvfhmin => {
-            ((ctx.extensions.has(Extension::Ext_Zvfhmin))
+            ((is_extension_supported(ctx, Extension::Ext_Zvfhmin))
                 && (is_extension_enabled(ctx, Extension::Ext_Zve32f)))
                 || (is_extension_enabled(ctx, Extension::Ext_Zvfh))
         }
         Extension::Ext_Zvbb => {
-            (ctx.extensions.has(Extension::Ext_Zvbb))
+            (is_extension_supported(ctx, Extension::Ext_Zvbb))
                 && (is_extension_enabled(ctx, Extension::Ext_Zve32x))
         }
         Extension::Ext_Zvbc => {
-            (ctx.extensions.has(Extension::Ext_Zvbc))
+            (is_extension_supported(ctx, Extension::Ext_Zvbc))
                 && (is_extension_enabled(ctx, Extension::Ext_Zve64x))
         }
         Extension::Ext_Zvkb => {
-            ((ctx.extensions.has(Extension::Ext_Zvkb))
+            ((is_extension_supported(ctx, Extension::Ext_Zvkb))
                 && (is_extension_enabled(ctx, Extension::Ext_Zve32x)))
                 || (is_extension_enabled(ctx, Extension::Ext_Zvbb))
         }
         Extension::Ext_Zvkg => {
-            (ctx.extensions.has(Extension::Ext_Zvkg))
+            (is_extension_supported(ctx, Extension::Ext_Zvkg))
                 && (is_extension_enabled(ctx, Extension::Ext_Zve32x))
         }
         Extension::Ext_Zvkned => {
-            (ctx.extensions.has(Extension::Ext_Zvkned))
+            (is_extension_supported(ctx, Extension::Ext_Zvkned))
                 && (is_extension_enabled(ctx, Extension::Ext_Zve32x))
         }
         Extension::Ext_Zvknha => {
-            (ctx.extensions.has(Extension::Ext_Zvknha))
+            (is_extension_supported(ctx, Extension::Ext_Zvknha))
                 && (is_extension_enabled(ctx, Extension::Ext_Zve32x))
         }
         Extension::Ext_Zvknhb => {
-            (ctx.extensions.has(Extension::Ext_Zvknhb))
+            (is_extension_supported(ctx, Extension::Ext_Zvknhb))
                 && (is_extension_enabled(ctx, Extension::Ext_Zve64x))
         }
         Extension::Ext_Zvksed => {
-            (ctx.extensions.has(Extension::Ext_Zvksed))
+            (is_extension_supported(ctx, Extension::Ext_Zvksed))
                 && (is_extension_enabled(ctx, Extension::Ext_Zve32x))
         }
         Extension::Ext_Zvksh => {
-            (ctx.extensions.has(Extension::Ext_Zvksh))
+            (is_extension_supported(ctx, Extension::Ext_Zvksh))
                 && (is_extension_enabled(ctx, Extension::Ext_Zve32x))
         }
-        Extension::Ext_Zvkt => ctx.extensions.has(Extension::Ext_Zvkt),
-        Extension::Ext_Zvkn => ctx.extensions.has(Extension::Ext_Zvkn),
-        Extension::Ext_Zvknc => ctx.extensions.has(Extension::Ext_Zvknc),
-        Extension::Ext_Zvkng => ctx.extensions.has(Extension::Ext_Zvkng),
-        Extension::Ext_Zvks => ctx.extensions.has(Extension::Ext_Zvks),
-        Extension::Ext_Zvksc => ctx.extensions.has(Extension::Ext_Zvksc),
-        Extension::Ext_Zvksg => ctx.extensions.has(Extension::Ext_Zvksg),
-        Extension::Ext_Ss1p12 => ctx.extensions.has(Extension::Ext_Ss1p12),
-        Extension::Ext_Ss1p13 => ctx.extensions.has(Extension::Ext_Ss1p13),
+        Extension::Ext_Zvkt => is_extension_supported(ctx, Extension::Ext_Zvkt),
+        Extension::Ext_Zvkn => is_extension_supported(ctx, Extension::Ext_Zvkn),
+        Extension::Ext_Zvknc => is_extension_supported(ctx, Extension::Ext_Zvknc),
+        Extension::Ext_Zvkng => is_extension_supported(ctx, Extension::Ext_Zvkng),
+        Extension::Ext_Zvks => is_extension_supported(ctx, Extension::Ext_Zvks),
+        Extension::Ext_Zvksc => is_extension_supported(ctx, Extension::Ext_Zvksc),
+        Extension::Ext_Zvksg => is_extension_supported(ctx, Extension::Ext_Zvksg),
+        Extension::Ext_Ss1p12 => is_extension_supported(ctx, Extension::Ext_Ss1p12),
+        Extension::Ext_Ss1p13 => is_extension_supported(ctx, Extension::Ext_Ss1p13),
         Extension::Ext_Ssccptr => {
-            (ctx.extensions.has(Extension::Ext_Ssccptr))
+            (is_extension_supported(ctx, Extension::Ext_Ssccptr))
                 && ((is_extension_enabled(ctx, Extension::Ext_Sv32))
                     || (is_extension_enabled(ctx, Extension::Ext_Sv39)))
         }
         Extension::Ext_Ssccfg => {
-            (ctx.extensions.has(Extension::Ext_Ssccfg))
+            (is_extension_supported(ctx, Extension::Ext_Ssccfg))
                 && (is_extension_enabled(ctx, Extension::Ext_Sscsrind))
         }
         Extension::Ext_Sscofpmf => {
-            (ctx.extensions.has(Extension::Ext_Sscofpmf))
+            (is_extension_supported(ctx, Extension::Ext_Sscofpmf))
                 && (is_extension_enabled(ctx, Extension::Ext_Zihpm))
         }
         Extension::Ext_Sscounterenw => {
-            (ctx.extensions.has(Extension::Ext_Sscounterenw))
+            (is_extension_supported(ctx, Extension::Ext_Sscounterenw))
                 && (is_extension_enabled(ctx, Extension::Ext_S))
         }
         Extension::Ext_Sscsrind => {
-            ((ctx.extensions.has(Extension::Ext_Sscsrind))
+            ((is_extension_supported(ctx, Extension::Ext_Sscsrind))
                 || (is_extension_enabled(ctx, Extension::Ext_Smcsrind)))
                 && ((is_extension_enabled(ctx, Extension::Ext_Zicsr))
                     && (is_extension_enabled(ctx, Extension::Ext_S)))
         }
         Extension::Ext_Ssdbltrp => {
-            (ctx.extensions.has(Extension::Ext_Ssdbltrp))
+            (is_extension_supported(ctx, Extension::Ext_Ssdbltrp))
                 && (is_extension_enabled(ctx, Extension::Ext_S))
         }
         Extension::Ext_Ssnpm => {
-            (ctx.extensions.has(Extension::Ext_Ssnpm))
+            (is_extension_supported(ctx, Extension::Ext_Ssnpm))
                 && (is_extension_enabled(ctx, Extension::Ext_S))
         }
         Extension::Ext_Ssstateen => {
-            (ctx.extensions.has(Extension::Ext_Ssstateen))
+            (is_extension_supported(ctx, Extension::Ext_Ssstateen))
                 && (is_extension_enabled(ctx, Extension::Ext_Zicsr))
         }
         Extension::Ext_Ssstrict => {
-            (ctx.extensions.has(Extension::Ext_Ssstrict))
+            (is_extension_supported(ctx, Extension::Ext_Ssstrict))
                 && (is_extension_enabled(ctx, Extension::Ext_S))
         }
-        Extension::Ext_Sdtrig => ctx.extensions.has(Extension::Ext_Sdtrig),
+        Extension::Ext_Sdtrig => is_extension_supported(ctx, Extension::Ext_Sdtrig),
         Extension::Ext_Sstc => {
-            (ctx.extensions.has(Extension::Ext_Sstc))
+            (is_extension_supported(ctx, Extension::Ext_Sstc))
                 && (is_extension_enabled(ctx, Extension::Ext_S))
         }
         Extension::Ext_Sstvala => {
-            (ctx.extensions.has(Extension::Ext_Sstvala))
+            (is_extension_supported(ctx, Extension::Ext_Sstvala))
                 && (is_extension_enabled(ctx, Extension::Ext_S))
         }
         Extension::Ext_Sstvecd => {
-            (ctx.extensions.has(Extension::Ext_Sstvecd))
+            (is_extension_supported(ctx, Extension::Ext_Sstvecd))
                 && (is_extension_enabled(ctx, Extension::Ext_S))
         }
         Extension::Ext_Ssu64xl => {
-            (ctx.extensions.has(Extension::Ext_Ssu64xl))
+            (is_extension_supported(ctx, Extension::Ext_Ssu64xl))
                 && (is_extension_enabled(ctx, Extension::Ext_S))
         }
         Extension::Ext_Svbare => {
-            (ctx.extensions.has(Extension::Ext_Svbare))
+            (is_extension_supported(ctx, Extension::Ext_Svbare))
                 && (is_extension_enabled(ctx, Extension::Ext_S))
         }
         Extension::Ext_Sv32 => {
-            (ctx.extensions.has(Extension::Ext_Sv32))
+            (is_extension_supported(ctx, Extension::Ext_Sv32))
                 && (is_extension_enabled(ctx, Extension::Ext_S))
         }
         Extension::Ext_Sv39 => {
-            (ctx.extensions.has(Extension::Ext_Sv39))
+            (is_extension_supported(ctx, Extension::Ext_Sv39))
                 && (is_extension_enabled(ctx, Extension::Ext_S))
         }
         Extension::Ext_Sv48 => {
-            (ctx.extensions.has(Extension::Ext_Sv48))
+            (is_extension_supported(ctx, Extension::Ext_Sv48))
                 && (is_extension_enabled(ctx, Extension::Ext_S))
         }
         Extension::Ext_Sv57 => {
-            (ctx.extensions.has(Extension::Ext_Sv57))
+            (is_extension_supported(ctx, Extension::Ext_Sv57))
                 && (is_extension_enabled(ctx, Extension::Ext_S))
         }
-        Extension::Ext_Svade => ctx.extensions.has(Extension::Ext_Svade),
-        Extension::Ext_Svadu => ctx.extensions.has(Extension::Ext_Svadu),
-        Extension::Ext_Svinval => ctx.extensions.has(Extension::Ext_Svinval),
+        Extension::Ext_Svade => is_extension_supported(ctx, Extension::Ext_Svade),
+        Extension::Ext_Svadu => is_extension_supported(ctx, Extension::Ext_Svadu),
+        Extension::Ext_Svinval => is_extension_supported(ctx, Extension::Ext_Svinval),
         Extension::Ext_Svnapot => {
-            (ctx.extensions.has(Extension::Ext_Svnapot))
+            (is_extension_supported(ctx, Extension::Ext_Svnapot))
                 && (is_extension_enabled(ctx, Extension::Ext_Sv39))
         }
         Extension::Ext_Svpbmt => {
-            (ctx.extensions.has(Extension::Ext_Svpbmt))
+            (is_extension_supported(ctx, Extension::Ext_Svpbmt))
                 && (is_extension_enabled(ctx, Extension::Ext_Sv39))
         }
         Extension::Ext_Svrsw60t59b => {
-            (ctx.extensions.has(Extension::Ext_Svrsw60t59b))
+            (is_extension_supported(ctx, Extension::Ext_Svrsw60t59b))
                 && (is_extension_enabled(ctx, Extension::Ext_Sv39))
         }
         Extension::Ext_Svukte => {
-            (ctx.extensions.has(Extension::Ext_Svukte))
+            (is_extension_supported(ctx, Extension::Ext_Svukte))
                 && (is_extension_enabled(ctx, Extension::Ext_Sv39))
         }
         Extension::Ext_Svvptc => {
-            (ctx.extensions.has(Extension::Ext_Svvptc))
+            (is_extension_supported(ctx, Extension::Ext_Svvptc))
                 && ((is_extension_enabled(ctx, Extension::Ext_Sv32))
                     || (is_extension_enabled(ctx, Extension::Ext_Sv39)))
         }
         Extension::Ext_Smcdeleg => {
-            (ctx.extensions.has(Extension::Ext_Smcdeleg))
+            (is_extension_supported(ctx, Extension::Ext_Smcdeleg))
                 && (is_extension_enabled(ctx, Extension::Ext_Sscsrind))
         }
         Extension::Ext_Smcntrpmf => {
-            (ctx.extensions.has(Extension::Ext_Smcntrpmf))
+            (is_extension_supported(ctx, Extension::Ext_Smcntrpmf))
                 && (is_extension_enabled(ctx, Extension::Ext_Zicntr))
         }
         Extension::Ext_Smcsrind => {
-            (ctx.extensions.has(Extension::Ext_Smcsrind))
+            (is_extension_supported(ctx, Extension::Ext_Smcsrind))
                 && (is_extension_enabled(ctx, Extension::Ext_Zicsr))
         }
-        Extension::Ext_Smdbltrp => ctx.extensions.has(Extension::Ext_Smdbltrp),
-        Extension::Ext_Smmpm => ctx.extensions.has(Extension::Ext_Smmpm),
-        Extension::Ext_Smnpm => ctx.extensions.has(Extension::Ext_Smnpm),
+        Extension::Ext_Smdbltrp => is_extension_supported(ctx, Extension::Ext_Smdbltrp),
+        Extension::Ext_Smmpm => is_extension_supported(ctx, Extension::Ext_Smmpm),
+        Extension::Ext_Smnpm => is_extension_supported(ctx, Extension::Ext_Smnpm),
         Extension::Ext_Smstateen => {
-            (ctx.extensions.has(Extension::Ext_Smstateen))
+            (is_extension_supported(ctx, Extension::Ext_Smstateen))
                 && (is_extension_enabled(ctx, Extension::Ext_Zicsr))
         }
         Extension::Ext_Ssqosid => {
-            (ctx.extensions.has(Extension::Ext_Ssqosid))
+            (is_extension_supported(ctx, Extension::Ext_Ssqosid))
                 && (is_extension_enabled(ctx, Extension::Ext_Zicsr))
         }
         Extension::Ext_Sspm => {
-            (ctx.extensions.has(Extension::Ext_Sspm))
+            (is_extension_supported(ctx, Extension::Ext_Sspm))
                 && (is_extension_enabled(ctx, Extension::Ext_S))
         }
         Extension::Ext_Supm => {
-            (ctx.extensions.has(Extension::Ext_Supm))
+            (is_extension_supported(ctx, Extension::Ext_Supm))
                 && (is_extension_enabled(ctx, Extension::Ext_U))
         }
     }

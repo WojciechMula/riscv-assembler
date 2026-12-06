@@ -3,6 +3,7 @@ use assembler::Extension;
 use assembler::LabelResolverTrait;
 use assembler::assemble;
 use assembler::is_extension_enabled;
+use assembler::is_extension_supported;
 
 struct NoLabels;
 
@@ -70,4 +71,37 @@ fn test_extension_depending_on_another_one() {
 fn test_slli_in_32bit_mode() {
     let ctx = Context::xlen32();
     assert!(assemble("slli x1, x2, 3", &ctx, &mut NoLabels).is_ok());
+}
+
+/// `D` needs `F`, an extension whose requirements are not met is not supported.
+#[test]
+fn test_inconsistent_extensions() {
+    let mut ctx = Context::xlen64();
+    assert!(ctx.validate().is_ok());
+    assert!(ctx.inconsistent_extensions().is_empty());
+    assert!(assemble("fmv.d f1, f2", &ctx, &mut NoLabels).is_ok());
+
+    ctx.extensions.set(Extension::Ext_F, false);
+    assert_eq!(ctx.inconsistent_extensions(), [Extension::Ext_D]);
+    assert!(ctx.validate().is_err());
+    assert!(!is_extension_supported(&ctx, Extension::Ext_D));
+
+    // double precision is also provided by `Zdinx`
+    assert!(assemble("fmv.d f1, f2", &ctx, &mut NoLabels).is_ok());
+    ctx.extensions.set(Extension::Ext_Zdinx, false);
+    assert!(assemble("fmv.d f1, f2", &ctx, &mut NoLabels).is_err());
+}
+
+/// Some extensions exist only in one mode, the default context has the others.
+#[test]
+fn test_extensions_depend_on_xlen() {
+    let ctx32 = Context::xlen32();
+    assert!(ctx32.validate().is_ok());
+    assert!(!ctx32.extensions.has(Extension::Ext_Sv39));
+    assert!(ctx32.extensions.has(Extension::Ext_Sv32));
+
+    let ctx64 = Context::xlen64();
+    assert!(ctx64.validate().is_ok());
+    assert!(ctx64.extensions.has(Extension::Ext_Sv39));
+    assert!(!ctx64.extensions.has(Extension::Ext_Zcf));
 }

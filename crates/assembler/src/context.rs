@@ -1,4 +1,6 @@
+use crate::assembler::Extension;
 use crate::assembler::Extensions;
+use crate::assembler::is_extension_supported;
 
 #[derive(Debug, Clone)]
 pub struct Context {
@@ -13,17 +15,44 @@ pub enum Xlen {
 }
 
 impl Context {
-    pub const fn xlen32() -> Self {
-        Self {
-            xlen: Xlen::Xlen32,
-            extensions: Extensions::all(),
-        }
+    /// All extensions which are possible in the 32-bit mode.
+    pub fn xlen32() -> Self {
+        Self::new(Xlen::Xlen32)
     }
 
-    pub const fn xlen64() -> Self {
-        Self {
-            xlen: Xlen::Xlen64,
+    /// All extensions which are possible in the 64-bit mode.
+    pub fn xlen64() -> Self {
+        Self::new(Xlen::Xlen64)
+    }
+
+    fn new(xlen: Xlen) -> Self {
+        let mut ctx = Self {
+            xlen,
             extensions: Extensions::all(),
+        };
+
+        for ext in ctx.inconsistent_extensions() {
+            ctx.extensions.set(ext, false);
+        }
+
+        ctx
+    }
+
+    /// Returns extensions which are set but whose requirements are not met,
+    /// e.g. `D` without `F`. The assembler treats them as not supported.
+    pub fn inconsistent_extensions(&self) -> Vec<Extension> {
+        Extension::ALL
+            .into_iter()
+            .filter(|ext| self.extensions.has(*ext) && !is_extension_supported(self, *ext))
+            .collect()
+    }
+
+    pub fn validate(&self) -> crate::Result<()> {
+        let bad = self.inconsistent_extensions();
+        if bad.is_empty() {
+            Ok(())
+        } else {
+            crate::err!("requirements of extensions are not met: {bad:?}")
         }
     }
 

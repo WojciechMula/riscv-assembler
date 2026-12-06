@@ -17,6 +17,7 @@ macro_rules! w {
 
 const ENUM_NAME: &str = "extension";
 const ENABLED_FUNCTION: &str = "currentlyEnabled";
+const SUPPORTED_FUNCTION: &str = "hartSupports";
 
 type EnumerationLabel = String;
 
@@ -27,8 +28,11 @@ type EnumerationLabel = String;
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Rule {
     Const(bool),
-    /// `hartSupports(ext)`, the bit of the extension in `Context`
+    /// `hartSupports(ext)`: the bit of the extension in `Context`, provided that
+    /// the rule for the extension to be supported is met
     Supported(String),
+    /// `xlen == bits`
+    Xlen(i64),
     /// `currentlyEnabled(ext)`
     Enabled(String),
     And(Vec<Rule>),
@@ -39,8 +43,10 @@ enum Rule {
 #[derive(Default)]
 pub struct Extensions {
     extensions: Vec<(EnumerationLabel, String)>,
-    /// `None` when nothing is known about the condition
+    /// `currentlyEnabled`; `None` when nothing is known about the condition
     rules: Vec<Option<Rule>>,
+    /// Requirements for a bit of an extension to count, from `hartSupports`
+    support_rules: Vec<Option<Rule>>,
 }
 
 impl Rule {
@@ -49,16 +55,31 @@ impl Rule {
     /// - an `or_bool` with an unknown operand is unknown as a whole,
     /// - the negation of an unknown condition is unknown.
     fn from_value(value: &Value) -> Option<Self> {
+        Self::parse(value, true)
+    }
+
+    /// A literal `true` or `false` in `hartSupports` describes the hart which
+    /// the dump was made for, it isn't a requirement, so such literals are
+    /// unknown if `literals` is false.
+    fn parse(value: &Value, literals: bool) -> Option<Self> {
         match value {
-            Value::Boolean(b) => Some(Rule::Const(*b)),
-            Value::Cast(inner, _) => Self::from_value(inner),
+            Value::Boolean(b) => literals.then_some(Rule::Const(*b)),
+            Value::Cast(inner, _) => Self::parse(inner, literals),
             Value::FunctionInvocation(FunctionInvocation { name, args }) => {
                 match (name.as_str(), args.as_slice()) {
                     ("hartSupports", [Value::Symbol(ext)]) => Some(Rule::Supported(ext.clone())),
                     ("currentlyEnabled", [Value::Symbol(ext)]) => Some(Rule::Enabled(ext.clone())),
-                    ("and_bool", _) => Self::and(args.iter().filter_map(Self::from_value)),
-                    ("or_bool", _) => Self::or(args.iter().map(Self::from_value)),
-                    ("not", [arg]) => Some(Self::from_value(arg)?.negate()),
+                    ("and_bool", _) => {
+                        Self::and(args.iter().filter_map(|arg| Self::parse(arg, literals)))
+                    }
+                    ("or_bool", _) => Self::or(args.iter().map(|arg| Self::parse(arg, literals))),
+                    ("not", [arg]) => Some(Self::parse(arg, literals)?.negate()),
+                    ("eq_int", [Value::Symbol(xlen), Value::Integer(bits)]) if xlen == "xlen" => {
+                        Some(Rule::Xlen(*bits))
+                    }
+                    ("neq_int", [Value::Symbol(xlen), Value::Integer(bits)]) if xlen == "xlen" => {
+                        Some(Rule::Xlen(*bits).negate())
+                    }
                     _ => None,
                 }
             }
@@ -119,7 +140,10 @@ impl Rule {
 
         match self {
             Rule::Const(b) => b.to_string(),
-            Rule::Supported(ext) => format!("ctx.extensions.has(Extension::{ext})"),
+            Rule::Supported(ext) => format!("is_extension_supported(ctx, Extension::{ext})"),
+            Rule::Xlen(32) => "ctx.is_32bit()".to_owned(),
+            Rule::Xlen(64) => "ctx.is_64bit()".to_owned(),
+            Rule::Xlen(_) => "false".to_owned(),
             Rule::Enabled(ext) => format!("is_extension_enabled(ctx, Extension::{ext})"),
             Rule::And(parts) => join(parts, " && "),
             Rule::Or(parts) => join(parts, " || "),
@@ -153,6 +177,10 @@ impl Extensions {
             .get_function_clauses(ENABLED_FUNCTION)?
             .into_iter()
             .collect();
+        let mut support_rules: HashMap<_, _> = sail
+            .get_function_clauses(SUPPORTED_FUNCTION)?
+            .into_iter()
+            .collect();
 
         let mut result = Self::default();
         for label in enumeration.labels {
@@ -163,8 +191,13 @@ impl Extensions {
                 return err!("no {ENABLED_FUNCTION} clause for extension '{label}'");
             };
 
+            let Some(support_rule) = support_rules.remove(&label) else {
+                return err!("no {SUPPORTED_FUNCTION} clause for extension '{label}'");
+            };
+
             result.extensions.push((label, name));
             result.rules.push(Rule::from_value(&rule));
+            result.support_rules.push(Rule::parse(&support_rule, false));
         }
 
         Ok(result)
@@ -182,6 +215,14 @@ impl Extensions {
         for (label, _) in &self.extensions {
             w!(f, "{label},");
         }
+        w!(f, "}}");
+
+        w!(f, "impl Extension {{");
+        w!(f, "pub const ALL: [Extension; {count}] = [");
+        for (label, _) in &self.extensions {
+            w!(f, "Extension::{label},");
+        }
+        w!(f, "];");
         w!(f, "}}");
 
         w!(
@@ -252,6 +293,30 @@ impl Extensions {
 
         w!(
             f,
+            "/// Tells if the bit of the extension is set and its requirements are met,"
+        );
+        w!(
+            f,
+            "/// as `hartSupports` does in Sail. For instance `D` needs `F`."
+        );
+        w!(
+            f,
+            "pub fn is_extension_supported(ctx: &Context, ext: Extension) -> bool {{"
+        );
+        w!(f, "let bit = ctx.extensions.has(ext);");
+        w!(f, "match ext {{");
+        for ((label, _), rule) in self.extensions.iter().zip(&self.support_rules) {
+            let expr = rule
+                .as_ref()
+                .map_or("bit".to_owned(), |rule| format!("bit && ({})", rule.rust()));
+
+            w!(f, "Extension::{label} => {expr},");
+        }
+        w!(f, "}}");
+        w!(f, "}}");
+
+        w!(
+            f,
             "/// Tells if the extension is enabled, as `currentlyEnabled` does in Sail."
         );
         w!(
@@ -307,7 +372,7 @@ mod test {
         );
         assert_eq!(
             got.unwrap().rust(),
-            "(ctx.extensions.has(Extension::Ext_Zba)) || (is_extension_enabled(ctx, Extension::Ext_B))"
+            "(is_extension_supported(ctx, Extension::Ext_Zba)) || (is_extension_enabled(ctx, Extension::Ext_B))"
         );
     }
 
@@ -355,5 +420,42 @@ mod test {
             Some(Rule::Const(false))
         );
         assert_eq!(rule("not(false)"), Some(Rule::Const(true)));
+    }
+
+    /// The rule of the clause `Ext_X` in `function hartSupports`
+    fn support_rule(clause: &str) -> Option<Rule> {
+        let code = format!("function hartSupports Ext_X = {clause}");
+        let sail = Sail::new(code).unwrap();
+        let clauses = sail.get_function_clauses(SUPPORTED_FUNCTION).unwrap();
+
+        Rule::parse(&clauses[0].1, false)
+    }
+
+    #[test]
+    fn test_literals_of_support_are_not_requirements() {
+        // describes the hart the dump was made for
+        assert_eq!(support_rule("true"), None);
+        assert_eq!(support_rule("false"), None);
+        assert_eq!(
+            support_rule("and_bool(true, hartSupports(Ext_F))"),
+            Some(supported("Ext_F"))
+        );
+        // the literal is not a requirement, xlen is
+        assert_eq!(
+            support_rule("and_bool(false : bool, eq_int(xlen, 32))"),
+            Some(Rule::Xlen(32))
+        );
+    }
+
+    #[test]
+    fn test_xlen() {
+        assert_eq!(
+            support_rule("neq_int(xlen, 32)"),
+            Some(Rule::Xlen(32).negate())
+        );
+        assert_eq!(Rule::Xlen(64).rust(), "ctx.is_64bit()");
+        assert_eq!(Rule::Xlen(32).negate().rust(), "!(ctx.is_32bit())");
+        // anything else is unknown
+        assert_eq!(support_rule("eq_int(other, 32)"), None);
     }
 }

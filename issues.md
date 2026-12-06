@@ -2,13 +2,14 @@
 
 ## Generated assembler
 
-### Consistency of the extensions is not checked
+### Platform parameters of the extensions are not modelled
 
-The bits in `Context` are `hartSupports` of Sail, they are set freely by the
-caller and the rules of `hartSupports` (e.g. `D` requires `F`) are not used.
-`is_extension_enabled` is derived from `currentlyEnabled` only, and parts of it
-which depend on the state of a hart (`misa`, `mstatus`, privilege) are assumed
-to be satisfied.
+Only the rules of `hartSupports` which refer to other extensions or to `xlen` are
+used. The literals `true`/`false` describe the hart the dump was made for and the
+platform parameters (the vector length of `Zvl*`, `Zve*`, `priv_isa_version`,
+`sys_enable_experimental_extensions`, `Za64rs`) are not known, so they are left
+out. Parts of `currentlyEnabled` which depend on the state of a hart (`misa`,
+`mstatus`, privilege) are assumed to be satisfied.
 
 ### Some conditions are not checked
 

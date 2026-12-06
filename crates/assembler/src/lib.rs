@@ -14,6 +14,7 @@ pub use assembler::Extension;
 pub use assembler::Extensions;
 pub use assembler::assemble;
 pub use assembler::is_extension_enabled;
+pub use assembler::is_extension_supported;
 pub use context::Context;
 pub use error::Error;
 pub use label_resolver_trait::LabelResolverTrait;
