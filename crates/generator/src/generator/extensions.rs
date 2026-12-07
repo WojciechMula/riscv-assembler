@@ -3,6 +3,7 @@ use crate::generator::collect_string_mappings;
 use crate::model::FunctionInvocation;
 use crate::model::Value;
 use crate::sail::Sail;
+use std::collections::BTreeSet;
 use std::collections::HashMap;
 
 macro_rules! w {
@@ -199,7 +200,70 @@ impl Rule {
     }
 }
 
+/// Adds to `set` the extensions which have to be there to meet the rule. A
+/// choice between several extensions is not made.
+fn satisfy(rule: &Rule, set: &BTreeSet<String>, xlen: u32, added: &mut Vec<String>) {
+    match rule {
+        Rule::Supported(ext) | Rule::Enabled(ext) => added.push(ext.clone()),
+        Rule::And(parts) => {
+            for part in parts {
+                satisfy(part, set, xlen, added);
+            }
+        }
+        Rule::Or(parts) if !holds(rule, set, xlen) => {
+            let mut possible = parts
+                .iter()
+                .filter(|part| !matches!(part, Rule::Const(_) | Rule::Xlen(_) | Rule::Not(_)));
+
+            if let (Some(part), None) = (possible.next(), possible.next()) {
+                satisfy(part, set, xlen, added);
+            }
+        }
+        _ => (),
+    }
+}
+
+fn holds(rule: &Rule, set: &BTreeSet<String>, xlen: u32) -> bool {
+    match rule {
+        Rule::Const(b) => *b,
+        Rule::Supported(ext) | Rule::Enabled(ext) => set.contains(ext),
+        Rule::Xlen(bits) => *bits == i64::from(xlen),
+        Rule::And(parts) => parts.iter().all(|part| holds(part, set, xlen)),
+        Rule::Or(parts) => parts.iter().any(|part| holds(part, set, xlen)),
+        Rule::Not(inner) => !holds(inner, set, xlen),
+    }
+}
+
 impl Extensions {
+    pub fn contains(&self, label: &str) -> bool {
+        self.extensions.iter().any(|(l, _)| l == label)
+    }
+
+    /// The set extended with all extensions required by its members, e.g. `V`
+    /// requires `Zve64d`, which requires further ones.
+    pub fn with_required(&self, mut set: BTreeSet<String>, xlen: u32) -> BTreeSet<String> {
+        loop {
+            let mut added = Vec::new();
+            for ((label, _), (rule, support_rule)) in self
+                .extensions
+                .iter()
+                .zip(self.rules.iter().zip(&self.support_rules))
+            {
+                if set.contains(label) {
+                    for rule in rule.iter().chain(support_rule) {
+                        satisfy(rule, &set, xlen, &mut added);
+                    }
+                }
+            }
+
+            let size = set.len();
+            set.extend(added);
+            if set.len() == size {
+                return set;
+            }
+        }
+    }
+
     pub fn new(sail: &Sail) -> crate::Result<Self> {
         let enumeration = sail.get_enum(ENUM_NAME)?;
         let mut mappings = collect_string_mappings(sail, ENUM_NAME)?;

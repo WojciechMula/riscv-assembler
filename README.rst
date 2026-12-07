@@ -29,7 +29,8 @@ Instruction browser
 The generator also writes ``target/instructions.html``, a standalone page which
 lists all instructions in a table (mode, compressed, extension, operands and the
 fixed bits of the encoding) and shows how the encoding changes with the
-operands, the mode and the extensions::
+operands, the mode and the extensions. The mode and extensions can be set from
+a RISC-V profile::
 
     cargo run -p generator
 

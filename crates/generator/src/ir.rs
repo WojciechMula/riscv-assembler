@@ -18,6 +18,17 @@ pub struct Assembler {
     pub mnemonics: Vec<Mnemonic>,
     pub(crate) csrs: CsrList,
     pub(crate) extensions: Extensions,
+    /// Ratified RISC-V profiles
+    pub profiles: Vec<Profile>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Profile {
+    pub name: String,
+    /// 32 or 64
+    pub xlen: u32,
+    /// The mandatory extensions and the ones they require, e.g. `Ext_Zba`
+    pub extensions: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]

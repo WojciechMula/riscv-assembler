@@ -312,6 +312,8 @@ function renderExtensions() {
         type: "checkbox",
         checked: state.ctx.extensions.has(e.label),
         onchange: (event) => {
+          // it's not the profile any more
+          $("profile").value = "";
           if (event.target.checked) state.ctx.extensions.add(e.label);
           else state.ctx.extensions.delete(e.label);
           contextChanged();
@@ -333,7 +335,21 @@ function contextChanged() {
 }
 
 function setExtensions(extensions) {
+  $("profile").value = "";
   state.ctx.extensions = extensions;
+  contextChanged();
+}
+
+/// Sets the mode and exactly the extensions guaranteed by the profile.
+/// Without a profile all extensions are back.
+function selectProfile(name) {
+  const profile = MODEL.profiles.find((p) => p.name === name);
+  if (profile) {
+    state.ctx = { xlen: profile.xlen, extensions: new Set(profile.extensions) };
+    document.querySelector(`input[name=xlen][value="${profile.xlen}"]`).checked = true;
+  } else {
+    state.ctx = defaultContext(state.ctx.xlen);
+  }
   contextChanged();
 }
 
@@ -347,8 +363,11 @@ $("search").addEventListener("keydown", (e) => {
 });
 $("only-available").addEventListener("change", renderList);
 $("extension-search").addEventListener("input", renderExtensions);
+$("profile").append(...MODEL.profiles.map((p) => el("option", { value: p.name }, p.name)));
+$("profile").addEventListener("change", () => selectProfile($("profile").value));
 for (const radio of document.querySelectorAll("input[name=xlen]")) {
   radio.addEventListener("change", () => {
+    $("profile").value = "";
     state.ctx = defaultContext(Number(radio.value));
     contextChanged();
   });

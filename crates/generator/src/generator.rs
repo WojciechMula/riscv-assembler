@@ -41,6 +41,7 @@ mod html;
 pub(crate) mod load_mapping;
 mod lower;
 mod patch;
+mod profiles;
 mod requirements;
 mod resolve_conditions;
 mod resolve_enums;
@@ -48,7 +49,13 @@ mod resolve_structs;
 mod rust;
 mod rust_signature;
 
-pub fn generate(input: &Path, pseudoinstr: &Path, output: &Path, page: &Path) -> crate::Result<()> {
+pub fn generate(
+    input: &Path,
+    pseudoinstr: &Path,
+    profiles: &Path,
+    output: &Path,
+    page: &Path,
+) -> crate::Result<()> {
     info!("Reading {}", input.display());
     let contents = std::fs::read_to_string(input)?;
 
@@ -134,8 +141,13 @@ pub fn generate(input: &Path, pseudoinstr: &Path, output: &Path, page: &Path) ->
     info!("Reading extension names");
     let extensions = Extensions::new(&sail)?;
 
+    info!("Reading profiles from {}", profiles.display());
+    let profiles = profiles::load(profiles, &extensions)?;
+    info!("... found {} profiles", profiles.len());
+
     info!("Building the intermediate model");
-    let assembler = build_model(expanded, &signatures, types, csr, extensions, &sail)?;
+    let mut assembler = build_model(expanded, &signatures, types, csr, extensions, &sail)?;
+    assembler.profiles = profiles;
 
     info!("Saving to {}", output.display());
     code_generator::write_file(&assembler, output)?;
@@ -232,6 +244,7 @@ fn build_model(
         mnemonics,
         csrs,
         extensions,
+        profiles: Vec::new(),
     })
 }
 
