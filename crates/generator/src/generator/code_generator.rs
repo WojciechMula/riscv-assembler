@@ -669,9 +669,12 @@ fn emit_instruction_encoder(encoder: &ir::Encoder, emit_comments: bool) -> crate
             }
         }
         ir::Body::FirstMet { cases, message } => {
-            for (guard, word) in cases {
-                w!(f, "if {} {{", rust::condition(&guard.expr));
-                w!(f, "  return Ok({})", emit_word(word));
+            for case in cases {
+                w!(f, "if {} {{", rust::condition(&case.when.expr));
+                if !case.guards.is_empty() {
+                    w!(f, "{}", emit_guards(&case.guards));
+                }
+                w!(f, "  return Ok({})", emit_word(&case.word));
                 w!(f, "}}");
             }
 

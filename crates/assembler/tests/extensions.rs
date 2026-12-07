@@ -332,3 +332,28 @@ fn test_vfwmaccbf16_operands_are_separated_with_comma() {
         assert!(assemble(s, &ctx, &mut NoLabels).is_err(), "{s}");
     }
 }
+
+/// `rev8` has different encodings in the 32-bit and 64-bit modes, both require
+/// `Zbb` or `Zbkb`.
+#[test]
+fn test_rev8_requires_one_of_extensions() {
+    for (mut ctx, expected) in [
+        (Context::xlen32(), 0x6985d513),
+        (Context::xlen64(), 0x6b85d513),
+    ] {
+        let rev8 = |ctx: &Context| assemble("rev8 a0, a1", ctx, &mut NoLabels);
+
+        ctx.extensions.set(Extension::Ext_B, false);
+        ctx.extensions.set(Extension::Ext_Zbb, false);
+        assert_eq!(rev8(&ctx).ok(), Some(expected));
+
+        ctx.extensions.set(Extension::Ext_Zbkb, false);
+        assert_eq!(
+            rev8(&ctx).err().unwrap().to_string(),
+            "required at least one of extension: Zbb or Zbkb"
+        );
+
+        ctx.extensions.set(Extension::Ext_Zbb, true);
+        assert_eq!(rev8(&ctx).ok(), Some(expected));
+    }
+}

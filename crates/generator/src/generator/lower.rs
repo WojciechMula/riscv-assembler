@@ -388,27 +388,35 @@ fn body(
         //       differs, so we can obtain a proper match. However, for the
         //       REV8 the constructors are exactly the same, only the conditions
         //       are used to distinguish the cases. Added minimal code to support
-        //       this special case.
+        //       this special case: the mode selects the case, the remaining
+        //       parts of its condition are checked afterwards.
         let mut cases = Vec::new();
         for binary in binary {
-            let Some(cond) = &binary.cond else {
+            let Some(full) = &binary.cond else {
                 continue;
             };
 
-            let cond = simplify_condition(cond);
+            let cond = simplify_condition(full);
 
             let Some(c) = resolve_arch_condition(&cond) else {
                 return err!("{:?} is not a single conditon", cond);
             };
 
-            let guard = ir::Guard {
+            let when = ir::Guard {
                 expr: c.expr,
                 message: c.error_msg,
             };
-            cases.push((guard, word(binary, sail)?));
+            let mut guards = guards(Some(full), sail)?;
+            guards.retain(|guard| guard.expr != when.expr);
+
+            cases.push(ir::ConditionalCase {
+                when,
+                guards,
+                word: word(binary, sail)?,
+            });
         }
 
-        let requirements: Vec<&str> = cases.iter().map(|(g, _)| g.message.as_str()).collect();
+        let requirements: Vec<&str> = cases.iter().map(|c| c.when.message.as_str()).collect();
         let message = format!(
             "instruction is available conditionally, none of conditions is met: {}",
             requirements.join(" or ")

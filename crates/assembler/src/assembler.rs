@@ -19614,6 +19614,12 @@ fn encode_remw(
 }
 fn encode_rev8(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if ctx.is_32bit() {
+        if !((is_extension_enabled(ctx, Extension::Ext_Zbb))
+            || (is_extension_enabled(ctx, Extension::Ext_Zbkb)))
+        {
+            return err!("required at least one of extension: Zbb or Zbkb");
+        }
+
         return Ok(0b0010011_u32
             | (encdec_reg(rd).val << 7)
             | (0b101_u32 << 12)
@@ -19621,6 +19627,12 @@ fn encode_rev8(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
             | (0b011010011000_u32 << 20));
     }
     if ctx.is_64bit() {
+        if !((is_extension_enabled(ctx, Extension::Ext_Zbb))
+            || (is_extension_enabled(ctx, Extension::Ext_Zbkb)))
+        {
+            return err!("required at least one of extension: Zbb or Zbkb");
+        }
+
         return Ok(0b0010011_u32
             | (encdec_reg(rd).val << 7)
             | (0b101_u32 << 12)

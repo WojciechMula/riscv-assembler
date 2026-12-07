@@ -283,9 +283,18 @@ pub enum Body {
     },
     /// The first case whose condition is met
     FirstMet {
-        cases: Vec<(Guard, Word)>,
+        cases: Vec<ConditionalCase>,
         message: String,
     },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct ConditionalCase {
+    /// Selects the case
+    pub when: Guard,
+    /// Checked for the selected case
+    pub guards: Vec<Guard>,
+    pub word: Word,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

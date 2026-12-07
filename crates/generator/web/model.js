@@ -418,9 +418,10 @@ function selectWord(ctx, env, body) {
       throw new AsmError("invalid encoding");
     }
     case "FirstMet": {
-      const found = data.cases.find(([guard]) => evalExpr(ctx, env, guard.expr));
+      const found = data.cases.find((c) => evalExpr(ctx, env, c.when.expr));
       if (!found) throw new AsmError(data.message);
-      return found[1];
+      check(ctx, env, found.guards);
+      return found.word;
     }
   }
   throw new AsmError(`unknown body ${tag}`);
