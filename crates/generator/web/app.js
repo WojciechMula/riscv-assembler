@@ -78,6 +78,12 @@ function openRow(row) {
   }
 }
 
+/// The bits with the variable ones dimmed.
+function renderBits(bits) {
+  // splitting with a captured group puts the runs of "x" at odd positions
+  return bits.split(/(x+)/).map((part, i) => (i % 2 ? el("span", { class: "variable" }, part) : part));
+}
+
 function renderRow(row) {
   const { mnemonic } = row;
   const link = el("a", { href: "#" + mnemonic.name }, mnemonic.name);
@@ -95,7 +101,7 @@ function renderRow(row) {
     el("td", {}, row.extension),
     el("td", {}, link),
     el("td", {}, row.operands),
-    el("td", {}, row.bits),
+    el("td", {}, ...renderBits(row.bits)),
   );
   tr.row = row;
   return tr;
