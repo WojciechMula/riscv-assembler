@@ -41,6 +41,7 @@ mod html;
 pub(crate) mod load_mapping;
 mod lower;
 mod patch;
+mod requirements;
 mod resolve_conditions;
 mod resolve_enums;
 mod resolve_structs;
@@ -215,6 +216,11 @@ fn build_model(
         encoders.iter().map(|e| (e.name.as_str(), e)).collect();
     for mnemonic in &mut mnemonics {
         mnemonic.extension = classify::extension(&mnemonic.variants, &by_name);
+
+        for variant in &mut mnemonic.variants {
+            variant.requirements =
+                requirements::requirements(variant, by_name[variant.encoder.as_str()]);
+        }
     }
 
     Ok(ir::Assembler {

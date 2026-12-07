@@ -123,6 +123,7 @@ pub fn variant(
         guards: guards(instruction.string.cond.as_ref(), sail)?,
         encoder: encoder_name(instruction),
         args,
+        requirements: Vec::new(),
     })
 }
 

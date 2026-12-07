@@ -38,6 +38,7 @@ nav { display: flex; flex-direction: column; min-height: 0; background: var(--pa
 #list li { content-visibility: auto; contain-intrinsic-size: auto 1.5rem; }
 #list a { display: block; padding: 0 .4rem; color: inherit; text-decoration: none; border-radius: 4px; }
 .extension { background: light-dark(hsl(var(--hue) 75% 86%), hsl(var(--hue) 45% 25%)); border-radius: 4px; padding: 0 .4rem; }
+.requirement { border: 1px solid var(--line); border-radius: 4px; padding: 0 .4rem; }
 #list a:hover { outline: 1px solid var(--accent); outline-offset: -1px; }
 #list a.current { background: var(--accent); color: var(--bg); }
 main { overflow: auto; padding: 1rem 1.5rem 3rem; }
@@ -102,7 +103,7 @@ details .line { margin: .5rem 0; }
 <main>
   <div class="line">
     <h1 id="name"></h1>
-    <span id="extension"></span>
+    <span id="requirements" class="line"></span>
   </div>
   <div id="variants"></div>
 

@@ -13,10 +13,9 @@ pub fn extension(
 ) -> Option<String> {
     let mut found = BTreeSet::new();
     for variant in variants {
-        let mut guards: Vec<&ir::Guard> = variant.guards.iter().collect();
-        encoder_guards(variant, encoders[variant.encoder.as_str()], &mut guards);
+        let cases = encoder_cases(variant, encoders[variant.encoder.as_str()]);
 
-        for guard in guards {
+        for guard in variant.guards.iter().chain(cases.into_iter().flatten()) {
             names(&guard.expr, &mut found);
         }
     }
@@ -28,15 +27,15 @@ pub fn extension(
     }
 }
 
-/// The guards of the encoder which can be checked for the variant.
-fn encoder_guards<'a>(
+/// The cases of the encoder which the variant can reach, each given by the
+/// guards which have to be met. At least one of the cases has to apply.
+pub fn encoder_cases<'a>(
     variant: &ir::Variant,
     encoder: &'a ir::Encoder,
-    result: &mut Vec<&'a ir::Guard>,
-) {
+) -> Vec<Vec<&'a ir::Guard>> {
     match &encoder.body {
         ir::Body::Single { guards, .. } | ir::Body::Verbatim { guards, .. } => {
-            result.extend(guards);
+            vec![guards.iter().collect()]
         }
         ir::Body::Switch {
             selectors, cases, ..
@@ -50,35 +49,38 @@ fn encoder_guards<'a>(
                         .iter()
                         .position(|(name, _)| *name == selector.param)?;
 
-                    match variant.args.get(index)? {
-                        ir::Arg::Constant(value) => Some(value),
-                        ir::Arg::Var(var) => variant
-                            .constants
-                            .iter()
-                            .find(|(name, _)| name == var)
-                            .map(|(_, value)| value),
-                        _ => None,
-                    }
+                    known_value(variant, variant.args.get(index)?)
                 })
                 .collect();
 
-            for case in cases {
-                let reachable = case.patterns.iter().zip(&known).all(|pair| match pair {
-                    (Some(pattern), Some(value)) => pattern == *value,
-                    _ => true,
-                });
+            cases
+                .iter()
+                .filter(|case| {
+                    case.patterns.iter().zip(&known).all(|pair| match pair {
+                        (Some(pattern), Some(value)) => pattern == *value,
+                        _ => true,
+                    })
+                })
+                .map(|case| case.guards.iter().collect())
+                .collect()
+        }
+        ir::Body::FirstMet { cases, .. } => cases
+            .iter()
+            .map(|case| std::iter::once(&case.when).chain(&case.guards).collect())
+            .collect(),
+    }
+}
 
-                if reachable {
-                    result.extend(&case.guards);
-                }
-            }
-        }
-        ir::Body::FirstMet { cases, .. } => {
-            for case in cases {
-                result.push(&case.when);
-                result.extend(&case.guards);
-            }
-        }
+/// The value of an argument which doesn't depend on the operands.
+pub fn known_value<'a>(variant: &'a ir::Variant, arg: &'a ir::Arg) -> Option<&'a ir::Constant> {
+    match arg {
+        ir::Arg::Constant(value) => Some(value),
+        ir::Arg::Var(var) => variant
+            .constants
+            .iter()
+            .find(|(name, _)| name == var)
+            .map(|(_, value)| value),
+        _ => None,
     }
 }
 
@@ -129,6 +131,7 @@ mod test {
             guards,
             encoder: "encode".to_owned(),
             args: vec![ir::Arg::Var("op".to_owned())],
+            requirements: Vec::new(),
         }
     }
 

@@ -328,6 +328,8 @@ pub struct Variant {
     pub guards: Vec<Guard>,
     pub encoder: String,
     pub args: Vec<Arg>,
+    /// What has to be true to assemble it, in words; all items are required
+    pub requirements: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

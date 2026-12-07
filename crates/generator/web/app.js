@@ -173,7 +173,12 @@ function renderForm() {
 
   $("name").textContent = mnemonic.name;
   const { extension } = mnemonic;
-  $("extension").replaceChildren(...(extension ? [el("span", coloured(extension), EXTENSION.get(extension).name)] : []));
+  // the requirement of the only extension has its colour
+  const isExtension = (text) => extension !== null && text.toLowerCase() === EXTENSION.get(extension).name;
+  $("requirements").replaceChildren(
+    ...(variant.requirements.length ? [el("span", { class: "hint" }, "requires")] : []),
+    ...variant.requirements.map((text) => el("span", isExtension(text) ? coloured(extension, "requirement") : { class: "requirement" }, text)),
+  );
 
   $("variants").replaceChildren(
     ...(mnemonic.variants.length > 1
