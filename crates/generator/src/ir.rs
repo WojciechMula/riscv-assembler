@@ -333,6 +333,8 @@ pub struct Variant {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Mnemonic {
     pub name: String,
+    /// The only extension the instruction depends on, such as `Ext_Zba`
+    pub extension: Option<String>,
     /// Tried in this order
     pub variants: Vec<Variant>,
 }

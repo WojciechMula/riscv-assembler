@@ -32,6 +32,7 @@ use std::collections::BTreeSet;
 use std::collections::HashMap;
 use std::path::Path;
 
+mod classify;
 mod code_generator;
 pub(crate) mod csr;
 mod expand_mnemonics;
@@ -203,7 +204,17 @@ fn build_model(
             variants.push(lower::variant(instruction, &csrs, sail)?);
         }
 
-        mnemonics.push(ir::Mnemonic { name, variants });
+        mnemonics.push(ir::Mnemonic {
+            name,
+            extension: None,
+            variants,
+        });
+    }
+
+    let by_name: BTreeMap<&str, &ir::Encoder> =
+        encoders.iter().map(|e| (e.name.as_str(), e)).collect();
+    for mnemonic in &mut mnemonics {
+        mnemonic.extension = classify::extension(&mnemonic.variants, &by_name);
     }
 
     Ok(ir::Assembler {

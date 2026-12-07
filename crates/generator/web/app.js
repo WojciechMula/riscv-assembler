@@ -23,6 +23,20 @@ const state = {
   inputs: [],
 };
 
+// --- colours of the extensions -----------------------------------------------
+
+// Only the extensions which some instruction is assigned to have a colour.
+// Following hues differ by the golden angle, so neighbours are easy to tell apart.
+const HUES = new Map(
+  EXTENSIONS.filter((e) => MODEL.mnemonics.some((m) => m.extension === e.label)).map((e, i) => [e.label, Math.round(i * 137.508) % 360]),
+);
+
+/// Attributes of an element marked with the colour of the extension.
+function coloured(label, classes = "") {
+  if (label === null) return { class: classes || null };
+  return { class: `${classes} extension`.trim(), style: `--hue: ${HUES.get(label)}`, title: `extension ${EXTENSION.get(label).name}` };
+}
+
 // --- the list of instructions ------------------------------------------------
 
 const MNEMONICS = new Map(MODEL.mnemonics.map((m) => [m.name, m]));
@@ -43,7 +57,7 @@ function renderList() {
   $("count").textContent = `${found.length} of ${MODEL.mnemonics.length}`;
   $("list").replaceChildren(
     ...found.map((m) =>
-      el("li", {}, el("a", { href: "#" + m.name, class: m === state.mnemonic ? "current" : null }, m.name)),
+      el("li", {}, el("a", { href: "#" + m.name, ...coloured(m.extension, m === state.mnemonic ? "current" : "") }, m.name)),
     ),
   );
 }
@@ -159,6 +173,8 @@ function renderForm() {
 
   $("name").textContent = mnemonic.name;
   $("constructor").textContent = `Sail: ${variant.constructor}`;
+  const { extension } = mnemonic;
+  $("extension").replaceChildren(...(extension ? [el("span", coloured(extension), EXTENSION.get(extension).name)] : []));
 
   $("variants").replaceChildren(
     ...(mnemonic.variants.length > 1
@@ -236,7 +252,9 @@ function renderExtensions() {
       });
       // set, but its requirements are not met
       const unmet = state.ctx.extensions.has(e.label) && !isSupported(state.ctx, e.label);
-      return el("label", { class: unmet ? "unmet" : null, title: unmet ? "requirements are not met" : null }, box, " " + e.name);
+      // the legend of the colours
+      const name = el("span", HUES.has(e.label) ? coloured(e.label) : {}, e.name);
+      return el("label", { class: unmet ? "unmet" : null, title: unmet ? "requirements are not met" : null }, box, " ", name);
     }),
   );
 }
