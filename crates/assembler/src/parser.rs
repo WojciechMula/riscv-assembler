@@ -263,26 +263,22 @@ impl<'a> Parser<'a> {
         }
     }
 
+    /// A number in range -15..16, which is encoded as the number minus 1.
     pub fn simm5_plus_1(&mut self) -> crate::Result<BitVector<5>> {
         let (positive, magnitude) = self.expect_i64()?;
 
-        if positive {
-            if magnitude > 16 {
-                return err!("{magnitude}: expected number in range -15..16");
-            }
-
-            let v = (magnitude as i64) + 16;
-
-            Ok(BitVector::<5>::new(v as u32))
-        } else {
-            if magnitude > 15 {
-                return err!("-{magnitude}: expected number in range -15..16");
-            }
-
-            let v = -(magnitude as i64) + 16;
-
-            Ok(BitVector::<5>::new(v as u32))
+        let (limit, sign) = if positive { (16, "") } else { (15, "-") };
+        if magnitude > limit {
+            return err!("{sign}{magnitude}: expected number in range -15..16");
         }
+
+        let v = if positive {
+            magnitude as i64
+        } else {
+            -(magnitude as i64)
+        };
+
+        Ok(BitVector::<5>::new_safe((v - 1) as u32))
     }
 }
 

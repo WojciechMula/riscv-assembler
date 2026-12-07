@@ -5667,6 +5667,18 @@ fn parse_args_vd_vs2_uimm_vm_ecdca8cf(
 
     Ok((vd, vs2, uimm, vm))
 }
+fn parse_args_vd_vs2_vm_8382c99b(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    parser.expect("0")?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, vs2, vm))
+}
 fn parse_args_vd_vs2_vm_ed04b69d(
     parser: &mut Parser,
 ) -> crate::Result<(vregidx, vregidx, BitVector<1>)> {
@@ -13056,9 +13068,27 @@ fn parse_vmslt_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_vxcmptype(funct6, vm, vs2, rs1, vd, ctx)
 }
-fn parse_vmsltu_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+fn parse_vmsltu_vi_case0(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_8382c99b(parser)?;
+    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSNE, vm, vs2, vs2, vd, ctx)
+}
+fn parse_vmsltu_vi_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_7f3f291f(parser)?;
+    if !(simm != BitVector::<5>::new(0b11111)) {
+        return err!("argument `simm` must not be 0b11111");
+    }
+
     encode_vicmptype(vicmpfunct6::VICMP_VMSLEU, vm, vs2, simm, vd, ctx)
+}
+fn parse_vmsltu_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+    let mut alternatives = Alternatives::default();
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_vmsltu_vi_case0(parser, ctx)) {
+        return Ok(code);
+    }
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_vmsltu_vi_case1(parser, ctx)) {
+        return Ok(code);
+    }
+    alternatives.failure()
 }
 fn parse_vmsltu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vvcmpfunct6::VVCMP_VMSLTU;

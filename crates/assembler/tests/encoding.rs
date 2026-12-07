@@ -54,3 +54,47 @@ fn test_negative_immediates() {
         ],
     );
 }
+
+/// These pseudoinstructions encode the immediate minus 1.
+#[test]
+fn test_immediate_minus_one() {
+    check(
+        Context::xlen64(),
+        &[
+            ("vmsge.vi v1, v3, 1", 0x7e3030d7),
+            ("vmsge.vi v1, v3, -15", 0x7e3830d7),
+            ("vmsge.vi v1, v3, 16", 0x7e37b0d7),
+            ("vmslt.vi v1, v3, 1", 0x763030d7),
+            ("vmslt.vi v1, v3, -15", 0x763830d7),
+            ("vmsltu.vi v1, v3, 1", 0x723030d7),
+        ],
+    );
+
+    for asm in ["vmsge.vi v1, v3, -16", "vmsge.vi v1, v3, 17"] {
+        assert!(
+            assemble(asm, &Context::xlen64(), &mut NoLabels).is_err(),
+            "{asm}"
+        );
+    }
+}
+
+/// No immediate minus 1 gives "less than 0" for unsigned numbers, so another
+/// instruction is used.
+#[test]
+fn test_unsigned_less_than_zero() {
+    check(
+        Context::xlen64(),
+        &[
+            ("vmsltu.vi v1, v3, 0", 0x663180d7),
+            ("vmsltu.vi v1, v3, 0, v0.t", 0x643180d7),
+        ],
+    );
+
+    // other spellings of zero must not be encoded as `vmsleu.vi v1, v3, -1`
+    for asm in ["vmsltu.vi v1, v3, 0x0", "vmsltu.vi v1, v3, -0"] {
+        assert!(
+            assemble(asm, &Context::xlen64(), &mut NoLabels).is_err(),
+            "{asm}"
+        );
+    }
+}
