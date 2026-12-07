@@ -24,25 +24,12 @@ checks of `vl` and `vstart`), `misa` and the CSRs `menvcfg`, `henvcfg`,
 `resolve_conditions.rs`.
 
 The generator prints the other parts, which are really unknown, at the debug
-level ("unknown condition", 41 occurrences):
+level ("unknown condition", 40 occurrences):
 
 - `validDoubleRegs` (26): it loops over registers with `foreach`, and what it does
   with an odd register is chosen by a platform parameter.
 - `lteq_int(vlewidth_pow_forwards(width), ...)` (14): it needs a mapping of an
   enumeration to a number.
-- `amo_encoding_valid` (1): it has patterns in the parameters, and what it does
-  with an odd register is also chosen by a platform parameter. This one has
-  serious effects, see below.
-
-### Atomic memory operations are not checked at all
-
-The whole condition of the AMO instructions is `amo_encoding_valid`, so all
-checks of 200 mnemonics (`amoadd`, `amoswap`, ..., `amocas`) are lost, also those
-which could be translated:
-
-- the extensions `Zaamo`, `Zacas` and `Zabha` are not required,
-- the width is not limited by XLEN, e.g. `amoadd.d a0, a2, (a1)` is accepted in
-  the 32-bit mode.
 
 ### `zext.h` can't be assembled in the 64-bit mode
 
@@ -59,9 +46,17 @@ GNU as gives 0x0805c53b.
 Mnemonics are built from all combinations of their parts, and the conditions
 reject some of them in every mode. They are recognized, so the error is about an
 argument (or just "invalid encoding") instead of an unknown instruction. There
-are 39 of them: `flb`, `fsb`, `ldu`, `hlv.du`, `hlvx.{b,bu,h,w,d,du}`,
+are 75 of them: `flb`, `fsb`, `ldu`, `hlv.du`, `hlvx.{b,bu,h,w,d,du}`,
 `{lr,sc}.{b,h}[.aq|.rl|.aqrl]`, `ssamoswap.{b,h}[.aq|.rl|.aqrl]`,
-`lxb`, `lxbu`, `lxdu`, `lxsdu` and `lxsuwdu`.
+`amo{add,and,max,maxu,min,minu,or,swap,xor}.q[.aq|.rl|.aqrl]` (they need 128-bit
+registers), `lxb`, `lxbu`, `lxdu`, `lxsdu` and `lxsuwdu`.
+
+### Messages of shared conditions are hard to read
+
+One encoder serves many mnemonics, and its message describes the whole condition,
+also the parts which concern other mnemonics, e.g. for `amoadd.w` without Zaamo:
+"(argument `op` must be AMOCAS and required extension Zacas) or (not (argument
+`op` must be AMOCAS) and required extension Zaamo)".
 
 ## Differences from GNU as
 

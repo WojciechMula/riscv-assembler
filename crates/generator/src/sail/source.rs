@@ -306,7 +306,8 @@ mod test {
             function h width : word_width = match width { 4 => true, _ => false }
             function k Ext_A = true
             and k Ext_B = false
-            function m Regidx(r) : regidx = true
+            function m Fregidx(r) : fregidx = true
+            function n (Regidx(rd) : regidx, other) = true
         "#;
         let sail = Sail::new(code.to_owned()).unwrap();
 
@@ -318,6 +319,14 @@ mod test {
         assert_eq!(f.body, Value::Symbol("flag".to_owned()));
 
         assert!(sail.get_function("g").unwrap().params.is_empty());
+
+        let n = sail.get_function("n").unwrap();
+        let params: Vec<_> = n
+            .params
+            .iter()
+            .map(|p| (p.name.as_str(), p.register))
+            .collect();
+        assert_eq!(params, [("rd", true), ("other", false)]);
 
         let h = sail.get_function("h").unwrap();
         assert_eq!(h.params.len(), 1);

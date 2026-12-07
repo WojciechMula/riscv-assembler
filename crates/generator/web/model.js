@@ -163,7 +163,7 @@ function evalExpr(ctx, env, expr) {
     case "Compare": {
       const lhs = read(env, data.variable);
       const [kind, value] = variantOf(data.rhs);
-      const rhs = kind === "Constant" ? constantValue(value) : kind === "Int" ? value : ctx.xlen / 8;
+      const rhs = kind === "Constant" ? constantValue(value) : kind === "Int" ? value : (value * ctx.xlen) / 8;
       return { Eq: lhs === rhs, Ne: lhs !== rhs, Lt: lhs < rhs, Le: lhs <= rhs, Gt: lhs > rhs, Ge: lhs >= rhs }[data.op];
     }
     case "BitTest": return ((read(env, data.variable) >>> data.bit) & 1) === data.value;

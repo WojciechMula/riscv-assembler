@@ -357,3 +357,49 @@ fn test_rev8_requires_one_of_extensions() {
         assert_eq!(rev8(&ctx).ok(), Some(expected));
     }
 }
+
+#[test]
+fn test_amo_requires_extensions() {
+    let run = |line: &str, ctx: &Context| assemble(line, ctx, &mut NoLabels).is_ok();
+
+    let mut ctx = Context::xlen64();
+    for line in ["amoadd.w a0, a2, (a1)", "amoadd.b a0, a2, (a1)"] {
+        assert!(run(line, &ctx), "{line}");
+    }
+
+    ctx.extensions.set(Extension::Ext_Zabha, false);
+    assert!(run("amoadd.w a0, a2, (a1)", &ctx));
+    assert!(!run("amoadd.b a0, a2, (a1)", &ctx));
+
+    ctx.extensions.set(Extension::Ext_A, false);
+    ctx.extensions.set(Extension::Ext_Zaamo, false);
+    assert!(!run("amoadd.w a0, a2, (a1)", &ctx));
+    // Zacas depends on Zaamo
+    assert!(!run("amocas.w a0, a2, (a1)", &ctx));
+
+    ctx.extensions.set(Extension::Ext_Zaamo, true);
+    assert!(run("amocas.w a0, a2, (a1)", &ctx));
+
+    ctx.extensions.set(Extension::Ext_Zacas, false);
+    assert!(run("amoadd.w a0, a2, (a1)", &ctx));
+    assert!(!run("amocas.w a0, a2, (a1)", &ctx));
+}
+
+#[test]
+fn test_amo_width_is_limited_by_xlen() {
+    let run = |line: &str, ctx: &Context| assemble(line, ctx, &mut NoLabels).ok();
+    let (rv32, rv64) = (Context::xlen32(), Context::xlen64());
+
+    assert_eq!(run("amoadd.d a0, a2, (a1)", &rv32), None);
+    assert_eq!(run("amoadd.d a0, a2, (a1)", &rv64), Some(0x00c5b52f));
+    assert_eq!(run("amoadd.q a0, a2, (a1)", &rv64), None);
+
+    // twice as wide as the registers: pairs, which start at even registers
+    assert_eq!(run("amocas.d a0, a2, (a1)", &rv32), Some(0x28c5b52f));
+    assert_eq!(run("amocas.d a1, a2, (a1)", &rv32), None);
+    assert_eq!(run("amocas.d a0, a3, (a1)", &rv32), None);
+    assert_eq!(run("amocas.d a1, a3, (a1)", &rv64), Some(0x28d5b5af));
+    assert_eq!(run("amocas.q a0, a2, (a1)", &rv32), None);
+    assert!(run("amocas.q a0, a2, (a1)", &rv64).is_some());
+    assert_eq!(run("amocas.q a1, a2, (a1)", &rv64), None);
+}

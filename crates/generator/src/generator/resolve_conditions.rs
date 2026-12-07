@@ -334,6 +334,11 @@ impl Translator<'_> {
         let not = |value: &Value| call("not", vec![value.clone()]);
 
         match value {
+            // e.g. what to do with a reserved encoding depends on a platform
+            // parameter, but it's never accepted
+            Value::Match(_, arms) if arms.iter().all(|arm| rejects(&arm.value)) => {
+                Ok(Some(Value::Boolean(false)))
+            }
             Value::If(cond, then, otherwise) => Ok(Some(call(
                 "or_bool",
                 vec![
@@ -380,20 +385,40 @@ impl Translator<'_> {
                     return Ok(None);
                 }
 
-                let arguments: HashMap<&str, &Value> = function
+                let arguments: HashMap<&str, Value> = function
                     .params
                     .iter()
-                    .map(|param| param.name.as_str())
                     .zip(args)
+                    .map(|(param, arg)| {
+                        let arg = if param.register {
+                            call(REGISTER_BITS, vec![arg.clone()])
+                        } else {
+                            arg.clone()
+                        };
+
+                        (param.name.as_str(), arg)
+                    })
                     .collect();
 
                 Ok(Some(rewrite(&function.body, &|v| match v {
-                    Value::Symbol(symbol) => arguments.get(symbol.as_str()).map(|v| (*v).clone()),
+                    Value::Symbol(symbol) => arguments.get(symbol.as_str()).cloned(),
                     _ => None,
                 })))
             }
             _ => Ok(None),
         }
+    }
+}
+
+/// Marks an argument as the bits of a register, see `Parameter::register`.
+const REGISTER_BITS: &str = "Regidx";
+
+/// Tells if the value of a condition means that something is not allowed.
+fn rejects(value: &Value) -> bool {
+    match strip_casts(value) {
+        Value::Boolean(false) => true,
+        Value::FunctionInvocation(FunctionInvocation { name, .. }) => name == "reserved_behavior",
+        _ => false,
     }
 }
 
@@ -570,7 +595,8 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
             }
         }
         ("lteq_int" | "lt_int", 2) => {
-            if let (Value::Symbol(variable), true) = (&args[0], is_symbol(&args[1], "xlen_bytes")) {
+            if let (Value::Symbol(variable), Some(factor)) = (&args[0], xlen_bytes_factor(&args[1]))
+            {
                 let (op, text) = if name == "lt_int" {
                     (Op::Lt, "be less than")
                 } else {
@@ -578,8 +604,11 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
                 };
 
                 return Some(Condition {
-                    expr: compare(variable, op, Rhs::XlenBytes),
-                    error_msg: format!("argument `{variable}` must {text} XLEN/8 bytes"),
+                    expr: compare(variable, op, Rhs::XlenBytes(factor)),
+                    error_msg: match factor {
+                        1 => format!("argument `{variable}` must {text} XLEN/8 bytes"),
+                        _ => format!("argument `{variable}` must {text} {factor}*XLEN/8 bytes"),
+                    },
                     kind: Kind::Plain,
                 });
             }
@@ -613,11 +642,40 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
     None
 }
 
+/// The factor of `xlen_bytes` or `mult_atom(xlen_bytes, factor)`.
+fn xlen_bytes_factor(value: &Value) -> Option<u32> {
+    if is_symbol(value, "xlen_bytes") {
+        return Some(1);
+    }
+
+    match value.as_fn_call() {
+        Ok(FunctionInvocation { name, args }) if name == "mult_atom" => match args.as_slice() {
+            [bytes, Value::Integer(n)] if is_symbol(bytes, "xlen_bytes") => u32::try_from(*n).ok(),
+            _ => None,
+        },
+        _ => None,
+    }
+}
+
 /// Registers which are defined in `sail_types.rs`
 pub const REGISTER_CONSTANTS: [&str; 5] = ["zreg", "sp", "ra", "t0", "x1"];
 
 /// Names which are not arguments of an instruction
 const SYSTEM_PARAMETERS: [&str; 5] = ["xlen", "flen", "vlen", "elen", "xlen_bytes"];
+
+/// The argument whose bits are accessed, and whether it's a register.
+fn bits_of(value: &Value) -> Option<(&String, bool)> {
+    match value {
+        Value::Symbol(variable) => Some((variable, false)),
+        Value::FunctionInvocation(FunctionInvocation { name, args }) if name == REGISTER_BITS => {
+            match args.as_slice() {
+                [Value::Symbol(variable)] => Some((variable, true)),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
 
 pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
     let FunctionInvocation { name, args } = cond.as_fn_call().ok()?;
@@ -700,14 +758,16 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
         ("eq_bits", 2) => {
             if let (Value::FunctionInvocation(access), Value::BitVector(bv)) = (&args[0], &args[1])
             {
-                if let ("bitvector_access", [Value::Symbol(variable), Value::Integer(bit)]) =
+                if let ("bitvector_access", [accessed, Value::Integer(bit)]) =
                     (access.name.as_str(), access.args.as_slice())
+                    && let Some((variable, register)) = bits_of(accessed)
                 {
                     return value(
                         Expr::BitTest {
                             variable: variable.clone(),
                             bit: *bit,
                             value: bv.val,
+                            register,
                         },
                         format!(
                             "bit #{bit} of argument `{variable}` has to be {}",
@@ -1222,11 +1282,42 @@ mod test {
     }
 
     #[test]
+    fn test_bits_of_register_parameter() {
+        let code = "function even (Regidx(r) : regidx) = eq_bits(bitvector_access(r, 0), 0b0)";
+        let cond = call("even", vec![symbol("rd")]);
+
+        assert_eq!(exprs_with(code, &cond), ["((rd.0 >> 0) & 1) == 0"]);
+    }
+
+    #[test]
+    fn test_match_which_always_rejects() {
+        // the setting isn't known, but each choice rejects
+        let code = "function f x = match setting { \
+                      A => reserved_behavior(\"message\"), B => false }";
+        let cond = call("f", vec![symbol("x")]);
+
+        assert_eq!(exprs_with(code, &cond), ["false"]);
+    }
+
+    #[test]
+    fn test_multiple_of_xlen_bytes() {
+        let limit = call(
+            "lteq_int",
+            vec![
+                symbol("width"),
+                call("mult_atom", vec![symbol("xlen_bytes"), Value::Integer(2)]),
+            ],
+        );
+
+        assert_eq!(exprs(&limit), ["width <= 2 * ctx.xlen_bytes()"]);
+    }
+
+    #[test]
     fn test_functions_which_can_not_be_inlined_are_unknown() {
         // run-time state, a recursion, a function with patterns, a missing one
         let code = "function get_sew () = 8\n\
                     function again () = again()\n\
-                    function with_pattern Regidx(r) : regidx = true";
+                    function with_pattern Fregidx(r) : fregidx = true";
 
         for name in ["get_sew", "again", "with_pattern", "missing"] {
             let cond = call(name, vec![]);

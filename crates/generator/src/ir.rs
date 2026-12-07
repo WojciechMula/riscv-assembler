@@ -174,8 +174,8 @@ pub enum Op {
 pub enum Rhs {
     Constant(Constant),
     Int(i64),
-    /// XLEN / 8
-    XlenBytes,
+    /// XLEN / 8 multiplied by the factor
+    XlenBytes(u32),
 }
 
 /// A boolean expression over the operands and the context.
@@ -198,6 +198,8 @@ pub enum Expr {
         variable: String,
         bit: i64,
         value: u64,
+        /// The variable is a register, not a vector of bits
+        register: bool,
     },
     /// A boolean argument
     Flag(String),
@@ -211,7 +213,7 @@ impl Expr {
     pub fn uses_context(&self) -> bool {
         match self {
             Expr::AnyEnabled(_) | Expr::Supported(_) | Expr::Mode(_) => true,
-            Expr::Compare { rhs, .. } => *rhs == Rhs::XlenBytes,
+            Expr::Compare { rhs, .. } => matches!(rhs, Rhs::XlenBytes(_)),
             Expr::BitTest { .. } | Expr::Flag(_) | Expr::Never => false,
             Expr::Not(inner) => inner.uses_context(),
             Expr::All(parts) | Expr::Any(parts) => parts.iter().any(Expr::uses_context),

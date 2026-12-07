@@ -78,10 +78,15 @@ impl Parser<'_> {
         self.expression().map(Some)
     }
 
-    /// Parses `name` or `name : type`, a parameter of a function.
+    /// Parses `name` or `name : type`, a parameter of a function. The only
+    /// supported pattern is `Regidx(name)`.
     pub fn parameter(&mut self) -> crate::Result<Parameter> {
-        let name = self.identifier()?;
-        if matches!(self.peek(), Token::OpenParen) {
+        let mut name = self.identifier()?;
+        let register = name == "Regidx" && self.try_consume(Token::OpenParen);
+        if register {
+            name = self.identifier()?;
+            self.expect(Token::CloseParen)?;
+        } else if matches!(self.peek(), Token::OpenParen) {
             return fail!("patterns of parameters are not supported: `{name}(`");
         }
 
@@ -91,7 +96,11 @@ impl Parser<'_> {
             None
         };
 
-        Ok(Parameter { name, typ })
+        Ok(Parameter {
+            name,
+            typ,
+            register,
+        })
     }
 
     fn cast_expression(&mut self) -> crate::Result<Value> {

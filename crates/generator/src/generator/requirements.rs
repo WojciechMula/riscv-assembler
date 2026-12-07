@@ -239,8 +239,9 @@ fn comparison(variable: &str, op: ir::Op, rhs: &ir::Rhs, scope: &Scope) -> Term 
         Some(Binding::Value(value)) => {
             match (rhs, number(value)) {
                 (ir::Rhs::Int(rhs), Some(lhs)) => return boolean(holds(op, lhs, *rhs)),
-                (ir::Rhs::XlenBytes, Some(lhs)) => {
-                    return match (holds(op, lhs, 4), holds(op, lhs, 8)) {
+                (ir::Rhs::XlenBytes(factor), Some(lhs)) => {
+                    let factor = i64::from(*factor);
+                    return match (holds(op, lhs, 4 * factor), holds(op, lhs, 8 * factor)) {
                         (true, true) => Term::True,
                         (false, false) => Term::False,
                         (true, false) => Term::Mode(32),
@@ -269,7 +270,8 @@ fn comparison(variable: &str, op: ir::Op, rhs: &ir::Rhs, scope: &Scope) -> Term 
     let rhs = match rhs {
         ir::Rhs::Constant(value) => constant(value),
         ir::Rhs::Int(n) => n.to_string(),
-        ir::Rhs::XlenBytes => "XLEN/8".to_owned(),
+        ir::Rhs::XlenBytes(1) => "XLEN/8".to_owned(),
+        ir::Rhs::XlenBytes(factor) => format!("{factor}*XLEN/8"),
     };
 
     Term::Atom(format!("{name} {op} {rhs}"))
@@ -293,6 +295,7 @@ fn specialize(expr: &ir::Expr, scope: &Scope) -> Term {
             variable,
             bit,
             value,
+            ..
         } => match scope.get(variable.as_str()) {
             Some(Binding::Value(known)) if number(known).is_some() => {
                 boolean(number(known).is_some_and(|n| (n >> bit) & 1 == i64::from(*value != 0)))
@@ -387,7 +390,7 @@ mod test {
 
     #[test]
     fn test_constants_are_substituted() {
-        let body = || single(vec![compare("width", ir::Op::Le, ir::Rhs::XlenBytes)]);
+        let body = || single(vec![compare("width", ir::Op::Le, ir::Rhs::XlenBytes(1))]);
         let size = |n| vec![("size".to_owned(), ir::Constant::Int(n))];
 
         assert_eq!(describe(size(8), body()), ["RV64"]);

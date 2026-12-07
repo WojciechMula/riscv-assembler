@@ -37,206 +37,206 @@ fn assemble_aux(
         "aes64im" => parse_aes64im(p, ctx),
         "aes64ks1i" => parse_aes64ks1i(p, ctx),
         "aes64ks2" => parse_aes64ks2(p, ctx),
-        "amoadd.b" => parse_amoadd_b(p),
-        "amoadd.b.aq" => parse_amoadd_b_aq(p),
-        "amoadd.b.aqrl" => parse_amoadd_b_aqrl(p),
-        "amoadd.b.rl" => parse_amoadd_b_rl(p),
-        "amoadd.d" => parse_amoadd_d(p),
-        "amoadd.d.aq" => parse_amoadd_d_aq(p),
-        "amoadd.d.aqrl" => parse_amoadd_d_aqrl(p),
-        "amoadd.d.rl" => parse_amoadd_d_rl(p),
-        "amoadd.h" => parse_amoadd_h(p),
-        "amoadd.h.aq" => parse_amoadd_h_aq(p),
-        "amoadd.h.aqrl" => parse_amoadd_h_aqrl(p),
-        "amoadd.h.rl" => parse_amoadd_h_rl(p),
-        "amoadd.q" => parse_amoadd_q(p),
-        "amoadd.q.aq" => parse_amoadd_q_aq(p),
-        "amoadd.q.aqrl" => parse_amoadd_q_aqrl(p),
-        "amoadd.q.rl" => parse_amoadd_q_rl(p),
-        "amoadd.w" => parse_amoadd_w(p),
-        "amoadd.w.aq" => parse_amoadd_w_aq(p),
-        "amoadd.w.aqrl" => parse_amoadd_w_aqrl(p),
-        "amoadd.w.rl" => parse_amoadd_w_rl(p),
-        "amoand.b" => parse_amoand_b(p),
-        "amoand.b.aq" => parse_amoand_b_aq(p),
-        "amoand.b.aqrl" => parse_amoand_b_aqrl(p),
-        "amoand.b.rl" => parse_amoand_b_rl(p),
-        "amoand.d" => parse_amoand_d(p),
-        "amoand.d.aq" => parse_amoand_d_aq(p),
-        "amoand.d.aqrl" => parse_amoand_d_aqrl(p),
-        "amoand.d.rl" => parse_amoand_d_rl(p),
-        "amoand.h" => parse_amoand_h(p),
-        "amoand.h.aq" => parse_amoand_h_aq(p),
-        "amoand.h.aqrl" => parse_amoand_h_aqrl(p),
-        "amoand.h.rl" => parse_amoand_h_rl(p),
-        "amoand.q" => parse_amoand_q(p),
-        "amoand.q.aq" => parse_amoand_q_aq(p),
-        "amoand.q.aqrl" => parse_amoand_q_aqrl(p),
-        "amoand.q.rl" => parse_amoand_q_rl(p),
-        "amoand.w" => parse_amoand_w(p),
-        "amoand.w.aq" => parse_amoand_w_aq(p),
-        "amoand.w.aqrl" => parse_amoand_w_aqrl(p),
-        "amoand.w.rl" => parse_amoand_w_rl(p),
-        "amocas.b" => parse_amocas_b(p),
-        "amocas.b.aq" => parse_amocas_b_aq(p),
-        "amocas.b.aqrl" => parse_amocas_b_aqrl(p),
-        "amocas.b.rl" => parse_amocas_b_rl(p),
-        "amocas.d" => parse_amocas_d(p),
-        "amocas.d.aq" => parse_amocas_d_aq(p),
-        "amocas.d.aqrl" => parse_amocas_d_aqrl(p),
-        "amocas.d.rl" => parse_amocas_d_rl(p),
-        "amocas.h" => parse_amocas_h(p),
-        "amocas.h.aq" => parse_amocas_h_aq(p),
-        "amocas.h.aqrl" => parse_amocas_h_aqrl(p),
-        "amocas.h.rl" => parse_amocas_h_rl(p),
-        "amocas.q" => parse_amocas_q(p),
-        "amocas.q.aq" => parse_amocas_q_aq(p),
-        "amocas.q.aqrl" => parse_amocas_q_aqrl(p),
-        "amocas.q.rl" => parse_amocas_q_rl(p),
-        "amocas.w" => parse_amocas_w(p),
-        "amocas.w.aq" => parse_amocas_w_aq(p),
-        "amocas.w.aqrl" => parse_amocas_w_aqrl(p),
-        "amocas.w.rl" => parse_amocas_w_rl(p),
-        "amomax.b" => parse_amomax_b(p),
-        "amomax.b.aq" => parse_amomax_b_aq(p),
-        "amomax.b.aqrl" => parse_amomax_b_aqrl(p),
-        "amomax.b.rl" => parse_amomax_b_rl(p),
-        "amomax.d" => parse_amomax_d(p),
-        "amomax.d.aq" => parse_amomax_d_aq(p),
-        "amomax.d.aqrl" => parse_amomax_d_aqrl(p),
-        "amomax.d.rl" => parse_amomax_d_rl(p),
-        "amomax.h" => parse_amomax_h(p),
-        "amomax.h.aq" => parse_amomax_h_aq(p),
-        "amomax.h.aqrl" => parse_amomax_h_aqrl(p),
-        "amomax.h.rl" => parse_amomax_h_rl(p),
-        "amomax.q" => parse_amomax_q(p),
-        "amomax.q.aq" => parse_amomax_q_aq(p),
-        "amomax.q.aqrl" => parse_amomax_q_aqrl(p),
-        "amomax.q.rl" => parse_amomax_q_rl(p),
-        "amomax.w" => parse_amomax_w(p),
-        "amomax.w.aq" => parse_amomax_w_aq(p),
-        "amomax.w.aqrl" => parse_amomax_w_aqrl(p),
-        "amomax.w.rl" => parse_amomax_w_rl(p),
-        "amomaxu.b" => parse_amomaxu_b(p),
-        "amomaxu.b.aq" => parse_amomaxu_b_aq(p),
-        "amomaxu.b.aqrl" => parse_amomaxu_b_aqrl(p),
-        "amomaxu.b.rl" => parse_amomaxu_b_rl(p),
-        "amomaxu.d" => parse_amomaxu_d(p),
-        "amomaxu.d.aq" => parse_amomaxu_d_aq(p),
-        "amomaxu.d.aqrl" => parse_amomaxu_d_aqrl(p),
-        "amomaxu.d.rl" => parse_amomaxu_d_rl(p),
-        "amomaxu.h" => parse_amomaxu_h(p),
-        "amomaxu.h.aq" => parse_amomaxu_h_aq(p),
-        "amomaxu.h.aqrl" => parse_amomaxu_h_aqrl(p),
-        "amomaxu.h.rl" => parse_amomaxu_h_rl(p),
-        "amomaxu.q" => parse_amomaxu_q(p),
-        "amomaxu.q.aq" => parse_amomaxu_q_aq(p),
-        "amomaxu.q.aqrl" => parse_amomaxu_q_aqrl(p),
-        "amomaxu.q.rl" => parse_amomaxu_q_rl(p),
-        "amomaxu.w" => parse_amomaxu_w(p),
-        "amomaxu.w.aq" => parse_amomaxu_w_aq(p),
-        "amomaxu.w.aqrl" => parse_amomaxu_w_aqrl(p),
-        "amomaxu.w.rl" => parse_amomaxu_w_rl(p),
-        "amomin.b" => parse_amomin_b(p),
-        "amomin.b.aq" => parse_amomin_b_aq(p),
-        "amomin.b.aqrl" => parse_amomin_b_aqrl(p),
-        "amomin.b.rl" => parse_amomin_b_rl(p),
-        "amomin.d" => parse_amomin_d(p),
-        "amomin.d.aq" => parse_amomin_d_aq(p),
-        "amomin.d.aqrl" => parse_amomin_d_aqrl(p),
-        "amomin.d.rl" => parse_amomin_d_rl(p),
-        "amomin.h" => parse_amomin_h(p),
-        "amomin.h.aq" => parse_amomin_h_aq(p),
-        "amomin.h.aqrl" => parse_amomin_h_aqrl(p),
-        "amomin.h.rl" => parse_amomin_h_rl(p),
-        "amomin.q" => parse_amomin_q(p),
-        "amomin.q.aq" => parse_amomin_q_aq(p),
-        "amomin.q.aqrl" => parse_amomin_q_aqrl(p),
-        "amomin.q.rl" => parse_amomin_q_rl(p),
-        "amomin.w" => parse_amomin_w(p),
-        "amomin.w.aq" => parse_amomin_w_aq(p),
-        "amomin.w.aqrl" => parse_amomin_w_aqrl(p),
-        "amomin.w.rl" => parse_amomin_w_rl(p),
-        "amominu.b" => parse_amominu_b(p),
-        "amominu.b.aq" => parse_amominu_b_aq(p),
-        "amominu.b.aqrl" => parse_amominu_b_aqrl(p),
-        "amominu.b.rl" => parse_amominu_b_rl(p),
-        "amominu.d" => parse_amominu_d(p),
-        "amominu.d.aq" => parse_amominu_d_aq(p),
-        "amominu.d.aqrl" => parse_amominu_d_aqrl(p),
-        "amominu.d.rl" => parse_amominu_d_rl(p),
-        "amominu.h" => parse_amominu_h(p),
-        "amominu.h.aq" => parse_amominu_h_aq(p),
-        "amominu.h.aqrl" => parse_amominu_h_aqrl(p),
-        "amominu.h.rl" => parse_amominu_h_rl(p),
-        "amominu.q" => parse_amominu_q(p),
-        "amominu.q.aq" => parse_amominu_q_aq(p),
-        "amominu.q.aqrl" => parse_amominu_q_aqrl(p),
-        "amominu.q.rl" => parse_amominu_q_rl(p),
-        "amominu.w" => parse_amominu_w(p),
-        "amominu.w.aq" => parse_amominu_w_aq(p),
-        "amominu.w.aqrl" => parse_amominu_w_aqrl(p),
-        "amominu.w.rl" => parse_amominu_w_rl(p),
-        "amoor.b" => parse_amoor_b(p),
-        "amoor.b.aq" => parse_amoor_b_aq(p),
-        "amoor.b.aqrl" => parse_amoor_b_aqrl(p),
-        "amoor.b.rl" => parse_amoor_b_rl(p),
-        "amoor.d" => parse_amoor_d(p),
-        "amoor.d.aq" => parse_amoor_d_aq(p),
-        "amoor.d.aqrl" => parse_amoor_d_aqrl(p),
-        "amoor.d.rl" => parse_amoor_d_rl(p),
-        "amoor.h" => parse_amoor_h(p),
-        "amoor.h.aq" => parse_amoor_h_aq(p),
-        "amoor.h.aqrl" => parse_amoor_h_aqrl(p),
-        "amoor.h.rl" => parse_amoor_h_rl(p),
-        "amoor.q" => parse_amoor_q(p),
-        "amoor.q.aq" => parse_amoor_q_aq(p),
-        "amoor.q.aqrl" => parse_amoor_q_aqrl(p),
-        "amoor.q.rl" => parse_amoor_q_rl(p),
-        "amoor.w" => parse_amoor_w(p),
-        "amoor.w.aq" => parse_amoor_w_aq(p),
-        "amoor.w.aqrl" => parse_amoor_w_aqrl(p),
-        "amoor.w.rl" => parse_amoor_w_rl(p),
-        "amoswap.b" => parse_amoswap_b(p),
-        "amoswap.b.aq" => parse_amoswap_b_aq(p),
-        "amoswap.b.aqrl" => parse_amoswap_b_aqrl(p),
-        "amoswap.b.rl" => parse_amoswap_b_rl(p),
-        "amoswap.d" => parse_amoswap_d(p),
-        "amoswap.d.aq" => parse_amoswap_d_aq(p),
-        "amoswap.d.aqrl" => parse_amoswap_d_aqrl(p),
-        "amoswap.d.rl" => parse_amoswap_d_rl(p),
-        "amoswap.h" => parse_amoswap_h(p),
-        "amoswap.h.aq" => parse_amoswap_h_aq(p),
-        "amoswap.h.aqrl" => parse_amoswap_h_aqrl(p),
-        "amoswap.h.rl" => parse_amoswap_h_rl(p),
-        "amoswap.q" => parse_amoswap_q(p),
-        "amoswap.q.aq" => parse_amoswap_q_aq(p),
-        "amoswap.q.aqrl" => parse_amoswap_q_aqrl(p),
-        "amoswap.q.rl" => parse_amoswap_q_rl(p),
-        "amoswap.w" => parse_amoswap_w(p),
-        "amoswap.w.aq" => parse_amoswap_w_aq(p),
-        "amoswap.w.aqrl" => parse_amoswap_w_aqrl(p),
-        "amoswap.w.rl" => parse_amoswap_w_rl(p),
-        "amoxor.b" => parse_amoxor_b(p),
-        "amoxor.b.aq" => parse_amoxor_b_aq(p),
-        "amoxor.b.aqrl" => parse_amoxor_b_aqrl(p),
-        "amoxor.b.rl" => parse_amoxor_b_rl(p),
-        "amoxor.d" => parse_amoxor_d(p),
-        "amoxor.d.aq" => parse_amoxor_d_aq(p),
-        "amoxor.d.aqrl" => parse_amoxor_d_aqrl(p),
-        "amoxor.d.rl" => parse_amoxor_d_rl(p),
-        "amoxor.h" => parse_amoxor_h(p),
-        "amoxor.h.aq" => parse_amoxor_h_aq(p),
-        "amoxor.h.aqrl" => parse_amoxor_h_aqrl(p),
-        "amoxor.h.rl" => parse_amoxor_h_rl(p),
-        "amoxor.q" => parse_amoxor_q(p),
-        "amoxor.q.aq" => parse_amoxor_q_aq(p),
-        "amoxor.q.aqrl" => parse_amoxor_q_aqrl(p),
-        "amoxor.q.rl" => parse_amoxor_q_rl(p),
-        "amoxor.w" => parse_amoxor_w(p),
-        "amoxor.w.aq" => parse_amoxor_w_aq(p),
-        "amoxor.w.aqrl" => parse_amoxor_w_aqrl(p),
-        "amoxor.w.rl" => parse_amoxor_w_rl(p),
+        "amoadd.b" => parse_amoadd_b(p, ctx),
+        "amoadd.b.aq" => parse_amoadd_b_aq(p, ctx),
+        "amoadd.b.aqrl" => parse_amoadd_b_aqrl(p, ctx),
+        "amoadd.b.rl" => parse_amoadd_b_rl(p, ctx),
+        "amoadd.d" => parse_amoadd_d(p, ctx),
+        "amoadd.d.aq" => parse_amoadd_d_aq(p, ctx),
+        "amoadd.d.aqrl" => parse_amoadd_d_aqrl(p, ctx),
+        "amoadd.d.rl" => parse_amoadd_d_rl(p, ctx),
+        "amoadd.h" => parse_amoadd_h(p, ctx),
+        "amoadd.h.aq" => parse_amoadd_h_aq(p, ctx),
+        "amoadd.h.aqrl" => parse_amoadd_h_aqrl(p, ctx),
+        "amoadd.h.rl" => parse_amoadd_h_rl(p, ctx),
+        "amoadd.q" => parse_amoadd_q(p, ctx),
+        "amoadd.q.aq" => parse_amoadd_q_aq(p, ctx),
+        "amoadd.q.aqrl" => parse_amoadd_q_aqrl(p, ctx),
+        "amoadd.q.rl" => parse_amoadd_q_rl(p, ctx),
+        "amoadd.w" => parse_amoadd_w(p, ctx),
+        "amoadd.w.aq" => parse_amoadd_w_aq(p, ctx),
+        "amoadd.w.aqrl" => parse_amoadd_w_aqrl(p, ctx),
+        "amoadd.w.rl" => parse_amoadd_w_rl(p, ctx),
+        "amoand.b" => parse_amoand_b(p, ctx),
+        "amoand.b.aq" => parse_amoand_b_aq(p, ctx),
+        "amoand.b.aqrl" => parse_amoand_b_aqrl(p, ctx),
+        "amoand.b.rl" => parse_amoand_b_rl(p, ctx),
+        "amoand.d" => parse_amoand_d(p, ctx),
+        "amoand.d.aq" => parse_amoand_d_aq(p, ctx),
+        "amoand.d.aqrl" => parse_amoand_d_aqrl(p, ctx),
+        "amoand.d.rl" => parse_amoand_d_rl(p, ctx),
+        "amoand.h" => parse_amoand_h(p, ctx),
+        "amoand.h.aq" => parse_amoand_h_aq(p, ctx),
+        "amoand.h.aqrl" => parse_amoand_h_aqrl(p, ctx),
+        "amoand.h.rl" => parse_amoand_h_rl(p, ctx),
+        "amoand.q" => parse_amoand_q(p, ctx),
+        "amoand.q.aq" => parse_amoand_q_aq(p, ctx),
+        "amoand.q.aqrl" => parse_amoand_q_aqrl(p, ctx),
+        "amoand.q.rl" => parse_amoand_q_rl(p, ctx),
+        "amoand.w" => parse_amoand_w(p, ctx),
+        "amoand.w.aq" => parse_amoand_w_aq(p, ctx),
+        "amoand.w.aqrl" => parse_amoand_w_aqrl(p, ctx),
+        "amoand.w.rl" => parse_amoand_w_rl(p, ctx),
+        "amocas.b" => parse_amocas_b(p, ctx),
+        "amocas.b.aq" => parse_amocas_b_aq(p, ctx),
+        "amocas.b.aqrl" => parse_amocas_b_aqrl(p, ctx),
+        "amocas.b.rl" => parse_amocas_b_rl(p, ctx),
+        "amocas.d" => parse_amocas_d(p, ctx),
+        "amocas.d.aq" => parse_amocas_d_aq(p, ctx),
+        "amocas.d.aqrl" => parse_amocas_d_aqrl(p, ctx),
+        "amocas.d.rl" => parse_amocas_d_rl(p, ctx),
+        "amocas.h" => parse_amocas_h(p, ctx),
+        "amocas.h.aq" => parse_amocas_h_aq(p, ctx),
+        "amocas.h.aqrl" => parse_amocas_h_aqrl(p, ctx),
+        "amocas.h.rl" => parse_amocas_h_rl(p, ctx),
+        "amocas.q" => parse_amocas_q(p, ctx),
+        "amocas.q.aq" => parse_amocas_q_aq(p, ctx),
+        "amocas.q.aqrl" => parse_amocas_q_aqrl(p, ctx),
+        "amocas.q.rl" => parse_amocas_q_rl(p, ctx),
+        "amocas.w" => parse_amocas_w(p, ctx),
+        "amocas.w.aq" => parse_amocas_w_aq(p, ctx),
+        "amocas.w.aqrl" => parse_amocas_w_aqrl(p, ctx),
+        "amocas.w.rl" => parse_amocas_w_rl(p, ctx),
+        "amomax.b" => parse_amomax_b(p, ctx),
+        "amomax.b.aq" => parse_amomax_b_aq(p, ctx),
+        "amomax.b.aqrl" => parse_amomax_b_aqrl(p, ctx),
+        "amomax.b.rl" => parse_amomax_b_rl(p, ctx),
+        "amomax.d" => parse_amomax_d(p, ctx),
+        "amomax.d.aq" => parse_amomax_d_aq(p, ctx),
+        "amomax.d.aqrl" => parse_amomax_d_aqrl(p, ctx),
+        "amomax.d.rl" => parse_amomax_d_rl(p, ctx),
+        "amomax.h" => parse_amomax_h(p, ctx),
+        "amomax.h.aq" => parse_amomax_h_aq(p, ctx),
+        "amomax.h.aqrl" => parse_amomax_h_aqrl(p, ctx),
+        "amomax.h.rl" => parse_amomax_h_rl(p, ctx),
+        "amomax.q" => parse_amomax_q(p, ctx),
+        "amomax.q.aq" => parse_amomax_q_aq(p, ctx),
+        "amomax.q.aqrl" => parse_amomax_q_aqrl(p, ctx),
+        "amomax.q.rl" => parse_amomax_q_rl(p, ctx),
+        "amomax.w" => parse_amomax_w(p, ctx),
+        "amomax.w.aq" => parse_amomax_w_aq(p, ctx),
+        "amomax.w.aqrl" => parse_amomax_w_aqrl(p, ctx),
+        "amomax.w.rl" => parse_amomax_w_rl(p, ctx),
+        "amomaxu.b" => parse_amomaxu_b(p, ctx),
+        "amomaxu.b.aq" => parse_amomaxu_b_aq(p, ctx),
+        "amomaxu.b.aqrl" => parse_amomaxu_b_aqrl(p, ctx),
+        "amomaxu.b.rl" => parse_amomaxu_b_rl(p, ctx),
+        "amomaxu.d" => parse_amomaxu_d(p, ctx),
+        "amomaxu.d.aq" => parse_amomaxu_d_aq(p, ctx),
+        "amomaxu.d.aqrl" => parse_amomaxu_d_aqrl(p, ctx),
+        "amomaxu.d.rl" => parse_amomaxu_d_rl(p, ctx),
+        "amomaxu.h" => parse_amomaxu_h(p, ctx),
+        "amomaxu.h.aq" => parse_amomaxu_h_aq(p, ctx),
+        "amomaxu.h.aqrl" => parse_amomaxu_h_aqrl(p, ctx),
+        "amomaxu.h.rl" => parse_amomaxu_h_rl(p, ctx),
+        "amomaxu.q" => parse_amomaxu_q(p, ctx),
+        "amomaxu.q.aq" => parse_amomaxu_q_aq(p, ctx),
+        "amomaxu.q.aqrl" => parse_amomaxu_q_aqrl(p, ctx),
+        "amomaxu.q.rl" => parse_amomaxu_q_rl(p, ctx),
+        "amomaxu.w" => parse_amomaxu_w(p, ctx),
+        "amomaxu.w.aq" => parse_amomaxu_w_aq(p, ctx),
+        "amomaxu.w.aqrl" => parse_amomaxu_w_aqrl(p, ctx),
+        "amomaxu.w.rl" => parse_amomaxu_w_rl(p, ctx),
+        "amomin.b" => parse_amomin_b(p, ctx),
+        "amomin.b.aq" => parse_amomin_b_aq(p, ctx),
+        "amomin.b.aqrl" => parse_amomin_b_aqrl(p, ctx),
+        "amomin.b.rl" => parse_amomin_b_rl(p, ctx),
+        "amomin.d" => parse_amomin_d(p, ctx),
+        "amomin.d.aq" => parse_amomin_d_aq(p, ctx),
+        "amomin.d.aqrl" => parse_amomin_d_aqrl(p, ctx),
+        "amomin.d.rl" => parse_amomin_d_rl(p, ctx),
+        "amomin.h" => parse_amomin_h(p, ctx),
+        "amomin.h.aq" => parse_amomin_h_aq(p, ctx),
+        "amomin.h.aqrl" => parse_amomin_h_aqrl(p, ctx),
+        "amomin.h.rl" => parse_amomin_h_rl(p, ctx),
+        "amomin.q" => parse_amomin_q(p, ctx),
+        "amomin.q.aq" => parse_amomin_q_aq(p, ctx),
+        "amomin.q.aqrl" => parse_amomin_q_aqrl(p, ctx),
+        "amomin.q.rl" => parse_amomin_q_rl(p, ctx),
+        "amomin.w" => parse_amomin_w(p, ctx),
+        "amomin.w.aq" => parse_amomin_w_aq(p, ctx),
+        "amomin.w.aqrl" => parse_amomin_w_aqrl(p, ctx),
+        "amomin.w.rl" => parse_amomin_w_rl(p, ctx),
+        "amominu.b" => parse_amominu_b(p, ctx),
+        "amominu.b.aq" => parse_amominu_b_aq(p, ctx),
+        "amominu.b.aqrl" => parse_amominu_b_aqrl(p, ctx),
+        "amominu.b.rl" => parse_amominu_b_rl(p, ctx),
+        "amominu.d" => parse_amominu_d(p, ctx),
+        "amominu.d.aq" => parse_amominu_d_aq(p, ctx),
+        "amominu.d.aqrl" => parse_amominu_d_aqrl(p, ctx),
+        "amominu.d.rl" => parse_amominu_d_rl(p, ctx),
+        "amominu.h" => parse_amominu_h(p, ctx),
+        "amominu.h.aq" => parse_amominu_h_aq(p, ctx),
+        "amominu.h.aqrl" => parse_amominu_h_aqrl(p, ctx),
+        "amominu.h.rl" => parse_amominu_h_rl(p, ctx),
+        "amominu.q" => parse_amominu_q(p, ctx),
+        "amominu.q.aq" => parse_amominu_q_aq(p, ctx),
+        "amominu.q.aqrl" => parse_amominu_q_aqrl(p, ctx),
+        "amominu.q.rl" => parse_amominu_q_rl(p, ctx),
+        "amominu.w" => parse_amominu_w(p, ctx),
+        "amominu.w.aq" => parse_amominu_w_aq(p, ctx),
+        "amominu.w.aqrl" => parse_amominu_w_aqrl(p, ctx),
+        "amominu.w.rl" => parse_amominu_w_rl(p, ctx),
+        "amoor.b" => parse_amoor_b(p, ctx),
+        "amoor.b.aq" => parse_amoor_b_aq(p, ctx),
+        "amoor.b.aqrl" => parse_amoor_b_aqrl(p, ctx),
+        "amoor.b.rl" => parse_amoor_b_rl(p, ctx),
+        "amoor.d" => parse_amoor_d(p, ctx),
+        "amoor.d.aq" => parse_amoor_d_aq(p, ctx),
+        "amoor.d.aqrl" => parse_amoor_d_aqrl(p, ctx),
+        "amoor.d.rl" => parse_amoor_d_rl(p, ctx),
+        "amoor.h" => parse_amoor_h(p, ctx),
+        "amoor.h.aq" => parse_amoor_h_aq(p, ctx),
+        "amoor.h.aqrl" => parse_amoor_h_aqrl(p, ctx),
+        "amoor.h.rl" => parse_amoor_h_rl(p, ctx),
+        "amoor.q" => parse_amoor_q(p, ctx),
+        "amoor.q.aq" => parse_amoor_q_aq(p, ctx),
+        "amoor.q.aqrl" => parse_amoor_q_aqrl(p, ctx),
+        "amoor.q.rl" => parse_amoor_q_rl(p, ctx),
+        "amoor.w" => parse_amoor_w(p, ctx),
+        "amoor.w.aq" => parse_amoor_w_aq(p, ctx),
+        "amoor.w.aqrl" => parse_amoor_w_aqrl(p, ctx),
+        "amoor.w.rl" => parse_amoor_w_rl(p, ctx),
+        "amoswap.b" => parse_amoswap_b(p, ctx),
+        "amoswap.b.aq" => parse_amoswap_b_aq(p, ctx),
+        "amoswap.b.aqrl" => parse_amoswap_b_aqrl(p, ctx),
+        "amoswap.b.rl" => parse_amoswap_b_rl(p, ctx),
+        "amoswap.d" => parse_amoswap_d(p, ctx),
+        "amoswap.d.aq" => parse_amoswap_d_aq(p, ctx),
+        "amoswap.d.aqrl" => parse_amoswap_d_aqrl(p, ctx),
+        "amoswap.d.rl" => parse_amoswap_d_rl(p, ctx),
+        "amoswap.h" => parse_amoswap_h(p, ctx),
+        "amoswap.h.aq" => parse_amoswap_h_aq(p, ctx),
+        "amoswap.h.aqrl" => parse_amoswap_h_aqrl(p, ctx),
+        "amoswap.h.rl" => parse_amoswap_h_rl(p, ctx),
+        "amoswap.q" => parse_amoswap_q(p, ctx),
+        "amoswap.q.aq" => parse_amoswap_q_aq(p, ctx),
+        "amoswap.q.aqrl" => parse_amoswap_q_aqrl(p, ctx),
+        "amoswap.q.rl" => parse_amoswap_q_rl(p, ctx),
+        "amoswap.w" => parse_amoswap_w(p, ctx),
+        "amoswap.w.aq" => parse_amoswap_w_aq(p, ctx),
+        "amoswap.w.aqrl" => parse_amoswap_w_aqrl(p, ctx),
+        "amoswap.w.rl" => parse_amoswap_w_rl(p, ctx),
+        "amoxor.b" => parse_amoxor_b(p, ctx),
+        "amoxor.b.aq" => parse_amoxor_b_aq(p, ctx),
+        "amoxor.b.aqrl" => parse_amoxor_b_aqrl(p, ctx),
+        "amoxor.b.rl" => parse_amoxor_b_rl(p, ctx),
+        "amoxor.d" => parse_amoxor_d(p, ctx),
+        "amoxor.d.aq" => parse_amoxor_d_aq(p, ctx),
+        "amoxor.d.aqrl" => parse_amoxor_d_aqrl(p, ctx),
+        "amoxor.d.rl" => parse_amoxor_d_rl(p, ctx),
+        "amoxor.h" => parse_amoxor_h(p, ctx),
+        "amoxor.h.aq" => parse_amoxor_h_aq(p, ctx),
+        "amoxor.h.aqrl" => parse_amoxor_h_aqrl(p, ctx),
+        "amoxor.h.rl" => parse_amoxor_h_rl(p, ctx),
+        "amoxor.q" => parse_amoxor_q(p, ctx),
+        "amoxor.q.aq" => parse_amoxor_q_aq(p, ctx),
+        "amoxor.q.aqrl" => parse_amoxor_q_aqrl(p, ctx),
+        "amoxor.q.rl" => parse_amoxor_q_rl(p, ctx),
+        "amoxor.w" => parse_amoxor_w(p, ctx),
+        "amoxor.w.aq" => parse_amoxor_w_aq(p, ctx),
+        "amoxor.w.aqrl" => parse_amoxor_w_aqrl(p, ctx),
+        "amoxor.w.rl" => parse_amoxor_w_rl(p, ctx),
         "and" => parse_and(p),
         "andi" => parse_andi(p),
         "andn" => parse_andn(p, ctx),
@@ -5879,1605 +5879,1605 @@ fn parse_aes64ks2(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
     encode_aes64ks2(rs2, rs1, rd, ctx)
 }
-fn parse_amoadd_b(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_b(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOADD;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_b_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_b_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOADD;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_b_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOADD;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_b_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_b_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOADD;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_d(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOADD;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_d_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_d_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOADD;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_d_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOADD;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_d_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_d_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOADD;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_h(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOADD;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_h_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_h_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOADD;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_h_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOADD;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_h_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_h_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOADD;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_q(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_q(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOADD;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_q_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_q_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOADD;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_q_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOADD;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_q_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_q_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOADD;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOADD;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_w_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_w_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOADD;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_w_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOADD;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoadd_w_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoadd_w_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOADD;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_b(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_b(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOAND;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_b_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_b_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOAND;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_b_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOAND;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_b_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_b_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOAND;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_d(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOAND;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_d_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_d_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOAND;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_d_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOAND;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_d_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_d_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOAND;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_h(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOAND;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_h_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_h_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOAND;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_h_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOAND;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_h_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_h_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOAND;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_q(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_q(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOAND;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_q_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_q_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOAND;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_q_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOAND;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_q_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_q_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOAND;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOAND;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_w_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_w_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOAND;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_w_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOAND;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoand_w_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoand_w_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOAND;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_b(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_b(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_b_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_b_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_b_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_b_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_b_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_d(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_d_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_d_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_d_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_d_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_d_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_h(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_h_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_h_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_h_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_h_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_h_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_q(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_q(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_q_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_q_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_q_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_q_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_q_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_w_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_w_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOCAS;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_w_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amocas_w_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amocas_w_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOCAS;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_b(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_b(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_b_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_b_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_b_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_b_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_b_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_d(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_d_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_d_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_d_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_d_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_d_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_h(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_h_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_h_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_h_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_h_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_h_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_q(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_q(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_q_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_q_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_q_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_q_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_q_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_w_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_w_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAX;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_w_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomax_w_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomax_w_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAX;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_b(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_b(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_b_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_b_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_b_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_b_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_b_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_d(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_d_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_d_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_d_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_d_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_d_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_h(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_h_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_h_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_h_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_h_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_h_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_q(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_q(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_q_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_q_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_q_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_q_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_q_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_w_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_w_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAXU;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_w_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomaxu_w_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomaxu_w_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMAXU;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_b(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_b(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_b_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_b_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_b_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_b_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_b_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_d(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_d_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_d_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_d_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_d_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_d_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_h(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_h_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_h_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_h_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_h_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_h_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_q(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_q(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_q_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_q_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_q_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_q_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_q_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_w_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_w_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMIN;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_w_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amomin_w_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amomin_w_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMIN;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_b(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_b(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_b_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_b_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_b_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_b_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_b_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_d(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_d_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_d_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_d_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_d_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_d_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_h(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_h_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_h_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_h_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_h_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_h_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_q(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_q(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_q_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_q_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_q_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_q_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_q_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_w_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_w_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMINU;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_w_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amominu_w_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amominu_w_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOMINU;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_b(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_b(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOOR;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_b_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_b_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOOR;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_b_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOOR;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_b_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_b_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOOR;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_d(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOOR;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_d_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_d_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOOR;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_d_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOOR;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_d_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_d_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOOR;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_h(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOOR;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_h_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_h_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOOR;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_h_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOOR;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_h_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_h_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOOR;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_q(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_q(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOOR;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_q_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_q_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOOR;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_q_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOOR;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_q_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_q_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOOR;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOOR;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_w_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_w_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOOR;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_w_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOOR;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoor_w_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoor_w_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOOR;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_b(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_b(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_b_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_b_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_b_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_b_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_b_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_d(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_d_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_d_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_d_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_d_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_d_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_h(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_h_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_h_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_h_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_h_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_h_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_q(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_q(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_q_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_q_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_q_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_q_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_q_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_w_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_w_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOSWAP;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_w_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoswap_w_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoswap_w_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOSWAP;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_b(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_b(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_b_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_b_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_b_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_b_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_b_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_b_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 1;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_d(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_d(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_d_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_d_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_d_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_d_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_d_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_d_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 8;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_h(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_h_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_h_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_h_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_h_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_h_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_h_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 2;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_q(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_q(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_q_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_q_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_q_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_q_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_q_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_q_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 16;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_w(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_w_aq(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_w_aq(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOXOR;
     let rl = false;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_w_aqrl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_w_aqrl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = true;
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
-fn parse_amoxor_w_rl(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_amoxor_w_rl(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let aq = false;
     let op = amoop::AMOXOR;
     let rl = true;
     let width = 4;
     let (rd, rs2, rs1) = parse_args_rd_rs2_rs1_f5f311ce(parser)?;
-    encode_amo(op, aq, rl, rs2, rs1, width, rd)
+    encode_amo(op, aq, rl, rs2, rs1, width, rd, ctx)
 }
 fn parse_and(parser: &mut Parser) -> crate::Result<u32> {
     let op = rop::AND;
@@ -15894,7 +15894,25 @@ fn encode_amo(
     rs1: regidx,
     size: word_width_wide,
     rd: regidx,
+    ctx: &Context,
 ) -> crate::Result<u32> {
+    if !(((op == amoop::AMOCAS) && (is_extension_enabled(ctx, Extension::Ext_Zacas)))
+        || ((!(op == amoop::AMOCAS)) && (is_extension_enabled(ctx, Extension::Ext_Zaamo))))
+    {
+        return err!(
+            "(argument `op` must be AMOCAS and required extension Zacas) or (not (argument `op` must be AMOCAS) and required extension Zaamo)"
+        );
+    }
+    if !(((size < 4) && (is_extension_enabled(ctx, Extension::Ext_Zabha)))
+        || ((!(size < 4))
+            && ((size <= ctx.xlen_bytes())
+                || (((op == amoop::AMOCAS) && (size <= 2 * ctx.xlen_bytes()))
+                    && (!((((rs2.0 >> 0) & 1) == 1) || (((rd.0 >> 0) & 1) == 1)))))))
+    {
+        return err!(
+            "(argument `size` must be less than 4 and required extension Zabha) or (not (argument `size` must be less than 4) and (argument `size` must not exceed XLEN/8 bytes or ((argument `op` must be AMOCAS and argument `size` must not exceed 2*XLEN/8 bytes) and not (bit #0 of argument `rs2` has to be 0b1 or bit #0 of argument `rd` has to be 0b1))))"
+        );
+    }
     Ok(0b0101111_u32
         | (encdec_reg(rd).val << 7)
         | (width_enc_wide(size).val << 12)

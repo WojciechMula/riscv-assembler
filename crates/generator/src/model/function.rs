@@ -12,4 +12,6 @@ pub struct FunctionDefinition {
 pub struct Parameter {
     pub name: String,
     pub typ: Option<Type>,
+    /// Written as `Regidx(name)`: the name stands for the bits of the register
+    pub register: bool,
 }

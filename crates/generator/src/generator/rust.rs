@@ -102,7 +102,8 @@ pub fn condition(expr: &Expr) -> String {
             let rhs = match rhs {
                 Rhs::Constant(c) => constant(c),
                 Rhs::Int(n) => n.to_string(),
-                Rhs::XlenBytes => "ctx.xlen_bytes()".to_owned(),
+                Rhs::XlenBytes(1) => "ctx.xlen_bytes()".to_owned(),
+                Rhs::XlenBytes(factor) => format!("{factor} * ctx.xlen_bytes()"),
             };
 
             format!("{variable}{field} {op} {rhs}")
@@ -111,7 +112,12 @@ pub fn condition(expr: &Expr) -> String {
             variable,
             bit,
             value,
-        } => format!("(({variable}.val >> {bit}) & 1) == {value}"),
+            register,
+        } => {
+            let field = if *register { "0" } else { "val" };
+
+            format!("(({variable}.{field} >> {bit}) & 1) == {value}")
+        }
         Expr::Flag(variable) => variable.clone(),
         Expr::Never => "false".to_owned(),
         Expr::Not(inner) => match &**inner {
