@@ -102,8 +102,8 @@ pub fn encdec_nfields_pow2(v: nfields_pow2) -> BitVector<4> {
     }
 }
 
-pub fn encdec_creg(reg: cregidx) -> BitVector<5> {
-    BitVector::new(reg.0 as u32 | 0b01_000)
+pub fn encdec_creg(reg: cregidx) -> BitVector<3> {
+    BitVector::new(reg.0 as u32 & 0b111)
 }
 
 pub fn encdec_nreg(nreg: usize) -> BitVector<5> {
@@ -116,8 +116,8 @@ pub fn encdec_nreg(nreg: usize) -> BitVector<5> {
     }
 }
 
-pub fn encdec_cfreg(reg: cfregidx) -> BitVector<5> {
-    BitVector::new(reg.0 as u32 | 0b01_000)
+pub fn encdec_cfreg(reg: cfregidx) -> BitVector<3> {
+    BitVector::new(reg.0 as u32 & 0b111)
 }
 
 /// Parses a register number written in decimal: `0`..`max`, without leading zeros.
