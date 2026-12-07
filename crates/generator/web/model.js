@@ -367,6 +367,7 @@ function parseOperands(mnemonic, variant, inputs, env) {
     if (tag === "Comma") text += ", ";
     else if (tag === "Whitespace") text += " ";
     else if (tag === "Literal") text += data;
+    else if (tag === "Zero") text += "0";
     else if (tag === "StackPointer") text += "sp";
     else {
       const control = list[index];

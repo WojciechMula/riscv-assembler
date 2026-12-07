@@ -25,6 +25,9 @@ pub enum Builtin {
         binding: String,
     },
 
+    /// A number equal to zero, however it is written
+    Zero,
+
     /// Parse stack pointer register (sp or x2)
     StackPointer,
 

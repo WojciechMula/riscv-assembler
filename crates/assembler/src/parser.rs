@@ -62,6 +62,23 @@ impl<'a> Parser<'a> {
         }
     }
 
+    /// A number equal to zero, such as `0`, `-0` or `0x0`.
+    ///
+    /// Nothing is consumed on failure, so that another variant of the
+    /// instruction, which reads any number, gets further and reports the error.
+    pub fn expect_zero(&mut self) -> crate::Result<()> {
+        let state = self.save();
+
+        match self.try_number() {
+            Ok(Some(0)) => Ok(()),
+            _ => {
+                self.restore(state);
+
+                Err(Error::Expected(self.column(), "0".to_string()))
+            }
+        }
+    }
+
     pub fn expect_comma(&mut self) -> crate::Result<()> {
         self.skip_ws();
         self.expect(",")?;

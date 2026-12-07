@@ -171,7 +171,7 @@ mapping pseudoinstructions = {
     VICMPTYPE(VICMP_VMSGT, vm, vs2, simm, vd) <-> "vmsge.vi" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ simm5_plus_1(simm) ^ maybe_vmask(vm),
 
     /*! vmsgeu.vi vd, va, 0, vm  =>  vmseq.vv vd, va, va, vm */
-    VVCMPTYPE(VVCMP_VMSEQ, vm, vs2, vs2, vd) <-> "vmsgeu.vi" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ "0" ^ maybe_vmask(vm),
+    VVCMPTYPE(VVCMP_VMSEQ, vm, vs2, vs2, vd) <-> "vmsgeu.vi" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ zero(()) ^ maybe_vmask(vm),
 
     /*! vmsgeu.vi vd, va, i, vm  =>  vmsgtu.vi vd, va, i-1, vm; i is not 0, which would give 0b11111 */
     VICMPTYPE(VICMP_VMSGTU, vm, vs2, simm, vd) if neq_bits(simm, 0b11111) <-> "vmsgeu.vi" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ simm5_plus_1(simm) ^ maybe_vmask(vm) if neq_bits(simm, 0b11111),
@@ -192,7 +192,7 @@ mapping pseudoinstructions = {
     VICMPTYPE(VICMP_VMSLE, vm, vs2, simm, vd) <-> "vmslt.vi" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ simm5_plus_1(simm) ^ maybe_vmask(vm),
 
     /*! vmsltu.vi vd, va, 0, vm  =>  vmsne.vv vd, va, va, vm */
-    VVCMPTYPE(VVCMP_VMSNE, vm, vs2, vs2, vd) <-> "vmsltu.vi" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ "0" ^ maybe_vmask(vm),
+    VVCMPTYPE(VVCMP_VMSNE, vm, vs2, vs2, vd) <-> "vmsltu.vi" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ zero(()) ^ maybe_vmask(vm),
 
     /*! vmsltu.vi vd, va, i, vm  =>  vmsleu.vi vd, va, i-1, vm; i is not 0, which would give 0b11111 */
     VICMPTYPE(VICMP_VMSLEU, vm, vs2, simm, vd) if neq_bits(simm, 0b11111) <-> "vmsltu.vi" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ simm5_plus_1(simm) ^ maybe_vmask(vm) if neq_bits(simm, 0b11111),

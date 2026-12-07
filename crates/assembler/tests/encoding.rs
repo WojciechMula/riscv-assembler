@@ -89,14 +89,6 @@ fn test_unsigned_less_than_zero() {
             ("vmsltu.vi v1, v3, 0, v0.t", 0x643180d7),
         ],
     );
-
-    // other spellings of zero must not be encoded as `vmsleu.vi v1, v3, -1`
-    for asm in ["vmsltu.vi v1, v3, 0x0", "vmsltu.vi v1, v3, -0"] {
-        assert!(
-            assemble(asm, &Context::xlen64(), &mut NoLabels).is_err(),
-            "{asm}"
-        );
-    }
 }
 
 /// `vmsgeu.vi` encodes the immediate minus 1 too, except for 0.
@@ -112,13 +104,6 @@ fn test_unsigned_greater_or_equal() {
             ("vmsgeu.vi v1, v3, 0, v0.t", 0x603180d7),
         ],
     );
-
-    for asm in ["vmsgeu.vi v1, v3, 0x0", "vmsgeu.vi v1, v3, -0"] {
-        assert!(
-            assemble(asm, &Context::xlen64(), &mut NoLabels).is_err(),
-            "{asm}"
-        );
-    }
 }
 
 /// Numbers are written as for GNU as: a leading zero means an octal number.
@@ -143,6 +128,37 @@ fn test_number_bases() {
         assert!(
             assemble(asm, &Context::xlen64(), &mut NoLabels).is_err(),
             "{asm}"
+        );
+    }
+}
+
+/// Any spelling of zero selects the other instruction, not only `0`.
+#[test]
+fn test_spellings_of_zero() {
+    for zero in ["0", "-0", "+0", "00", "000", "0x0", "0X0", "0b0", "0B00"] {
+        check(
+            Context::xlen64(),
+            &[
+                (&format!("vmsltu.vi v1, v3, {zero}"), 0x663180d7),
+                (&format!("vmsltu.vi v1, v3, {zero}, v0.t"), 0x643180d7),
+                (&format!("vmsgeu.vi v1, v3, {zero}"), 0x623180d7),
+                (&format!("vmsgeu.vi v1, v3, {zero}, v0.t"), 0x603180d7),
+            ],
+        );
+    }
+}
+
+/// The variant for zero must not hide the errors about other numbers.
+#[test]
+fn test_error_of_immediate_which_is_not_zero() {
+    for asm in ["vmsltu.vi v1, v3, 17", "vmsgeu.vi v1, v3, -16"] {
+        let err = assemble(asm, &Context::xlen64(), &mut NoLabels)
+            .err()
+            .unwrap()
+            .to_string();
+        assert!(
+            err.contains("expected number in range -15..16"),
+            "{asm}: {err}"
         );
     }
 }

@@ -156,6 +156,7 @@ fn steps(args: &[Value], sail: &Sail) -> crate::Result<Vec<ir::Step>> {
                         }
                     }
                     Builtin::StackPointer => result.push(ir::Step::StackPointer),
+                    Builtin::Zero => result.push(ir::Step::Zero),
                     Builtin::OptionalSigned { k, binding } => result.push(operand(
                         binding,
                         *k,

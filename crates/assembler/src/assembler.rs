@@ -5668,14 +5668,14 @@ fn parse_args_vd_vs2_uimm_vm_ecdca8cf(
 
     Ok((vd, vs2, uimm, vm))
 }
-fn parse_args_vd_vs2_vm_8382c99b(
+fn parse_args_vd_vs2_vm_51aa35fc(
     parser: &mut Parser,
 ) -> crate::Result<(vregidx, vregidx, BitVector<1>)> {
     let vd = vreg_name(parser)?;
     parser.expect_comma()?;
     let vs2 = vreg_name(parser)?;
     parser.expect_comma()?;
-    parser.expect("0")?;
+    parser.expect_zero()?;
     let vm = maybe_vmask(parser)?;
 
     Ok((vd, vs2, vm))
@@ -12976,7 +12976,7 @@ fn parse_vmsge_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLE, vm, vs2, vs1, vd, ctx)
 }
 fn parse_vmsgeu_vi_case0(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_args_vd_vs2_vm_8382c99b(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_51aa35fc(parser)?;
     encode_vvcmptype(vvcmpfunct6::VVCMP_VMSEQ, vm, vs2, vs2, vd, ctx)
 }
 fn parse_vmsgeu_vi_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -13078,7 +13078,7 @@ fn parse_vmslt_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_vxcmptype(funct6, vm, vs2, rs1, vd, ctx)
 }
 fn parse_vmsltu_vi_case0(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_args_vd_vs2_vm_8382c99b(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_51aa35fc(parser)?;
     encode_vvcmptype(vvcmpfunct6::VVCMP_VMSNE, vm, vs2, vs2, vd, ctx)
 }
 fn parse_vmsltu_vi_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {

@@ -30,6 +30,7 @@ fn replace_known_functions_aux(v: &Value) -> Option<Value> {
         ("opt_spc", 0) => Some(Builtin::OptionalSpace),
         ("spc", 0) => Some(Builtin::Space),
         ("sp_reg_name", 0) => Some(Builtin::StackPointer),
+        ("zero", 0) => Some(Builtin::Zero),
         ("csr_name_map", 1) => match &fun.args[0] {
             Value::Symbol(name) => Some(Builtin::CsrName {
                 binding: name.clone(),

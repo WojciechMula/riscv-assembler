@@ -135,6 +135,8 @@ pub enum Step {
     Comma,
     Whitespace,
     Literal(String),
+    /// A number equal to zero, however it is written
+    Zero,
     /// `sp` or `x2`
     StackPointer,
     Operand {

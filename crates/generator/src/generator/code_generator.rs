@@ -405,6 +405,9 @@ impl CodeGenerator<'_> {
                 ir::Step::Literal(fixed) => {
                     w!(f, "parser.expect(\"{fixed}\")?;");
                 }
+                ir::Step::Zero => {
+                    w!(f, "parser.expect_zero()?;");
+                }
                 ir::Step::StackPointer => {
                     w!(f, "sp_reg_name(parser)?;");
                 }
