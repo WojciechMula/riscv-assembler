@@ -172,7 +172,6 @@ function renderForm() {
   const variant = mnemonic.variants[state.variant];
 
   $("name").textContent = mnemonic.name;
-  $("constructor").textContent = `Sail: ${variant.constructor}`;
   const { extension } = mnemonic;
   $("extension").replaceChildren(...(extension ? [el("span", coloured(extension), EXTENSION.get(extension).name)] : []));
 
