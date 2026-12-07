@@ -27,11 +27,12 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; display: grid; grid-template-columns: 17rem minmax(0, 1fr); height: 100vh; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+body { margin: 0; display: grid; grid-template-columns: 17rem minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 100vh; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
 code, pre, #list, input, select, .bit, #assembly, #hex { font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
 input, select, button { font-size: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: .25rem .5rem; }
 button { cursor: pointer; }
 button.current { border-color: var(--accent); color: var(--accent); }
+header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 2rem; padding: .5rem .75rem; background: var(--panel); border-bottom: 1px solid var(--line); }
 nav { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid var(--line); padding: .75rem; gap: .5rem; }
 #list { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; }
 #list li { content-visibility: auto; contain-intrinsic-size: auto 1.5rem; }
@@ -62,9 +63,10 @@ h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: 
 table { border-collapse: collapse; }
 td { padding: .15rem 1rem .15rem 0; border-bottom: 1px solid var(--line); }
 .swatch { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .4rem; }
-details { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: .75rem; }
+details[open] { flex-basis: 100%; }
 summary { cursor: pointer; }
-#extensions { columns: 10rem; margin-top: .5rem; }
+details .line { margin: .5rem 0; }
+#extensions { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); max-height: 40vh; overflow: auto; }
 #extensions label { display: block; }
 .unmet { color: var(--error); }
 @media (max-width: 40rem) {
@@ -75,6 +77,21 @@ summary { cursor: pointer; }
 </style>
 </head>
 <body>
+<header>
+  <span>
+    <label><input type="radio" name="xlen" value="32"> RV32</label>
+    <label><input type="radio" name="xlen" value="64" checked> RV64</label>
+  </span>
+  <details>
+    <summary>Extensions</summary>
+    <p class="line">
+      <input id="extension-search" type="search" placeholder="Filter" aria-label="Filter extensions">
+      <button id="all" type="button">all</button>
+      <button id="none" type="button">none</button>
+    </p>
+    <div id="extensions"></div>
+  </details>
+</header>
 <nav>
   <input id="search" type="search" placeholder="Search instructions" aria-label="Search instructions" autocomplete="off" spellcheck="false">
   <label><input id="only-available" type="checkbox"> only available</label>
@@ -85,10 +102,6 @@ summary { cursor: pointer; }
   <div class="line">
     <h1 id="name"></h1>
     <span id="constructor" class="hint"></span>
-    <span style="margin-left:auto">
-      <label><input type="radio" name="xlen" value="32"> RV32</label>
-      <label><input type="radio" name="xlen" value="64" checked> RV64</label>
-    </span>
   </div>
   <div id="variants"></div>
 
@@ -106,16 +119,6 @@ summary { cursor: pointer; }
     <div class="scroll"><div id="bits"></div></div>
     <table><tbody id="fields"></tbody></table>
   </div>
-
-  <details>
-    <summary>Extensions</summary>
-    <p class="line">
-      <input id="extension-search" type="search" placeholder="Filter" aria-label="Filter extensions">
-      <button id="all" type="button">all</button>
-      <button id="none" type="button">none</button>
-    </p>
-    <div id="extensions"></div>
-  </details>
 </main>
 <script type="application/json" id="model">/*MODEL*/</script>
 <script>
