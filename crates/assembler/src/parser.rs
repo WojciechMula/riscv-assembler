@@ -291,13 +291,14 @@ pub fn parse_u64(s: &str) -> crate::Result<u64> {
     }
 }
 
+/// The bases are written as for GNU as: `0x` or `0X` for hexadecimal, `0b` or
+/// `0B` for binary and a leading zero for octal numbers.
 fn determine_number_base(s: &str) -> (&str, u32) {
-    if let Some(s) = s.strip_prefix("0x") {
-        (s, 16)
-    } else if let Some(s) = s.strip_prefix("0b") {
-        (s, 2)
-    } else {
-        (s, 10)
+    match s.as_bytes() {
+        [b'0', b'x' | b'X', ..] => (&s[2..], 16),
+        [b'0', b'b' | b'B', ..] => (&s[2..], 2),
+        [b'0', _, ..] => (&s[1..], 8),
+        _ => (s, 10),
     }
 }
 

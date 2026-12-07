@@ -316,9 +316,11 @@ function stride(variant, control) {
 }
 
 function parseNumber(text) {
-  const match = /^([+-]?)(0x[0-9a-fA-F]+|0b[01]+|[0-9]+)$/.exec(text.trim());
+  // as in `parse_u64`, a leading zero means an octal number
+  const match = /^([+-]?)(0[xX][0-9a-fA-F]+|0[bB][01]+|0[0-7]*|[1-9][0-9]*)$/.exec(text.trim());
   if (!match) throw new AsmError(`'${text}': expected a number`);
-  const magnitude = Number(match[2]);
+  const digits = match[2];
+  const magnitude = /^0[0-7]+$/.test(digits) ? parseInt(digits, 8) : Number(digits);
   return match[1] === "-" ? -magnitude : magnitude;
 }
 

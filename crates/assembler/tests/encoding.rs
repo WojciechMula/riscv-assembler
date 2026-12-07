@@ -120,3 +120,29 @@ fn test_unsigned_greater_or_equal() {
         );
     }
 }
+
+/// Numbers are written as for GNU as: a leading zero means an octal number.
+#[test]
+fn test_number_bases() {
+    check(
+        Context::xlen64(),
+        &[
+            ("addi a0, a1, 010", 0x00858513),
+            ("addi a0, a1, -010", 0xff858513),
+            ("addi a0, a1, 00", 0x00058513),
+            ("addi a0, a1, 0x10", 0x01058513),
+            ("addi a0, a1, 0X10", 0x01058513),
+            ("addi a0, a1, 0b11", 0x00358513),
+            ("addi a0, a1, 0B11", 0x00358513),
+            ("lw a0, 010(a1)", 0x0085a503),
+            ("vmsltu.vi v1, v3, 010", 0x7233b0d7),
+        ],
+    );
+
+    for asm in ["addi a0, a1, 08", "addi a0, a1, 0x", "addi a0, a1, 0b2"] {
+        assert!(
+            assemble(asm, &Context::xlen64(), &mut NoLabels).is_err(),
+            "{asm}"
+        );
+    }
+}
