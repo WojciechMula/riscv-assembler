@@ -214,7 +214,7 @@ impl<'a> Parser<'a> {
             -(magnitude as i64)
         };
 
-        Ok(BitVector::<N>::new(v as u32))
+        Ok(BitVector::<N>::new_safe(v as u32))
     }
 
     /// A number which is either signed or unsigned, e.g. -2^19..2^20-1 for N=20.
@@ -237,7 +237,7 @@ impl<'a> Parser<'a> {
             -(magnitude as i64)
         };
 
-        Ok(BitVector::<N>::new(v as u32))
+        Ok(BitVector::<N>::new_safe(v as u32))
     }
 
     /// If the input starts like a number, then it has to be a valid one, errors

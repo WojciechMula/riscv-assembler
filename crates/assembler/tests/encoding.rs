@@ -41,3 +41,16 @@ fn test_compressed_registers() {
         &[("c.flw fa0, 4(a1)", 0x61c8), ("c.fsw fs1, 8(a5)", 0xe784)],
     );
 }
+
+/// A negative immediate must not set the bits above its field.
+#[test]
+fn test_negative_immediates() {
+    check(
+        Context::xlen64(),
+        &[
+            ("vadd.vi v3, v28, -16", 0x03c831d7),
+            ("vadd.vi v3, v28, -1, v0.t", 0x01cfb1d7),
+            ("vmv.v.i v24, -16", 0x5e083c57),
+        ],
+    );
+}
