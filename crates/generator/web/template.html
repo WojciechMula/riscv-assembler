@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!-- Generated automatically; DO NOT EDIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RISC-V instructions</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #16181c);
+  --panel: light-dark(#f4f5f7, #1e2126);
+  --text: light-dark(#1b1d21, #e4e6ea);
+  --muted: light-dark(#667, #99a);
+  --line: light-dark(#d8dbe0, #353941);
+  --accent: light-dark(#1a5fd0, #7aa7ff);
+  --error: light-dark(#a3161c, #ff9094);
+  --fixed: light-dark(#e4e6ea, #30343b);
+  --c0: light-dark(#a9d0ff, #1f4e86);
+  --c1: light-dark(#b9e6ac, #2d6023);
+  --c2: light-dark(#ffd591, #7a5108);
+  --c3: light-dark(#f4bbe6, #6d2c5d);
+  --c4: light-dark(#a5e5e0, #14605a);
+  --c5: light-dark(#d3c4ff, #483686);
+  --c6: light-dark(#ffbcb0, #7c3226);
+  --c7: light-dark(#e6e293, #5d5909);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; display: grid; grid-template-columns: 17rem minmax(0, 1fr); height: 100vh; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+code, pre, #list, input, select, .bit, #assembly, #hex { font-family: ui-monospace, "DejaVu Sans Mono", monospace; }
+input, select, button { font-size: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: .25rem .5rem; }
+button { cursor: pointer; }
+button.current { border-color: var(--accent); color: var(--accent); }
+nav { display: flex; flex-direction: column; min-height: 0; background: var(--panel); border-right: 1px solid var(--line); padding: .75rem; gap: .5rem; }
+#list { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; }
+#list li { content-visibility: auto; contain-intrinsic-size: auto 1.5rem; }
+#list a { display: block; padding: 0 .4rem; color: inherit; text-decoration: none; border-radius: 4px; }
+#list a:hover { background: var(--fixed); }
+#list a.current { background: var(--accent); color: var(--bg); }
+main { overflow: auto; padding: 1rem 1.5rem 3rem; }
+h1 { margin: 0; font-family: ui-monospace, monospace; }
+h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 1.5rem 0 .5rem; }
+.hint { color: var(--muted); }
+#variants { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
+#variants button { font-family: ui-monospace, monospace; }
+.operand { display: grid; grid-template-columns: 9rem max-content 1fr; gap: .75rem; align-items: center; margin-bottom: .35rem; }
+.operand label { font-family: ui-monospace, monospace; padding: .1rem .4rem; border-radius: 4px; overflow-wrap: anywhere; }
+.operand input { width: 11rem; }
+.group { display: flex; gap: .25rem; }
+.line { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+#assembly { font-size: 1.25rem; background: var(--panel); padding: .4rem .75rem; border-radius: 4px; }
+#error { color: var(--error); }
+#hex { font-size: 1.6rem; }
+.scroll { overflow-x: auto; }
+#bits { display: grid; max-width: 56rem; margin: .5rem 0; }
+.bit { text-align: center; padding: .3rem 0; border-block: 1px solid var(--bg); }
+.bit.first { border-left: 2px solid var(--bg); }
+.fixed { background: var(--fixed); }
+.c0 { background: var(--c0); } .c1 { background: var(--c1); } .c2 { background: var(--c2); } .c3 { background: var(--c3); }
+.c4 { background: var(--c4); } .c5 { background: var(--c5); } .c6 { background: var(--c6); } .c7 { background: var(--c7); }
+table { border-collapse: collapse; }
+td { padding: .15rem 1rem .15rem 0; border-bottom: 1px solid var(--line); }
+.swatch { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .4rem; }
+details { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: .75rem; }
+summary { cursor: pointer; }
+#extensions { columns: 10rem; margin-top: .5rem; }
+#extensions label { display: block; }
+.unmet { color: var(--error); }
+@media (max-width: 40rem) {
+  body { display: block; height: auto; }
+  nav { height: 40vh; }
+  .operand { grid-template-columns: 1fr; gap: .15rem; }
+}
+</style>
+</head>
+<body>
+<nav>
+  <input id="search" type="search" placeholder="Search instructions" aria-label="Search instructions" autocomplete="off" spellcheck="false">
+  <label><input id="only-available" type="checkbox"> only available</label>
+  <span id="count" class="hint"></span>
+  <ul id="list"></ul>
+</nav>
+<main>
+  <div class="line">
+    <h1 id="name"></h1>
+    <span id="constructor" class="hint"></span>
+    <span style="margin-left:auto">
+      <label><input type="radio" name="xlen" value="32"> RV32</label>
+      <label><input type="radio" name="xlen" value="64" checked> RV64</label>
+    </span>
+  </div>
+  <div id="variants"></div>
+
+  <h2>Operands</h2>
+  <div id="operands"></div>
+  <datalist id="csr-names"></datalist>
+
+  <h2>Assembly</h2>
+  <div class="line"><span id="assembly"></span><button id="copy" type="button">copy</button></div>
+  <p id="error" role="alert" hidden></p>
+
+  <div id="encoding">
+    <h2>Encoding</h2>
+    <div class="line"><span id="hex"></span><code id="binary" class="hint"></code></div>
+    <div class="scroll"><div id="bits"></div></div>
+    <table><tbody id="fields"></tbody></table>
+  </div>
+
+  <details>
+    <summary>Extensions</summary>
+    <p class="line">
+      <input id="extension-search" type="search" placeholder="Filter" aria-label="Filter extensions">
+      <button id="all" type="button">all</button>
+      <button id="none" type="button">none</button>
+    </p>
+    <div id="extensions"></div>
+  </details>
+</main>
+<script type="application/json" id="model">/*MODEL*/</script>
+<script>
+/*MODEL_JS*/
+</script>
+<script>
+/*APP_JS*/
+</script>
+</body>
+</html>

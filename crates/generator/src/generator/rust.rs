@@ -1,6 +1,10 @@
 use crate::err;
+use crate::ir::Constant;
+use crate::ir::Expr;
+use crate::ir::Op;
+use crate::ir::Rhs;
+use crate::ir::Ty;
 use crate::model::BitVector;
-use crate::model::Struct;
 use crate::model::Type;
 use crate::model::Value;
 
@@ -28,71 +32,94 @@ pub fn bitvector_typename(bit_width: usize) -> String {
     format!("BitVector::<{bit_width}>")
 }
 
-pub fn typename(t: &Type) -> String {
+pub fn typename(t: &Ty) -> String {
     match t {
-        Type::Ident(ident) => ident.clone(),
-        Type::Enum(ident) => ident.clone(),
-        Type::BitVector(bit_width) => bitvector_typename(*bit_width),
-        Type::Boolean => "bool".to_string(),
-        Type::Integer => "usize".to_string(),
-        Type::Struct(ident) => ident.clone(),
-        _ => panic!("unsupported `{t:?}`"),
+        Ty::Named(name) => name.clone(),
+        Ty::Bits(bit_width) => bitvector_typename(*bit_width),
+        Ty::Bool => "bool".to_string(),
+        Ty::Int => "usize".to_string(),
     }
 }
 
-pub fn expression(v: &Value) -> String {
-    match v {
-        Value::Boolean(v) => format!("{v}"),
-        Value::Integer(v) => format!("{v}"),
-        Value::BitVector(bv) => bitvector_value(bv),
-        Value::EnumLabel(el) => {
-            format!("{}::{}", el.typename, el.label)
-        }
-        Value::Symbol(s) => s.clone(),
-        Value::Struct(Struct { typename, values }) => {
+/// A constant as written in a pattern or a field of a structure.
+pub fn pattern(c: &Constant) -> String {
+    match c {
+        Constant::Bool(v) => format!("{v}"),
+        Constant::Int(v) => format!("{v}"),
+        Constant::Bits(bv) => bitvector_value(bv),
+        Constant::Label { typename, label } => format!("{typename}::{label}"),
+        Constant::Name(name) => name.clone(),
+        Constant::Struct { typename, fields } => {
             let mut f = String::new();
-            for (key, val) in values {
-                f += &format!("{key}: {},", expression(val));
+            for (key, val) in fields {
+                f += &format!("{key}: {},", pattern(val));
             }
 
             format!("{typename}{{{f}}}")
         }
-        Value::FunctionInvocation(fun) => {
-            let mut f = format!("{}(", fun.name);
-            for (i, val) in fun.args.iter().enumerate() {
-                if i > 0 {
-                    f += ", ";
-                }
-
-                f += &expression(val);
-            }
-
-            f += ")";
-
-            f
-        }
-        _ => panic!("unsupported `{v:?}`"),
     }
 }
 
-pub fn constructor(v: &Value) -> String {
-    match v {
-        Value::Boolean(v) => format!("{v}"),
-        Value::Integer(v) => format!("{v}"),
-        Value::BitVector(bv) => bitvector_new(bv),
-        Value::EnumLabel(el) => {
-            format!("{}::{}", el.typename, el.label)
-        }
-        Value::Symbol(s) => s.clone(),
-        Value::Struct(Struct { typename, values }) => {
-            let mut fragment = String::new();
-            for (key, val) in values {
-                fragment += &format!("{key}: {},", expression(val));
-            }
+/// A constant as a value of its own type.
+pub fn constant(c: &Constant) -> String {
+    match c {
+        Constant::Bits(bv) => bitvector_new(bv),
+        _ => pattern(c),
+    }
+}
 
-            format!("{typename}{{{fragment}}}")
+/// An expression using `Context` fields and methods.
+pub fn condition(expr: &Expr) -> String {
+    let enabled = |label: &String| format!("is_extension_enabled(ctx, Extension::{label})");
+    let join = |parts: &[Expr], operator: &str| {
+        let parts: Vec<_> = parts
+            .iter()
+            .map(|part| format!("({})", condition(part)))
+            .collect();
+
+        parts.join(operator)
+    };
+
+    match expr {
+        Expr::AnyEnabled(labels) => labels.iter().map(enabled).collect::<Vec<_>>().join(" || "),
+        Expr::Supported(label) => format!("is_extension_supported(ctx, Extension::{label})"),
+        Expr::Mode(bits) => format!("ctx.is_{bits}bit()"),
+        Expr::Compare {
+            variable,
+            unsigned,
+            op,
+            rhs,
+        } => {
+            let field = if *unsigned { ".val" } else { "" };
+            let op = match op {
+                Op::Eq => "==",
+                Op::Ne => "!=",
+                Op::Lt => "<",
+                Op::Le => "<=",
+                Op::Gt => ">",
+                Op::Ge => ">=",
+            };
+            let rhs = match rhs {
+                Rhs::Constant(c) => constant(c),
+                Rhs::Int(n) => n.to_string(),
+                Rhs::XlenBytes => "ctx.xlen_bytes()".to_owned(),
+            };
+
+            format!("{variable}{field} {op} {rhs}")
         }
-        _ => panic!("unsupported `{v:?}`"),
+        Expr::BitTest {
+            variable,
+            bit,
+            value,
+        } => format!("(({variable}.val >> {bit}) & 1) == {value}"),
+        Expr::Flag(variable) => variable.clone(),
+        Expr::Never => "false".to_owned(),
+        Expr::Not(inner) => match &**inner {
+            Expr::Flag(variable) => format!("!{variable}"),
+            inner => format!("!({})", condition(inner)),
+        },
+        Expr::All(parts) => join(parts, " && "),
+        Expr::Any(parts) => join(parts, " || "),
     }
 }
 

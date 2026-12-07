@@ -1,0 +1,277 @@
+"use strict";
+// The user interface.
+
+const $ = (id) => document.getElementById(id);
+
+/// Creates an element; the strings are added as text.
+function el(tag, attributes = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attributes)) {
+    if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (value !== false && value !== null) node.setAttribute(key, value === true ? "" : value);
+  }
+  node.append(...children);
+  return node;
+}
+
+const hex = (word, length) => "0x" + word.toString(16).padStart(length / 4, "0");
+
+const state = {
+  ctx: defaultContext(64),
+  mnemonic: null,
+  variant: 0,
+  inputs: [],
+};
+
+// --- the list of instructions ------------------------------------------------
+
+const MNEMONICS = new Map(MODEL.mnemonics.map((m) => [m.name, m]));
+
+/// Whether some variant can be assembled.
+function available(mnemonic) {
+  return mnemonic.variants.some((v) => assembleVariant(state.ctx, mnemonic, v, initialInputs(state.ctx, mnemonic, v)).error === null);
+}
+
+function renderList() {
+  const query = $("search").value.trim().toLowerCase();
+  const onlyAvailable = $("only-available").checked;
+  const found = MODEL.mnemonics.filter((m) => m.name.includes(query) && (!onlyAvailable || available(m)));
+  // exact matches and prefixes first
+  const rank = (m) => (m.name === query ? 0 : m.name.startsWith(query) ? 1 : 2);
+  if (query) found.sort((a, b) => rank(a) - rank(b));
+
+  $("count").textContent = `${found.length} of ${MODEL.mnemonics.length}`;
+  $("list").replaceChildren(
+    ...found.map((m) =>
+      el("li", {}, el("a", { href: "#" + m.name, class: m === state.mnemonic ? "current" : null }, m.name)),
+    ),
+  );
+}
+
+// --- the selected instruction ------------------------------------------------
+
+function select(name) {
+  state.mnemonic = MNEMONICS.get(name) ?? MNEMONICS.get("addi") ?? MODEL.mnemonics[0];
+  selectVariant(0);
+  for (const a of $("list").querySelectorAll("a")) a.classList.toggle("current", a.textContent === state.mnemonic.name);
+}
+
+function selectVariant(index) {
+  state.variant = index;
+  state.inputs = initialInputs(state.ctx, state.mnemonic, state.mnemonic.variants[index]);
+  renderForm();
+  renderResult();
+}
+
+/// How the operands of a variant are written, with their names.
+function syntax(mnemonic, variant) {
+  let index = 0;
+  const list = controls(variant);
+  let text = "";
+  for (const step of variant.steps) {
+    const [tag, data] = variantOf(step);
+    if (tag === "Comma") text += ", ";
+    else if (tag === "Whitespace") text += " ";
+    else if (tag === "Literal") text += data;
+    else if (tag === "StackPointer") text += "sp";
+    else {
+      const control = list[index++];
+      text += control.choices?.[1]?.text === ", v0.t" ? "{, v0.t}" : control.name;
+    }
+  }
+  return `${mnemonic.name} ${text.replace(/\s+/g, " ")}`.trim();
+}
+
+function option(value, label, selected) {
+  return el("option", { value, selected }, label);
+}
+
+function renderControl(control, index) {
+  const update = (value) => {
+    state.inputs[index] = value;
+    renderResult();
+  };
+  const input = state.inputs[index];
+  const id = `operand-${index}`;
+  const row = (field, hint) =>
+    el("div", { class: "operand" }, el("label", { for: id, "data-operand": control.names.join(" ") }, control.name), field, el("span", { class: "hint" }, hint));
+
+  switch (control.type) {
+    case "choice": {
+      const field = el(
+        "select",
+        { id, onchange: (e) => update(control.choices[e.target.selectedIndex].value) },
+        ...control.choices.map((c) => option(c.value, c.label, c.value === input)),
+      );
+      return row(field, "");
+    }
+    case "vtype": {
+      const fields = Object.keys(VTYPE).map((key, i) =>
+        el(
+          "select",
+          { id: i === 0 ? id : `${id}-${key}`, "aria-label": key, onchange: (e) => update({ ...state.inputs[index], [key]: Number(e.target.value) }) },
+          ...VTYPE[key].map(([text, value]) => option(value, text, value === input[key])),
+        ),
+      );
+      return row(el("span", { class: "group" }, ...fields), "SEW, LMUL, tail, mask");
+    }
+    case "csr": {
+      const field = el("input", { id, list: "csr-names", value: input, spellcheck: "false", oninput: (e) => update(e.target.value) });
+      return row(field, "name or number");
+    }
+    case "number": {
+      const step = stride(state.mnemonic.variants[state.variant], control);
+      const field = el("input", { id, value: input, spellcheck: "false", inputmode: "text", oninput: (e) => update(e.target.value) });
+      const nudge = (delta) => () => {
+        let value;
+        try {
+          value = parseNumber(state.inputs[index]);
+        } catch {
+          value = 0;
+        }
+        value = Math.min(control.max, Math.max(control.min, value + delta));
+        field.value = String(value);
+        update(field.value);
+      };
+      field.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+          e.preventDefault();
+          nudge(e.key === "ArrowUp" ? step : -step)();
+        }
+      });
+      const hint = `${control.min} … ${control.max}` + (step > 1 ? `, multiple of ${step}` : "");
+      const buttons = el(
+        "span",
+        { class: "group" },
+        el("button", { type: "button", onclick: nudge(-step), "aria-label": `decrease ${control.name}` }, "−"),
+        field,
+        el("button", { type: "button", onclick: nudge(step), "aria-label": `increase ${control.name}` }, "+"),
+      );
+      return row(buttons, hint);
+    }
+  }
+}
+
+function renderForm() {
+  const { mnemonic } = state;
+  const variant = mnemonic.variants[state.variant];
+
+  $("name").textContent = mnemonic.name;
+  $("constructor").textContent = `Sail: ${variant.constructor}`;
+
+  $("variants").replaceChildren(
+    ...(mnemonic.variants.length > 1
+      ? mnemonic.variants.map((v, i) =>
+          el("button", { type: "button", class: i === state.variant ? "current" : null, onclick: () => selectVariant(i) }, syntax(mnemonic, v)),
+        )
+      : [el("code", {}, syntax(mnemonic, variant))]),
+  );
+
+  const list = controls(variant);
+  $("operands").replaceChildren(...(list.length ? list.map(renderControl) : [el("p", { class: "hint" }, "No operands.")]));
+}
+
+function renderResult() {
+  const { mnemonic, ctx } = state;
+  const result = assembleVariant(ctx, mnemonic, mnemonic.variants[state.variant], state.inputs);
+
+  $("assembly").textContent = result.text;
+  $("error").textContent = result.error ?? "";
+  $("error").hidden = result.error === null;
+  $("encoding").hidden = result.error !== null;
+  if (result.error !== null) return;
+
+  const { word, fields, length } = result;
+  $("hex").textContent = hex(word, length);
+  $("binary").textContent = binary(word, length).replace(/(?=(.{4})+$)(?!^)/g, " ");
+
+  // the same colour for all fields of an operand
+  const operands = [...new Set(controls(mnemonic.variants[state.variant]).flatMap((c) => c.names))];
+  const used = [...new Set([...fields].reverse().map((f) => f.operand).filter(Boolean))];
+  used.sort((a, b) => operands.indexOf(a) - operands.indexOf(b));
+  const colour = (field) => (field.operand ? `c${used.indexOf(field.operand) % 8}` : "fixed");
+
+  const highToLow = [...fields].reverse();
+  $("bits").style.gridTemplateColumns = `repeat(${length}, minmax(1.1rem, 1fr))`;
+  $("bits").replaceChildren(
+    ...highToLow.flatMap((f) =>
+      [...binary(f.value, f.width)].map((bit, i) =>
+        el("span", { class: `bit ${colour(f)}${i === 0 ? " first" : ""}`, title: `bit ${f.lo + f.width - 1 - i}` }, bit),
+      ),
+    ),
+  );
+  $("fields").replaceChildren(
+    ...highToLow.map((f) =>
+      el(
+        "tr",
+        {},
+        el("td", {}, f.width > 1 ? `${f.lo + f.width - 1}:${f.lo}` : String(f.lo)),
+        el("td", {}, el("span", { class: `swatch ${colour(f)}` }), f.label || "fixed"),
+        el("td", {}, el("code", {}, binary(f.value, f.width))),
+      ),
+    ),
+  );
+
+  for (const label of $("operands").querySelectorAll("label")) {
+    const index = used.findIndex((name) => label.dataset.operand.split(" ").includes(name));
+    label.className = index < 0 ? "" : `mark c${index % 8}`;
+  }
+}
+
+// --- context -----------------------------------------------------------------
+
+function renderExtensions() {
+  const query = $("extension-search").value.trim().toLowerCase();
+  $("extensions").replaceChildren(
+    ...EXTENSIONS.filter((e) => e.name.toLowerCase().includes(query)).map((e) => {
+      const box = el("input", {
+        type: "checkbox",
+        checked: state.ctx.extensions.has(e.label),
+        onchange: (event) => {
+          if (event.target.checked) state.ctx.extensions.add(e.label);
+          else state.ctx.extensions.delete(e.label);
+          contextChanged();
+        },
+      });
+      // set, but its requirements are not met
+      const unmet = state.ctx.extensions.has(e.label) && !isSupported(state.ctx, e.label);
+      return el("label", { class: unmet ? "unmet" : null, title: unmet ? "requirements are not met" : null }, box, " " + e.name);
+    }),
+  );
+}
+
+function contextChanged() {
+  renderExtensions();
+  renderList();
+  renderResult();
+}
+
+function setExtensions(extensions) {
+  state.ctx.extensions = extensions;
+  contextChanged();
+}
+
+// --- start -------------------------------------------------------------------
+
+$("csr-names").replaceChildren(...[...CSR_NAMES.keys()].map((name) => el("option", { value: name })));
+$("search").addEventListener("input", renderList);
+$("search").addEventListener("keydown", (e) => {
+  const first = $("list").querySelector("a");
+  if (e.key === "Enter" && first) location.hash = first.textContent;
+});
+$("only-available").addEventListener("change", renderList);
+$("extension-search").addEventListener("input", renderExtensions);
+for (const radio of document.querySelectorAll("input[name=xlen]")) {
+  radio.addEventListener("change", () => {
+    state.ctx = defaultContext(Number(radio.value));
+    contextChanged();
+  });
+}
+$("all").addEventListener("click", () => setExtensions(defaultContext(state.ctx.xlen).extensions));
+$("none").addEventListener("click", () => setExtensions(new Set()));
+$("copy").addEventListener("click", () => navigator.clipboard?.writeText($("assembly").textContent));
+window.addEventListener("hashchange", () => select(decodeURIComponent(location.hash.slice(1))));
+
+select(decodeURIComponent(location.hash.slice(1)));
+renderExtensions();
+renderList();

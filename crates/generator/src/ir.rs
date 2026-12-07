@@ -1,0 +1,327 @@
+//! The intermediate model of the assembler: what the instructions look like and
+//! how they are encoded, as plain data. Both the Rust code and the HTML page
+//! are generated from it.
+
+use crate::generator::csr::CsrList;
+use crate::generator::extensions::Extensions;
+use crate::model::BitVector;
+use serde::Serialize;
+
+/// The whole assembler.
+#[derive(Serialize)]
+pub struct Assembler {
+    pub enums: Vec<Enum>,
+    pub structs: Vec<Struct>,
+    /// In the order of the first use
+    pub encoders: Vec<Encoder>,
+    /// Sorted by name
+    pub mnemonics: Vec<Mnemonic>,
+    pub(crate) csrs: CsrList,
+    pub(crate) extensions: Extensions,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Enum {
+    pub name: String,
+    /// The function which gives the bits of a label, if there is one
+    pub encoder: Option<String>,
+    pub items: Vec<(String, BitVector)>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Struct {
+    pub name: String,
+    pub fields: Vec<(String, Ty)>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum Ty {
+    Bits(usize),
+    Bool,
+    Int,
+    /// An enumeration, a structure or a type like `regidx`
+    Named(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum Constant {
+    Bits(BitVector),
+    Bool(bool),
+    Int(i64),
+    Label {
+        typename: String,
+        label: String,
+    },
+    Struct {
+        typename: String,
+        fields: Vec<(String, Constant)>,
+    },
+    /// A register such as `x0` or `sp`
+    Name(String),
+}
+
+/// A value passed to an encoder.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum Arg {
+    /// An operand or a constant of the variant
+    Var(String),
+    Constant(Constant),
+    /// A number cut to the width of the parameter
+    Truncated(BitVector),
+    Csr {
+        name: String,
+        code: u16,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum OperandKind {
+    Signed {
+        width: usize,
+    },
+    Unsigned {
+        width: usize,
+    },
+    /// May be omitted, then it is zero
+    OptionalSigned {
+        width: usize,
+    },
+    /// May be omitted, then it is zero
+    OptionalUnsigned {
+        width: usize,
+    },
+    SignedOrUnsigned {
+        width: usize,
+    },
+    /// A CSR given by its name or number
+    Csr,
+    /// An offset or a label
+    Label {
+        width: usize,
+    },
+    /// -15..16, for pseudoinstructions which encode the value minus 1
+    Imm5Plus1,
+    /// Read by a hand-written parser, such as `reg_name`
+    Named {
+        parser: String,
+    },
+}
+
+/// A fragment of a value, starting at the bit `lo`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum Piece {
+    /// The bits must have this value
+    Constant { lo: usize, bits: BitVector },
+    Variable {
+        lo: usize,
+        width: usize,
+        name: String,
+    },
+}
+
+/// How a parsed value is divided into the bound variables. The pieces are
+/// listed from the least significant one.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum Split {
+    /// Constant bits are checked, e.g. an offset must be a multiple of 4
+    Bits(Vec<Piece>),
+    /// Names and widths of the fields of a packed tuple
+    Fields(Vec<(String, usize)>),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum Step {
+    /// `,` surrounded by optional spaces
+    Comma,
+    Whitespace,
+    Literal(String),
+    /// `sp` or `x2`
+    StackPointer,
+    Operand {
+        /// `tmp` for a value which is only split
+        binding: String,
+        /// The type, if the parsed value itself is bound
+        typ: Option<Ty>,
+        kind: OperandKind,
+        split: Option<Split>,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+pub enum Op {
+    Eq,
+    Ne,
+    Lt,
+    Le,
+    Gt,
+    Ge,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum Rhs {
+    Constant(Constant),
+    Int(i64),
+    /// XLEN / 8
+    XlenBytes,
+}
+
+/// A boolean expression over the operands and the context.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum Expr {
+    /// At least one of the extensions is enabled
+    AnyEnabled(Vec<String>),
+    /// The hart supports the extension
+    Supported(String),
+    /// The context is 32-bit or 64-bit
+    Mode(u32),
+    Compare {
+        variable: String,
+        /// Compare the number kept in a bit vector
+        unsigned: bool,
+        op: Op,
+        rhs: Rhs,
+    },
+    BitTest {
+        variable: String,
+        bit: i64,
+        value: u64,
+    },
+    /// A boolean argument
+    Flag(String),
+    Never,
+    Not(Box<Expr>),
+    All(Vec<Expr>),
+    Any(Vec<Expr>),
+}
+
+impl Expr {
+    pub fn uses_context(&self) -> bool {
+        match self {
+            Expr::AnyEnabled(_) | Expr::Supported(_) | Expr::Mode(_) => true,
+            Expr::Compare { rhs, .. } => *rhs == Rhs::XlenBytes,
+            Expr::BitTest { .. } | Expr::Flag(_) | Expr::Never => false,
+            Expr::Not(inner) => inner.uses_context(),
+            Expr::All(parts) | Expr::Any(parts) => parts.iter().any(Expr::uses_context),
+        }
+    }
+}
+
+/// A condition which has to be met, with the error reported otherwise.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Guard {
+    pub expr: Expr,
+    pub message: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum Source {
+    Constant(BitVector),
+    /// The result of an encoding function, such as `encdec_reg(rd)`
+    Function {
+        function: String,
+        args: Vec<String>,
+    },
+    /// All bits of a variable
+    Variable(String),
+    /// Bits of a variable starting at `from`
+    Slice {
+        variable: String,
+        from: usize,
+    },
+    /// A variable which is already a number
+    Raw(String),
+}
+
+/// A field of an instruction word.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Field {
+    pub lo: usize,
+    pub width: usize,
+    pub source: Source,
+}
+
+/// Fields listed from the least significant one.
+pub type Word = Vec<Field>;
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Selector {
+    pub param: String,
+    /// Match the number kept in a bit vector
+    pub unsigned: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Case {
+    /// One per selector, `None` matches anything
+    pub patterns: Vec<Option<Constant>>,
+    pub guards: Vec<Guard>,
+    pub word: Word,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum Body {
+    Single {
+        guards: Vec<Guard>,
+        word: Word,
+    },
+    /// The word depends on values of some parameters
+    Switch {
+        selectors: Vec<Selector>,
+        cases: Vec<Case>,
+        /// Patterns repeat, the cases have to be checked one by one
+        ladder: bool,
+        /// Some values of the selectors are not covered
+        fallback: bool,
+    },
+    /// An operand is the whole word, as in the illegal instruction
+    Verbatim {
+        guards: Vec<Guard>,
+        variable: String,
+        width: usize,
+    },
+    /// The first case whose condition is met
+    FirstMet {
+        cases: Vec<(Guard, Word)>,
+        message: String,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Encoder {
+    pub name: String,
+    pub params: Vec<(String, Ty)>,
+    /// Parameters divided into pieces before the word is assembled
+    pub splits: Vec<(String, Vec<Piece>)>,
+    pub body: Body,
+}
+
+impl Encoder {
+    pub fn needs_context(&self) -> bool {
+        let any = |guards: &[Guard]| guards.iter().any(|g| g.expr.uses_context());
+
+        match &self.body {
+            Body::Single { guards, .. } | Body::Verbatim { guards, .. } => any(guards),
+            Body::Switch { cases, .. } => cases.iter().any(|case| any(&case.guards)),
+            Body::FirstMet { .. } => true,
+        }
+    }
+}
+
+/// One syntax of a mnemonic.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Variant {
+    /// Name of the Sail constructor
+    pub constructor: String,
+    pub constants: Vec<(String, Constant)>,
+    pub steps: Vec<Step>,
+    pub guards: Vec<Guard>,
+    pub encoder: String,
+    pub args: Vec<Arg>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Mnemonic {
+    pub name: String,
+    /// Tried in this order
+    pub variants: Vec<Variant>,
+}

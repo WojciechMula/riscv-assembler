@@ -19,7 +19,7 @@ macro_rules! w {
 
 const MAPPING_NAME: &str = "csr_name_map";
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize)]
 pub struct CsrList {
     pub bit_width: usize,
     pub names: BTreeMap<String, u16>,

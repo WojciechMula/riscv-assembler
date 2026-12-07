@@ -1,6 +1,5 @@
 use crate::TypesRepository;
 use crate::err;
-use crate::generator::code_generator::CodeGenerator;
 use crate::generator::csr::CsrList;
 use crate::generator::extensions::Extensions;
 use crate::generator::load_mapping::load_mapping;
@@ -11,6 +10,7 @@ use crate::generator::resolve_enums::resolve_bitvector_enums;
 use crate::generator::resolve_enums::resolve_enums;
 use crate::generator::resolve_enums::resolve_string_enums;
 use crate::generator::resolve_structs::resolve_structs;
+use crate::ir;
 use crate::model::BinaryConstructor;
 use crate::model::BinaryMapping;
 use crate::model::BinaryPair;
@@ -28,14 +28,17 @@ use log::debug;
 use log::error;
 use log::info;
 use std::collections::BTreeMap;
+use std::collections::BTreeSet;
 use std::collections::HashMap;
 use std::path::Path;
 
 mod code_generator;
-mod csr;
+pub(crate) mod csr;
 mod expand_mnemonics;
-mod extensions;
+pub(crate) mod extensions;
+mod html;
 pub(crate) mod load_mapping;
+mod lower;
 mod patch;
 mod resolve_conditions;
 mod resolve_enums;
@@ -43,7 +46,7 @@ mod resolve_structs;
 mod rust;
 mod rust_signature;
 
-pub fn generate(input: &Path, pseudoinstr: &Path, output: &Path) -> crate::Result<()> {
+pub fn generate(input: &Path, pseudoinstr: &Path, output: &Path, page: &Path) -> crate::Result<()> {
     info!("Reading {}", input.display());
     let contents = std::fs::read_to_string(input)?;
 
@@ -129,8 +132,52 @@ pub fn generate(input: &Path, pseudoinstr: &Path, output: &Path) -> crate::Resul
     info!("Reading extension names");
     let extensions = Extensions::new(&sail)?;
 
-    info!("Generating Rust code");
-    let mut cg = CodeGenerator::new(signatures, types, csr, extensions);
+    info!("Building the intermediate model");
+    let assembler = build_model(expanded, &signatures, types, csr, extensions, &sail)?;
+
+    info!("Saving to {}", output.display());
+    code_generator::write_file(&assembler, output)?;
+
+    info!("Saving to {}", page.display());
+    html::write_file(&assembler, page)?;
+
+    Ok(())
+}
+
+fn build_model(
+    expanded: Vec<Instruction>,
+    signatures: &Union,
+    types: TypesRepository,
+    csrs: CsrList,
+    extensions: Extensions,
+    sail: &Sail,
+) -> crate::Result<ir::Assembler> {
+    let enums = types
+        .enums
+        .values()
+        .map(|e| ir::Enum {
+            name: e.typename.clone(),
+            encoder: (!e.enum_to_bitvector.is_empty()).then(|| e.enum_to_bitvector.clone()),
+            items: e
+                .items
+                .iter()
+                .map(|item| (item.label.clone(), item.value.clone()))
+                .collect(),
+        })
+        .collect();
+
+    let mut structs = Vec::new();
+    for s in types.structs.values() {
+        let mut fields = Vec::new();
+        for (name, typ) in &s.fields {
+            fields.push((name.clone(), lower::typ(typ)?));
+        }
+
+        structs.push(ir::Struct {
+            name: s.name.clone(),
+            fields,
+        });
+    }
 
     let mut group_by_mnemonic = BTreeMap::<String, Vec<Instruction>>::new();
     for instr in expanded {
@@ -141,19 +188,32 @@ pub fn generate(input: &Path, pseudoinstr: &Path, output: &Path) -> crate::Resul
         }
     }
 
-    for (mnemonic, instructions) in group_by_mnemonic {
-        debug!("Generating assembler code for {}", mnemonic);
-        if instructions.len() == 1 {
-            cg.add_instruction(&instructions[0], &sail)?;
-        } else {
-            cg.add_instructions(&instructions, &sail)?;
+    let mut encoders = Vec::new();
+    let mut encoder_names = BTreeSet::new();
+    let mut mnemonics = Vec::new();
+    for (name, instructions) in group_by_mnemonic {
+        debug!("Processing {name}");
+        let mut variants = Vec::new();
+        for instruction in &instructions {
+            let encoder = lower::encoder_name(instruction);
+            if encoder_names.insert(encoder.clone()) {
+                encoders.push(lower::encoder(encoder, instruction, signatures, sail)?);
+            }
+
+            variants.push(lower::variant(instruction, &csrs, sail)?);
         }
+
+        mnemonics.push(ir::Mnemonic { name, variants });
     }
 
-    info!("Saving to {}", output.display());
-    cg.write_file(output)?;
-
-    Ok(())
+    Ok(ir::Assembler {
+        enums,
+        structs,
+        encoders,
+        mnemonics,
+        csrs,
+        extensions,
+    })
 }
 
 fn initialize(

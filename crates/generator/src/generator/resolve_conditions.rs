@@ -1,4 +1,8 @@
 use crate::generator::rust;
+use crate::ir::Constant;
+use crate::ir::Expr;
+use crate::ir::Op;
+use crate::ir::Rhs;
 use crate::model::FunctionInvocation;
 use crate::model::Value;
 use crate::model::rewrite;
@@ -7,14 +11,11 @@ use log::debug;
 use std::collections::HashMap;
 
 pub struct Condition {
-    /// A rust code fragment using `Context` fields/methods
-    pub rust_expr: String,
+    /// What has to be true
+    pub expr: Expr,
 
     /// An error message when the condition is not met
     pub error_msg: String,
-
-    /// Whether `rust_expr` refers to `ctx`
-    pub uses_context: bool,
 
     /// What the condition is about, used to merge alternatives in messages
     kind: Kind,
@@ -43,42 +44,42 @@ fn any_of_extensions(labels: &[&str]) -> Condition {
         .iter()
         .map(|label| label.strip_prefix("Ext_").unwrap_or(label).to_owned())
         .collect();
-    let rust_expr = labels
-        .iter()
-        .map(|label| format!("is_extension_enabled(ctx, Extension::{label})"))
-        .collect::<Vec<_>>()
-        .join(" || ");
 
     Condition {
-        rust_expr,
+        expr: Expr::AnyEnabled(labels.iter().map(|&label| label.to_owned()).collect()),
         error_msg: extensions_message(&names),
-        uses_context: true,
         kind: Kind::AnyOfExtensions(names),
     }
 }
 
 /// The condition that the context is in the 32-bit or 64-bit mode.
 fn mode_condition(bits: u32) -> Condition {
-    let (check, other) = match bits {
-        32 => ("is_32bit", 64),
-        _ => ("is_64bit", 32),
+    let other = match bits {
+        32 => 64,
+        _ => 32,
     };
 
     Condition {
-        rust_expr: format!("ctx.{check}()"),
+        expr: Expr::Mode(bits),
         error_msg: format!("requires {bits}-bit mode (the context is {other}-bit)"),
-        uses_context: true,
         kind: Kind::Plain,
     }
 }
 
-/// The condition that the argument is equal to the value, which is written
-/// as `rust_value` in the code.
-fn equality(variable: &str, value: &str, rust_value: &str) -> Condition {
+fn compare(variable: &str, op: Op, rhs: Rhs) -> Expr {
+    Expr::Compare {
+        variable: variable.to_owned(),
+        unsigned: false,
+        op,
+        rhs,
+    }
+}
+
+/// The condition that the argument is equal to `rhs`, which is shown as `value`.
+fn equality(variable: &str, value: &str, rhs: Rhs) -> Condition {
     Condition {
-        rust_expr: format!("{variable} == {rust_value}"),
+        expr: compare(variable, Op::Eq, rhs),
         error_msg: format!("argument `{variable}` must be {value}"),
-        uses_context: false,
         kind: Kind::AnyOfValues {
             variable: variable.to_owned(),
             values: vec![value.to_owned()],
@@ -89,9 +90,8 @@ fn equality(variable: &str, value: &str, rust_value: &str) -> Condition {
 /// The condition that the argument of the type `bool` is true.
 fn bool_argument(variable: &str) -> Condition {
     Condition {
-        rust_expr: variable.to_owned(),
+        expr: Expr::Flag(variable.to_owned()),
         error_msg: format!("argument `{variable}` must be true"),
-        uses_context: false,
         kind: Kind::BoolArgument(variable.to_owned()),
     }
 }
@@ -99,9 +99,8 @@ fn bool_argument(variable: &str) -> Condition {
 /// The condition which is never met.
 fn never() -> Condition {
     Condition {
-        rust_expr: "false".to_owned(),
+        expr: Expr::Never,
         error_msg: "the instruction is not available".to_owned(),
-        uses_context: false,
         kind: Kind::Plain,
     }
 }
@@ -308,14 +307,16 @@ impl Translator<'_> {
             return Ok(None);
         };
 
-        let rust_label = format!("{typename}::{label}");
+        let rhs = Rhs::Constant(Constant::Label {
+            typename: typename.to_string(),
+            label: label.clone(),
+        });
         Ok(Some(if name == "eq_anything" {
-            equality(variable, label, &rust_label)
+            equality(variable, label, rhs)
         } else {
             Condition {
-                rust_expr: format!("{variable} != {rust_label}"),
+                expr: compare(variable, Op::Ne, rhs),
                 error_msg: format!("argument `{variable}` must not be {label}"),
-                uses_context: false,
                 kind: Kind::Plain,
             }
         }))
@@ -413,7 +414,7 @@ fn and(parts: Vec<Translation>) -> Translation {
         }
     }
 
-    match combine(checks, " && ", " and ") {
+    match combine(checks, Expr::All, " and ") {
         Some(condition) => Translation::Check(condition),
         None => Translation::True,
     }
@@ -445,43 +446,36 @@ fn not(part: Translation) -> Translation {
 }
 
 fn negate(condition: Condition) -> Condition {
-    let (error_msg, rust_expr) = match &condition.kind {
-        Kind::BoolArgument(variable) => (
-            format!("argument `{variable}` must be false"),
-            format!("!{variable}"),
-        ),
-        _ => (
-            format!("not ({})", condition.error_msg),
-            format!("!({})", condition.rust_expr),
-        ),
+    let error_msg = match &condition.kind {
+        Kind::BoolArgument(variable) => format!("argument `{variable}` must be false"),
+        _ => format!("not ({})", condition.error_msg),
     };
 
     Condition {
-        rust_expr,
+        expr: Expr::Not(Box::new(condition.expr)),
         error_msg,
-        uses_context: condition.uses_context,
         kind: Kind::Plain,
     }
 }
 
-fn combine(mut parts: Vec<Condition>, operator: &str, word: &str) -> Option<Condition> {
+fn combine(
+    mut parts: Vec<Condition>,
+    join: fn(Vec<Expr>) -> Expr,
+    word: &str,
+) -> Option<Condition> {
     if parts.len() <= 1 {
         return parts.pop();
     }
-
-    let join = |f: &dyn Fn(&Condition) -> String, sep: &str| {
-        parts.iter().map(f).collect::<Vec<_>>().join(sep)
-    };
 
     let message = |c: &Condition| match c.kind {
         Kind::Compound => format!("({})", c.error_msg),
         _ => c.error_msg.clone(),
     };
+    let error_msg = parts.iter().map(message).collect::<Vec<_>>().join(word);
 
     Some(Condition {
-        rust_expr: join(&|c| format!("({})", c.rust_expr), operator),
-        error_msg: join(&message, word),
-        uses_context: parts.iter().any(|c| c.uses_context),
+        expr: join(parts.into_iter().map(|c| c.expr).collect()),
+        error_msg,
         kind: Kind::Compound,
     })
 }
@@ -493,7 +487,7 @@ fn combine_alternatives(parts: Vec<Condition>) -> Condition {
     let extensions = merged_extensions(&parts);
     let values = merged_values(&parts);
 
-    let mut result = combine(parts, " || ", " or ").expect("a condition has parts");
+    let mut result = combine(parts, Expr::Any, " or ").expect("a condition has parts");
     if let Some(names) = extensions {
         result.error_msg = extensions_message(&names);
         result.kind = Kind::AnyOfExtensions(names);
@@ -577,16 +571,15 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
         }
         ("lteq_int" | "lt_int", 2) => {
             if let (Value::Symbol(variable), true) = (&args[0], is_symbol(&args[1], "xlen_bytes")) {
-                let (operator, text) = if name == "lt_int" {
-                    ("<", "be less than")
+                let (op, text) = if name == "lt_int" {
+                    (Op::Lt, "be less than")
                 } else {
-                    ("<=", "not exceed")
+                    (Op::Le, "not exceed")
                 };
 
                 return Some(Condition {
-                    rust_expr: format!("{variable} {operator} ctx.xlen_bytes()"),
+                    expr: compare(variable, op, Rhs::XlenBytes),
                     error_msg: format!("argument `{variable}` must {text} XLEN/8 bytes"),
-                    uses_context: true,
                     kind: Kind::Plain,
                 });
             }
@@ -596,9 +589,8 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
                 let name = sym.strip_prefix("Ext_").unwrap_or(sym);
 
                 return Some(Condition {
-                    rust_expr: format!("is_extension_supported(ctx, Extension::{sym})"),
+                    expr: Expr::Supported(sym.clone()),
                     error_msg: extensions_message(&[name.to_owned()]),
-                    uses_context: true,
                     kind: Kind::AnyOfExtensions(vec![name.to_owned()]),
                 });
             }
@@ -622,7 +614,7 @@ pub fn resolve_arch_condition(cond: &Value) -> Option<Condition> {
 }
 
 /// Registers which are defined in `sail_types.rs`
-const REGISTER_CONSTANTS: [&str; 5] = ["zreg", "sp", "ra", "t0", "x1"];
+pub const REGISTER_CONSTANTS: [&str; 5] = ["zreg", "sp", "ra", "t0", "x1"];
 
 /// Names which are not arguments of an instruction
 const SYSTEM_PARAMETERS: [&str; 5] = ["xlen", "flen", "vlen", "elen", "xlen_bytes"];
@@ -630,11 +622,10 @@ const SYSTEM_PARAMETERS: [&str; 5] = ["xlen", "flen", "vlen", "elen", "xlen_byte
 pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
     let FunctionInvocation { name, args } = cond.as_fn_call().ok()?;
 
-    fn value(rust_expr: String, error_msg: String) -> Option<Condition> {
+    fn value(expr: Expr, error_msg: String) -> Option<Condition> {
         Some(Condition {
-            rust_expr,
+            expr,
             error_msg,
-            uses_context: false,
             kind: Kind::Plain,
         })
     }
@@ -650,7 +641,7 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
                     };
 
                     return value(
-                        format!("{variable} != {}", rust::constructor(&args[1])),
+                        compare(variable, Op::Ne, Rhs::Constant(Constant::Bits(bv.clone()))),
                         format!("argument `{variable}` must not be {forbidden}"),
                     );
                 }
@@ -662,7 +653,11 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
                 if REGISTER_CONSTANTS.contains(&constant.as_str()) {
                     let name = if constant == "zreg" { "x0" } else { constant };
 
-                    return Some(equality(variable, name, constant));
+                    return Some(equality(
+                        variable,
+                        name,
+                        Rhs::Constant(Constant::Name(constant.clone())),
+                    ));
                 }
             }
         }
@@ -671,19 +666,19 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
                 // system parameters, e.g. `xlen`, are not arguments
                 if !SYSTEM_PARAMETERS.contains(&variable.as_str()) {
                     if name == "eq_int" {
-                        return Some(equality(variable, &n.to_string(), &n.to_string()));
+                        return Some(equality(variable, &n.to_string(), Rhs::Int(*n)));
                     }
 
-                    let (operator, text) = match name.as_str() {
-                        "neq_int" => ("!=", "must not be"),
-                        "lteq_int" => ("<=", "must be at most"),
-                        "gteq_int" => (">=", "must be at least"),
-                        "lt_int" => ("<", "must be less than"),
-                        _ => (">", "must be greater than"),
+                    let (op, text) = match name.as_str() {
+                        "neq_int" => (Op::Ne, "must not be"),
+                        "lteq_int" => (Op::Le, "must be at most"),
+                        "gteq_int" => (Op::Ge, "must be at least"),
+                        "lt_int" => (Op::Lt, "must be less than"),
+                        _ => (Op::Gt, "must be greater than"),
                     };
 
                     return value(
-                        format!("{variable} {operator} {n}"),
+                        compare(variable, op, Rhs::Int(*n)),
                         format!("argument `{variable}` {text} {n}"),
                     );
                 }
@@ -692,7 +687,12 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
         ("<_u", 2) => {
             if let (Value::Symbol(variable), Value::Integer(n)) = (&args[0], &args[1]) {
                 return value(
-                    format!("{variable}.val < {n}"),
+                    Expr::Compare {
+                        variable: variable.clone(),
+                        unsigned: true,
+                        op: Op::Lt,
+                        rhs: Rhs::Int(*n),
+                    },
                     format!("argument `{variable}` must be less than {n}"),
                 );
             }
@@ -704,7 +704,11 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
                     (access.name.as_str(), access.args.as_slice())
                 {
                     return value(
-                        format!("(({variable}.val >> {bit}) & 1) == {}", bv.val),
+                        Expr::BitTest {
+                            variable: variable.clone(),
+                            bit: *bit,
+                            value: bv.val,
+                        },
                         format!(
                             "bit #{bit} of argument `{variable}` has to be {}",
                             rust::bitvector_value(bv)
@@ -719,7 +723,11 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
                     let name = if constant == "zreg" { "x0" } else { constant };
 
                     return value(
-                        format!("{variable} != {constant}"),
+                        compare(
+                            variable,
+                            Op::Ne,
+                            Rhs::Constant(Constant::Name(constant.clone())),
+                        ),
                         format!("argument `{variable}` must not be {name}"),
                     );
                 }
@@ -811,7 +819,7 @@ mod test {
         translate_condition(cond, &empty_sail())
             .unwrap()
             .into_iter()
-            .map(|c| c.rust_expr)
+            .map(|c| rust::condition(&c.expr))
             .collect()
     }
 
@@ -886,7 +894,7 @@ mod test {
         let flags: Vec<_> = translate_condition(&both, &empty_sail())
             .unwrap()
             .iter()
-            .map(|c| c.uses_context)
+            .map(|c| c.expr.uses_context())
             .collect();
         assert_eq!(flags, [false, true]);
     }
@@ -1132,7 +1140,7 @@ mod test {
         translate_condition(cond, &sail)
             .unwrap()
             .into_iter()
-            .map(|c| c.rust_expr)
+            .map(|c| rust::condition(&c.expr))
             .collect()
     }
 

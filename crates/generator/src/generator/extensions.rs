@@ -25,7 +25,7 @@ type EnumerationLabel = String;
 /// extensions. A part of the Sail condition which doesn't concern extensions,
 /// e.g. a bit of `misa` or the state of `mstatus`, can't be known to
 /// the assembler and it is left out, see `Rule::from_value`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 enum Rule {
     Const(bool),
     /// `hartSupports(ext)`: the bit of the extension in `Context`, provided that
@@ -40,7 +40,7 @@ enum Rule {
     Not(Box<Rule>),
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize)]
 pub struct Extensions {
     extensions: Vec<(EnumerationLabel, String)>,
     /// `currentlyEnabled`; `None` when nothing is known about the condition

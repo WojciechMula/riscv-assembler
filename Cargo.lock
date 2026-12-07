@@ -279,6 +279,8 @@ dependencies = [
  "anyhow",
  "log",
  "logos",
+ "serde",
+ "serde_json",
  "stderrlog",
 ]
 

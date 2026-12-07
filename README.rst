@@ -23,6 +23,20 @@ The major goal when creating this library was to minimize the amount of
 manual work. Ideally, refreshing the parser with the latest spec would not
 require any manual work.
 
+Instruction browser
+--------------------------------------------------------------------------------
+
+The generator also writes ``target/instructions.html``, a standalone page which
+lists all instructions and shows how their encoding changes with the operands,
+the mode and the extensions::
+
+    cargo run -p generator
+
+Open the file in a browser, no server is needed. Both the page and the assembler
+are generated from the same intermediate model (``crates/generator/src/ir.rs``).
+The hand-written functions of ``sail_functions.rs`` are repeated in
+``crates/generator/web/model.js``, so the two have to be kept in step.
+
 Performance
 --------------------------------------------------------------------------------
 

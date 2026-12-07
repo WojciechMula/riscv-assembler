@@ -6,6 +6,8 @@ pub use types_repository::TypesRepository;
 
 pub mod model;
 
+pub mod ir;
+
 pub use generator::generate;
 
 pub type Error = Box<dyn std::error::Error + 'static>;

@@ -1,6 +1,6 @@
 use crate::err;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct BitVector {
     pub val: u64,
     pub bit_width: usize,
