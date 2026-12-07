@@ -98,3 +98,25 @@ fn test_unsigned_less_than_zero() {
         );
     }
 }
+
+/// `vmsgeu.vi` encodes the immediate minus 1 too, except for 0.
+#[test]
+fn test_unsigned_greater_or_equal() {
+    check(
+        Context::xlen64(),
+        &[
+            ("vmsge.vi v1, v3, 1", 0x7e3030d7),
+            ("vmsgeu.vi v1, v3, 1", 0x7a3030d7),
+            ("vmsgeu.vi v1, v3, 16", 0x7a37b0d7),
+            ("vmsgeu.vi v1, v3, 0", 0x623180d7),
+            ("vmsgeu.vi v1, v3, 0, v0.t", 0x603180d7),
+        ],
+    );
+
+    for asm in ["vmsgeu.vi v1, v3, 0x0", "vmsgeu.vi v1, v3, -0"] {
+        assert!(
+            assemble(asm, &Context::xlen64(), &mut NoLabels).is_err(),
+            "{asm}"
+        );
+    }
+}

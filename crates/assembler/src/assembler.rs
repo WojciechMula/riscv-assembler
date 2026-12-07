@@ -1161,6 +1161,7 @@ fn assemble_aux(
         "vmset.m" => parse_vmset_m(p, ctx),
         "vmsge.vi" => parse_vmsge_vi(p, ctx),
         "vmsge.vv" => parse_vmsge_vv(p, ctx),
+        "vmsgeu.vi" => parse_vmsgeu_vi(p, ctx),
         "vmsgeu.vv" => parse_vmsgeu_vv(p, ctx),
         "vmsgt.vi" => parse_vmsgt_vi(p, ctx),
         "vmsgt.vv" => parse_vmsgt_vv(p, ctx),
@@ -12966,27 +12967,35 @@ fn parse_vmset_m(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
     encode_mmtype(mmfunct6::MM_VMXNOR, vs2, vs1, vd, ctx)
 }
-fn parse_vmsge_vi_case0(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+fn parse_vmsge_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_7f3f291f(parser)?;
     encode_vicmptype(vicmpfunct6::VICMP_VMSGT, vm, vs2, simm, vd, ctx)
-}
-fn parse_vmsge_vi_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_7f3f291f(parser)?;
-    encode_vicmptype(vicmpfunct6::VICMP_VMSGTU, vm, vs2, simm, vd, ctx)
-}
-fn parse_vmsge_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let mut alternatives = Alternatives::default();
-    if let Some(code) = alternatives.attempt(parser, |parser| parse_vmsge_vi_case0(parser, ctx)) {
-        return Ok(code);
-    }
-    if let Some(code) = alternatives.attempt(parser, |parser| parse_vmsge_vi_case1(parser, ctx)) {
-        return Ok(code);
-    }
-    alternatives.failure()
 }
 fn parse_vmsge_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLE, vm, vs2, vs1, vd, ctx)
+}
+fn parse_vmsgeu_vi_case0(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_8382c99b(parser)?;
+    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSEQ, vm, vs2, vs2, vd, ctx)
+}
+fn parse_vmsgeu_vi_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_7f3f291f(parser)?;
+    if !(simm != BitVector::<5>::new(0b11111)) {
+        return err!("argument `simm` must not be 0b11111");
+    }
+
+    encode_vicmptype(vicmpfunct6::VICMP_VMSGTU, vm, vs2, simm, vd, ctx)
+}
+fn parse_vmsgeu_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+    let mut alternatives = Alternatives::default();
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_vmsgeu_vi_case0(parser, ctx)) {
+        return Ok(code);
+    }
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_vmsgeu_vi_case1(parser, ctx)) {
+        return Ok(code);
+    }
+    alternatives.failure()
 }
 fn parse_vmsgeu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
