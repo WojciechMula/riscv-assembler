@@ -330,6 +330,8 @@ pub struct Variant {
     pub args: Vec<Arg>,
     /// What has to be true to assemble it, in words; all items are required
     pub requirements: Vec<String>,
+    /// The modes, 32 or 64, in which the requirements can be met
+    pub modes: Vec<u32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

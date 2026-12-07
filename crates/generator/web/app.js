@@ -20,6 +20,8 @@ const state = {
   ctx: defaultContext(64),
   mnemonic: null,
   variant: 0,
+  /// The syntax to show after the next change of the instruction
+  wanted: 0,
   inputs: [],
 };
 
@@ -41,33 +43,87 @@ function coloured(label, classes = "") {
 
 const MNEMONICS = new Map(MODEL.mnemonics.map((m) => [m.name, m]));
 
-/// Whether some variant can be assembled.
-function available(mnemonic) {
-  return mnemonic.variants.some((v) => assembleVariant(state.ctx, mnemonic, v, initialInputs(state.ctx, mnemonic, v)).error === null);
+/// One row of the table per syntax; computed once.
+const ROWS = MODEL.mnemonics.flatMap((mnemonic) =>
+  mnemonic.variants.map((variant, index) => {
+    const bits = fixedBits(variant);
+    return {
+      mnemonic,
+      variant,
+      index,
+      mode: variant.modes.length === 2 ? "" : variant.modes.length ? `RV${variant.modes[0]}` : "none",
+      compressed: bits.length === 16 ? "C" : "",
+      extension: mnemonic.extension === null ? "" : EXTENSION.get(mnemonic.extension).name,
+      operands: genericOperands(variant),
+      bits: bits.replace(/(?=(.{4})+$)(?!^)/g, " "),
+    };
+  }),
+);
+
+/// Whether the syntax can be assembled.
+function available({ mnemonic, variant }) {
+  return assembleVariant(state.ctx, mnemonic, variant, initialInputs(state.ctx, mnemonic, variant)).error === null;
+}
+
+function isCurrent(row) {
+  return row.mnemonic === state.mnemonic && row.index === state.variant;
+}
+
+function openRow(row) {
+  if (row.mnemonic === state.mnemonic) {
+    selectVariant(row.index);
+  } else {
+    state.wanted = row.index;
+    location.hash = row.mnemonic.name;
+  }
+}
+
+function renderRow(row) {
+  const { mnemonic } = row;
+  const link = el("a", { href: "#" + mnemonic.name }, mnemonic.name);
+  const tr = el(
+    "tr",
+    {
+      ...coloured(mnemonic.extension, isCurrent(row) ? "current" : ""),
+      onclick: (e) => {
+        e.preventDefault();
+        openRow(row);
+      },
+    },
+    el("td", {}, row.mode),
+    el("td", {}, row.compressed),
+    el("td", {}, row.extension),
+    el("td", {}, link),
+    el("td", {}, row.operands),
+    el("td", {}, row.bits),
+  );
+  tr.row = row;
+  return tr;
 }
 
 function renderList() {
   const query = $("search").value.trim().toLowerCase();
   const onlyAvailable = $("only-available").checked;
-  const found = MODEL.mnemonics.filter((m) => m.name.includes(query) && (!onlyAvailable || available(m)));
+  const found = ROWS.filter((r) => r.mnemonic.name.includes(query) && (!onlyAvailable || available(r)));
   // exact matches and prefixes first
-  const rank = (m) => (m.name === query ? 0 : m.name.startsWith(query) ? 1 : 2);
+  const rank = ({ mnemonic: m }) => (m.name === query ? 0 : m.name.startsWith(query) ? 1 : 2);
   if (query) found.sort((a, b) => rank(a) - rank(b));
 
-  $("count").textContent = `${found.length} of ${MODEL.mnemonics.length}`;
-  $("list").replaceChildren(
-    ...found.map((m) =>
-      el("li", {}, el("a", { href: "#" + m.name, ...coloured(m.extension, m === state.mnemonic ? "current" : "") }, m.name)),
-    ),
-  );
+  const count = (rows) => new Set(rows.map((r) => r.mnemonic)).size;
+  $("count").textContent = `${count(found)} of ${count(ROWS)} instructions`;
+  $("list").replaceChildren(...found.map(renderRow));
+}
+
+function markCurrent() {
+  for (const tr of $("list").children) tr.classList.toggle("current", isCurrent(tr.row));
 }
 
 // --- the selected instruction ------------------------------------------------
 
 function select(name) {
   state.mnemonic = MNEMONICS.get(name) ?? MNEMONICS.get("addi") ?? MODEL.mnemonics[0];
-  selectVariant(0);
-  for (const a of $("list").querySelectorAll("a")) a.classList.toggle("current", a.textContent === state.mnemonic.name);
+  selectVariant(state.wanted < state.mnemonic.variants.length ? state.wanted : 0);
+  state.wanted = 0;
 }
 
 function selectVariant(index) {
@@ -75,6 +131,7 @@ function selectVariant(index) {
   state.inputs = initialInputs(state.ctx, state.mnemonic, state.mnemonic.variants[index]);
   renderForm();
   renderResult();
+  markCurrent();
 }
 
 /// How the operands of a variant are written, with their names.

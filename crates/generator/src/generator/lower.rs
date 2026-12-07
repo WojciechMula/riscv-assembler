@@ -124,6 +124,7 @@ pub fn variant(
         encoder: encoder_name(instruction),
         args,
         requirements: Vec::new(),
+        modes: Vec::new(),
     })
 }
 

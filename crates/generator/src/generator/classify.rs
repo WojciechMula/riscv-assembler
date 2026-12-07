@@ -132,6 +132,7 @@ mod test {
             encoder: "encode".to_owned(),
             args: vec![ir::Arg::Var("op".to_owned())],
             requirements: Vec::new(),
+            modes: Vec::new(),
         }
     }
 

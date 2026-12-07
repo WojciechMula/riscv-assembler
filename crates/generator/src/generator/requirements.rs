@@ -5,10 +5,17 @@ use crate::generator::classify::known_value;
 use crate::ir;
 use std::collections::BTreeMap;
 
-/// The requirements of a variant, all of them have to be met. They come from the
-/// same guards which the assembler checks. The values which don't depend on the
-/// operands are substituted, so only the choices of the user remain.
-pub fn requirements(variant: &ir::Variant, encoder: &ir::Encoder) -> Vec<String> {
+pub struct Requirements {
+    /// All of them have to be met
+    pub texts: Vec<String>,
+    /// The modes, 32 or 64, in which they can be met
+    pub modes: Vec<u32>,
+}
+
+/// The requirements of a variant. They come from the same guards which the
+/// assembler checks. The values which don't depend on the operands are
+/// substituted, so only the choices of the user remain.
+pub fn requirements(variant: &ir::Variant, encoder: &ir::Encoder) -> Requirements {
     // the guards of the parser refer to the constants of the variant
     let constants: Scope = variant
         .constants
@@ -48,7 +55,10 @@ pub fn requirements(variant: &ir::Variant, encoder: &ir::Encoder) -> Vec<String>
         })
         .collect();
 
-    if let Some((first, others)) = cases.split_first() {
+    if cases.is_empty() {
+        // no encoding exists for the values of the variant
+        result.push(Term::False);
+    } else if let Some((first, others)) = cases.split_first() {
         let common: Vec<Term> = first
             .iter()
             .filter(|term| others.iter().all(|case| case.contains(term)))
@@ -63,11 +73,18 @@ pub fn requirements(variant: &ir::Variant, encoder: &ir::Encoder) -> Vec<String>
         result.push(any(cases.into_iter().map(all).collect()));
     }
 
-    match all(result) {
+    let term = all(result);
+    let modes = [32, 64]
+        .into_iter()
+        .filter(|&xlen| term.possible(xlen))
+        .collect();
+    let texts = match term {
         Term::True => Vec::new(),
         Term::All(parts) => parts.iter().map(|part| part.text(false)).collect(),
         term => vec![term.text(false)],
-    }
+    };
+
+    Requirements { texts, modes }
 }
 
 type Scope<'a> = BTreeMap<&'a str, Binding<'a>>;
@@ -84,6 +101,9 @@ enum Binding<'a> {
 enum Term {
     True,
     False,
+    /// `RV32` or `RV64`
+    Mode(u32),
+    /// An extension or a condition on operands
     Atom(String),
     Not(Box<Term>),
     All(Vec<Term>),
@@ -91,6 +111,18 @@ enum Term {
 }
 
 impl Term {
+    /// Tells if some extensions and operands satisfy the term in the mode.
+    fn possible(&self, xlen: u32) -> bool {
+        match self {
+            Term::True | Term::Atom(_) => true,
+            Term::False => false,
+            Term::Mode(bits) => *bits == xlen,
+            Term::Not(inner) => !matches!(**inner, Term::Mode(bits) if bits == xlen),
+            Term::All(parts) => parts.iter().all(|part| part.possible(xlen)),
+            Term::Any(parts) => parts.iter().any(|part| part.possible(xlen)),
+        }
+    }
+
     /// `nested` terms made of several parts are put in parentheses.
     fn text(&self, nested: bool) -> String {
         let join = |parts: &[Term], word: &str| {
@@ -106,6 +138,7 @@ impl Term {
         match self {
             Term::True => "nothing".to_owned(),
             Term::False => "never available".to_owned(),
+            Term::Mode(bits) => format!("RV{bits}"),
             Term::Atom(text) => text.clone(),
             Term::Not(inner) => format!("not {}", inner.text(true)),
             Term::All(parts) => join(parts, " and "),
@@ -210,8 +243,8 @@ fn comparison(variable: &str, op: ir::Op, rhs: &ir::Rhs, scope: &Scope) -> Term 
                     return match (holds(op, lhs, 4), holds(op, lhs, 8)) {
                         (true, true) => Term::True,
                         (false, false) => Term::False,
-                        (true, false) => Term::Atom("RV32".to_owned()),
-                        (false, true) => Term::Atom("RV64".to_owned()),
+                        (true, false) => Term::Mode(32),
+                        (false, true) => Term::Mode(64),
                     };
                 }
                 (ir::Rhs::Constant(rhs), _) if matches!(op, ir::Op::Eq | ir::Op::Ne) => {
@@ -252,7 +285,7 @@ fn specialize(expr: &ir::Expr, scope: &Scope) -> Term {
     match expr {
         ir::Expr::AnyEnabled(labels) => any(labels.iter().map(|l| extension(l)).collect()),
         ir::Expr::Supported(label) => extension(label),
-        ir::Expr::Mode(bits) => Term::Atom(format!("RV{bits}")),
+        ir::Expr::Mode(bits) => Term::Mode(*bits),
         ir::Expr::Compare {
             variable, op, rhs, ..
         } => comparison(variable, *op, rhs, scope),
@@ -307,6 +340,10 @@ mod test {
     }
 
     fn describe(constants: Vec<(String, ir::Constant)>, body: ir::Body) -> Vec<String> {
+        analyse(constants, body).texts
+    }
+
+    fn analyse(constants: Vec<(String, ir::Constant)>, body: ir::Body) -> Requirements {
         let encoder = ir::Encoder {
             name: "encode".to_owned(),
             params: vec![("width".to_owned(), ir::Ty::Int)],
@@ -321,6 +358,7 @@ mod test {
             encoder: "encode".to_owned(),
             args: vec![ir::Arg::Var("size".to_owned())],
             requirements: Vec::new(),
+            modes: Vec::new(),
         };
 
         requirements(&variant, &encoder)
@@ -355,6 +393,37 @@ mod test {
         assert_eq!(describe(size(8), body()), ["RV64"]);
         assert_eq!(describe(size(4), body()), Vec::<String>::new());
         assert_eq!(describe(size(16), body()), ["never available"]);
+    }
+
+    #[test]
+    fn test_modes() {
+        let modes = |exprs| analyse(Vec::new(), single(exprs)).modes;
+        let low = compare("width", ir::Op::Lt, ir::Rhs::Int(32));
+
+        assert_eq!(modes(vec![]), [32, 64]);
+        assert_eq!(modes(vec![ir::Expr::Mode(64)]), [64]);
+        assert_eq!(
+            modes(vec![ir::Expr::Not(Box::new(ir::Expr::Mode(64)))]),
+            [32]
+        );
+        // some operands work in the 32-bit mode
+        assert_eq!(
+            modes(vec![ir::Expr::Any(vec![ir::Expr::Mode(64), low])]),
+            [32, 64]
+        );
+        assert_eq!(modes(vec![ir::Expr::Never]), Vec::<u32>::new());
+    }
+
+    #[test]
+    fn test_no_encoding_case() {
+        let body = ir::Body::Switch {
+            selectors: Vec::new(),
+            cases: Vec::new(),
+            ladder: false,
+            fallback: true,
+        };
+
+        assert_eq!(describe(Vec::new(), body), ["never available"]);
     }
 
     #[test]

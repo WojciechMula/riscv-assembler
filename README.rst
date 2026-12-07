@@ -27,8 +27,9 @@ Instruction browser
 --------------------------------------------------------------------------------
 
 The generator also writes ``target/instructions.html``, a standalone page which
-lists all instructions and shows how their encoding changes with the operands,
-the mode and the extensions::
+lists all instructions in a table (mode, compressed, extension, operands and the
+fixed bits of the encoding) and shows how the encoding changes with the
+operands, the mode and the extensions::
 
     cargo run -p generator
 

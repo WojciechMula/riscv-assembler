@@ -218,8 +218,10 @@ fn build_model(
         mnemonic.extension = classify::extension(&mnemonic.variants, &by_name);
 
         for variant in &mut mnemonic.variants {
-            variant.requirements =
+            let requirements =
                 requirements::requirements(variant, by_name[variant.encoder.as_str()]);
+            variant.requirements = requirements.texts;
+            variant.modes = requirements.modes;
         }
     }
 

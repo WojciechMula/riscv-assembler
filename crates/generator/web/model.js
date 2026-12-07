@@ -488,6 +488,99 @@ function encode(ctx, variant, env) {
   return { word, fields, length };
 }
 
+// --- summary of a variant ----------------------------------------------------
+
+const GENERIC_NAMES = {
+  reg_name: "gpr",
+  creg_name: "gpr",
+  freg_name: "fpr",
+  cfreg_name: "fpr",
+  freg_or_reg_name: "fpr|gpr",
+  vreg_name: "vpr",
+  frm_mnemonic: "rm",
+  fence_bits: "iorw",
+  vtype_assembly: "vtype",
+};
+
+/// The operands with their kinds instead of names, e.g. `gpr, gpr, imm`.
+function genericOperands(variant) {
+  let text = "";
+  for (const step of variant.steps) {
+    const [tag, data] = variantOf(step);
+    if (tag === "Comma") text += ", ";
+    else if (tag === "Whitespace") text += " ";
+    else if (tag === "Literal") text += data;
+    else if (tag === "Zero") text += "0";
+    else if (tag === "StackPointer") text += "sp";
+    else {
+      const [kind, details] = variantOf(data.kind);
+      if (details?.parser === "maybe_vmask") text += "{, v0.t}";
+      else if (kind === "Named") text += GENERIC_NAMES[details.parser] ?? details.parser;
+      else text += kind === "Csr" ? "csr" : kind === "Label" ? "label" : "imm";
+    }
+  }
+  return text.replace(/\s+/g, " ").trim();
+}
+
+/// The bits of one encoding case: "0" or "1" if they don't depend on the
+/// operands, otherwise "x".
+function caseBits(local, word) {
+  const length = word.reduce((sum, f) => sum + f.width, 0);
+  const bits = Array(length).fill("x");
+  for (const { lo, width, source } of word) {
+    const [tag, data] = variantOf(source);
+    let value = null;
+    if (tag === "Constant") value = data.val;
+    else if (tag === "Function" && data.args.every((a) => local.has(a))) {
+      value = encodingFunction(data.function, data.args.map((a) => local.get(a)));
+    } else if (tag === "Slice" && local.has(data.variable)) value = subword(local.get(data.variable), data.from, width);
+    else if ((tag === "Variable" || tag === "Raw") && local.has(data)) value = local.get(data);
+    if (value === null) continue;
+    [...binary(value, width)].forEach((bit, i) => (bits[length - lo - width + i] = bit));
+  }
+  return bits;
+}
+
+/// The fixed bits of a variant. A bit which differs between the cases it can
+/// use, e.g. the ones of RV32 and RV64, is not fixed.
+function fixedBits(variant) {
+  const encoder = ENCODERS.get(variant.encoder);
+
+  // the parameters which don't depend on the operands
+  const local = new Map();
+  variant.args.forEach((arg, i) => {
+    const [name] = encoder.params[i];
+    const [tag, data] = variantOf(arg);
+    if (tag === "Var") {
+      const constant = variant.constants.find(([n]) => n === data);
+      if (constant) local.set(name, constantValue(constant[1]));
+    } else {
+      local.set(name, tag === "Constant" ? constantValue(data) : tag === "Truncated" ? data.val : data.code);
+    }
+  });
+  for (const [param, pieces] of encoder.splits) {
+    if (!local.has(param)) continue;
+    for (const piece of pieces) {
+      if (piece.Variable) local.set(piece.Variable.name, subword(local.get(param), piece.Variable.lo, piece.Variable.width));
+    }
+  }
+
+  const [tag, data] = variantOf(encoder.body);
+  let words;
+  if (tag === "Single") words = [data.word];
+  else if (tag === "Verbatim") words = [[{ lo: 0, width: data.width, source: { Variable: data.variable } }]];
+  else if (tag === "FirstMet") words = data.cases.map((c) => c.word);
+  else {
+    const possible = (p, i) => p === null || !local.has(data.selectors[i].param) || sameValue(local.get(data.selectors[i].param), constantValue(p));
+    const reachable = data.cases.filter((c) => c.patterns.every(possible));
+    // some instructions, which are never available, match no case
+    words = (reachable.length ? reachable : data.cases).map((c) => c.word);
+  }
+
+  const [first, ...others] = words.map((word) => caseBits(local, word));
+  return first.map((bit, i) => (others.every((other) => other[i] === bit) ? bit : "x")).join("");
+}
+
 function assembleVariant(ctx, mnemonic, variant, inputs) {
   const env = new Map(variant.constants.map(([name, c]) => [name, constantValue(c)]));
   const { text, error } = parseOperands(mnemonic.name, variant, inputs, env);
