@@ -19858,12 +19858,9 @@ fn encode_zbb_extop(
             | (encdec_reg(rs1).val << 15)
             | (0b011000000101_u32 << 20));
     }
-    if matches!(_arg2, extop_zbb::ZEXTH) {
+    if matches!(_arg2, extop_zbb::ZEXTH) && (ctx.is_32bit()) {
         if !(is_extension_enabled(ctx, Extension::Ext_Zbb)) {
             return err!("required extension Zbb");
-        }
-        if !(ctx.is_32bit()) {
-            return err!("requires 32-bit mode (the context is 64-bit)");
         }
 
         return Ok(0b0110011_u32

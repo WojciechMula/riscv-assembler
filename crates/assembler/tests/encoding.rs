@@ -287,3 +287,10 @@ fn test_fence_i() {
 
     check_rejected(&["fence.i a0"]);
 }
+
+/// `zext.h` has a different encoding in each mode.
+#[test]
+fn test_zero_extend_halfword() {
+    check(Context::xlen32(), &[("zext.h a0, a1", 0x0805c533)]);
+    check(Context::xlen64(), &[("zext.h a0, a1", 0x0805c53b)]);
+}

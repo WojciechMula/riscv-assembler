@@ -647,10 +647,23 @@ fn emit_instruction_encoder(encoder: &ir::Encoder, emit_comments: bool) -> crate
             };
 
             if *ladder {
-                for case in cases {
-                    w!(f, "if matches!({}, {}) {{", scrutinee, pattern(case));
-                    if !case.guards.is_empty() {
-                        w!(f, "{}", emit_guards(&case.guards));
+                for (i, case) in cases.iter().enumerate() {
+                    // If a later case has the same pattern, the guards which
+                    // differ select the case rather than report an error.
+                    let next = cases[i + 1..].iter().find(|c| c.patterns == case.patterns);
+                    let (selecting, checked): (Vec<ir::Guard>, Vec<ir::Guard>) =
+                        case.guards.iter().cloned().partition(|guard| {
+                            next.is_some_and(|next| !next.guards.contains(guard))
+                        });
+
+                    let mut condition = format!("matches!({}, {})", scrutinee, pattern(case));
+                    for guard in &selecting {
+                        condition += &format!(" && ({})", rust::condition(&guard.expr));
+                    }
+
+                    w!(f, "if {} {{", condition);
+                    if !checked.is_empty() {
+                        w!(f, "{}", emit_guards(&checked));
                     }
                     w!(f, "return Ok({});", emit_word(&case.word));
                     w!(f, "}}");
