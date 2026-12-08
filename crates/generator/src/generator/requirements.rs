@@ -4,12 +4,15 @@ use crate::generator::classify::encoder_cases;
 use crate::generator::classify::known_value;
 use crate::ir;
 use std::collections::BTreeMap;
+use std::collections::BTreeSet;
 
 pub struct Requirements {
     /// All of them have to be met
     pub texts: Vec<String>,
     /// The modes, 32 or 64, in which they can be met
     pub modes: Vec<u32>,
+    /// The labels of the extensions they name
+    pub extensions: BTreeSet<String>,
 }
 
 /// The requirements of a variant. They come from the same guards which the
@@ -78,13 +81,19 @@ pub fn requirements(variant: &ir::Variant, encoder: &ir::Encoder) -> Requirement
         .into_iter()
         .filter(|&xlen| term.possible(xlen))
         .collect();
+    let mut extensions = BTreeSet::new();
+    term.collect_extensions(&mut extensions);
     let texts = match term {
         Term::True => Vec::new(),
         Term::All(parts) => parts.iter().map(|part| part.text(false)).collect(),
         term => vec![term.text(false)],
     };
 
-    Requirements { texts, modes }
+    Requirements {
+        texts,
+        modes,
+        extensions,
+    }
 }
 
 type Scope<'a> = BTreeMap<&'a str, Binding<'a>>;
@@ -103,7 +112,9 @@ enum Term {
     False,
     /// `RV32` or `RV64`
     Mode(u32),
-    /// An extension or a condition on operands
+    /// The label of an extension
+    Extension(String),
+    /// A condition on operands
     Atom(String),
     Not(Box<Term>),
     All(Vec<Term>),
@@ -114,12 +125,27 @@ impl Term {
     /// Tells if some extensions and operands satisfy the term in the mode.
     fn possible(&self, xlen: u32) -> bool {
         match self {
-            Term::True | Term::Atom(_) => true,
+            Term::True | Term::Extension(_) | Term::Atom(_) => true,
             Term::False => false,
             Term::Mode(bits) => *bits == xlen,
             Term::Not(inner) => !matches!(**inner, Term::Mode(bits) if bits == xlen),
             Term::All(parts) => parts.iter().all(|part| part.possible(xlen)),
             Term::Any(parts) => parts.iter().any(|part| part.possible(xlen)),
+        }
+    }
+
+    fn collect_extensions(&self, result: &mut BTreeSet<String>) {
+        match self {
+            Term::Extension(label) => {
+                result.insert(label.clone());
+            }
+            Term::Not(inner) => inner.collect_extensions(result),
+            Term::All(parts) | Term::Any(parts) => {
+                for part in parts {
+                    part.collect_extensions(result);
+                }
+            }
+            Term::True | Term::False | Term::Mode(_) | Term::Atom(_) => (),
         }
     }
 
@@ -139,6 +165,7 @@ impl Term {
             Term::True => "nothing".to_owned(),
             Term::False => "never available".to_owned(),
             Term::Mode(bits) => format!("RV{bits}"),
+            Term::Extension(label) => label.strip_prefix("Ext_").unwrap_or(label).to_owned(),
             Term::Atom(text) => text.clone(),
             Term::Not(inner) => format!("not {}", inner.text(true)),
             Term::All(parts) => join(parts, " and "),
@@ -200,7 +227,7 @@ fn boolean(value: bool) -> Term {
 }
 
 fn extension(label: &str) -> Term {
-    Term::Atom(label.strip_prefix("Ext_").unwrap_or(label).to_owned())
+    Term::Extension(label.to_owned())
 }
 
 fn constant(value: &ir::Constant) -> String {

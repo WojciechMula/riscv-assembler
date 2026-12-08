@@ -227,14 +227,15 @@ fn build_model(
     let by_name: BTreeMap<&str, &ir::Encoder> =
         encoders.iter().map(|e| (e.name.as_str(), e)).collect();
     for mnemonic in &mut mnemonics {
-        mnemonic.extension = classify::extension(&mnemonic.variants, &by_name);
-
+        let mut requirements = Vec::new();
         for variant in &mut mnemonic.variants {
-            let requirements =
-                requirements::requirements(variant, by_name[variant.encoder.as_str()]);
-            variant.requirements = requirements.texts;
-            variant.modes = requirements.modes;
+            let found = requirements::requirements(variant, by_name[variant.encoder.as_str()]);
+            variant.requirements = found.texts.clone();
+            variant.modes = found.modes.clone();
+            requirements.push(found);
         }
+
+        mnemonic.extension = classify::extension(&requirements);
     }
 
     Ok(ir::Assembler {

@@ -1,27 +1,17 @@
 //! Finds the extension an instruction belongs to.
 
+use crate::generator::requirements::Requirements;
 use crate::ir;
-use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 
-/// The extension of a mnemonic, if the conditions of all its variants name
+/// The extension of a mnemonic, if the requirements of all its variants name
 /// exactly one. An instruction available in any of several extensions, requiring
 /// several of them or none, is not assigned.
-pub fn extension(
-    variants: &[ir::Variant],
-    encoders: &BTreeMap<&str, &ir::Encoder>,
-) -> Option<String> {
-    let mut found = BTreeSet::new();
-    for variant in variants {
-        let cases = encoder_cases(variant, encoders[variant.encoder.as_str()]);
-
-        for guard in variant.guards.iter().chain(cases.into_iter().flatten()) {
-            names(&guard.expr, &mut found);
-        }
-    }
+pub fn extension(requirements: &[Requirements]) -> Option<String> {
+    let mut found: BTreeSet<&String> = requirements.iter().flat_map(|r| &r.extensions).collect();
 
     if found.len() == 1 {
-        found.pop_first().map(str::to_owned)
+        found.pop_first().cloned()
     } else {
         None
     }
@@ -84,30 +74,10 @@ pub fn known_value<'a>(variant: &'a ir::Variant, arg: &'a ir::Arg) -> Option<&'a
     }
 }
 
-/// Collects the extensions named by the expression.
-fn names<'a>(expr: &'a ir::Expr, result: &mut BTreeSet<&'a str>) {
-    match expr {
-        ir::Expr::AnyEnabled(labels) => result.extend(labels.iter().map(String::as_str)),
-        ir::Expr::Supported(label) => {
-            result.insert(label);
-        }
-        ir::Expr::Not(inner) => names(inner, result),
-        ir::Expr::All(parts) | ir::Expr::Any(parts) => {
-            for part in parts {
-                names(part, result);
-            }
-        }
-        ir::Expr::Mode(_)
-        | ir::Expr::Compare { .. }
-        | ir::Expr::BitTest { .. }
-        | ir::Expr::Flag(_)
-        | ir::Expr::Never => (),
-    }
-}
-
 #[cfg(test)]
 mod test {
     use super::*;
+    use crate::generator::requirements::requirements;
 
     fn guard(labels: &[&str]) -> ir::Guard {
         ir::Guard {
@@ -157,13 +127,44 @@ mod test {
             },
         };
 
-        extension(variants, &BTreeMap::from([("encode", &encoder)]))
+        let found: Vec<_> = variants
+            .iter()
+            .map(|variant| requirements(variant, &encoder))
+            .collect();
+
+        extension(&found)
     }
 
     #[test]
     fn test_only_reachable_cases_count() {
         assert_eq!(
             extension_of(&[variant("ONE", vec![])]),
+            Some("Ext_A".to_owned())
+        );
+    }
+
+    #[test]
+    fn test_branches_excluded_by_constants_do_not_count() {
+        let is_one = ir::Expr::Compare {
+            variable: "op".to_owned(),
+            unsigned: false,
+            op: ir::Op::Eq,
+            rhs: ir::Rhs::Constant(label("ONE")),
+        };
+        // (op == ONE and A) or (op != ONE and C)
+        let choice = ir::Guard {
+            expr: ir::Expr::Any(vec![
+                ir::Expr::All(vec![is_one.clone(), guard(&["Ext_A"]).expr]),
+                ir::Expr::All(vec![
+                    ir::Expr::Not(Box::new(is_one)),
+                    guard(&["Ext_C"]).expr,
+                ]),
+            ]),
+            message: String::new(),
+        };
+
+        assert_eq!(
+            extension_of(&[variant("ONE", vec![choice])]),
             Some("Ext_A".to_owned())
         );
     }
