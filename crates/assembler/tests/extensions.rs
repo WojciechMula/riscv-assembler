@@ -317,7 +317,7 @@ fn test_fence_operands() {
     assert_eq!(message("fence rw, rw, rw"), "unexpected `, rw`");
 }
 
-/// A bug of the model: https://github.com/riscv/sail-riscv/issues/2179
+/// A former bug of the model: https://github.com/riscv/sail-riscv/issues/2179
 /// it separates the last two operands with a space instead of a comma.
 #[test]
 fn test_vfwmaccbf16_operands_are_separated_with_comma() {

@@ -10,7 +10,6 @@ pub fn patch_assembly_definitions(mapping: &mut StringMapping) {
     patch_load(mapping);
     patch_utype(mapping);
     patch_jalr(mapping);
-    patch_vfwmaccbf16(mapping);
 }
 
 pub fn replace_known_functions(mapping: &mut StringMapping) {
@@ -166,46 +165,6 @@ fn make_offset_optional(mapping: &mut StringMapping, name: &str) {
         binding: arg.clone(),
     }
     .into();
-}
-
-fn patch_vfwmaccbf16(mapping: &mut StringMapping) {
-    /*
-        A typo in the model, see https://github.com/riscv/sail-riscv/issues/2179
-        The operands vs1 and vs2 are separated with a space instead of a comma.
-
-        before:
-
-        VFWMACCBF16_VF(vm, vs2, vs1, vd) <-> "vfwmaccbf16.vf" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ freg_name(vs1) ^ spc(()) ^ vreg_name(vs2) ^ maybe_vmask(vm),
-
-        after:
-
-        VFWMACCBF16_VF(vm, vs2, vs1, vd) <-> "vfwmaccbf16.vf" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ freg_name(vs1) ^ sep(()) ^ vreg_name(vs2) ^ maybe_vmask(vm),
-    */
-    for name in ["VFWMACCBF16_VV", "VFWMACCBF16_VF"] {
-        let pair = mapping
-            .pairs
-            .iter_mut()
-            .find(|pair| is_function(&pair.value, name))
-            .unwrap_or_else(|| panic!("{name} not found"));
-
-        let Value::StringConcatenation(args) = &mut pair.text else {
-            panic!("expected string concatenation");
-        };
-
-        // the first `spc` follows the mnemonic, the second is the wrong one
-        let pos = args
-            .iter()
-            .enumerate()
-            .filter(|(_, v)| is_function(v, "spc"))
-            .map(|(pos, _)| pos)
-            .nth(1)
-            .expect("second 'spc' not found");
-
-        let Value::FunctionInvocation(fun) = &mut args[pos] else {
-            unreachable!();
-        };
-        fun.name = "sep".to_string();
-    }
 }
 
 fn patch_utype(mapping: &mut StringMapping) {
