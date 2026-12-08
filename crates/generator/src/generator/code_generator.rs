@@ -561,11 +561,11 @@ impl CodeGenerator<'_> {
             "fn assemble_aux(p: &mut Parser, ctx: &Context, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {{"
         );
         w!(f, "let ident = p.consume_instruction();");
-        w!(f, "match ident {{");
-
+        // byte-string patterns let the compiler branch on the length and single bytes
+        w!(f, "match ident.as_bytes() {{");
         for (mnemonic, (parser, needs)) in &self.mnemonic2parser {
             let args = needs.arguments("p");
-            w!(f, "\"{mnemonic}\" => {parser}({args}),");
+            w!(f, "b\"{mnemonic}\" => {parser}({args}),");
         }
         w!(
             f,
