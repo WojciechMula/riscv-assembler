@@ -5,6 +5,7 @@ use crate::generator::extensions::Extensions;
 use crate::generator::load_mapping::load_mapping;
 use crate::generator::load_mapping::load_string_mapping;
 use crate::generator::patch::patch_assembly_definitions;
+use crate::generator::patch::patch_instructions;
 use crate::generator::patch::replace_known_functions;
 use crate::generator::resolve_enums::resolve_bitvector_enums;
 use crate::generator::resolve_enums::resolve_enums;
@@ -107,6 +108,8 @@ pub fn generate(
         let tmp = expand_mnemonics::expand_mnemonics(&mut types, mapping, &sail)?;
         expanded.extend(tmp);
     }
+
+    patch_instructions(&mut expanded);
 
     for instr in expanded.iter_mut() {
         let Some(sig) = signatures.0.get(&instr.constructor.name) else {

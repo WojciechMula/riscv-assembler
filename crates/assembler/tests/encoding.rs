@@ -162,3 +162,102 @@ fn test_error_of_immediate_which_is_not_zero() {
         );
     }
 }
+
+/// Sail prints the sources of these in the wrong order.
+#[test]
+fn test_widening_multiply_add() {
+    check(
+        Context::xlen64(),
+        &[
+            ("vfwmacc.vv v1, v2, v3", 0xf23110d7),
+            ("vfwnmacc.vv v1, v2, v3", 0xf63110d7),
+            ("vfwmsac.vv v1, v2, v3", 0xfa3110d7),
+            ("vfwnmsac.vv v1, v2, v3", 0xfe3110d7),
+            ("vfwmacc.vv v1, v2, v3, v0.t", 0xf03110d7),
+        ],
+    );
+}
+
+/// In Sail all these immediates are signed.
+#[test]
+fn test_unsigned_vector_immediates() {
+    check(
+        Context::xlen64(),
+        &[
+            ("vsll.vi v1, v2, 31", 0x962fb0d7),
+            ("vsrl.vi v1, v2, 31", 0xa22fb0d7),
+            ("vsra.vi v1, v2, 31", 0xa62fb0d7),
+            ("vssrl.vi v1, v2, 31", 0xaa2fb0d7),
+            ("vssra.vi v1, v2, 31", 0xae2fb0d7),
+            ("vslideup.vi v1, v2, 31", 0x3a2fb0d7),
+            ("vslidedown.vi v1, v2, 31", 0x3e2fb0d7),
+            ("vrgather.vi v1, v2, 31", 0x322fb0d7),
+            ("vsll.vi v1, v2, 0, v0.t", 0x942030d7),
+        ],
+    );
+
+    for mnemonic in [
+        "vsll.vi",
+        "vsrl.vi",
+        "vsra.vi",
+        "vssrl.vi",
+        "vssra.vi",
+        "vslideup.vi",
+        "vslidedown.vi",
+        "vrgather.vi",
+    ] {
+        check_rejected(&[
+            &format!("{mnemonic} v1, v2, -1"),
+            &format!("{mnemonic} v1, v2, 32"),
+        ]);
+    }
+}
+
+/// Sail requires a separator too many before the mask.
+#[test]
+fn test_bf16_conversions() {
+    check(
+        Context::xlen64(),
+        &[
+            ("vfncvtbf16.f.f.w v8, v16", 0x4b0e9457),
+            ("vfncvtbf16.f.f.w v8, v16, v0.t", 0x490e9457),
+            ("vfwcvtbf16.f.f.v v8, v16", 0x4b069457),
+            ("vfwcvtbf16.f.f.v v8, v16, v0.t", 0x49069457),
+        ],
+    );
+
+    check_rejected(&[
+        "vfncvtbf16.f.f.w v8, v16,",
+        "vfwcvtbf16.f.f.v v8, v16, , v0.t",
+    ]);
+}
+
+/// In Sail the offset is unsigned.
+#[test]
+fn test_prefetch_offset() {
+    check(
+        Context::xlen64(),
+        &[
+            ("prefetch.i 0(a0)", 0x00056013),
+            ("prefetch.r 2016(a0)", 0x7e156013),
+            ("prefetch.w -32(a0)", 0xfe356013),
+            ("prefetch.w -2048(a0)", 0x80356013),
+        ],
+    );
+
+    check_rejected(&[
+        "prefetch.w 2048(a0)",
+        "prefetch.w 4064(a0)",
+        "prefetch.w -2080(a0)",
+        "prefetch.w 16(a0)",
+    ]);
+}
+
+fn check_rejected(cases: &[&str]) {
+    for asm in cases {
+        assert!(
+            assemble(asm, &Context::xlen64(), &mut NoLabels).is_err(),
+            "{asm}"
+        );
+    }
+}

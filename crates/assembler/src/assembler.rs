@@ -4314,8 +4314,8 @@ fn parse_args_lpl_3aab3a89(parser: &mut Parser) -> crate::Result<BitVector<20>> 
 
     Ok(lpl)
 }
-fn parse_args_offset_rs1_96420969(parser: &mut Parser) -> crate::Result<(BitVector<12>, regidx)> {
-    let offset = parser.expect_unsigned_immediate::<12>()?;
+fn parse_args_offset_rs1_60608d3a(parser: &mut Parser) -> crate::Result<(BitVector<12>, regidx)> {
+    let offset = parser.expect_signed_immediate::<12>()?;
     parser.expect("(")?;
     let rs1 = reg_name(parser)?;
     parser.expect(")")?;
@@ -5637,6 +5637,18 @@ fn parse_args_vd_vs2_simm_vm_9f5b0b6a(
 
     Ok((vd, vs2, simm, vm))
 }
+fn parse_args_vd_vs2_simm_vm_a299163f(
+    parser: &mut Parser,
+) -> crate::Result<(vregidx, vregidx, BitVector<5>, BitVector<1>)> {
+    let vd = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let vs2 = vreg_name(parser)?;
+    parser.expect_comma()?;
+    let simm = parser.expect_unsigned_immediate::<5>()?;
+    let vm = maybe_vmask(parser)?;
+
+    Ok((vd, vs2, simm, vm))
+}
 fn parse_args_vd_vs2_uimm_6b44fb9b(
     parser: &mut Parser,
 ) -> crate::Result<(vregidx, vregidx, BitVector<5>)> {
@@ -5690,17 +5702,6 @@ fn parse_args_vd_vs2_vm_ed04b69d(
     let vd = vreg_name(parser)?;
     parser.expect_comma()?;
     let vs2 = vreg_name(parser)?;
-    let vm = maybe_vmask(parser)?;
-
-    Ok((vd, vs2, vm))
-}
-fn parse_args_vd_vs2_vm_f728cd50(
-    parser: &mut Parser,
-) -> crate::Result<(vregidx, vregidx, BitVector<1>)> {
-    let vd = vreg_name(parser)?;
-    parser.expect_comma()?;
-    let vs2 = vreg_name(parser)?;
-    parser.expect_comma()?;
     let vm = maybe_vmask(parser)?;
 
     Ok((vd, vs2, vm))
@@ -10181,17 +10182,17 @@ fn parse_pause(ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_prefetch_i(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let cbop = cbop_zicbop::PREFETCH_I;
-    let (offset, rs1) = parse_args_offset_rs1_96420969(parser)?;
+    let (offset, rs1) = parse_args_offset_rs1_60608d3a(parser)?;
     encode_zicbop(cbop, rs1, offset, ctx)
 }
 fn parse_prefetch_r(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let cbop = cbop_zicbop::PREFETCH_R;
-    let (offset, rs1) = parse_args_offset_rs1_96420969(parser)?;
+    let (offset, rs1) = parse_args_offset_rs1_60608d3a(parser)?;
     encode_zicbop(cbop, rs1, offset, ctx)
 }
 fn parse_prefetch_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let cbop = cbop_zicbop::PREFETCH_W;
-    let (offset, rs1) = parse_args_offset_rs1_96420969(parser)?;
+    let (offset, rs1) = parse_args_offset_rs1_60608d3a(parser)?;
     encode_zicbop(cbop, rs1, offset, ctx)
 }
 fn parse_rem(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -11276,7 +11277,7 @@ fn parse_vfncvt_xu_f_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32>
     encode_vfnunary0(vm, vs2, vfnunary0, vd, ctx)
 }
 fn parse_vfncvtbf16_f_f_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_args_vd_vs2_vm_f728cd50(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfncvtbf16_f_f_w(vm, vs2, vd, ctx)
 }
 fn parse_vfneg_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -11474,7 +11475,7 @@ fn parse_vfwcvt_xu_f_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32>
     encode_vfwunary0(vm, vs2, vfwunary0, vd, ctx)
 }
 fn parse_vfwcvtbf16_f_f_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (vd, vs2, vm) = parse_args_vd_vs2_vm_f728cd50(parser)?;
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
     encode_vfwcvtbf16_f_f_v(vm, vs2, vd, ctx)
 }
 fn parse_vfwmacc_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -11484,7 +11485,7 @@ fn parse_vfwmacc_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_vfwmacc_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvvmafunct6::FWVV_VMACC;
-    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fwvvmatype(funct6, vm, vs1, vs2, vd, ctx)
 }
 fn parse_vfwmaccbf16_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -11502,7 +11503,7 @@ fn parse_vfwmsac_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_vfwmsac_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvvmafunct6::FWVV_VMSAC;
-    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fwvvmatype(funct6, vm, vs1, vs2, vd, ctx)
 }
 fn parse_vfwmul_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -11522,7 +11523,7 @@ fn parse_vfwnmacc_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_vfwnmacc_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvvmafunct6::FWVV_VNMACC;
-    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fwvvmatype(funct6, vm, vs1, vs2, vd, ctx)
 }
 fn parse_vfwnmsac_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -11532,7 +11533,7 @@ fn parse_vfwnmsac_vf(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_vfwnmsac_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = fwvvmafunct6::FWVV_VNMSAC;
-    let (vd, vs1, vs2, vm) = parse_args_vd_vs1_vs2_vm_3ab9f14d(parser)?;
+    let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
     encode_fwvvmatype(funct6, vm, vs1, vs2, vd, ctx)
 }
 fn parse_vfwredosum_vs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -13402,7 +13403,7 @@ fn parse_vrev8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_vrgather_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = visgfunct6::VI_VRGATHER;
-    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_a299163f(parser)?;
     encode_visg(funct6, vm, vs2, simm, vd, ctx)
 }
 fn parse_vrgather_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -13588,7 +13589,7 @@ fn parse_vslide1up_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> 
 }
 fn parse_vslidedown_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = visgfunct6::VI_VSLIDEDOWN;
-    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_a299163f(parser)?;
     encode_visg(funct6, vm, vs2, simm, vd, ctx)
 }
 fn parse_vslidedown_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -13598,7 +13599,7 @@ fn parse_vslidedown_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32>
 }
 fn parse_vslideup_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = visgfunct6::VI_VSLIDEUP;
-    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_a299163f(parser)?;
     encode_visg(funct6, vm, vs2, simm, vd, ctx)
 }
 fn parse_vslideup_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -13608,7 +13609,7 @@ fn parse_vslideup_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_vsll_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSLL;
-    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_a299163f(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
 fn parse_vsll_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -13884,7 +13885,7 @@ fn parse_vsoxseg8ei8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32>
 }
 fn parse_vsra_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSRA;
-    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_a299163f(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
 fn parse_vsra_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -13899,7 +13900,7 @@ fn parse_vsra_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_vsrl_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSRL;
-    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_a299163f(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
 fn parse_vsrl_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -14106,7 +14107,7 @@ fn parse_vsseg8e8_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_vssra_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSSRA;
-    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_a299163f(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
 fn parse_vssra_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
@@ -14121,7 +14122,7 @@ fn parse_vssra_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_vssrl_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vifunct6::VI_VSSRL;
-    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_9f5b0b6a(parser)?;
+    let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_a299163f(parser)?;
     encode_vitype(funct6, vm, vs2, simm, vd, ctx)
 }
 fn parse_vssrl_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {

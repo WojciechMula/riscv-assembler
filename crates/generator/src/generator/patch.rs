@@ -1,5 +1,6 @@
 use crate::model::Builtin;
 use crate::model::FunctionInvocation;
+use crate::model::Instruction;
 use crate::model::StringMapping;
 use crate::model::StringPair;
 use crate::model::Value;
@@ -10,6 +11,16 @@ pub fn patch_assembly_definitions(mapping: &mut StringMapping) {
     patch_load(mapping);
     patch_utype(mapping);
     patch_jalr(mapping);
+    patch_fwvvmatype(mapping);
+    patch_visg(mapping);
+    patch_bf16_conversions(mapping);
+    patch_zicbop(mapping);
+}
+
+/// Patches which can be applied only after mnemonics are expanded, as they
+/// concern some mnemonics of a mapping entry.
+pub fn patch_instructions(instructions: &mut [Instruction]) {
+    patch_vector_shifts(instructions);
 }
 
 pub fn replace_known_functions(mapping: &mut StringMapping) {
@@ -200,6 +211,134 @@ fn patch_utype(mapping: &mut StringMapping) {
     let binding = fun.args[0].as_symbol().expect("expected symbol").clone();
 
     args[pos] = Builtin::SignedOrUnsigned { k: 20, binding }.into();
+}
+
+/// The widening fused multiply-adds print their sources in the wrong order, as
+/// `encdec` gives the name `vs1` to the field of `vs2` and vice versa.
+fn patch_fwvvmatype(mapping: &mut StringMapping) {
+    /*
+        before:
+
+        FWVVMATYPE(funct6, vm, vs1, vs2, vd) <-> [...] ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs1) ^ sep(()) ^ vreg_name(vs2) ^ maybe_vmask(vm)
+
+        after:
+
+        FWVVMATYPE(funct6, vm, vs1, vs2, vd) <-> [...] ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ vreg_name(vs1) ^ maybe_vmask(vm)
+    */
+    let args = text_of_constructor(mapping, "FWVVMATYPE");
+    let first = position_of_operand(args, "vreg_name", "vs1");
+    let second = position_of_operand(args, "vreg_name", "vs2");
+    // a fixed dump must not be broken by swapping the operands again
+    assert!(first < second, "FWVVMATYPE: unexpected order of operands");
+
+    args.swap(first, second);
+}
+
+/// The immediate of slides and `vrgather.vi` is unsigned.
+fn patch_visg(mapping: &mut StringMapping) {
+    /*
+        before:
+
+        VISG(funct6, vm, vs2, simm, vd) <-> [...] ^ hex_bits_signed_5(simm) ^ maybe_vmask(vm)
+
+        after:
+
+        VISG(funct6, vm, vs2, simm, vd) <-> [...] ^ hex_bits_5(simm) ^ maybe_vmask(vm)
+    */
+    let args = text_of_constructor(mapping, "VISG");
+    rename_function(args, "hex_bits_signed_5", "hex_bits_5");
+}
+
+/// `VITYPE` has one entry for all its mnemonics, but the immediate of the shifts
+/// is unsigned, unlike that of the other instructions.
+fn patch_vector_shifts(instructions: &mut [Instruction]) {
+    const SHIFTS: [&str; 5] = ["vsll.vi", "vsrl.vi", "vsra.vi", "vssrl.vi", "vssra.vi"];
+
+    let mut patched = 0;
+    for instr in instructions {
+        if instr.constructor.name == "VITYPE" && SHIFTS.contains(&instr.mnemonic.as_str()) {
+            rename_function(&mut instr.string.args, "hex_bits_signed_5", "hex_bits_5");
+            patched += 1;
+        }
+    }
+
+    assert_eq!(patched, SHIFTS.len(), "some vector shifts not found");
+}
+
+/// There are two separators before the mask, as `maybe_vmask` includes one.
+fn patch_bf16_conversions(mapping: &mut StringMapping) {
+    /*
+        before:
+
+        VFNCVTBF16_F_F_W(vm, vs2, vd) <-> [...] ^ vreg_name(vs2) ^ sep(()) ^ maybe_vmask(vm)
+
+        after:
+
+        VFNCVTBF16_F_F_W(vm, vs2, vd) <-> [...] ^ vreg_name(vs2) ^ maybe_vmask(vm)
+
+        and the same for VFWCVTBF16_F_F_V
+    */
+    for name in ["VFNCVTBF16_F_F_W", "VFWCVTBF16_F_F_V"] {
+        let args = text_of_constructor(mapping, name);
+        let mask = position_of_operand(args, "maybe_vmask", "vm");
+        assert!(is_function(&args[mask - 1], "sep"), "{name}: no separator");
+
+        args.remove(mask - 1);
+    }
+}
+
+/// The offset of prefetches is signed.
+fn patch_zicbop(mapping: &mut StringMapping) {
+    /*
+        before:
+
+        ZICBOP(cbop, rs1, offset) <-> [...] ^ hex_bits_12(offset) ^ "(" ^ [...]
+
+        after:
+
+        ZICBOP(cbop, rs1, offset) <-> [...] ^ hex_bits_signed_12(offset) ^ "(" ^ [...]
+    */
+    let args = text_of_constructor(mapping, "ZICBOP");
+    rename_function(args, "hex_bits_12", "hex_bits_signed_12");
+}
+
+/// Returns the parts of the text of the constructor `name`.
+fn text_of_constructor<'a>(mapping: &'a mut StringMapping, name: &str) -> &'a mut Vec<Value> {
+    let pair = mapping
+        .pairs
+        .iter_mut()
+        .find(|pair| is_function(&pair.value, name))
+        .unwrap_or_else(|| panic!("{name} not found"));
+
+    let Value::StringConcatenation(args) = &mut pair.text else {
+        panic!("{name}: expected string concatenation");
+    };
+
+    args
+}
+
+/// Finds `function(binding)`.
+fn position_of_operand(args: &[Value], function: &str, binding: &str) -> usize {
+    args.iter()
+        .position(|v| {
+            matches!(v, Value::FunctionInvocation(fun)
+                if fun.name == function
+                    && fun.args.len() == 1
+                    && fun.args[0].as_symbol().is_ok_and(|s| s == binding))
+        })
+        .unwrap_or_else(|| panic!("`{function}({binding})` not found"))
+}
+
+fn rename_function(args: &mut [Value], from: &str, to: &str) {
+    let fun = args
+        .iter_mut()
+        .find_map(|v| match v {
+            Value::FunctionInvocation(fun) if fun.name == from => Some(fun),
+            _ => None,
+        })
+        .unwrap_or_else(|| panic!("`{from}` not found"));
+
+    fun.name = to.to_string();
 }
 
 fn is_function(v: &Value, name: &str) -> bool {
