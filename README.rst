@@ -30,7 +30,8 @@ The generator also writes ``target/instructions.html``, a standalone page which
 lists all instructions in a table (mode, compressed, extension, operands and the
 fixed bits of the encoding) and shows how the encoding changes with the
 operands, the mode and the extensions. The mode and extensions can be set from
-a RISC-V profile. The second view of the page lists the extensions, with links to
+a RISC-V profile. Instructions can be searched by names and by encodings, such
+as ``0x00b50533`` or ``0b0110011``, where ``x`` stands for any value and ``_`` may group the digits. The second view of the page lists the extensions, with links to
 their descriptions and the relations between them, as in
 ``is_extension_supported`` and ``is_extension_enabled``::
 

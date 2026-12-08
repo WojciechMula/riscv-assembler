@@ -47,6 +47,27 @@ const searchWords = (id) => $(id).value.toLowerCase().split(/\s+/).filter(Boolea
 /// Whether the text contains all the words, in any order.
 const matches = (text, words) => words.every((word) => text.toLowerCase().includes(word));
 
+/// The bits of a word such as `0x3x` or `0b01x`, where `x` stands for "don't
+/// care" (a whole digit in hex). `_` groups the digits and is ignored. Returns
+/// `null` if the word is not a number.
+function bitPattern(text) {
+  // only after the prefix, `_0x1` is not a number
+  const word = text.slice(0, 2) + text.slice(2).replaceAll("_", "");
+  if (/^0b[01x]*$/.test(word)) return word.slice(2);
+  if (!/^0x[0-9a-fx]*$/.test(word)) return null;
+  return [...word.slice(2)].map((digit) => (digit === "x" ? "xxxx" : parseInt(digit, 16).toString(2).padStart(4, "0"))).join("");
+}
+
+/// Whether a number matching the pattern may be the encoding. Only the fixed
+/// bits of the encoding are compared. Both are aligned to bit 0, and the bits of
+/// the pattern above the encoding have to be zero.
+function matchesEncoding(encoding, pattern) {
+  return [...pattern].reverse().every((bit, i) => {
+    const fixed = i < encoding.length ? encoding[encoding.length - 1 - i] : "0";
+    return bit === "x" || fixed === "x" || bit === fixed;
+  });
+}
+
 // --- the list of instructions ------------------------------------------------
 
 const MNEMONICS = new Map(MODEL.mnemonics.map((m) => [m.name, m]));
@@ -63,6 +84,7 @@ const ROWS = MODEL.mnemonics.flatMap((mnemonic) =>
       compressed: bits.length === 16 ? "C" : "",
       extension: mnemonic.extension === null ? "" : EXTENSION.get(mnemonic.extension).name,
       operands: genericOperands(variant),
+      encoding: bits,
       bits: bits.replace(/(?=(.{4})+$)(?!^)/g, " "),
     };
   }),
@@ -117,10 +139,12 @@ function renderRow(row) {
 
 function renderList() {
   const words = searchWords("search");
+  const patterns = words.map(bitPattern).filter((p) => p !== null);
+  const names = words.filter((word) => bitPattern(word) === null);
   const onlyAvailable = $("only-available").checked;
-  const found = ROWS.filter((r) => matches(r.mnemonic.name, words) && (!onlyAvailable || available(r)));
-  // exact matches and prefixes of the first word go first
-  const [first] = words;
+  const found = ROWS.filter((r) => matches(r.mnemonic.name, names) && patterns.every((p) => matchesEncoding(r.encoding, p)) && (!onlyAvailable || available(r)));
+  // exact matches and prefixes of the first name go first
+  const [first] = names;
   const rank = ({ mnemonic: m }) => (m.name === first ? 0 : m.name.startsWith(first) ? 1 : 2);
   if (first) found.sort((a, b) => rank(a) - rank(b));
 
