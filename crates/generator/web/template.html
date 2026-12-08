@@ -117,10 +117,10 @@ details .line { margin: .5rem 0; }
     <label><input type="radio" name="xlen" value="32"> RV32</label>
     <label><input type="radio" name="xlen" value="64" checked> RV64</label>
   </span>
-  <label>Profile <select id="profile"><option value="">none</option></select></label>
   <details>
-    <summary>Show extensions</summary>
+    <summary>Show extensions<span id="selected-profile"></span></summary>
     <p class="line">
+      <label>Profile <select id="profile"><option value="">none</option></select></label>
       <input id="extension-search" type="search" placeholder="Filter" aria-label="Filter extensions">
       <button id="all" type="button">all</button>
       <button id="none" type="button">none</button>

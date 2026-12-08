@@ -492,16 +492,17 @@ function encode(ctx, variant, env) {
 const GENERIC_NAMES = {
   reg_name: "gpr",
   creg_name: "gpr",
-  freg_name: "fpr",
-  cfreg_name: "fpr",
-  freg_or_reg_name: "fpr|gpr",
-  vreg_name: "vpr",
+  freg_name: "freg",
+  cfreg_name: "freg",
+  freg_or_reg_name: "freg|gpr",
+  vreg_name: "vreg",
   frm_mnemonic: "rm",
   fence_bits: "iorw",
   vtype_assembly: "vtype",
 };
 
-/// The operands with their kinds instead of names, e.g. `gpr, gpr, imm`.
+/// The operands with their kinds instead of names, e.g. `gpr, gpr, imm12`.
+/// The number of an immediate is the width of its value in bits.
 function genericOperands(variant) {
   let text = "";
   for (const step of variant.steps) {
@@ -515,7 +516,8 @@ function genericOperands(variant) {
       const [kind, details] = variantOf(data.kind);
       if (details?.parser === "maybe_vmask") text += "{, v0.t}";
       else if (kind === "Named") text += GENERIC_NAMES[details.parser] ?? details.parser;
-      else text += kind === "Csr" ? "csr" : kind === "Label" ? "label" : "imm";
+      else if (kind === "Csr" || kind === "Label") text += kind.toLowerCase();
+      else text += `imm${kind === "Imm5Plus1" ? 5 : details.width}`;
     }
   }
   return text.replace(/\s+/g, " ").trim();

@@ -357,14 +357,17 @@ function renderExtensions() {
       });
       // set, but its requirements are not met
       const unmet = state.ctx.extensions.has(e.label) && !isSupported(state.ctx, e.label);
-      // the legend of the colours
-      const name = el("span", HUES.has(e.label) ? coloured(e.label) : {}, e.name);
-      return el("label", { class: unmet ? "unmet" : null, title: unmet ? "requirements are not met" : null }, box, " ", name);
+      // the legend of the colours; its title would hide the one of the label
+      const name = el("span", HUES.has(e.label) ? { ...coloured(e.label), title: null } : {}, e.name);
+      const title = [DOCS.get(e.label)?.long_name, unmet && "requirements are not met"].filter(Boolean).join("\n");
+      return el("label", { class: unmet ? "unmet" : null, title: title || null }, box, " ", name);
     }),
   );
 }
 
 function contextChanged() {
+  const profile = $("profile").value;
+  $("selected-profile").textContent = profile && ` (profile ${profile})`;
   renderExtensions();
   renderList();
   renderResult();
