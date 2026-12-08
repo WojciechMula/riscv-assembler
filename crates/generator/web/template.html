@@ -38,6 +38,13 @@ nav { display: flex; flex-direction: column; min-height: 0; background: var(--pa
 #instructions { border-collapse: separate; border-spacing: 0 1px; white-space: nowrap; font-size: 12px; min-width: 100%; }
 #instructions th { position: sticky; top: 0; background: var(--panel); text-align: left; font-weight: 600; color: var(--muted); }
 #instructions th, #instructions td { padding: .05rem .4rem; border: 0; }
+/* a fixed width, so that it does not change while searching */
+body:has(#instructions.short) { grid-template-columns: minmax(0, min(30rem, 45vw)) minmax(0, 1fr); }
+/* only the mnemonic and the operands */
+#instructions.short :is(th, td):is(:nth-child(-n+3), :nth-child(6)) { display: none; }
+.columns { display: flex; gap: .75rem; margin-left: auto; }
+/* they wrap in the narrow list */
+body:has(#instructions.short) .columns { margin-left: 0; }
 #list tr { cursor: pointer; }
 #list tr.extension { padding: 0; }
 #list a { color: inherit; text-decoration: none; }
@@ -82,7 +89,11 @@ details[open] { flex-basis: 100%; }
 #extension-view .extension a { color: inherit; }
 #extension-view th { position: sticky; top: 0; background: var(--bg); text-align: left; color: var(--muted); padding: .25rem 1rem .25rem 0; }
 #extension-view td { vertical-align: top; }
-#table tr.current { background: var(--panel); outline: 1px solid var(--accent); }
+#extension-view :is(th, td):first-child { padding-left: .4rem; }
+#table tr:nth-child(even) { background: var(--panel); }
+/* the linked row and the hovered one win over the stripes */
+#table tr:hover { background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
+#table tr.current { background: color-mix(in srgb, var(--accent) 22%, var(--bg)); outline: 1px solid var(--accent); }
 summary { cursor: pointer; }
 details .line { margin: .5rem 0; }
 #extensions { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); max-height: 40vh; overflow: auto; }
@@ -108,7 +119,7 @@ details .line { margin: .5rem 0; }
   </span>
   <label>Profile <select id="profile"><option value="">none</option></select></label>
   <details>
-    <summary>Extensions</summary>
+    <summary>Show extensions</summary>
     <p class="line">
       <input id="extension-search" type="search" placeholder="Filter" aria-label="Filter extensions">
       <button id="all" type="button">all</button>
@@ -121,8 +132,14 @@ details .line { margin: .5rem 0; }
 </header>
 <nav id="instruction-list">
   <input id="search" type="search" placeholder="Search instructions: name, 0x…, 0b…" title="Words separated with spaces, all of them have to match. 0x… and 0b… are compared with the fixed bits of the encoding, x means any value, _ is ignored." aria-label="Search instructions" autocomplete="off" spellcheck="false">
-  <label><input id="only-available" type="checkbox"> only available</label>
-  <span id="count" class="hint"></span>
+  <div class="line">
+    <span id="count" class="hint"></span>
+    <label><input id="only-available" type="checkbox"> only available</label>
+    <span class="columns">
+      <label><input type="radio" name="columns" value="expanded" checked> expanded</label>
+      <label><input type="radio" name="columns" value="short"> short</label>
+    </span>
+  </div>
   <div class="table">
     <table id="instructions">
       <thead><tr><th>XLEN</th><th>C</th><th>extension</th><th>mnemonic</th><th>operands</th><th>encoding</th></tr></thead>
@@ -147,7 +164,11 @@ details .line { margin: .5rem 0; }
 
   <div id="encoding">
     <h2>Encoding</h2>
-    <div class="line"><span id="hex"></span><code id="binary" class="hint"></code></div>
+    <div class="line">
+      <span id="hex"></span>
+      <button id="copy-hex" type="button">copy hex</button>
+      <button id="copy-bin" type="button">copy bin</button>
+    </div>
     <div class="scroll"><div id="bits"></div></div>
     <table><tbody id="fields"></tbody></table>
   </div>

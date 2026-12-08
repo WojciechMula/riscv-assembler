@@ -300,7 +300,8 @@ function renderResult() {
 
   const { word, fields, length } = result;
   $("hex").textContent = hex(word, length);
-  $("binary").textContent = binary(word, length).replace(/(?=(.{4})+$)(?!^)/g, " ");
+  // the buttons copy the numbers in the form accepted by the search box
+  $("copy-bin").dataset.text = "0b" + binary(word, length);
 
   // the same colour for all fields of an operand
   const operands = [...new Set(controls(mnemonic.variants[state.variant]).flatMap((c) => c.names))];
@@ -317,6 +318,8 @@ function renderResult() {
       ),
     ),
   );
+  // nothing to explain if all bits are fixed
+  $("fields").parentElement.hidden = !fixedBits(mnemonic.variants[state.variant]).includes("x");
   $("fields").replaceChildren(
     ...highToLow.map((f) =>
       el(
@@ -526,6 +529,21 @@ $("search").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && first) location.hash = first.textContent;
 });
 $("only-available").addEventListener("change", renderList);
+for (const radio of document.querySelectorAll("input[name=columns]")) {
+  const apply = () => radio.checked && $("instructions").classList.toggle("short", radio.value === "short");
+  radio.addEventListener("change", apply);
+  // the browser may restore the choice when the page is reloaded
+  apply();
+}
+// `s` moves to the search box of the view, unless it is meant to be typed
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "s" || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.matches("input:not([type=checkbox], [type=radio]), select, textarea")) return;
+  e.preventDefault();
+  const search = $($("extension-view").hidden ? "search" : "table-search");
+  search.focus();
+  search.select();
+});
 $("extension-search").addEventListener("input", renderExtensions);
 $("profile").append(...MODEL.profiles.map((p) => el("option", { value: p.name }, p.name)));
 $("profile").addEventListener("change", () => selectProfile($("profile").value));
@@ -538,7 +556,10 @@ for (const radio of document.querySelectorAll("input[name=xlen]")) {
 }
 $("all").addEventListener("click", () => setExtensions(defaultContext(state.ctx.xlen).extensions));
 $("none").addEventListener("click", () => setExtensions(new Set()));
-$("copy").addEventListener("click", () => navigator.clipboard?.writeText($("assembly").textContent));
+const copy = (text) => navigator.clipboard?.writeText(text);
+$("copy").addEventListener("click", () => copy($("assembly").textContent));
+$("copy-hex").addEventListener("click", () => copy($("hex").textContent));
+$("copy-bin").addEventListener("click", () => copy($("copy-bin").dataset.text));
 $("table-search").addEventListener("input", renderTable);
 window.addEventListener("hashchange", route);
 
