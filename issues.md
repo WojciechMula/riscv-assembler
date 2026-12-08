@@ -81,3 +81,27 @@ typed into the numeric syntax. The assembler accepts the same text, as it select
 the other syntax.
 
 ## Sail parser
+
+### Extensions implied by other ones prevent colouring
+
+A mnemonic is coloured, and has the extension in the table, only if its
+requirements name exactly one extension. `amoadd.b` and the other byte and
+halfword atomics require Zaamo and Zabha, but Zabha depends on Zaamo, so they
+could be assigned to Zabha alone. This means dropping the extensions implied by
+other ones from the same list. `amocas.b` and `amocas.h` would stay unassigned,
+as Zacas and Zabha don't depend on each other.
+
+More generally, most mnemonics are not coloured, e.g. when any of several
+extensions provides them (`Zve32x` or `Zve64x`). Assigning them to families,
+such as V, F or M, would be a possibility.
+
+### Profiles
+
+Only the mandatory extensions are selected, there is no way to add the optional
+ones. Some instructions have no requirements at all, e.g. `mret`, `sret` and
+`wfi`, so they are available in every profile, also in RVI20.
+
+The definitions come from riscv-unified-db and differ from what GNU as 2.47 does
+for `-march=rvb23u64` and `rvb23s64`: GNU as also enables e.g. `Zfhmin` and
+`Supm`, which are optional in the definition of RVB23U64.
+
