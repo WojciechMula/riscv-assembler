@@ -31,16 +31,6 @@ level ("unknown condition", 40 occurrences):
 - `lteq_int(vlewidth_pow_forwards(width), ...)` (14): it needs a mapping of an
   enumeration to a number.
 
-### `zext.h` can't be assembled in the 64-bit mode
-
-It has different encodings in the 32-bit and 64-bit modes, but both cases have
-the same arguments. The generated `if` ladder checks the condition of the first
-one and returns its error, the second one is never tried:
-
-    zext.h a0, a1   # requires 32-bit mode (the context is 64-bit)
-
-GNU as gives 0x0805c53b.
-
 ### Some mnemonics can never be assembled
 
 Mnemonics are built from all combinations of their parts, and the conditions
@@ -64,6 +54,10 @@ also the parts which concern other mnemonics, e.g. for `amoadd.w` without Zaamo:
 - The `-1` of `beqi` and `bnei` is matched as text, so `-0x1` is rejected. What
   GNU as does with it wasn't checked, as the tested version (2.47) doesn't know
   the extension `Zibi`.
+- `jal rd, offset` takes only a number, not a label: `jal ra, target` is rejected
+  ("expected a number"), while `jal target` and `j target` accept it.
+- `jalr rd, rs, offset` is rejected, only `jalr rd, offset(rs)` is accepted. The
+  list of pseudoinstructions of riscv-asm-manual doesn't have this form.
 
 ## Instruction browser
 
