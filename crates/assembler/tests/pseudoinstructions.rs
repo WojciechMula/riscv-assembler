@@ -1,5 +1,5 @@
 //! Pseudoinstructions of `assets/pseudoinstructions.sail`. The expected words
-//! come from GNU as. The immediates of the vector comparisons are tested in
+//! come from GNU as, except for Zvabd. The immediates of the vector comparisons are tested in
 //! `encoding.rs`.
 
 use assembler::Context;
@@ -124,6 +124,18 @@ fn test_vector() {
         ("vl2r.v v8, (a0)", 0x22850407),
         ("vl4r.v v8, (a0)", 0x62850407),
         ("vl8r.v v8, (a0)", 0xe2850407),
+    ]);
+}
+
+/// The expected words follow Zvabd 0.9. GNU as 2.47 implements 0.7, where
+/// `vabs.v` is a separate instruction.
+#[test]
+fn test_vector_absolute_value() {
+    check(&[
+        ("vabs.v v1, v2", 0x562060d7),
+        ("vabs.v v1, v2, v0.t", 0x542060d7),
+        ("vabd.vx v1, v2, zero", 0x562060d7),
+        ("vabd.vx v1, v2, zero, v0.t", 0x542060d7),
     ]);
 }
 

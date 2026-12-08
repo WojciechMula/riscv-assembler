@@ -200,6 +200,9 @@ mapping pseudoinstructions = {
     /*! vneg.v vd,vs  =>  vrsub.vx vd,vs,x0 */
     VXTYPE(VX_VRSUB, vm, vs2, x0, vd) <-> "vneg.v" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ maybe_vmask(vm),
 
+    /*! vabs.v vd,vs,vm  =>  vabd.vx vd,vs,x0,vm (Zvabd) */
+    ZVABD_VX(VABD, vm, vs2, x0, vd) <-> "vabs.v" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ maybe_vmask(vm),
+
     /*! vnot.v vd,vs,vm  =>  vxor.vi vd, vs, -1, vm */
     VITYPE(VI_VXOR, vm, vs2, (-1 : bitvector(5)), vd) <-> "vnot.v" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ maybe_vmask(vm),
 

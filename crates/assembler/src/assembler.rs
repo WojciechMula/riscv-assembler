@@ -789,6 +789,7 @@ fn assemble_aux(
         "vabd.vx" => parse_vabd_vx(p, ctx),
         "vabdu.vv" => parse_vabdu_vv(p, ctx),
         "vabdu.vx" => parse_vabdu_vx(p, ctx),
+        "vabs.v" => parse_vabs_v(p, ctx),
         "vadc.vim" => parse_vadc_vim(p, ctx),
         "vadc.vvm" => parse_vadc_vvm(p, ctx),
         "vadc.vxm" => parse_vadc_vxm(p, ctx),
@@ -10918,6 +10919,10 @@ fn parse_vabdu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = zvabd_vabd_func6::VABDU;
     let (vd, vs2, rs1, vm) = parse_args_vd_vs2_rs1_vm_85f1ac59(parser)?;
     encode_zvabd_vx(funct6, vm, vs2, rs1, vd, ctx)
+}
+fn parse_vabs_v(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+    let (vd, vs2, vm) = parse_args_vd_vs2_vm_ed04b69d(parser)?;
+    encode_zvabd_vx(zvabd_vabd_func6::VABD, vm, vs2, x0, vd, ctx)
 }
 fn parse_vadc_vim(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vimsfunct6::VIMS_VADC;
