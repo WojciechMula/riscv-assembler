@@ -551,7 +551,7 @@ fn assemble_aux(
         b"hsv.w" => parse_hsv_w(p, ctx),
         b"illegal" => parse_illegal(p),
         b"j" => parse_j(p, l),
-        b"jal" => parse_jal(p),
+        b"jal" => parse_jal(p, l),
         b"jalr" => parse_jalr(p),
         b"jr" => parse_jr(p),
         b"lb" => parse_lb(p, ctx),
@@ -674,6 +674,12 @@ fn assemble_aux(
         b"prefetch.i" => parse_prefetch_i(p, ctx),
         b"prefetch.r" => parse_prefetch_r(p, ctx),
         b"prefetch.w" => parse_prefetch_w(p, ctx),
+        b"rdcycle" => parse_rdcycle(p, ctx),
+        b"rdcycleh" => parse_rdcycleh(p, ctx),
+        b"rdinstret" => parse_rdinstret(p, ctx),
+        b"rdinstreth" => parse_rdinstreth(p, ctx),
+        b"rdtime" => parse_rdtime(p, ctx),
+        b"rdtimeh" => parse_rdtimeh(p, ctx),
         b"rem" => parse_rem(p, ctx),
         b"remu" => parse_remu(p, ctx),
         b"remuw" => parse_remuw(p, ctx),
@@ -711,6 +717,8 @@ fn assemble_aux(
         b"sfence.inval.ir" => parse_sfence_inval_ir(ctx),
         b"sfence.vma" => parse_sfence_vma(p, ctx),
         b"sfence.w.inval" => parse_sfence_w_inval(ctx),
+        b"sgt" => parse_sgt(p),
+        b"sgtu" => parse_sgtu(p),
         b"sgtz" => parse_sgtz(p),
         b"sh" => parse_sh(p, ctx),
         b"sh1add" => parse_sh1add(p, ctx),
@@ -780,6 +788,7 @@ fn assemble_aux(
         b"sub" => parse_sub(p),
         b"subw" => parse_subw(p, ctx),
         b"sw" => parse_sw(p, ctx),
+        b"unimp" => parse_unimp(ctx),
         b"unzip" => parse_unzip(p, ctx),
         b"vaadd.vv" => parse_vaadd_vv(p, ctx),
         b"vaadd.vx" => parse_vaadd_vx(p, ctx),
@@ -1497,6 +1506,7 @@ fn assemble_aux(
         b"xperm8" => parse_xperm8(p, ctx),
         b"zext.b" => parse_zext_b(p),
         b"zext.h" => parse_zext_h(p, ctx),
+        b"zext.w" => parse_zext_w(p, ctx),
         b"zip" => parse_zip(p, ctx),
         _ => err!("`{ident}` is not a recognized instruction"),
     }
@@ -1917,11 +1927,23 @@ pub fn csr_name_map(p: &mut Parser) -> crate::Result<BitVector<12>> {
     }
 }
 #[allow(non_upper_case_globals)]
+const cycle: csreg = csreg::new(0xc00);
+#[allow(non_upper_case_globals)]
+const cycleh: csreg = csreg::new(0xc80);
+#[allow(non_upper_case_globals)]
 const fcsr: csreg = csreg::new(0x3);
 #[allow(non_upper_case_globals)]
 const fflags: csreg = csreg::new(0x1);
 #[allow(non_upper_case_globals)]
 const frm: csreg = csreg::new(0x2);
+#[allow(non_upper_case_globals)]
+const instret: csreg = csreg::new(0xc02);
+#[allow(non_upper_case_globals)]
+const instreth: csreg = csreg::new(0xc82);
+#[allow(non_upper_case_globals)]
+const time: csreg = csreg::new(0xc01);
+#[allow(non_upper_case_globals)]
+const timeh: csreg = csreg::new(0xc81);
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
 pub enum Extension {
@@ -9147,9 +9169,23 @@ fn parse_j(parser: &mut Parser, l: &mut dyn LabelResolverTrait) -> crate::Result
     let imm = parse_args_imm_aceed4a0(parser, l)?;
     encode_jal(imm, x0)
 }
-fn parse_jal(parser: &mut Parser) -> crate::Result<u32> {
+fn parse_jal_case0(parser: &mut Parser) -> crate::Result<u32> {
     let (rd, imm) = parse_args_rd_imm_8a044d0a(parser)?;
     encode_jal(imm, rd)
+}
+fn parse_jal_case1(parser: &mut Parser, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
+    let imm = parse_args_imm_aceed4a0(parser, l)?;
+    encode_jal(imm, x1)
+}
+fn parse_jal(parser: &mut Parser, l: &mut dyn LabelResolverTrait) -> crate::Result<u32> {
+    let mut alternatives = Alternatives::default();
+    if let Some(code) = alternatives.attempt(parser, parse_jal_case0) {
+        return Ok(code);
+    }
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_jal_case1(parser, l)) {
+        return Ok(code);
+    }
+    alternatives.failure()
 }
 fn parse_jalr_case0(parser: &mut Parser) -> crate::Result<u32> {
     let (rd, imm, rs1) = parse_args_rd_imm_rs1_2414fcc1(parser)?;
@@ -9159,12 +9195,26 @@ fn parse_jalr_case1(parser: &mut Parser) -> crate::Result<u32> {
     let rs1 = parse_args_rs1_e7303f65(parser)?;
     encode_jalr(BitVector::<12>::new_safe(0b000000000000), rs1, x1)
 }
+fn parse_jalr_case2(parser: &mut Parser) -> crate::Result<u32> {
+    let (imm, rs1) = parse_args_imm_rs1_c98db989(parser)?;
+    encode_jalr(imm, rs1, x1)
+}
+fn parse_jalr_case3(parser: &mut Parser) -> crate::Result<u32> {
+    let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
+    encode_jalr(BitVector::<12>::new_safe(0b000000000000), rs1, rd)
+}
 fn parse_jalr(parser: &mut Parser) -> crate::Result<u32> {
     let mut alternatives = Alternatives::default();
     if let Some(code) = alternatives.attempt(parser, parse_jalr_case0) {
         return Ok(code);
     }
     if let Some(code) = alternatives.attempt(parser, parse_jalr_case1) {
+        return Ok(code);
+    }
+    if let Some(code) = alternatives.attempt(parser, parse_jalr_case2) {
+        return Ok(code);
+    }
+    if let Some(code) = alternatives.attempt(parser, parse_jalr_case3) {
         return Ok(code);
     }
     alternatives.failure()
@@ -10217,6 +10267,42 @@ fn parse_prefetch_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (offset, rs1) = parse_args_offset_rs1_60608d3a(parser)?;
     encode_zicbop(cbop, rs1, offset, ctx)
 }
+fn parse_rdcycle(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+    let rd = parse_args_rd_ca79dd03(parser)?;
+    encode_csrreg(cycle, x0, rd, csrop::CSRRS, ctx)
+}
+fn parse_rdcycleh(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+    let rd = parse_args_rd_ca79dd03(parser)?;
+    if !(ctx.is_32bit()) {
+        return err!("requires 32-bit mode (the context is 64-bit)");
+    }
+
+    encode_csrreg(cycleh, x0, rd, csrop::CSRRS, ctx)
+}
+fn parse_rdinstret(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+    let rd = parse_args_rd_ca79dd03(parser)?;
+    encode_csrreg(instret, x0, rd, csrop::CSRRS, ctx)
+}
+fn parse_rdinstreth(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+    let rd = parse_args_rd_ca79dd03(parser)?;
+    if !(ctx.is_32bit()) {
+        return err!("requires 32-bit mode (the context is 64-bit)");
+    }
+
+    encode_csrreg(instreth, x0, rd, csrop::CSRRS, ctx)
+}
+fn parse_rdtime(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+    let rd = parse_args_rd_ca79dd03(parser)?;
+    encode_csrreg(time, x0, rd, csrop::CSRRS, ctx)
+}
+fn parse_rdtimeh(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+    let rd = parse_args_rd_ca79dd03(parser)?;
+    if !(ctx.is_32bit()) {
+        return err!("requires 32-bit mode (the context is 64-bit)");
+    }
+
+    encode_csrreg(timeh, x0, rd, csrop::CSRRS, ctx)
+}
 fn parse_rem(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let is_unsigned = false;
     let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
@@ -10434,6 +10520,14 @@ fn parse_sfence_vma(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_sfence_w_inval(ctx: &Context) -> crate::Result<u32> {
     encode_sfence_w_inval(ctx)
+}
+fn parse_sgt(parser: &mut Parser) -> crate::Result<u32> {
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
+    encode_rtype(rs1, rs2, rd, rop::SLT)
+}
+fn parse_sgtu(parser: &mut Parser) -> crate::Result<u32> {
+    let (rd, rs1, rs2) = parse_args_rd_rs1_rs2_cd5dd5fd(parser)?;
+    encode_rtype(rs1, rs2, rd, rop::SLTU)
 }
 fn parse_sgtz(parser: &mut Parser) -> crate::Result<u32> {
     let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
@@ -10875,6 +10969,9 @@ fn parse_sw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let width = 4;
     let (rs2, imm, rs1) = parse_args_rs2_imm_rs1_fe6a55e6(parser)?;
     encode_store(imm, rs2, rs1, width, ctx)
+}
+fn parse_unimp(ctx: &Context) -> crate::Result<u32> {
+    encode_csrreg(cycle, x0, x0, csrop::CSRRW, ctx)
 }
 fn parse_unzip(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
@@ -14848,6 +14945,10 @@ fn parse_zext_h(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let op = extop_zbb::ZEXTH;
     let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;
     encode_zbb_extop(rs1, rd, op, ctx)
+}
+fn parse_zext_w(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+    let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
+    encode_zba_rtypeuw(x0, rs, rd, BitVector::<2>::new_safe(0b00), ctx)
 }
 fn parse_zip(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (rd, rs1) = parse_args_rd_rs1_984cfac3(parser)?;

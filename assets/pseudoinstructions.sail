@@ -31,6 +31,9 @@ mapping pseudoinstructions = {
     /*! zext.b rd, rs  =>  andi rd, rs, 255 */
     ITYPE((255 : bitvector(12)), rs, rd, ANDI) <-> "zext.b" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs),
 
+    /*! zext.w rd, rs  =>  add.uw rd, rs, x0 (Zba) */
+    ZBA_RTYPEUW(x0, rs, rd, (0b00 : bitvector(2))) <-> "zext.w" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs),
+
     /*! seqz rd, rs  =>  sltiu rd, rs, 1 */
     ITYPE((1 : bitvector(12)), rs, rd, SLTIU) <-> "seqz" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs),
 
@@ -42,6 +45,12 @@ mapping pseudoinstructions = {
 
     /*! sgtz rd, rs  =>  slt rd, x0, rs */
     RTYPE(rs, x0, rd, SLT) <-> "sgtz" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs),
+
+    /*! sgt rd, rs, rt  =>  slt rd, rt, rs */
+    RTYPE(rs1, rs2, rd, SLT) <-> "sgt" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs1) ^ sep(()) ^ reg_name(rs2),
+
+    /*! sgtu rd, rs, rt  =>  sltu rd, rt, rs */
+    RTYPE(rs1, rs2, rd, SLTU) <-> "sgtu" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs1) ^ sep(()) ^ reg_name(rs2),
 
     /*! fmv.h frd, frs  =>  fsgnj.h frd, frs, frs */
     F_BIN_F_TYPE_H(rs, rs, rd, FSGNJ_H) <-> "fmv.h" ^ spc(()) ^ freg_or_reg_name(rd) ^ sep(()) ^ freg_or_reg_name(rs),
@@ -126,6 +135,9 @@ mapping pseudoinstructions = {
     */
     JAL(imm, x0) <-> "j" ^ spc(()) ^ label(imm, 21),
 
+    /*! jal offset  =>  jal x1, offset */
+    JAL(imm, x1) <-> "jal" ^ spc(()) ^ label(imm, 21),
+
     /*! jr offset(rs)  =>  jalr x0, offset(rs), the offset is optional */
     JALR(imm, rs1, x0) <-> "jr" ^ spc(()) ^ optional_signed_12(imm) ^ "(" ^ reg_name(rs1) ^ ")",
 
@@ -134,6 +146,12 @@ mapping pseudoinstructions = {
 
     /*! jalr rs  =>  jalr x1, rs, 0 */
     JALR((0 : bitvector(12)), rs1, x1) <-> "jalr" ^ spc(()) ^ reg_name(rs1),
+
+    /*! jalr offset(rs)  =>  jalr x1, offset(rs), the offset is optional */
+    JALR(imm, rs1, x1) <-> "jalr" ^ spc(()) ^ optional_signed_12(imm) ^ "(" ^ reg_name(rs1) ^ ")",
+
+    /*! jalr rd, rs  =>  jalr rd, 0(rs) */
+    JALR((0 : bitvector(12)), rs1, rd) <-> "jalr" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs1),
 
     /*!
         ret  =>  jalr x0, x1, 0
@@ -258,6 +276,27 @@ mapping pseudoinstructions = {
 
     /*! csrci csr, imm  =>  csrrci x0, csr, imm */
     CSRImm(csr, imm, x0, CSRRC) <-> "csrci" ^ spc(()) ^ csr_name_map(csr) ^ sep(()) ^ hex_bits_5(imm),
+
+    /*! rdcycle rd  =>  csrrs rd, cycle, x0 */
+    CSRReg(csr_name_map("cycle"), x0, rd, CSRRS) <-> "rdcycle" ^ spc(()) ^ reg_name(rd),
+
+    /*! rdcycleh rd  =>  csrrs rd, cycleh, x0 (RV32) */
+    CSRReg(csr_name_map("cycleh"), x0, rd, CSRRS) if eq_int(xlen, 32) <-> "rdcycleh" ^ spc(()) ^ reg_name(rd) if eq_int(xlen, 32),
+
+    /*! rdtime rd  =>  csrrs rd, time, x0 */
+    CSRReg(csr_name_map("time"), x0, rd, CSRRS) <-> "rdtime" ^ spc(()) ^ reg_name(rd),
+
+    /*! rdtimeh rd  =>  csrrs rd, timeh, x0 (RV32) */
+    CSRReg(csr_name_map("timeh"), x0, rd, CSRRS) if eq_int(xlen, 32) <-> "rdtimeh" ^ spc(()) ^ reg_name(rd) if eq_int(xlen, 32),
+
+    /*! rdinstret rd  =>  csrrs rd, instret, x0 */
+    CSRReg(csr_name_map("instret"), x0, rd, CSRRS) <-> "rdinstret" ^ spc(()) ^ reg_name(rd),
+
+    /*! rdinstreth rd  =>  csrrs rd, instreth, x0 (RV32) */
+    CSRReg(csr_name_map("instreth"), x0, rd, CSRRS) if eq_int(xlen, 32) <-> "rdinstreth" ^ spc(()) ^ reg_name(rd) if eq_int(xlen, 32),
+
+    /*! unimp  =>  csrrw x0, cycle, x0; traps, as cycle is read-only */
+    CSRReg(csr_name_map("cycle"), x0, x0, CSRRW) <-> "unimp",
 
     /*! frcsr rd  =>  csrrs rd, fcsr, x0 */
     CSRReg(csr_name_map("fcsr"), x0, rd, CSRRS) <-> "frcsr" ^ spc(()) ^ reg_name(rd),

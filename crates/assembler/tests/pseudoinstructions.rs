@@ -38,6 +38,9 @@ fn test_integer() {
         ("snez a0, a1", 0x00b03533),
         ("sltz a0, a1", 0x0005a533),
         ("sgtz a0, a1", 0x00b02533),
+        ("sgt a0, a1, a2", 0x00b62533),
+        ("sgtu a0, a1, a2", 0x00b63533),
+        ("zext.w a0, a1", 0x0805853b),
     ]);
 }
 
@@ -80,6 +83,11 @@ fn test_branches_and_jumps() {
         ("jr a0", 0x00050067),
         ("jr 8(a0)", 0x00850067),
         ("jalr a0", 0x000500e7),
+        ("jalr 8(a0)", 0x008500e7),
+        ("jalr (a0)", 0x000500e7),
+        ("jalr a0, a1", 0x00058567),
+        ("jalr a0, 8(a1)", 0x00858567),
+        ("jal target", 0x010000ef),
         ("ret", 0x00008067),
     ]);
 }
@@ -107,7 +115,25 @@ fn test_csr() {
         ("fsflags a1", 0x00159073),
         ("fsflagsi a0, 3", 0x0011d573),
         ("fsflagsi 3", 0x0011d073),
+        ("rdcycle a0", 0xc0002573),
+        ("rdtime a0", 0xc0102573),
+        ("rdinstret a0", 0xc0202573),
+        ("unimp", 0xc0001073),
     ]);
+}
+
+/// The upper halves of the counters exist only in the 32-bit mode.
+#[test]
+fn test_upper_halves_of_counters() {
+    for (asm, expected) in [
+        ("rdcycleh a0", 0xc8002573),
+        ("rdtimeh a0", 0xc8102573),
+        ("rdinstreth a0", 0xc8202573),
+    ] {
+        let got = assemble(asm, &Context::xlen32(), &mut Labels).unwrap();
+        assert_eq!(got, expected, "{asm}");
+        assert!(assemble(asm, &Context::xlen64(), &mut Labels).is_err());
+    }
 }
 
 #[test]
