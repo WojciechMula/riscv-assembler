@@ -36,6 +36,7 @@ mod classify;
 mod code_generator;
 pub(crate) mod csr;
 mod expand_mnemonics;
+mod extension_docs;
 pub(crate) mod extensions;
 mod html;
 pub(crate) mod load_mapping;
@@ -54,12 +55,12 @@ pub fn generate(
     input: &Path,
     input_version: &Path,
     pseudoinstr: &Path,
-    profiles: &Path,
+    udb: &Path,
     output: &Path,
     page: &Path,
 ) -> crate::Result<()> {
     let sail_version = version::load(input_version)?;
-    let profiles_version = version::load(&profiles.join("VERSION"))?;
+    let udb_version = version::load(&udb.join("VERSION"))?;
 
     info!("Reading {}", input.display());
     let contents = std::fs::read_to_string(input)?;
@@ -146,15 +147,20 @@ pub fn generate(
     info!("Reading extension names");
     let extensions = Extensions::new(&sail)?;
 
-    info!("Reading profiles from {}", profiles.display());
-    let profiles = profiles::load(profiles, &extensions)?;
+    info!("Reading profiles from {}", udb.display());
+    let profiles = profiles::load(udb, &extensions)?;
     info!("... found {} profiles", profiles.len());
+
+    info!("Reading descriptions of extensions from {}", udb.display());
+    let extension_docs = extension_docs::load(udb, &extensions)?;
+    info!("... found {} descriptions", extension_docs.len());
 
     info!("Building the intermediate model");
     let mut assembler = build_model(expanded, &signatures, types, csr, extensions, &sail)?;
     assembler.profiles = profiles;
     assembler.sail = sail_version;
-    assembler.profiles_version = profiles_version;
+    assembler.udb = udb_version;
+    assembler.extension_docs = extension_docs;
 
     info!("Saving to {}", output.display());
     code_generator::write_file(&assembler, output)?;
@@ -254,7 +260,8 @@ fn build_model(
         extensions,
         profiles: Vec::new(),
         sail: ir::Version::default(),
-        profiles_version: ir::Version::default(),
+        extension_docs: Vec::new(),
+        udb: ir::Version::default(),
     })
 }
 

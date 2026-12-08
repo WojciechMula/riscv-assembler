@@ -73,6 +73,16 @@ td { padding: .15rem 1rem .15rem 0; border-bottom: 1px solid var(--line); }
 details[open] { flex-basis: 100%; }
 #versions { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-left: auto; font-size: .85rem; }
 #versions a { color: var(--accent); }
+.context { display: contents; }
+.views { display: flex; gap: 1rem; }
+.views a { color: inherit; text-decoration: none; }
+.views a.current { color: var(--accent); border-bottom: 2px solid var(--accent); }
+#extension-view { grid-column: 1 / -1; overflow: auto; padding: 0 1.5rem 3rem; }
+#extension-view a { color: var(--accent); }
+#extension-view .extension a { color: inherit; }
+#extension-view th { position: sticky; top: 0; background: var(--bg); text-align: left; color: var(--muted); padding: .25rem 1rem .25rem 0; }
+#extension-view td { vertical-align: top; }
+#table tr.current { background: var(--panel); outline: 1px solid var(--accent); }
 summary { cursor: pointer; }
 details .line { margin: .5rem 0; }
 #extensions { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); max-height: 40vh; overflow: auto; }
@@ -87,6 +97,11 @@ details .line { margin: .5rem 0; }
 </head>
 <body>
 <header>
+  <span class="views">
+    <a id="tab-instructions" href="#">Instructions</a>
+    <a id="tab-extensions" href="#extensions">Extensions</a>
+  </span>
+  <span id="context" class="context">
   <span>
     <label><input type="radio" name="xlen" value="32"> RV32</label>
     <label><input type="radio" name="xlen" value="64" checked> RV64</label>
@@ -101,9 +116,10 @@ details .line { margin: .5rem 0; }
     </p>
     <div id="extensions"></div>
   </details>
+  </span>
   <span id="versions" class="hint"></span>
 </header>
-<nav>
+<nav id="instruction-list">
   <input id="search" type="search" placeholder="Search instructions" aria-label="Search instructions" autocomplete="off" spellcheck="false">
   <label><input id="only-available" type="checkbox"> only available</label>
   <span id="count" class="hint"></span>
@@ -114,7 +130,7 @@ details .line { margin: .5rem 0; }
     </table>
   </div>
 </nav>
-<main>
+<main id="instruction">
   <div class="line">
     <h1 id="name"></h1>
     <span id="requirements" class="line"></span>
@@ -136,6 +152,17 @@ details .line { margin: .5rem 0; }
     <table><tbody id="fields"></tbody></table>
   </div>
 </main>
+<section id="extension-view" hidden>
+  <p class="line">
+    <input id="table-search" type="search" placeholder="Search extensions" aria-label="Search extensions" autocomplete="off" spellcheck="false">
+    <span id="table-count" class="hint"></span>
+  </p>
+  <p class="hint">The relations come from the Sail model. An extension is <em>supported</em> when the hart has it and the listed condition holds. It is <em>enabled</em> under the second condition; the parts which depend on the state of the hart, such as <code>misa</code>, are left out.</p>
+  <table>
+    <thead><tr><th>name</th><th>description</th><th>specification</th><th>supported requires</th><th>enabled when</th><th>referred to by</th></tr></thead>
+    <tbody id="table"></tbody>
+  </table>
+</section>
 <script type="application/json" id="model">/*MODEL*/</script>
 <script>
 /*MODEL_JS*/

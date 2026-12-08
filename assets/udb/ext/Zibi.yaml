@@ -1,0 +1,29 @@
+# Copyright (c) RISC-V International
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../schemas/ext_schema.json
+
+$schema: "ext_schema.json#"
+kind: extension
+name: Zibi
+long_name: Branch with Immediate
+description: |
+  The Zibi extension adds conditional branch instructions that compare an
+  integer register with a small immediate constant.
+
+  Existing conditional branch instructions, such as `beq` and `bne`, compare two
+  integer registers. When a branch compares against a constant, software must
+  otherwise materialize that constant in an integer register before branching,
+  which can increase register pressure and potentially cause register spills and
+  reloads.
+
+  The `beqi` and `bnei` instructions use the B-type instruction format. The
+  5-bit _cimm_ field occupies the bits otherwise used for _rs2_. All _cimm_
+  encodings are valid: _cimm_ encodes the XLEN-bit _comparand_ used in the
+  comparison, where pattern 0 encodes the value -1 and patterns 1 through 31
+  encode the values 1 through 31.
+type: unprivileged
+versions:
+  - version: "1.0.0"
+    state: ratified
+    ratification_date: 2026-12

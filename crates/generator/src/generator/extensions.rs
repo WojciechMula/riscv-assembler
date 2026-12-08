@@ -235,6 +235,10 @@ fn holds(rule: &Rule, set: &BTreeSet<String>, xlen: u32) -> bool {
 }
 
 impl Extensions {
+    pub fn labels(&self) -> impl Iterator<Item = &str> {
+        self.extensions.iter().map(|(label, _)| label.as_str())
+    }
+
     pub fn contains(&self, label: &str) -> bool {
         self.extensions.iter().any(|(l, _)| l == label)
     }

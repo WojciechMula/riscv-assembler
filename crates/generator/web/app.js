@@ -353,15 +353,138 @@ function selectProfile(name) {
   contextChanged();
 }
 
+// --- the table of extensions -------------------------------------------------
+
+const DOCS = new Map(MODEL.extension_docs.map((d) => [d.label, d]));
+
+const repository = ({ url }) => url.replace(/\/$/, "");
+
+/// The extensions mentioned by a rule.
+function mentioned(rule) {
+  if (rule === null) return [];
+  const [tag, data] = variantOf(rule);
+  if (tag === "Supported" || tag === "Enabled") return [data];
+  if (tag === "And" || tag === "Or") return data.flatMap(mentioned);
+  return tag === "Not" ? mentioned(data) : [];
+}
+
+/// For each extension the other ones whose rules mention it.
+const REFERRED = new Map(EXTENSIONS.map((e) => [e.label, []]));
+for (const e of EXTENSIONS) {
+  for (const label of new Set([...mentioned(e.supported), ...mentioned(e.enabled)])) {
+    if (label !== e.label) REFERRED.get(label).push(e.label);
+  }
+}
+
+const extensionHash = (label) => "ext:" + EXTENSION.get(label).name;
+const extensionLink = (label) => el("a", { href: "#" + extensionHash(label) }, EXTENSION.get(label).name);
+
+/// Puts the separator between the lists of nodes.
+const joined = (lists, separator) => lists.flatMap((list, i) => (i ? [separator, ...list] : list));
+
+/// A rule as text with links. `hartSupports` and `currentlyEnabled` are told
+/// apart only when `mark` is set.
+function describeRule(rule, mark) {
+  const [tag, data] = variantOf(rule);
+  const operand = (part) => {
+    const [inner] = variantOf(part);
+    const nodes = describeRule(part, mark);
+    // a chain of the same operator needs no parentheses
+    return (inner === "And" || inner === "Or") && inner !== tag ? ["(", ...nodes, ")"] : nodes;
+  };
+  switch (tag) {
+    case "Const": return [data ? "always" : "never"];
+    case "Supported": return mark ? [extensionLink(data), " supported"] : [extensionLink(data)];
+    case "Enabled": return [extensionLink(data)];
+    case "Xlen": return [`RV${data}`];
+    case "And": return joined(data.map(operand), " and ");
+    case "Or": return joined(data.map(operand), " or ");
+    case "Not": return ["not ", ...operand(data)];
+  }
+  throw new Error(`unknown rule ${tag}`);
+}
+
+/// A PDF, the name of a GitHub repository (and what is in it), or the host.
+function linkText(url) {
+  const { hostname, pathname } = new URL(url);
+  if (pathname.endsWith(".pdf")) return "PDF";
+  const [, repo, kind] = pathname.split("/").filter(Boolean);
+  if (hostname !== "github.com" || !repo) return hostname;
+  const name = repo.replace(/\.git$/, "");
+  return { releases: `${name} release`, pull: `${name} PR` }[kind] ?? name;
+}
+
+function specification(label) {
+  const doc = DOCS.get(label);
+  if (!doc) return [];
+  const definition = `${repository(MODEL.udb)}/blob/${MODEL.udb.hash}/spec/std/isa/${doc.file}`;
+  const links = [el("a", { href: definition }, "unified-db")];
+  for (const url of doc.links) {
+    links.push(el("a", { href: url, title: url }, linkText(url)));
+  }
+  return joined(links.map((link) => [link]), ", ");
+}
+
+function renderExtensionRow(e) {
+  const name = el("span", HUES.has(e.label) ? coloured(e.label) : {}, extensionLink(e.label));
+  return el(
+    "tr",
+    // not the hash itself, the browser would scroll the row under the header
+    { id: "row-" + extensionHash(e.label) },
+    el("td", {}, name),
+    el("td", {}, DOCS.get(e.label)?.long_name ?? ""),
+    el("td", {}, ...specification(e.label)),
+    el("td", {}, ...(e.supported === null ? [] : describeRule(e.supported, false))),
+    el("td", {}, ...(e.enabled === null ? ["always"] : describeRule(e.enabled, true))),
+    el("td", {}, ...joined(REFERRED.get(e.label).map((label) => [extensionLink(label)]), ", ")),
+  );
+}
+
+function renderTable() {
+  const query = $("table-search").value.trim().toLowerCase();
+  const found = EXTENSIONS.filter((e) => `${e.name} ${DOCS.get(e.label)?.long_name ?? ""}`.toLowerCase().includes(query));
+  $("table-count").textContent = `${found.length} of ${EXTENSIONS.length} extensions`;
+  $("table").replaceChildren(...found.map(renderExtensionRow));
+}
+
+// --- views -------------------------------------------------------------------
+
+/// `#extensions` and `#ext:name` show the table, other hashes an instruction.
+function route() {
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const table = hash === "extensions" || hash.startsWith("ext:");
+  $("extension-view").hidden = !table;
+  for (const id of ["instruction-list", "instruction", "context"]) $(id).hidden = table;
+  $("tab-extensions").classList.toggle("current", table);
+  $("tab-instructions").classList.toggle("current", !table);
+
+  if (!table) {
+    // coming back from the table keeps the instruction
+    if (hash || state.mnemonic === null) select(hash);
+    return;
+  }
+
+  if (hash.startsWith("ext:")) {
+    // the filter must not hide the wanted row
+    const id = "row-" + hash;
+    if (!$(id)) {
+      $("table-search").value = "";
+      renderTable();
+    }
+    for (const tr of $("table").children) tr.classList.toggle("current", tr.id === id);
+    $(id)?.scrollIntoView({ block: "center" });
+  }
+}
+
 /// A link to the commit of a repository the page is generated from.
 function version(name, { url, hash, date }) {
-  const link = el("a", { href: `${url.replace(/\/$/, "")}/tree/${hash}`, title: hash }, hash.slice(0, 8));
+  const link = el("a", { href: `${repository({ url })}/tree/${hash}`, title: hash }, hash.slice(0, 8));
   return el("span", {}, `${name} `, link, ` (${date})`);
 }
 
 // --- start -------------------------------------------------------------------
 
-$("versions").replaceChildren(version("sail-riscv", MODEL.sail), version("riscv-unified-db", MODEL.profiles_version));
+$("versions").replaceChildren(version("sail-riscv", MODEL.sail), version("riscv-unified-db", MODEL.udb));
 
 $("csr-names").replaceChildren(...[...CSR_NAMES.keys()].map((name) => el("option", { value: name })));
 $("search").addEventListener("input", renderList);
@@ -383,8 +506,12 @@ for (const radio of document.querySelectorAll("input[name=xlen]")) {
 $("all").addEventListener("click", () => setExtensions(defaultContext(state.ctx.xlen).extensions));
 $("none").addEventListener("click", () => setExtensions(new Set()));
 $("copy").addEventListener("click", () => navigator.clipboard?.writeText($("assembly").textContent));
-window.addEventListener("hashchange", () => select(decodeURIComponent(location.hash.slice(1))));
+$("table-search").addEventListener("input", renderTable);
+window.addEventListener("hashchange", route);
 
-select(decodeURIComponent(location.hash.slice(1)));
+renderTable();
+route();
+// the table was shown first, an instruction has to be ready behind it
+if (state.mnemonic === null) select("");
 renderExtensions();
 renderList();

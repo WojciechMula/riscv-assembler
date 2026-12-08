@@ -15,10 +15,10 @@ Prerequirements:
 * `git` and `cmake` (plus a C++ compiler)
 
 
-RISC-V profiles
----------------
+RISC-V unified database
+-----------------------
 
-The directory `profiles` holds the definitions of profiles from
+The directory `udb` holds the definitions of profiles and extensions from
 https://github.com/riscv/riscv-unified-db/, they are used by the instruction
-browser. Run `./fetch_profiles.sh` to update them to the latest version.
+browser. Run `./fetch_udb.sh` to update them to the latest version.
 The repository is checked out to `repos/riscv-unified-db`.

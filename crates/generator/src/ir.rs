@@ -22,8 +22,22 @@ pub struct Assembler {
     pub profiles: Vec<Profile>,
     /// The version of https://github.com/riscv/sail-riscv/ the model comes from
     pub sail: Version,
-    /// The version of the repository the profiles come from
-    pub profiles_version: Version,
+    /// Descriptions of the extensions, for those which have one
+    pub extension_docs: Vec<ExtensionDoc>,
+    /// The version of riscv-unified-db the profiles and descriptions come from
+    pub udb: Version,
+}
+
+/// What riscv-unified-db says about an extension.
+#[derive(Debug, Clone, Serialize)]
+pub struct ExtensionDoc {
+    /// E.g. `Ext_Zba`
+    pub label: String,
+    pub long_name: String,
+    /// The definition, relative to `spec/std/isa` of the repository
+    pub file: String,
+    /// The documents and repositories of the specification
+    pub links: Vec<String>,
 }
 
 /// A commit of a git repository.

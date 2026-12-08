@@ -30,7 +30,9 @@ The generator also writes ``target/instructions.html``, a standalone page which
 lists all instructions in a table (mode, compressed, extension, operands and the
 fixed bits of the encoding) and shows how the encoding changes with the
 operands, the mode and the extensions. The mode and extensions can be set from
-a RISC-V profile::
+a RISC-V profile. The second view of the page lists the extensions, with links to
+their descriptions and the relations between them, as in
+``is_extension_supported`` and ``is_extension_enabled``::
 
     cargo run -p generator
 

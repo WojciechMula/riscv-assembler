@@ -7,10 +7,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let input = Path::new("assets/dump.sail");
     let input_version = Path::new("assets/dump.sail.version");
     let pseudo = Path::new("assets/pseudoinstructions.sail");
-    let profiles = Path::new("assets/profiles");
+    let udb = Path::new("assets/udb");
     let output = Path::new("crates/assembler/src/assembler.rs");
     let page = Path::new("target/instructions.html");
-    generate(input, input_version, pseudo, profiles, output, page)?;
+    generate(input, input_version, pseudo, udb, output, page)?;
 
     Ok(())
 }
