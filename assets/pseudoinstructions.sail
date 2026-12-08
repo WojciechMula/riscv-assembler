@@ -13,17 +13,17 @@ mapping pseudoinstructions = {
     /*! nop  =>  addi x0, x0, 0 */
     ITYPE((0 : bitvector(12)), x0, x0, ADDI) <-> "nop",
 
-    /*! mv rd, rs  => addi rd, rd, 0 */
+    /*! mv rd, rs  => addi rd, rs, 0 */
     ITYPE((0 : bitvector(12)), rs, rd, ADDI) <-> "mv" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs),
 
-    /*! not rd, rs  =>  xori rd, rd, -1 */
+    /*! not rd, rs  =>  xori rd, rs, -1 */
     ITYPE((-1 : bitvector(12)), rs, rd, XORI) <-> "not" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs),
 
-    /*! neg rd, rs  =>  sub rd, x0, rd */
+    /*! neg rd, rs  =>  sub rd, x0, rs */
     RTYPE(rs, x0, rd, SUB) <-> "neg" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs),
 
-    /*! negw rd, rs  =>  subw rd, x0, rd */
-    RTYPEW(x0, rs, rd, SUBW) if eq_int(xlen, 64) <-> "negw" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs) if eq_int(xlen, 64),
+    /*! negw rd, rs  =>  subw rd, x0, rs */
+    RTYPEW(rs, x0, rd, SUBW) if eq_int(xlen, 64) <-> "negw" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs) if eq_int(xlen, 64),
 
     /*! sext.w rd, rs  =>  addiw rd, rs, 0 */
     ADDIW((0 : bitvector(12)), rs1, rd) <-> "sext.w" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs1),
@@ -35,9 +35,9 @@ mapping pseudoinstructions = {
     ITYPE((1 : bitvector(12)), rs, rd, SLTIU) <-> "seqz" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs),
 
     /*! snez rd, rs  =>  sltu rd, x0, rs */
-    RTYPE(x0, rs, rd, SLTU) <-> "snez" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs),
+    RTYPE(rs, x0, rd, SLTU) <-> "snez" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs),
 
-    /*! sltz rd, rsa  =>  slt rd, rs, x0 */
+    /*! sltz rd, rs  =>  slt rd, rs, x0 */
     RTYPE(x0, rs, rd, SLT) <-> "sltz" ^ spc(()) ^ reg_name(rd) ^ sep(()) ^ reg_name(rs),
 
     /*! sgtz rd, rs  =>  slt rd, x0, rs */
@@ -97,7 +97,7 @@ mapping pseudoinstructions = {
     /*! blez rs, offset  =>  bge x0, rs, offset */
     BTYPE(imm, rs1, x0, BGE) <-> "blez" ^ spc(()) ^ reg_name(rs1) ^ sep(()) ^ label(imm, 13),
 
-    /*! bgez rs, offset  =>  bge x0, rs, offset */
+    /*! bgez rs, offset  =>  bge rs, x0, offset */
     BTYPE(imm, x0, rs1, BGE) <-> "bgez" ^ spc(()) ^ reg_name(rs1) ^ sep(()) ^ label(imm, 13),
 
     /*! bltz rs, offset  =>  blt rs, x0, offset */
@@ -136,7 +136,7 @@ mapping pseudoinstructions = {
     JALR((0 : bitvector(12)), rs1, x1) <-> "jalr" ^ spc(()) ^ reg_name(rs1),
 
     /*!
-        jalr rs  =>  jalr x1, rs, 0
+        ret  =>  jalr x0, x1, 0
 
         Procedure returns in the standard calling convention (assembler pseudoinstruction RET)
         are encoded as a JALR with rd=x0, rs1=x1, and imm=0.
@@ -162,10 +162,10 @@ mapping pseudoinstructions = {
     MMTYPE(MM_VMAND, vs, vs, vd) <-> "vmmv.m" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs),
 
     /*! vmnot.m vd, vs  =>  vmnand.mm vd, vs, vs */
-    MMTYPE(MM_VMNAND, vs2, vs1, vd) <-> "vmnot.m" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ vreg_name(vs1),
+    MMTYPE(MM_VMNAND, vs, vs, vd) <-> "vmnot.m" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs),
 
     /*! vmset.m vd  =>  vmxnor.mm vd, vd, vd */
-    MMTYPE(MM_VMXNOR, vs2, vs1, vd) <-> "vmset.m" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ vreg_name(vs1),
+    MMTYPE(MM_VMXNOR, vd, vd, vd) <-> "vmset.m" ^ spc(()) ^ vreg_name(vd),
 
     /*! vmsge.vi vd, va, i, vm  =>  vmsgt.vi vd, va, i-1, vm */
     VICMPTYPE(VICMP_VMSGT, vm, vs2, simm, vd) <-> "vmsge.vi" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ simm5_plus_1(simm) ^ maybe_vmask(vm),
@@ -177,16 +177,16 @@ mapping pseudoinstructions = {
     VICMPTYPE(VICMP_VMSGTU, vm, vs2, simm, vd) if neq_bits(simm, 0b11111) <-> "vmsgeu.vi" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ simm5_plus_1(simm) ^ maybe_vmask(vm) if neq_bits(simm, 0b11111),
 
     /*! vmsge.vv vd, va, vb, vm  =>  vmsle.vv vd, vb, va, vm */
-    VVCMPTYPE(VVCMP_VMSLE, vm, vs2, vs1, vd) <-> "vmsge.vv" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ vreg_name(vs1) ^ maybe_vmask(vm),
+    VVCMPTYPE(VVCMP_VMSLE, vm, vs1, vs2, vd) <-> "vmsge.vv" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ vreg_name(vs1) ^ maybe_vmask(vm),
 
     /*! vmsgeu.vv vd, va, vb, vm  =>  vmsleu.vv vd, vb, va, vm */
-    VVCMPTYPE(VVCMP_VMSLEU, vm, vs2, vs1, vd) <-> "vmsgeu.vv" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ vreg_name(vs1) ^ maybe_vmask(vm),
+    VVCMPTYPE(VVCMP_VMSLEU, vm, vs1, vs2, vd) <-> "vmsgeu.vv" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ vreg_name(vs1) ^ maybe_vmask(vm),
 
     /*! vmsgt.vv vd, va, vb, vm  =>  vmslt.vv vd, vb, va, vm */
-    VVCMPTYPE(VVCMP_VMSLT, vm, vs2, vs1, vd) <-> "vmsgt.vv" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ vreg_name(vs1) ^ maybe_vmask(vm),
+    VVCMPTYPE(VVCMP_VMSLT, vm, vs1, vs2, vd) <-> "vmsgt.vv" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ vreg_name(vs1) ^ maybe_vmask(vm),
 
     /*! vmsgtu.vv vd, va, vb, vm  =>  vmsltu.vv vd, vb, va, vm */
-    VVCMPTYPE(VVCMP_VMSLTU, vm, vs2, vs1, vd) <-> "vmsgtu.vv" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ vreg_name(vs1) ^ maybe_vmask(vm),
+    VVCMPTYPE(VVCMP_VMSLTU, vm, vs1, vs2, vd) <-> "vmsgtu.vv" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ vreg_name(vs1) ^ maybe_vmask(vm),
 
     /*! vmslt.vi vd, va, i, vm  =>  vmsle.vi vd, va, i-1, vm */
     VICMPTYPE(VICMP_VMSLE, vm, vs2, simm, vd) <-> "vmslt.vi" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ vreg_name(vs2) ^ sep(()) ^ simm5_plus_1(simm) ^ maybe_vmask(vm),
@@ -214,9 +214,9 @@ mapping pseudoinstructions = {
 
     /*!
         vl1r.v vd, rs  =>  vl1re8.v vd, rs
-        vl2r.v vd, rs  =>  vl1re8.v vd, rs
-        vl4r.v vd, rs  =>  vl1re8.v vd, rs
-        vl8r.v vd, rs  =>  vl1re8.v vd, rs
+        vl2r.v vd, rs  =>  vl2re8.v vd, rs
+        vl4r.v vd, rs  =>  vl4re8.v vd, rs
+        vl8r.v vd, rs  =>  vl8re8.v vd, rs
     */
     VLRETYPE(nf, rs1, VLE8, vd) <-> "vl" ^ nfields_pow2_string(nf) ^ "r.v" ^ spc(()) ^ vreg_name(vd) ^ sep(()) ^ "(" ^ reg_name(rs1) ^ ")",
 
@@ -242,10 +242,10 @@ mapping pseudoinstructions = {
     CSRReg(csr, rs, x0, CSRRW) <-> "csrw" ^ spc(()) ^ csr_name_map(csr) ^ sep(()) ^ reg_name(rs),
 
     /*! csrs csr, rs  =>  csrrs x0, csr, rs */
-    CSRReg(csr, x0, rs, CSRRS) <-> "csrs" ^ spc(()) ^ csr_name_map(csr) ^ sep(()) ^ reg_name(rs),
+    CSRReg(csr, rs, x0, CSRRS) <-> "csrs" ^ spc(()) ^ csr_name_map(csr) ^ sep(()) ^ reg_name(rs),
 
     /*! csrc csr, rs  =>  csrrc x0, csr, rs */
-    CSRReg(csr, x0, rs, CSRRC) <-> "csrc" ^ spc(()) ^ csr_name_map(csr) ^ sep(()) ^ reg_name(rs),
+    CSRReg(csr, rs, x0, CSRRC) <-> "csrc" ^ spc(()) ^ csr_name_map(csr) ^ sep(()) ^ reg_name(rs),
 
     /*! csrwi csr, imm  =>  csrrwi x0, csr, imm */
     CSRImm(csr, imm, x0, CSRRW) <-> "csrwi" ^ spc(()) ^ csr_name_map(csr) ^ sep(()) ^ hex_bits_5(imm),

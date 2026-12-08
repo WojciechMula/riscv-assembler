@@ -8079,7 +8079,7 @@ fn parse_cpopw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_csrc(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (csr, rs) = parse_args_csr_rs_e918f372(parser)?;
-    encode_csrreg(csr, x0, rs, csrop::CSRRC, ctx)
+    encode_csrreg(csr, rs, x0, csrop::CSRRC, ctx)
 }
 fn parse_csrci(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (csr, imm) = parse_args_csr_imm_b547c2a4(parser)?;
@@ -8121,7 +8121,7 @@ fn parse_csrrwi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_csrs(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (csr, rs) = parse_args_csr_rs_e918f372(parser)?;
-    encode_csrreg(csr, x0, rs, csrop::CSRRS, ctx)
+    encode_csrreg(csr, rs, x0, csrop::CSRRS, ctx)
 }
 fn parse_csrsi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (csr, imm) = parse_args_csr_imm_b547c2a4(parser)?;
@@ -10118,7 +10118,7 @@ fn parse_negw(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
         return err!("requires 64-bit mode (the context is 32-bit)");
     }
 
-    encode_rtypew(x0, rs, rd, ropw::SUBW, ctx)
+    encode_rtypew(rs, x0, rd, ropw::SUBW, ctx)
 }
 fn parse_nop() -> crate::Result<u32> {
     encode_itype(BitVector::<12>::new_safe(0b000000000000), x0, x0, iop::ADDI)
@@ -10585,7 +10585,7 @@ fn parse_sm4ks(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_snez(parser: &mut Parser) -> crate::Result<u32> {
     let (rd, rs) = parse_args_rd_rs_6208a3e1(parser)?;
-    encode_rtype(x0, rs, rd, rop::SLTU)
+    encode_rtype(rs, x0, rd, rop::SLTU)
 }
 fn parse_sra(parser: &mut Parser) -> crate::Result<u32> {
     let op = rop::SRA;
@@ -12915,8 +12915,8 @@ fn parse_vmnor_mm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_mmtype(funct6, vs2, vs1, vd, ctx)
 }
 fn parse_vmnot_m(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_mmtype(mmfunct6::MM_VMNAND, vs2, vs1, vd, ctx)
+    let (vd, vs) = parse_args_vd_vs_f9d1d59f(parser)?;
+    encode_mmtype(mmfunct6::MM_VMNAND, vs, vs, vd, ctx)
 }
 fn parse_vmor_mm(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = mmfunct6::MM_VMOR;
@@ -12968,8 +12968,8 @@ fn parse_vmseq_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     encode_vxcmptype(funct6, vm, vs2, rs1, vd, ctx)
 }
 fn parse_vmset_m(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let (vd, vs2, vs1) = parse_args_vd_vs2_vs1_2b7a91a7(parser)?;
-    encode_mmtype(mmfunct6::MM_VMXNOR, vs2, vs1, vd, ctx)
+    let vd = parse_args_vd_2c53eadb(parser)?;
+    encode_mmtype(mmfunct6::MM_VMXNOR, vd, vd, vd, ctx)
 }
 fn parse_vmsge_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, simm, vm) = parse_args_vd_vs2_simm_vm_7f3f291f(parser)?;
@@ -12977,7 +12977,7 @@ fn parse_vmsge_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_vmsge_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLE, vm, vs2, vs1, vd, ctx)
+    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLE, vm, vs1, vs2, vd, ctx)
 }
 fn parse_vmsgeu_vi_case0(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vm) = parse_args_vd_vs2_vm_51aa35fc(parser)?;
@@ -13003,7 +13003,7 @@ fn parse_vmsgeu_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_vmsgeu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLEU, vm, vs2, vs1, vd, ctx)
+    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLEU, vm, vs1, vs2, vd, ctx)
 }
 fn parse_vmsgt_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vicmpfunct6::VICMP_VMSGT;
@@ -13012,7 +13012,7 @@ fn parse_vmsgt_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_vmsgt_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLT, vm, vs2, vs1, vd, ctx)
+    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLT, vm, vs1, vs2, vd, ctx)
 }
 fn parse_vmsgt_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSGT;
@@ -13026,7 +13026,7 @@ fn parse_vmsgtu_vi(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 }
 fn parse_vmsgtu_vv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let (vd, vs2, vs1, vm) = parse_args_vd_vs2_vs1_vm_92cc597f(parser)?;
-    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLTU, vm, vs2, vs1, vd, ctx)
+    encode_vvcmptype(vvcmpfunct6::VVCMP_VMSLTU, vm, vs1, vs2, vd, ctx)
 }
 fn parse_vmsgtu_vx(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let funct6 = vxcmpfunct6::VXCMP_VMSGTU;
