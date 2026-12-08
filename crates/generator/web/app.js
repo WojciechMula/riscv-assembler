@@ -39,6 +39,14 @@ function coloured(label, classes = "") {
   return { class: `${classes} extension`.trim(), style: `--hue: ${HUES.get(label)}`, title: `extension ${EXTENSION.get(label).name}` };
 }
 
+// --- searching ---------------------------------------------------------------
+
+/// The words of a search box, separated with spaces.
+const searchWords = (id) => $(id).value.toLowerCase().split(/\s+/).filter(Boolean);
+
+/// Whether the text contains all the words, in any order.
+const matches = (text, words) => words.every((word) => text.toLowerCase().includes(word));
+
 // --- the list of instructions ------------------------------------------------
 
 const MNEMONICS = new Map(MODEL.mnemonics.map((m) => [m.name, m]));
@@ -108,12 +116,13 @@ function renderRow(row) {
 }
 
 function renderList() {
-  const query = $("search").value.trim().toLowerCase();
+  const words = searchWords("search");
   const onlyAvailable = $("only-available").checked;
-  const found = ROWS.filter((r) => r.mnemonic.name.includes(query) && (!onlyAvailable || available(r)));
-  // exact matches and prefixes first
-  const rank = ({ mnemonic: m }) => (m.name === query ? 0 : m.name.startsWith(query) ? 1 : 2);
-  if (query) found.sort((a, b) => rank(a) - rank(b));
+  const found = ROWS.filter((r) => matches(r.mnemonic.name, words) && (!onlyAvailable || available(r)));
+  // exact matches and prefixes of the first word go first
+  const [first] = words;
+  const rank = ({ mnemonic: m }) => (m.name === first ? 0 : m.name.startsWith(first) ? 1 : 2);
+  if (first) found.sort((a, b) => rank(a) - rank(b));
 
   const count = (rows) => new Set(rows.map((r) => r.mnemonic)).size;
   $("count").textContent = `${count(found)} of ${count(ROWS)} instructions`;
@@ -305,9 +314,9 @@ function renderResult() {
 // --- context -----------------------------------------------------------------
 
 function renderExtensions() {
-  const query = $("extension-search").value.trim().toLowerCase();
+  const words = searchWords("extension-search");
   $("extensions").replaceChildren(
-    ...EXTENSIONS.filter((e) => e.name.toLowerCase().includes(query)).map((e) => {
+    ...EXTENSIONS.filter((e) => matches(e.name, words)).map((e) => {
       const box = el("input", {
         type: "checkbox",
         checked: state.ctx.extensions.has(e.label),
@@ -441,8 +450,8 @@ function renderExtensionRow(e) {
 }
 
 function renderTable() {
-  const query = $("table-search").value.trim().toLowerCase();
-  const found = EXTENSIONS.filter((e) => `${e.name} ${DOCS.get(e.label)?.long_name ?? ""}`.toLowerCase().includes(query));
+  const words = searchWords("table-search");
+  const found = EXTENSIONS.filter((e) => matches(`${e.name} ${DOCS.get(e.label)?.long_name ?? ""}`, words));
   $("table-count").textContent = `${found.length} of ${EXTENSIONS.length} extensions`;
   $("table").replaceChildren(...found.map(renderExtensionRow));
 }
