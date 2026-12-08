@@ -272,14 +272,6 @@ impl<'a> Parser<'a> {
         }
     }
 
-    pub fn optional_unsigned_nonzero<const N: usize>(&mut self) -> crate::Result<BitVector<N>> {
-        if self.starts_like_number() {
-            self.expect_unsigned_immediate::<N>()
-        } else {
-            Ok(BitVector::<N>::zero())
-        }
-    }
-
     /// A number in range -15..16, which is encoded as the number minus 1.
     pub fn simm5_plus_1(&mut self) -> crate::Result<BitVector<5>> {
         let (positive, magnitude) = self.expect_i64()?;

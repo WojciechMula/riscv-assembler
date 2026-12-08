@@ -436,9 +436,6 @@ impl CodeGenerator<'_> {
                         ir::OperandKind::OptionalSigned { width } => {
                             format!("parser.optional_signed::<{width}>()")
                         }
-                        ir::OperandKind::OptionalUnsigned { width } => {
-                            format!("parser.optional_unsigned_nonzero::<{width}>()")
-                        }
                         ir::OperandKind::SignedOrUnsigned { width } => {
                             format!("parser.expect_signed_or_unsigned_immediate::<{width}>()")
                         }

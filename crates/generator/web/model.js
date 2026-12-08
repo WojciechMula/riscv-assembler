@@ -221,7 +221,6 @@ function limits(kind) {
     case "OptionalSigned":
     case "Label": return [-(2 ** (w - 1)), 2 ** (w - 1) - 1];
     case "Unsigned":
-    case "OptionalUnsigned": return [0, 2 ** w - 1];
     case "SignedOrUnsigned": return [-(2 ** (w - 1)), 2 ** w - 1];
     case "Imm5Plus1": return [-15, 16];
   }
@@ -269,7 +268,7 @@ function initialValue(control) {
       const preferred = { rd: 10, rdc: 10, rs1: 11, rsc1: 11, rs2: 12, rsc2: 12, rs3: 13, vd: 1, vs1: 2, vs2: 3, vs3: 1, pred: 15, succ: 15 }[control.name];
       return control.choices.some((c) => c.value === preferred) ? preferred : control.choices[0].value;
     }
-    case "number": return control.kind === "OptionalUnsigned" ? "0" : "1";
+    case "number": return "1";
   }
 }
 
@@ -347,7 +346,7 @@ function operandValue(control, input) {
       if (number < control.min || number > control.max) {
         throw new AsmError(`${control.name}: ${number} is outside the range ${control.min}..${control.max}`);
       }
-      const text = control.kind === "OptionalUnsigned" && number === 0 ? "" : input.trim();
+      const text = input.trim();
       if (control.kind === "Imm5Plus1") return [text, truncate(number - 1, 5)];
       return [text, truncate(number, control.operand.kind[control.kind].width)];
     }

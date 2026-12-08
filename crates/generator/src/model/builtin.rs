@@ -31,12 +31,6 @@ pub enum Builtin {
     /// Parse stack pointer register (sp or x2)
     StackPointer,
 
-    /// Nonzero k-bit constant or 0 if nothing
-    MaybeNonzero {
-        k: usize,
-        binding: String,
-    },
-
     /// Parse CSR name or number
     CsrName {
         binding: String,

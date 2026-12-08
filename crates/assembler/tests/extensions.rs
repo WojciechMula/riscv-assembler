@@ -265,7 +265,7 @@ fn test_optional_immediate_reports_errors() {
     let ctx = Context::xlen64();
     let message = |s: &str| assemble(s, &ctx, &mut NoLabels).err().unwrap().to_string();
 
-    assert_eq!(message("c.nop 64"), "64 is outside the range 0..63");
+    assert_eq!(message("c.nop 64"), "64 is outside the range -32..31");
     assert_eq!(
         message("lw x1, 4096(x2)"),
         "4096 is outside the range -2048..2047"

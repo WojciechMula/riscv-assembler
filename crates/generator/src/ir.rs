@@ -125,10 +125,6 @@ pub enum OperandKind {
     OptionalSigned {
         width: usize,
     },
-    /// May be omitted, then it is zero
-    OptionalUnsigned {
-        width: usize,
-    },
     SignedOrUnsigned {
         width: usize,
     },

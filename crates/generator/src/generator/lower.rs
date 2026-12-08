@@ -169,11 +169,6 @@ fn steps(args: &[Value], sail: &Sail) -> crate::Result<Vec<ir::Step>> {
                         *k,
                         ir::OperandKind::SignedOrUnsigned { width: *k },
                     )),
-                    Builtin::MaybeNonzero { k, binding } => result.push(operand(
-                        binding,
-                        *k,
-                        ir::OperandKind::OptionalUnsigned { width: *k },
-                    )),
                     Builtin::CsrName { binding } => {
                         result.push(operand(binding, 12, ir::OperandKind::Csr))
                     }

@@ -1,3 +1,4 @@
+use crate::model::BitVector;
 use crate::model::Builtin;
 use crate::model::FunctionInvocation;
 use crate::model::Instruction;
@@ -7,7 +8,6 @@ use crate::model::Value;
 use crate::model::rewrite;
 
 pub fn patch_assembly_definitions(mapping: &mut StringMapping) {
-    patch_c_nop(mapping);
     patch_load(mapping);
     patch_utype(mapping);
     patch_jalr(mapping);
@@ -15,6 +15,7 @@ pub fn patch_assembly_definitions(mapping: &mut StringMapping) {
     patch_visg(mapping);
     patch_bf16_conversions(mapping);
     patch_zicbop(mapping);
+    patch_fence_i(mapping);
 }
 
 /// Patches which can be applied only after mnemonics are expanded, as they
@@ -67,57 +68,6 @@ fn replace_known_functions_aux(v: &Value) -> Option<Value> {
     };
 
     res.map(|v| v.into())
-}
-
-fn patch_c_nop(mapping: &mut StringMapping) {
-    /*
-        before:
-
-        C_NOP(0b000000) <-> "c.nop",
-        C_NOP(imm) if neq_bits(imm, zeros(6)) <-> "c.nop" ^ spc(()) ^ hex_bits_signed_6(imm)
-
-        after:
-
-        C_NOP(imm) <-> "c.nop" ^ spc(()) ^ maybe_nonzero_imm_6(imm)
-    */
-
-    mapping.pairs.retain(|pair| {
-        if let Value::FunctionInvocation(f) = &pair.value {
-            f.name != "C_NOP"
-        } else {
-            true
-        }
-    });
-
-    let var = Value::Symbol("imm".to_string());
-
-    fn mk_fun(name: &str, args: Vec<Value>) -> Value {
-        let fun = FunctionInvocation {
-            name: name.to_string(),
-            args,
-        };
-
-        Value::FunctionInvocation(fun)
-    }
-
-    let lhs = mk_fun("C_NOP", vec![var.clone()]);
-    let binding = var.as_symbol().expect("expected symbol");
-
-    let rhs = Value::StringConcatenation(vec![
-        Value::String("c.nop".to_string()),
-        Builtin::Space.into(),
-        Builtin::MaybeNonzero {
-            k: 6,
-            binding: binding.clone(),
-        }
-        .into(),
-    ]);
-
-    mapping.pairs.push(StringPair {
-        value: lhs,
-        text: rhs,
-        cond: None,
-    })
 }
 
 fn patch_load(mapping: &mut StringMapping) {
@@ -300,6 +250,41 @@ fn patch_zicbop(mapping: &mut StringMapping) {
     */
     let args = text_of_constructor(mapping, "ZICBOP");
     rename_function(args, "hex_bits_12", "hex_bits_signed_12");
+}
+
+/// `fence.i` is defined by separate `forwards` and `backwards` entries, which
+/// the parser ignores.
+fn patch_fence_i(mapping: &mut StringMapping) {
+    /*
+        before:
+
+        forwards FENCEI(0x000, rs1, rd) if rs1 == zreg & rd == zreg => "fence.i",
+        backwards "fence.i" => FENCEI(0x000, zreg, zreg)
+
+        after:
+
+        FENCEI(0x000, zreg, zreg) <-> "fence.i"
+    */
+    assert!(
+        !mapping
+            .pairs
+            .iter()
+            .any(|pair| is_function(&pair.value, "FENCEI")),
+        "FENCEI is already defined"
+    );
+
+    let zreg = Value::Symbol("zreg".to_string());
+    let funct12 = BitVector::try_new(0, 12).expect("12-bit zero");
+    let value = FunctionInvocation {
+        name: "FENCEI".to_string(),
+        args: vec![Value::BitVector(funct12), zreg.clone(), zreg],
+    };
+
+    mapping.pairs.push(StringPair {
+        value: Value::FunctionInvocation(value),
+        text: Value::String("fence.i".to_string()),
+        cond: None,
+    });
 }
 
 /// Returns the parts of the text of the constructor `name`.

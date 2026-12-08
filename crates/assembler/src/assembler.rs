@@ -421,6 +421,7 @@ fn assemble_aux(
         "fdiv.h" => parse_fdiv_h(p, ctx),
         "fdiv.s" => parse_fdiv_s(p, ctx),
         "fence" => parse_fence(p),
+        "fence.i" => parse_fence_i(ctx),
         "fence.tso" => parse_fence_tso(),
         "feq.d" => parse_feq_d(p, ctx),
         "feq.h" => parse_feq_h(p, ctx),
@@ -4253,8 +4254,8 @@ fn parse_args_csr_rs_e918f372(parser: &mut Parser) -> crate::Result<(BitVector<1
 
     Ok((csr, rs))
 }
-fn parse_args_imm_294a9662(parser: &mut Parser) -> crate::Result<BitVector<6>> {
-    let imm = parser.optional_unsigned_nonzero::<6>()?;
+fn parse_args_imm_41cce37a(parser: &mut Parser) -> crate::Result<BitVector<6>> {
+    let imm = parser.expect_signed_immediate::<6>()?;
 
     Ok(imm)
 }
@@ -7915,9 +7916,26 @@ fn parse_c_mv(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
 
     encode_c_mv(rd, rs2, ctx)
 }
-fn parse_c_nop(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
-    let imm = parse_args_imm_294a9662(parser)?;
+fn parse_c_nop_case0(ctx: &Context) -> crate::Result<u32> {
+    encode_c_nop(BitVector::<6>::new(0b000000), ctx)
+}
+fn parse_c_nop_case1(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+    let imm = parse_args_imm_41cce37a(parser)?;
+    if !(imm != BitVector::<6>::new(0b000000)) {
+        return err!("argument `imm` must not be zero");
+    }
+
     encode_c_nop(imm, ctx)
+}
+fn parse_c_nop(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
+    let mut alternatives = Alternatives::default();
+    if let Some(code) = alternatives.attempt(parser, |_| parse_c_nop_case0(ctx)) {
+        return Ok(code);
+    }
+    if let Some(code) = alternatives.attempt(parser, |parser| parse_c_nop_case1(parser, ctx)) {
+        return Ok(code);
+    }
+    alternatives.failure()
 }
 fn parse_c_not(parser: &mut Parser, ctx: &Context) -> crate::Result<u32> {
     let rsdc = parse_args_rsdc_2a19964f(parser)?;
@@ -8429,6 +8447,9 @@ fn parse_fence(parser: &mut Parser) -> crate::Result<u32> {
         return Ok(code);
     }
     alternatives.failure()
+}
+fn parse_fence_i(ctx: &Context) -> crate::Result<u32> {
+    encode_fencei(BitVector::<12>::new(0b000000000000), zreg, zreg, ctx)
 }
 fn parse_fence_tso() -> crate::Result<u32> {
     encode_fence_tso()
@@ -18379,6 +18400,21 @@ fn encode_fence(
         | (succ.val << 20)
         | (pred.val << 24)
         | (fm.val << 28))
+}
+fn encode_fencei(
+    funct12: BitVector<12>,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
+    if !(is_extension_enabled(ctx, Extension::Ext_Zifencei)) {
+        return err!("required extension Zifencei");
+    }
+    Ok(0b0001111_u32
+        | (encdec_reg(rd).val << 7)
+        | (0b001_u32 << 12)
+        | (encdec_reg(rs1).val << 15)
+        | (funct12.val << 20))
 }
 fn encode_fence_tso() -> crate::Result<u32> {
     Ok(0b10000011001100000000000000001111_u32)

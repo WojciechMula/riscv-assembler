@@ -261,3 +261,29 @@ fn check_rejected(cases: &[&str]) {
         );
     }
 }
+
+/// The immediate of `c.nop` is signed and can be left out, but it isn't zero.
+#[test]
+fn test_compressed_nop() {
+    check(
+        Context::xlen64(),
+        &[
+            ("c.nop", 0x0001),
+            ("c.nop 1", 0x0005),
+            ("c.nop 31", 0x007d),
+            ("c.nop -1", 0x107d),
+            ("c.nop -32", 0x1001),
+        ],
+    );
+
+    check_rejected(&["c.nop 0", "c.nop 32", "c.nop 63", "c.nop -33", "c.nop a0"]);
+}
+
+/// Sail defines the syntax of `fence.i` in one-directional entries.
+#[test]
+fn test_fence_i() {
+    check(Context::xlen64(), &[("fence.i", 0x0000100f)]);
+    check(Context::xlen32(), &[("fence.i", 0x0000100f)]);
+
+    check_rejected(&["fence.i a0"]);
+}

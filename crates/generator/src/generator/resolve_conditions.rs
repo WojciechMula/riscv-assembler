@@ -3,6 +3,7 @@ use crate::ir::Constant;
 use crate::ir::Expr;
 use crate::ir::Op;
 use crate::ir::Rhs;
+use crate::model::BitVector;
 use crate::model::FunctionInvocation;
 use crate::model::Value;
 use crate::model::rewrite;
@@ -677,6 +678,20 @@ fn bits_of(value: &Value) -> Option<(&String, bool)> {
     }
 }
 
+/// A literal, or `zeros(n)`.
+fn bitvector_constant(value: &Value) -> Option<BitVector> {
+    match value {
+        Value::BitVector(bv) => Some(bv.clone()),
+        Value::FunctionInvocation(FunctionInvocation { name, args }) if name == "zeros" => {
+            match args.as_slice() {
+                [Value::Integer(width @ 1..=64)] => BitVector::try_new(0, *width as usize).ok(),
+                _ => None,
+            }
+        }
+        _ => None,
+    }
+}
+
 pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
     let FunctionInvocation { name, args } = cond.as_fn_call().ok()?;
 
@@ -691,15 +706,15 @@ pub fn resolve_runtime_cond(cond: &Value) -> Option<Condition> {
     match (name.as_str(), args.len()) {
         ("neq_bits", 2) => {
             if let Value::Symbol(variable) = &args[0] {
-                if let Value::BitVector(bv) = &args[1] {
+                if let Some(bv) = bitvector_constant(&args[1]) {
                     let forbidden = if bv.val == 0 {
                         "zero".to_owned()
                     } else {
-                        rust::bitvector_value(bv)
+                        rust::bitvector_value(&bv)
                     };
 
                     return value(
-                        compare(variable, Op::Ne, Rhs::Constant(Constant::Bits(bv.clone()))),
+                        compare(variable, Op::Ne, Rhs::Constant(Constant::Bits(bv))),
                         format!("argument `{variable}` must not be {forbidden}"),
                     );
                 }
@@ -1117,6 +1132,10 @@ mod test {
 
         assert_eq!(
             messages(&cond("neq_bits", zero)),
+            ["argument `x` must not be zero"]
+        );
+        assert_eq!(
+            messages(&cond("neq_bits", call("zeros", vec![Value::Integer(6)]))),
             ["argument `x` must not be zero"]
         );
         assert_eq!(
