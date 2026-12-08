@@ -1,2 +1,5 @@
 dump.sail
 sail_smt_cache
+dump.sail.tmp
+dump.sail.version
+repos/

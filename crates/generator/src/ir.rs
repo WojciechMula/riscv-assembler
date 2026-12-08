@@ -20,6 +20,20 @@ pub struct Assembler {
     pub(crate) extensions: Extensions,
     /// Ratified RISC-V profiles
     pub profiles: Vec<Profile>,
+    /// The version of https://github.com/riscv/sail-riscv/ the model comes from
+    pub sail: Version,
+    /// The version of the repository the profiles come from
+    pub profiles_version: Version,
+}
+
+/// A commit of a git repository.
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct Version {
+    /// The address of the repository
+    pub url: String,
+    pub hash: String,
+    /// The date of the commit, `YYYY-MM-DD`
+    pub date: String,
 }
 
 #[derive(Debug, Clone, Serialize)]

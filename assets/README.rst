@@ -4,12 +4,15 @@
 
 Please run `./prepare.sh` (or see what's there).
 
+The script checks out https://github.com/riscv/sail-riscv/ to
+`repos/sail-riscv`; an existing checkout is not updated. Besides `dump.sail`
+it creates `dump.sail.version` with the commit of the checkout, the generator
+needs both files.
+
 Prerequirements:
 
-* checked out https://github.com/riscv/sail-riscv/
-* run `./build_simulators.sh` in the `sail-riscv` project to create
-  configuration files
-* installed `sail` binary, it should be available in your path
+* installed `sail` binary, available through `opam`
+* `git` and `cmake` (plus a C++ compiler)
 
 
 RISC-V profiles
@@ -18,3 +21,4 @@ RISC-V profiles
 The directory `profiles` holds the definitions of profiles from
 https://github.com/riscv/riscv-unified-db/, they are used by the instruction
 browser. Run `./fetch_profiles.sh` to update them to the latest version.
+The repository is checked out to `repos/riscv-unified-db`.

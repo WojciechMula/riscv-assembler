@@ -12,6 +12,8 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 pub use assembler::Extension;
 pub use assembler::Extensions;
+pub use assembler::SAIL_DATE;
+pub use assembler::SAIL_HASH;
 pub use assembler::assemble;
 pub use assembler::is_extension_enabled;
 pub use assembler::is_extension_supported;

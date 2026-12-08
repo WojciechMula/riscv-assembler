@@ -4,6 +4,10 @@
 // Code generated automatically; DO NOT EDIT
 use crate::err;
 use crate::helpers::*;
+/// The commit of https://github.com/riscv/sail-riscv the assembler is generated from.
+pub const SAIL_HASH: &str = "d5310f5280a4b6274caec1e5af336fe62c953253";
+/// The date of the commit `SAIL_HASH`, `YYYY-MM-DD`.
+pub const SAIL_DATE: &str = "2026-12-08";
 /// Assembles a single instruction.
 ///
 /// The caller has to pass a trimmed line, i.e. the result of `str::trim()`:

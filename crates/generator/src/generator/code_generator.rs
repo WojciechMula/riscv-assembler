@@ -103,6 +103,15 @@ pub fn write_file(assembler: &ir::Assembler, output: &Path) -> crate::Result<()>
     writeln!(f, "use crate::helpers::*;")?;
     writeln!(f, "use crate::err;")?;
 
+    writeln!(
+        f,
+        "/// The commit of {} the assembler is generated from.",
+        assembler.sail.url
+    )?;
+    writeln!(f, "pub const SAIL_HASH: &str = {:?};", assembler.sail.hash)?;
+    writeln!(f, "/// The date of the commit `SAIL_HASH`, `YYYY-MM-DD`.")?;
+    writeln!(f, "pub const SAIL_DATE: &str = {:?};", assembler.sail.date)?;
+
     f.write_all(cg.emit_dispatcher_function().as_bytes())?;
     f.write_all(assembler.csrs.rust()?.as_bytes())?;
     f.write_all(cg.declare_referenced_csrs().as_bytes())?;

@@ -48,14 +48,19 @@ mod resolve_enums;
 mod resolve_structs;
 mod rust;
 mod rust_signature;
+mod version;
 
 pub fn generate(
     input: &Path,
+    input_version: &Path,
     pseudoinstr: &Path,
     profiles: &Path,
     output: &Path,
     page: &Path,
 ) -> crate::Result<()> {
+    let sail_version = version::load(input_version)?;
+    let profiles_version = version::load(&profiles.join("VERSION"))?;
+
     info!("Reading {}", input.display());
     let contents = std::fs::read_to_string(input)?;
 
@@ -148,6 +153,8 @@ pub fn generate(
     info!("Building the intermediate model");
     let mut assembler = build_model(expanded, &signatures, types, csr, extensions, &sail)?;
     assembler.profiles = profiles;
+    assembler.sail = sail_version;
+    assembler.profiles_version = profiles_version;
 
     info!("Saving to {}", output.display());
     code_generator::write_file(&assembler, output)?;
@@ -246,6 +253,8 @@ fn build_model(
         csrs,
         extensions,
         profiles: Vec::new(),
+        sail: ir::Version::default(),
+        profiles_version: ir::Version::default(),
     })
 }
 

@@ -1,24 +1,42 @@
 #!/bin/bash
 
-if [[ ${RISCV_SAIL} == "" ]]
-then
-    echo "Please define RISCV_SAIL pointing the sources of https://github.com/riscv/sail-riscv/"
-    exit 1
-fi
-
-config=${RISCV_SAIL}/build/config/rv64d_v128_e64.json
-
-if [[ ! -f ${config} ]]
-then
-    echo "${config} not found, make sure you run ./build_simulators.sh in ${RISCV_SAIL}"
-fi
+# Creates `dump.sail`, the input for the generator, from the sources of
+# https://github.com/riscv/sail-riscv/.
+#
+# The sources are checked out to `repos/sail-riscv`.
 
 set -e
-set -x
+
+url=https://github.com/riscv/sail-riscv
+assets=$(dirname "$(realpath "$0")")
+
+sail_riscv=${assets}/repos/sail-riscv
+
+if [[ ! -d ${sail_riscv} ]]
+then
+    git clone --depth 1 ${url} "${sail_riscv}"
+fi
+
+config=${sail_riscv}/build/config/rv64d_v128_e64.json
 
 eval $(opam env)
 
-sail --project ${RISCV_SAIL}/model/riscv.sail_project \
+# Configuring the project is enough to create the configuration files,
+# there's no need to build the simulator.
+if [[ ! -f ${config} ]]
+then
+    cmake -S "${sail_riscv}" -B "${sail_riscv}/build" -DCMAKE_BUILD_TYPE=Release
+fi
+
+# sail creates its cache in the current directory
+cd "${assets}"
+
+set -x
+
+sail --project "${sail_riscv}/model/riscv.sail_project" \
      --all-modules \
      --output-sail \
-     --config ${config} > dump.sail
+     --config "${config}" > dump.sail.tmp
+
+mv dump.sail.tmp dump.sail
+git -C "${sail_riscv}" log -1 --format="${url}%ncommit %H%ndate %cs" > dump.sail.version

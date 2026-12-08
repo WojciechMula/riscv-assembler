@@ -71,6 +71,8 @@ table { border-collapse: collapse; }
 td { padding: .15rem 1rem .15rem 0; border-bottom: 1px solid var(--line); }
 .swatch { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; margin-right: .4rem; }
 details[open] { flex-basis: 100%; }
+#versions { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-left: auto; font-size: .85rem; }
+#versions a { color: var(--accent); }
 summary { cursor: pointer; }
 details .line { margin: .5rem 0; }
 #extensions { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); max-height: 40vh; overflow: auto; }
@@ -99,6 +101,7 @@ details .line { margin: .5rem 0; }
     </p>
     <div id="extensions"></div>
   </details>
+  <span id="versions" class="hint"></span>
 </header>
 <nav>
   <input id="search" type="search" placeholder="Search instructions" aria-label="Search instructions" autocomplete="off" spellcheck="false">

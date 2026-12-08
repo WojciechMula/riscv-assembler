@@ -353,7 +353,15 @@ function selectProfile(name) {
   contextChanged();
 }
 
+/// A link to the commit of a repository the page is generated from.
+function version(name, { url, hash, date }) {
+  const link = el("a", { href: `${url.replace(/\/$/, "")}/tree/${hash}`, title: hash }, hash.slice(0, 8));
+  return el("span", {}, `${name} `, link, ` (${date})`);
+}
+
 // --- start -------------------------------------------------------------------
+
+$("versions").replaceChildren(version("sail-riscv", MODEL.sail), version("riscv-unified-db", MODEL.profiles_version));
 
 $("csr-names").replaceChildren(...[...CSR_NAMES.keys()].map((name) => el("option", { value: name })));
 $("search").addEventListener("input", renderList);
