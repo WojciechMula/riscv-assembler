@@ -279,8 +279,10 @@ function renderForm() {
   const doc = INSTRUCTION_DOCS.get(mnemonic.name);
   $("description").hidden = !doc;
   if (doc) {
-    $("long-name").textContent = doc.long_name;
-    $("description-text").textContent = doc.description;
+    for (const [id, text] of [["long-name", doc.long_name], ["description-text", doc.description]]) {
+      $(id).textContent = text;
+      $(id).hidden = !text;
+    }
   }
 
   $("variants").replaceChildren(

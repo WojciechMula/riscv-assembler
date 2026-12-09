@@ -68,12 +68,21 @@ fn parse(document: &Yaml) -> Option<ir::InstructionDoc> {
         return None;
     }
 
-    let text = |key: &str| document[key].as_str().unwrap_or_default().trim().to_owned();
+    let text = |key: &str, placeholder: &str| {
+        let text = document[key].as_str().unwrap_or_default().trim();
+        if text == placeholder { "" } else { text }.to_owned()
+    };
+
+    let long_name = text("long_name", "No synopsis available");
+    let description = text("description", "No description available.");
+    if long_name.is_empty() && description.is_empty() {
+        return None;
+    }
 
     Some(ir::InstructionDoc {
         name: name.to_owned(),
-        long_name: text("long_name"),
-        description: text("description"),
+        long_name,
+        description,
     })
 }
 
@@ -94,6 +103,17 @@ mod test {
         assert_eq!(got.name, "addi");
         assert_eq!(got.long_name, "Add immediate");
         assert_eq!(got.description, "Adds a value.");
+    }
+
+    #[test]
+    fn test_placeholders_are_skipped() {
+        let got = doc("name: a\nlong_name: Add\ndescription: No description available.\n").unwrap();
+        assert_eq!(got.long_name, "Add");
+        assert_eq!(got.description, "");
+
+        let text =
+            "name: a\nlong_name: No synopsis available\ndescription: No description available.\n";
+        assert!(doc(text).is_none());
     }
 
     #[test]
