@@ -52,6 +52,7 @@ mod resolve_enums;
 mod resolve_structs;
 mod rust;
 mod rust_signature;
+pub mod udb_encodings;
 mod version;
 
 pub fn generate(
@@ -62,6 +63,35 @@ pub fn generate(
     output: &Path,
     page: &Path,
 ) -> crate::Result<()> {
+    let assembler = build(input, input_version, pseudoinstr, udb)?;
+
+    info!("Saving to {}", output.display());
+    code_generator::write_file(&assembler, output)?;
+
+    info!("Saving to {}", page.display());
+    html::write_file(&assembler, page)?;
+
+    Ok(())
+}
+
+/// Compares the encodings of the instructions in the Sail dump with unified-db.
+pub fn check_udb_encodings(
+    input: &Path,
+    input_version: &Path,
+    pseudoinstr: &Path,
+    udb: &Path,
+) -> crate::Result<udb_encodings::Report> {
+    let assembler = build(input, input_version, pseudoinstr, udb)?;
+    udb_encodings::check(&assembler, udb)
+}
+
+/// Builds the intermediate model from the Sail dump and the unified-db files.
+pub fn build(
+    input: &Path,
+    input_version: &Path,
+    pseudoinstr: &Path,
+    udb: &Path,
+) -> crate::Result<ir::Assembler> {
     let sail_version = version::load(input_version)?;
     let udb_version = version::load(&udb.join("VERSION"))?;
 
@@ -177,13 +207,7 @@ pub fn generate(
         assembler.instruction_docs.len()
     );
 
-    info!("Saving to {}", output.display());
-    code_generator::write_file(&assembler, output)?;
-
-    info!("Saving to {}", page.display());
-    html::write_file(&assembler, page)?;
-
-    Ok(())
+    Ok(assembler)
 }
 
 fn build_model(

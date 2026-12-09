@@ -22,3 +22,15 @@ The directory `udb` holds the definitions of profiles, extensions and instructio
 https://github.com/riscv/riscv-unified-db/, they are used by the instruction
 browser. Run `./fetch_udb.sh` to update them to the latest version.
 The repository is checked out to `repos/riscv-unified-db`.
+
+The encodings of the instructions in the two sources can be compared with::
+
+    cargo run -p generator --bin check_udb
+
+The tool compares the bits which don't depend on operands, for the instructions
+known to both Sail and the database (the others are listed in `issues.md`). The
+exit code is 1 if they differ; `-v` lists also the instructions for which Sail
+fixes more bits than the database (e.g. `aq` and `rl` of `lr.w.aq`). Where the
+database has an encoding for each XLEN, only the bits fixed in both are
+compared, because Sail checks some of them (such as the top bit of a shift
+amount in RV32) with a guard.

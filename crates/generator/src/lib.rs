@@ -8,6 +8,7 @@ pub mod model;
 
 pub mod ir;
 
+pub use generator::check_udb_encodings;
 pub use generator::generate;
 
 pub type Error = Box<dyn std::error::Error + 'static>;
