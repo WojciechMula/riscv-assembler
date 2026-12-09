@@ -1,0 +1,32 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/inst_schema.json
+
+$schema: "inst_schema.json#"
+kind: instruction
+name: vadc.vim
+long_name: "Vector integer add-with-carry-in immediate"
+description: |
+  Add each element from vector register vs2 to the immediate value imm and the respective carry-in from vector register v0, and write the result to vector register vd. `vd[i] = vs2[i] + imm + v0.mask[i]`
+definedBy:
+  extension:
+    name: Zvl32b
+assembly: vd, vs2, imm, v0
+encoding:
+  match: 0100000----------011-----1010111
+  variables:
+    - name: vs2
+      location: 24-20
+    - name: imm
+      location: 19-15
+      sign_extend: true
+    - name: vd
+      location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): |

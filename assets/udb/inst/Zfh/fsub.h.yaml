@@ -1,0 +1,35 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/inst_schema.json
+
+$schema: inst_schema.json#
+kind: instruction
+name: fsub.h
+long_name: Floating-Point Subtract Half-Precision
+description: |
+  The `fsub.h` instruction performs the half-precision floating-point subtraction of _fs2_ from _fs1_ and writes the result in _fd_.
+definedBy:
+  extension:
+    oneOf:
+      - name: Zfh
+      - name: Zhinx
+assembly: fd, fs1, fs2, rm
+encoding:
+  match: 0000110------------------1010011
+  variables:
+    - name: fs2
+      location: 24-20
+    - name: fs1
+      location: 19-15
+    - name: rm
+      location: 14-12
+    - name: fd
+      location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): |

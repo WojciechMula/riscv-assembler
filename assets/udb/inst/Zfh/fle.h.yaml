@@ -1,0 +1,35 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+# yaml-language-server: $schema=../../../../schemas/inst_schema.json
+
+$schema: inst_schema.json#
+kind: instruction
+name: fle.h
+long_name: Floating-Point Less Than or Equal Half-Precision
+description: |
+  The `fle.h` instruction writes 1 to _xd_ if the half-precision value in _fs1_ is less than or equal to that in _fs2_, and 0 otherwise.
+  If either operand is NaN, the result is 0. If either operand is a NaN (signaling or quiet),
+  the invalid flag is set. Positive zero and negative zero are considered equal.
+definedBy:
+  extension:
+    oneOf:
+      - name: Zfh
+      - name: Zhinx
+assembly: xd, fs1, fs2
+encoding:
+  match: 1010010----------000-----1010011
+  variables:
+    - name: fs2
+      location: 24-20
+    - name: fs1
+      location: 19-15
+    - name: xd
+      location: 11-7
+access:
+  s: always
+  u: always
+  vs: always
+  vu: always
+data_independent_timing: false
+operation(): |

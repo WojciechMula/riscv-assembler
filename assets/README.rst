@@ -18,7 +18,7 @@ Prerequirements:
 RISC-V unified database
 -----------------------
 
-The directory `udb` holds the definitions of profiles and extensions from
+The directory `udb` holds the definitions of profiles, extensions and instructions from
 https://github.com/riscv/riscv-unified-db/, they are used by the instruction
 browser. Run `./fetch_udb.sh` to update them to the latest version.
 The repository is checked out to `repos/riscv-unified-db`.

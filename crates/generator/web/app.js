@@ -276,6 +276,14 @@ function renderForm() {
     ...variant.requirements.map((text) => el("span", isExtension(text) ? coloured(extension, "requirement") : { class: "requirement" }, text)),
   );
 
+  const doc = INSTRUCTION_DOCS.get(mnemonic.name);
+  $("description").hidden = !doc;
+  if (doc) {
+    $("long-name").textContent = doc.long_name;
+    $("description-text").textContent = doc.description;
+    $("description-source").href = `${repository(MODEL.udb)}/blob/${MODEL.udb.hash}/spec/std/isa/${doc.file}`;
+  }
+
   $("variants").replaceChildren(
     ...(mnemonic.variants.length > 1
       ? mnemonic.variants.map((v, i) =>
@@ -395,6 +403,7 @@ function selectProfile(name) {
 // --- the table of extensions -------------------------------------------------
 
 const DOCS = new Map(MODEL.extension_docs.map((d) => [d.label, d]));
+const INSTRUCTION_DOCS = new Map(MODEL.instruction_docs.map((d) => [d.name, d]));
 
 const repository = ({ url }) => url.replace(/\/$/, "");
 

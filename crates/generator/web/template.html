@@ -59,6 +59,9 @@ h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: 
 .hint { color: var(--muted); }
 #variants { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
 #variants button { font-family: ui-monospace, monospace; }
+#long-name { font-weight: 600; margin: .75rem 0 .25rem; }
+#description-text { white-space: pre-line; max-width: 50rem; margin: 0 0 .25rem; }
+#description a { color: var(--accent); }
 .operand { display: grid; grid-template-columns: 9rem max-content 1fr; gap: .75rem; align-items: center; margin-bottom: .35rem; }
 .operand label { font-family: ui-monospace, monospace; padding: .1rem .4rem; border-radius: 4px; overflow-wrap: anywhere; }
 .operand input { width: 11rem; }
@@ -151,6 +154,11 @@ details .line { margin: .5rem 0; }
   <div class="line">
     <h1 id="name"></h1>
     <span id="requirements" class="line"></span>
+  </div>
+  <div id="description" hidden>
+    <p id="long-name"></p>
+    <p id="description-text"></p>
+    <p class="hint"><a id="description-source">unified-db</a></p>
   </div>
   <div id="variants"></div>
 

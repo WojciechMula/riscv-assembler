@@ -26,6 +26,19 @@ pub struct Assembler {
     pub extension_docs: Vec<ExtensionDoc>,
     /// The version of riscv-unified-db the profiles and descriptions come from
     pub udb: Version,
+    /// Descriptions of the instructions, for those which have one
+    pub instruction_docs: Vec<InstructionDoc>,
+}
+
+/// What riscv-unified-db says about an instruction.
+#[derive(Debug, Clone, Serialize)]
+pub struct InstructionDoc {
+    /// The name of the mnemonic
+    pub name: String,
+    pub long_name: String,
+    pub description: String,
+    /// The definition, relative to `spec/std/isa` of the repository
+    pub file: String,
 }
 
 /// What riscv-unified-db says about an extension.

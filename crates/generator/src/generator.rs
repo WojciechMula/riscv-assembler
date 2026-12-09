@@ -40,6 +40,7 @@ mod expand_mnemonics;
 mod extension_docs;
 pub(crate) mod extensions;
 mod html;
+mod instruction_docs;
 pub(crate) mod load_mapping;
 mod lower;
 mod patch;
@@ -165,6 +166,16 @@ pub fn generate(
     assembler.udb = udb_version;
     assembler.extension_docs = extension_docs;
 
+    info!(
+        "Reading descriptions of instructions from {}",
+        udb.display()
+    );
+    assembler.instruction_docs = instruction_docs::load(udb, &assembler.mnemonics)?;
+    info!(
+        "... found {} descriptions",
+        assembler.instruction_docs.len()
+    );
+
     info!("Saving to {}", output.display());
     code_generator::write_file(&assembler, output)?;
 
@@ -265,6 +276,7 @@ fn build_model(
         sail: ir::Version::default(),
         extension_docs: Vec::new(),
         udb: ir::Version::default(),
+        instruction_docs: Vec::new(),
     })
 }
 
