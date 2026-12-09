@@ -263,6 +263,34 @@ function renderControl(control, index) {
   }
 }
 
+function renderInline(inline) {
+  const [kind, text] = variantOf(inline);
+  switch (kind) {
+    case "Text":
+      return text;
+    case "Code":
+      return el("code", {}, text);
+    case "Italic":
+      return el("em", {}, text);
+    case "Bold":
+      return el("strong", {}, text);
+  }
+}
+
+function renderBlock(block) {
+  const [kind, value] = variantOf(block);
+  switch (kind) {
+    case "Paragraph":
+      return el("p", {}, ...value.map(renderInline));
+    case "List":
+      return el("ul", {}, ...value.map((item) => el("li", {}, ...item.map(renderInline))));
+    case "Note":
+      return el("div", { class: "note" }, el("strong", {}, value.label), ...value.body.map(renderBlock));
+    case "Preformatted":
+      return el("pre", {}, value);
+  }
+}
+
 function renderForm() {
   const { mnemonic } = state;
   const variant = mnemonic.variants[state.variant];
@@ -279,10 +307,9 @@ function renderForm() {
   const doc = INSTRUCTION_DOCS.get(mnemonic.name);
   $("description").hidden = !doc;
   if (doc) {
-    for (const [id, text] of [["long-name", doc.long_name], ["description-text", doc.description]]) {
-      $(id).textContent = text;
-      $(id).hidden = !text;
-    }
+    $("long-name").textContent = doc.long_name;
+    $("long-name").hidden = !doc.long_name;
+    $("description-text").replaceChildren(...doc.description.map(renderBlock));
   }
 
   $("variants").replaceChildren(

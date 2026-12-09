@@ -36,7 +36,31 @@ pub struct InstructionDoc {
     /// The name of the mnemonic
     pub name: String,
     pub long_name: String,
-    pub description: String,
+    /// Empty if there is none
+    pub description: Vec<Block>,
+}
+
+/// A part of a description.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum Block {
+    Paragraph(Vec<Inline>),
+    /// A bullet list
+    List(Vec<Vec<Inline>>),
+    /// A remark, e.g. with the label `Note`
+    Note {
+        label: String,
+        body: Vec<Block>,
+    },
+    /// Kept as written, e.g. a table
+    Preformatted(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum Inline {
+    Text(String),
+    Code(String),
+    Italic(String),
+    Bold(String),
 }
 
 /// What riscv-unified-db says about an extension.

@@ -1,6 +1,7 @@
 //! Reads the descriptions of instructions in the format of riscv-unified-db.
 
 use crate::err;
+use crate::generator::adoc;
 use crate::ir;
 use log::debug;
 use std::collections::BTreeMap;
@@ -75,20 +76,21 @@ fn parse(document: &Yaml) -> Option<ir::InstructionDoc> {
 
     let long_name = text("long_name", "No synopsis available");
     let description = text("description", "No description available.");
-    if long_name.is_empty() && description.is_empty() {
+    if long_name.is_empty() && description.trim().is_empty() {
         return None;
     }
 
     Some(ir::InstructionDoc {
         name: name.to_owned(),
         long_name,
-        description,
+        description: adoc::parse(&description),
     })
 }
 
 #[cfg(test)]
 mod test {
     use super::*;
+    use crate::ir::{Block, Inline};
 
     fn doc(text: &str) -> Option<ir::InstructionDoc> {
         let document = YamlLoader::load_from_str(text).unwrap().remove(0);
@@ -102,14 +104,19 @@ mod test {
 
         assert_eq!(got.name, "addi");
         assert_eq!(got.long_name, "Add immediate");
-        assert_eq!(got.description, "Adds a value.");
+        assert_eq!(
+            got.description,
+            [Block::Paragraph(vec![Inline::Text(
+                "Adds a value.".to_owned()
+            )])]
+        );
     }
 
     #[test]
     fn test_placeholders_are_skipped() {
         let got = doc("name: a\nlong_name: Add\ndescription: No description available.\n").unwrap();
         assert_eq!(got.long_name, "Add");
-        assert_eq!(got.description, "");
+        assert!(got.description.is_empty());
 
         let text =
             "name: a\nlong_name: No synopsis available\ndescription: No description available.\n";

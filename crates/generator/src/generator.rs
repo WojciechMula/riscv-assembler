@@ -33,6 +33,7 @@ use std::collections::BTreeSet;
 use std::collections::HashMap;
 use std::path::Path;
 
+mod adoc;
 mod classify;
 mod code_generator;
 pub(crate) mod csr;

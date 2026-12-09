@@ -60,7 +60,12 @@ h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: 
 #variants { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
 #variants button { font-family: ui-monospace, monospace; }
 #long-name { font-weight: 600; margin: .75rem 0 .25rem; }
-#description-text { white-space: pre-line; max-width: 50rem; margin: 0 0 .25rem; }
+#description-text { max-width: 50rem; }
+#description-text p { white-space: pre-line; margin: .5rem 0; }
+#description-text ul { margin: .5rem 0; padding-left: 1.5rem; }
+#description-text pre { overflow-x: auto; background: var(--panel); padding: .4rem .6rem; border-radius: 4px; }
+#description-text .note { border-left: 3px solid var(--accent); padding: .1rem .75rem; margin: .5rem 0; background: var(--panel); }
+#description-text .note > strong { color: var(--muted); }
 .operand { display: grid; grid-template-columns: 9rem max-content 1fr; gap: .75rem; align-items: center; margin-bottom: .35rem; }
 .operand label { font-family: ui-monospace, monospace; padding: .1rem .4rem; border-radius: 4px; overflow-wrap: anywhere; }
 .operand input { width: 11rem; }
@@ -156,7 +161,7 @@ details .line { margin: .5rem 0; }
   </div>
   <div id="description" hidden>
     <p id="long-name"></p>
-    <p id="description-text"></p>
+    <div id="description-text"></div>
   </div>
   <div id="variants"></div>
 
