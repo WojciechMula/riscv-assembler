@@ -37,8 +37,6 @@ pub struct InstructionDoc {
     pub name: String,
     pub long_name: String,
     pub description: String,
-    /// The definition, relative to `spec/std/isa` of the repository
-    pub file: String,
 }
 
 /// What riscv-unified-db says about an extension.

@@ -26,8 +26,7 @@ pub fn load(
             return err!("{}: empty file", path.display());
         };
 
-        let file = path.strip_prefix(directory)?.to_string_lossy().into_owned();
-        if let Some(doc) = parse(file, document) {
+        if let Some(doc) = parse(document) {
             if let Some(previous) = found.insert(doc.name.clone(), doc) {
                 return err!("{}: the name is used twice", previous.name);
             }
@@ -62,7 +61,7 @@ fn yaml_files(directory: &Path) -> crate::Result<Vec<std::path::PathBuf>> {
     Ok(result)
 }
 
-fn parse(file: String, document: &Yaml) -> Option<ir::InstructionDoc> {
+fn parse(document: &Yaml) -> Option<ir::InstructionDoc> {
     let name = document["name"].as_str()?;
     // `amoadd.<%= size %>…` stands for many instructions
     if name.contains("<%") {
@@ -75,7 +74,6 @@ fn parse(file: String, document: &Yaml) -> Option<ir::InstructionDoc> {
         name: name.to_owned(),
         long_name: text("long_name"),
         description: text("description"),
-        file,
     })
 }
 
@@ -85,7 +83,7 @@ mod test {
 
     fn doc(text: &str) -> Option<ir::InstructionDoc> {
         let document = YamlLoader::load_from_str(text).unwrap().remove(0);
-        parse("inst/I/addi.yaml".to_owned(), &document)
+        parse(&document)
     }
 
     #[test]
@@ -96,7 +94,6 @@ mod test {
         assert_eq!(got.name, "addi");
         assert_eq!(got.long_name, "Add immediate");
         assert_eq!(got.description, "Adds a value.");
-        assert_eq!(got.file, "inst/I/addi.yaml");
     }
 
     #[test]

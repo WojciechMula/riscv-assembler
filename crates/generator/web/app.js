@@ -281,7 +281,6 @@ function renderForm() {
   if (doc) {
     $("long-name").textContent = doc.long_name;
     $("description-text").textContent = doc.description;
-    $("description-source").href = `${repository(MODEL.udb)}/blob/${MODEL.udb.hash}/spec/std/isa/${doc.file}`;
   }
 
   $("variants").replaceChildren(
