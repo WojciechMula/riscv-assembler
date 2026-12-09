@@ -42,6 +42,18 @@ are generated from the same intermediate model (``crates/generator/src/ir.rs``).
 The hand-written functions of ``sail_functions.rs`` are repeated in
 ``crates/generator/web/model.js``, so the two have to be kept in step.
 
+Cross-checking the encodings
+--------------------------------------------------------------------------------
+
+The binary encodings obtained from Sail can be compared with the ones in
+`riscv-unified-db <https://github.com/riscv/riscv-unified-db/>`_::
+
+    cargo run -p generator --bin check_udb
+
+The tool compares the bits which do not depend on operands, for the instructions
+present in both sources, and exits with 1 if they differ. See ``assets/README.rst``
+for the details.
+
 Performance
 --------------------------------------------------------------------------------
 
