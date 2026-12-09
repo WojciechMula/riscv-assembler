@@ -315,9 +315,9 @@ function renderForm() {
   $("variants").replaceChildren(
     ...(mnemonic.variants.length > 1
       ? mnemonic.variants.map((v, i) =>
-          el("button", { type: "button", class: i === state.variant ? "current" : null, onclick: () => selectVariant(i) }, syntax(mnemonic, v)),
+          el("button", { type: "button", class: i === state.variant ? "asm current" : "asm", onclick: () => selectVariant(i) }, syntax(mnemonic, v)),
         )
-      : [el("code", {}, syntax(mnemonic, variant))]),
+      : [el("span", { class: "asm" }, syntax(mnemonic, variant))]),
   );
 
   const list = controls(variant);

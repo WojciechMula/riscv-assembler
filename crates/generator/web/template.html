@@ -58,7 +58,6 @@ h1 { margin: 0; font-family: ui-monospace, monospace; }
 h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 1.5rem 0 .5rem; }
 .hint { color: var(--muted); }
 #variants { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; }
-#variants button { font-family: ui-monospace, monospace; }
 #long-name { font-weight: 600; margin: .75rem 0 .25rem; }
 #description-text { max-width: 50rem; }
 #description-text p { white-space: pre-line; margin: .5rem 0; }
@@ -71,7 +70,8 @@ h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: 
 .operand input { width: 11rem; }
 .group { display: flex; gap: .25rem; }
 .line { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
-#assembly { font-size: 1.25rem; background: var(--panel); padding: .4rem .75rem; border-radius: 4px; }
+.asm { font-size: 1.25rem; background: var(--panel); padding: .4rem .75rem; border-radius: 4px; }
+button.asm:not(.current) { border-color: transparent; }
 #error { color: var(--error); }
 #hex { font-size: 1.6rem; }
 .scroll { overflow-x: auto; }
@@ -170,7 +170,7 @@ details .line { margin: .5rem 0; }
   <datalist id="csr-names"></datalist>
 
   <h2>Assembly</h2>
-  <div class="line"><span id="assembly"></span><button id="copy" type="button">copy</button></div>
+  <div class="line"><span id="assembly" class="asm"></span><button id="copy" type="button">copy</button></div>
   <p id="error" role="alert" hidden></p>
 
   <div id="encoding">
