@@ -99,3 +99,23 @@ The definitions come from riscv-unified-db and differ from what GNU as 2.47 does
 for `-march=rvb23u64` and `rvb23s64`: GNU as also enables e.g. `Zfhmin` and
 `Supm`, which are optional in the definition of RVB23U64.
 
+
+### Instructions missing from the Sail model
+
+riscv-unified-db defines instructions which are not in the Sail dump
+(sail-riscv d5310f5, 2026-12-08), so the assembler cannot produce them. The
+names were compared literally; the templated ones (`amoadd.<%= size %>…`) were
+left out.
+
+| Group | Mnemonics | Remark |
+|---|---|---|
+| Q (quad-precision float) | `fadd.q`, `fcvt.*.q`, `flq`, `fsq`, `fli.q`, … (about 45) | Sail has only `.s`, `.d` and `.h`. |
+| Zcmp and Zcmt | `cm.push`, `cm.pop`, `cm.popret`, `cm.popretz`, `cm.mva01s`, `cm.mvsa01`, `cm.jt`, `cm.jalt` | No `Zcmp` or `Zcmt` in the model. Ratified and supported by GNU as, so probably the most useful group. |
+| Zalasr (load-acquire, store-release) | `lb.aq`, `lh.aq`, `lw.aq`, `ld.aq`, `sb.rl`, `sh.rl`, `sw.rl`, `sd.rl`, and the `.aqrl` forms | |
+| Debug and non-maskable interrupts | `dret`, `mnret` | `dret` is from the Debug specification, `mnret` from Smrnmi. |
+| Control transfer records | `sctrclr` | |
+| New vector extensions | `vzip.vv`, `vunzipe.v`, `vunzipo.v`, `vpaire.vv`, `vpairo.vv`, `vdot4a*`, `vfbdota.vv`, `vfext.vf2`, `vfncvt*.q`, `vfncvtbf16.sat.f.f.w` | |
+
+The gap is in the model, not in the generator. The `match` and `assembly` fields
+of the unified-db files could be used to define the simple ones by hand, e.g. in
+`assets/pseudoinstructions.sail`.
