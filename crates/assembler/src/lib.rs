@@ -3,6 +3,7 @@ mod bitvector;
 mod context;
 mod disassembler;
 mod error;
+mod fence;
 mod helpers;
 mod label_resolver_trait;
 mod parser;

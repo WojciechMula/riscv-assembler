@@ -5,6 +5,7 @@
 #![allow(clippy::upper_case_acronyms)]
 // Code generated automatically; DO NOT EDIT
 use crate::assembler::*;
+use crate::fence::FenceOperands;
 use crate::helpers::*;
 use crate::vtype::Vtype;
 /// The types of the fields of `Instruction`.
@@ -130,6 +131,7 @@ pub mod types {
     pub use crate::assembler::zvk_vsha2_funct6;
     pub use crate::assembler::zvk_vsm4r_funct6;
     pub use crate::bitvector::BitVector;
+    pub use crate::fence::FenceOperands;
     pub use crate::sail_types::*;
     pub use crate::vtype::Vtype;
 }
@@ -528,9 +530,7 @@ pub enum Instruction {
         rd: fregidx,
     },
     FENCE {
-        fm: BitVector<4>,
-        pred: BitVector<4>,
-        succ: BitVector<4>,
+        operands: FenceOperands,
         rs: regidx,
         rd: regidx,
     },
@@ -1606,7 +1606,7 @@ pub enum Instruction {
     },
     VMVRTYPE {
         vs2: vregidx,
-        nreg: usize,
+        nreg: u8,
         vd: vregidx,
     },
     VMVSX {
@@ -2124,13 +2124,9 @@ impl Instruction {
             Instruction::FCVTMOD_W_D { rs1, rd } => encode_fcvtmod_w_d(*rs1, *rd, ctx),
             Instruction::FCVT_BF16_S { rs1, rm, rd } => encode_fcvt_bf16_s(*rs1, *rm, *rd, ctx),
             Instruction::FCVT_S_BF16 { rs1, rm, rd } => encode_fcvt_s_bf16(*rs1, *rm, *rd, ctx),
-            Instruction::FENCE {
-                fm,
-                pred,
-                succ,
-                rs,
-                rd,
-            } => encode_fence(*fm, *pred, *succ, *rs, *rd),
+            Instruction::FENCE { operands, rs, rd } => {
+                encode_fence(operands.fm(), operands.pred(), operands.succ(), *rs, *rd)
+            }
             Instruction::FENCEI { funct12, rs1, rd } => encode_fencei(*funct12, *rs1, *rd, ctx),
             Instruction::FENCE_TSO => encode_fence_tso(),
             Instruction::FLEQ_D { rs2, rs1, rd } => encode_fleq_d(*rs2, *rs1, *rd, ctx),
@@ -2733,7 +2729,9 @@ impl Instruction {
             Instruction::VMSIF_M { vm, vs2, vd } => encode_vmsif_m(*vm, *vs2, *vd, ctx),
             Instruction::VMSOF_M { vm, vs2, vd } => encode_vmsof_m(*vm, *vs2, *vd, ctx),
             Instruction::VMTYPE { rs1, vd_or_vs3, op } => encode_vmtype(*rs1, *vd_or_vs3, *op, ctx),
-            Instruction::VMVRTYPE { vs2, nreg, vd } => encode_vmvrtype(*vs2, *nreg, *vd, ctx),
+            Instruction::VMVRTYPE { vs2, nreg, vd } => {
+                encode_vmvrtype(*vs2, *nreg as usize, *vd, ctx)
+            }
             Instruction::VMVSX { rs1, vd } => encode_vmvsx(*rs1, *vd, ctx),
             Instruction::VMVXS { vs2, rd } => encode_vmvxs(*vs2, *rd, ctx),
             Instruction::VREV8_V { vm, vs2, vd } => encode_vrev8_v(*vm, *vs2, *vd, ctx),
@@ -4446,9 +4444,9 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         let pred = BitVector::<4>::new((word >> 24) & 0xf);
         let succ = BitVector::<4>::new((word >> 20) & 0xf);
         return Some(Instruction::FENCE {
-            fm: fm,
-            pred: pred,
-            succ: succ,
+            operands: FenceOperands::new(BitVector::<12>::new(
+                succ.val | (pred.val << 4) | (fm.val << 8),
+            )),
             rs: rs,
             rd: rd,
         });
@@ -7974,7 +7972,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VSETVLI {
-            vtype: Vtype(BitVector::<11>::new(
+            vtype: Vtype::new(BitVector::<11>::new(
                 lmul.val | (sew.val << 3) | (ta.val << 6) | (ma.val << 7) | (vtr.val << 8),
             )),
             rs1: rs1,
@@ -8012,7 +8010,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VSETIVLI {
-            vtype: Vtype(BitVector::<11>::new(
+            vtype: Vtype::new(BitVector::<11>::new(
                 lmul.val
                     | (sew.val << 3)
                     | (ta.val << 6)
@@ -13937,9 +13935,9 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             let pred = BitVector::<4>::new((word >> 24) & 0xf);
                             let succ = BitVector::<4>::new((word >> 20) & 0xf);
                             return Some(Instruction::FENCE {
-                                fm: fm,
-                                pred: pred,
-                                succ: succ,
+                                operands: FenceOperands::new(BitVector::<12>::new(
+                                    succ.val | (pred.val << 4) | (fm.val << 8),
+                                )),
                                 rs: rs,
                                 rd: rd,
                             });
@@ -13955,9 +13953,9 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         let pred = BitVector::<4>::new((word >> 24) & 0xf);
                         let succ = BitVector::<4>::new((word >> 20) & 0xf);
                         return Some(Instruction::FENCE {
-                            fm: fm,
-                            pred: pred,
-                            succ: succ,
+                            operands: FenceOperands::new(BitVector::<12>::new(
+                                succ.val | (pred.val << 4) | (fm.val << 8),
+                            )),
                             rs: rs,
                             rd: rd,
                         });
@@ -13970,9 +13968,9 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                     let pred = BitVector::<4>::new((word >> 24) & 0xf);
                     let succ = BitVector::<4>::new((word >> 20) & 0xf);
                     return Some(Instruction::FENCE {
-                        fm: fm,
-                        pred: pred,
-                        succ: succ,
+                        operands: FenceOperands::new(BitVector::<12>::new(
+                            succ.val | (pred.val << 4) | (fm.val << 8),
+                        )),
                         rs: rs,
                         rd: rd,
                     });
@@ -42574,7 +42572,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             break 'rule;
                         }
                         return Some(Instruction::VSETVLI {
-                            vtype: Vtype(BitVector::<11>::new(
+                            vtype: Vtype::new(BitVector::<11>::new(
                                 lmul.val
                                     | (sew.val << 3)
                                     | (ta.val << 6)
@@ -42619,7 +42617,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             break 'rule;
                         }
                         return Some(Instruction::VSETIVLI {
-                            vtype: Vtype(BitVector::<11>::new(
+                            vtype: Vtype::new(BitVector::<11>::new(
                                 lmul.val
                                     | (sew.val << 3)
                                     | (ta.val << 6)
@@ -47076,7 +47074,7 @@ fn encdec_nisfunct6(bits: u32) -> Option<nisfunct6> {
         _ => None,
     }
 }
-fn encdec_nreg(bits: u32) -> Option<usize> {
+fn encdec_nreg(bits: u32) -> Option<u8> {
     match bits {
         0b0 => Some(1),
         0b1 => Some(2),

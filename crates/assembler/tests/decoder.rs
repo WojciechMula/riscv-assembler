@@ -178,10 +178,37 @@ fn test_vtype_is_one_field() {
 
 #[test]
 fn test_size_of_an_instruction() {
-    // the largest variant used to have 25 bytes of fields
+    // The largest variants used to have 25 and 14 bytes of fields. The tag has 2
+    // bytes (there are more than 256 variants), so 16 bytes are left for the
+    // variants with up to 14 bytes of fields (after `VSETVLI`, `VSETIVLI` and
+    // `FENCE` were packed, the largest have 11).
     assert!(std::mem::size_of::<Instruction>() <= 16);
 }
 
 fn instruction_encode(word: u32, ctx: &Context) -> u32 {
     decode(word, ctx).unwrap().encode(ctx).unwrap()
+}
+
+#[test]
+fn test_fence_operands_are_one_field() {
+    let ctx = Context::xlen64();
+
+    let word = assemble("fence rw, ow", &ctx, &mut Labels).unwrap();
+    let Some(Instruction::FENCE { operands, rs, rd }) = decode(word, &ctx) else {
+        panic!("not fence");
+    };
+
+    assert_eq!((rs, rd), (regidx(0), regidx(0)));
+    assert_eq!(operands.fm().val, 0);
+    assert_eq!(operands.pred().val, 0b0011);
+    assert_eq!(operands.succ().val, 0b0101);
+    assert_eq!(instruction_encode(word, &ctx), word);
+
+    // `fence` with a reserved field set is a fence, as in Sail
+    let word = word | 3 << 7 | 0b1000 << 28;
+    let Some(Instruction::FENCE { operands, rd, .. }) = decode(word, &ctx) else {
+        panic!("not fence");
+    };
+    assert_eq!((rd, operands.fm().val), (regidx(3), 0b1000));
+    assert_eq!(instruction_encode(word, &ctx), word);
 }

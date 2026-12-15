@@ -28,7 +28,9 @@ fn code(assembler: &ir::Assembler) -> crate::Result<String> {
     f.push_str("// Code generated automatically; DO NOT EDIT\n");
     f.push_str("use crate::assembler::*;\n");
     f.push_str("use crate::helpers::*;\n");
-    f.push_str("use crate::vtype::Vtype;\n");
+    for (module, typename) in packed_types() {
+        let _ = writeln!(f, "use crate::{module}::{typename};");
+    }
 
     // the types which appear in the instructions
     f.push_str("/// The types of the fields of `Instruction`.\n");
@@ -36,7 +38,9 @@ fn code(assembler: &ir::Assembler) -> crate::Result<String> {
     f.push_str("pub use crate::bitvector::BitVector;\n");
     f.push_str("pub use crate::sail_types::*;\n");
     // the structures with the packed fields are written by hand
-    f.push_str("pub use crate::vtype::Vtype;\n");
+    for (module, typename) in packed_types() {
+        let _ = writeln!(f, "pub use crate::{module}::{typename};");
+    }
     for e in &assembler.enums {
         let _ = writeln!(f, "pub use crate::assembler::{};", e.name);
     }
@@ -199,8 +203,13 @@ fn emit_node(
     Ok(f)
 }
 
+/// An integer is `u8` here, while the encoders take `usize`: the 8 bytes of
+/// `usize` would make every instruction 16 bytes (see `emit_encode`).
 fn field_type(typ: &ir::Ty) -> String {
-    rust::typename(typ)
+    match typ {
+        ir::Ty::Int => "u8".to_owned(),
+        _ => rust::typename(typ),
+    }
 }
 
 fn emit_rule(
@@ -316,13 +325,25 @@ fn mask(width: usize) -> u64 {
     (1_u64 << width) - 1
 }
 
+/// The hand-written structures of the packed fields, once each.
+fn packed_types() -> Vec<(&'static str, &'static str)> {
+    let mut types: Vec<_> = super::decoder::PACKED
+        .iter()
+        .map(|p| (p.module, p.typename))
+        .collect();
+    types.sort_unstable();
+    types.dedup();
+
+    types
+}
+
 fn emit_operand(operand: &ir::Operand, widths: &BTreeMap<&str, usize>) -> crate::Result<String> {
     match operand {
         ir::Operand::Variable(name) => Ok(name.clone()),
         ir::Operand::Constant(c) => Ok(rust::constant(c)),
         ir::Operand::Concat(parts) => emit_concatenation(parts, widths),
         ir::Operand::Wrapped { typename, parts } => Ok(format!(
-            "{typename}({})",
+            "{typename}::new({})",
             emit_concatenation(parts, widths)?
         )),
     }
@@ -410,6 +431,8 @@ fn emit_encode(assembler: &ir::Assembler) -> crate::Result<String> {
                         .iter()
                         .map(|field| format!("{name}.{field}()")),
                 );
+            } else if constructor.fields[i].1 == ir::Ty::Int {
+                args.push(format!("*{name} as usize"));
             } else {
                 args.push(format!("*{name}"));
             }

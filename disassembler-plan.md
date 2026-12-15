@@ -31,7 +31,12 @@ pub fn decode(word: u32, ctx: &Context) -> Option<Instruction>;
   `vtr, ma, ta, sew, lmul` of `VSETVLI` and `VSETIVLI` are packed into one field
   `vtype: Vtype` (`src/vtype.rs`, a `BitVector<11>` with an accessor for each
   field). They made these two variants 22 and 25 bytes, and `Instruction` 32 bytes;
-  now it is at most 16. See `PACKED` in `generator/decoder.rs`.
+  now it is 16. `fm, pred, succ` of `FENCE` are packed too (`FenceOperands`,
+  `src/fence.rs`, 2 bytes), and the integers are `u8`, not `usize`. See `PACKED`
+  in `generator/decoder.rs`. To get 12 bytes the variants with 11 bytes of fields
+  (`VITYPE`, `VISG`, `VICMPTYPE`, `NITYPE`, `NISTYPE`: a 1-bit `vm` and a 5-bit
+  immediate in 4 bytes each) have to shrink: the tag has 2 bytes, as there are
+  more than 256 variants.
 - Immediates are kept as in Sail: raw bits, not sign extended, with the implicit
   zeros (`BTYPE` has 13 bits).
 - Compressed instructions are separate `C_*` variants, they are not expanded to

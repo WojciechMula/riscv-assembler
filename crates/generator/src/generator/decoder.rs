@@ -25,14 +25,16 @@ const ILLEGAL: [&str; 2] = ["ILLEGAL", "C_ILLEGAL"];
 /// Fields which are kept together in the instruction, as they are only used
 /// together and the instruction would be much larger otherwise.
 pub(super) struct Packing {
-    constructor: &'static str,
+    pub(super) constructor: &'static str,
     /// How many fields from the first one
     count: usize,
     /// The name of the new field
     name: &'static str,
-    /// A structure with one bit vector, which has an accessor for each of the
-    /// packed fields, named as the field
-    typename: &'static str,
+    /// A hand-written structure, which has `new` taking a bit vector of `width`
+    /// bits, and an accessor for each of the packed fields, named as the field
+    pub(super) typename: &'static str,
+    /// The module of the crate `assembler` with the structure
+    pub(super) module: &'static str,
     width: usize,
 }
 
@@ -43,6 +45,7 @@ pub(super) const PACKED: &[Packing] = &[
         count: 5,
         name: "vtype",
         typename: "Vtype",
+        module: "vtype",
         width: 11,
     },
     Packing {
@@ -50,7 +53,17 @@ pub(super) const PACKED: &[Packing] = &[
         count: 5,
         name: "vtype",
         typename: "Vtype",
+        module: "vtype",
         width: 11,
+    },
+    // `fm`, `pred` and `succ` are bits 31:20
+    Packing {
+        constructor: "FENCE",
+        count: 3,
+        name: "operands",
+        typename: "FenceOperands",
+        module: "fence",
+        width: 12,
     },
 ];
 

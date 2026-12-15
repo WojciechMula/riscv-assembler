@@ -10,6 +10,10 @@ use crate::bitvector::BitVector;
 pub struct Vtype(pub BitVector<11>);
 
 impl Vtype {
+    pub const fn new(bits: BitVector<11>) -> Self {
+        Self(bits)
+    }
+
     /// Reserved bits, 10:8
     pub const fn vtr(&self) -> BitVector<3> {
         BitVector::from_subword(self.0.val >> 8)
