@@ -1,6 +1,7 @@
 mod assembler;
 mod bitvector;
 mod context;
+mod disassembler;
 mod error;
 mod helpers;
 mod label_resolver_trait;
@@ -18,6 +19,9 @@ pub use assembler::assemble;
 pub use assembler::is_extension_enabled;
 pub use assembler::is_extension_supported;
 pub use context::Context;
+pub use disassembler::Instruction;
+pub use disassembler::decode;
+pub use disassembler::types;
 pub use error::Error;
 pub use label_resolver_trait::LabelResolverTrait;
 

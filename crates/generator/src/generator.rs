@@ -38,6 +38,7 @@ mod classify;
 mod code_generator;
 pub(crate) mod csr;
 mod decoder;
+mod disassembler;
 mod expand_mnemonics;
 mod extension_docs;
 pub(crate) mod extensions;
@@ -62,12 +63,16 @@ pub fn generate(
     pseudoinstr: &Path,
     udb: &Path,
     output: &Path,
+    disassembler: &Path,
     page: &Path,
 ) -> crate::Result<()> {
     let assembler = build(input, input_version, pseudoinstr, udb)?;
 
     info!("Saving to {}", output.display());
     code_generator::write_file(&assembler, output)?;
+
+    info!("Saving to {}", disassembler.display());
+    disassembler::write_file(&assembler, disassembler)?;
 
     info!("Saving to {}", page.display());
     html::write_file(&assembler, page)?;

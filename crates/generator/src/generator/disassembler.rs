@@ -1,0 +1,277 @@
+//! Writes the Rust code of the decoder described by `ir::Decoder`.
+//!
+//! This is the straightforward version: the rules are tried one by one, in the
+//! order of the clauses of Sail.
+
+use crate::generator::code_generator::format_file;
+use crate::generator::rust;
+use crate::ir;
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+use std::path::Path;
+
+pub fn write_file(assembler: &ir::Assembler, output: &Path) -> crate::Result<()> {
+    std::fs::write(output, code(assembler)?)?;
+
+    format_file(output)
+}
+
+fn code(assembler: &ir::Assembler) -> crate::Result<String> {
+    let decoder = &assembler.decoder;
+    let mut f = String::new();
+
+    f.push_str("#![allow(clippy::identity_op)]\n");
+    f.push_str("#![allow(clippy::redundant_field_names)]\n");
+    f.push_str("#![allow(clippy::upper_case_acronyms)]\n");
+    f.push_str("// Code generated automatically; DO NOT EDIT\n");
+    f.push_str("use crate::assembler::*;\n");
+    f.push_str("use crate::helpers::*;\n");
+
+    // the types which appear in the instructions
+    f.push_str("/// The types of the fields of `Instruction`.\n");
+    f.push_str("pub mod types {\n");
+    f.push_str("pub use crate::bitvector::BitVector;\n");
+    f.push_str("pub use crate::sail_types::*;\n");
+    for e in &assembler.enums {
+        let _ = writeln!(f, "pub use crate::assembler::{};", e.name);
+    }
+    for s in &assembler.structs {
+        let _ = writeln!(f, "pub use crate::assembler::{};", s.name);
+    }
+    f.push_str("}\n");
+
+    f.push_str(INSTRUCTION_DOC);
+    f.push_str("#[derive(Debug, Clone, PartialEq, Eq)]\n");
+    f.push_str("#[allow(non_camel_case_types)]\n");
+    f.push_str("pub enum Instruction {\n");
+    for constructor in &decoder.constructors {
+        if constructor.fields.is_empty() {
+            let _ = writeln!(f, "{},", constructor.name);
+        } else {
+            let _ = writeln!(f, "{} {{", constructor.name);
+            for (name, typ) in &constructor.fields {
+                let _ = writeln!(f, "{name}: {},", field_type(typ));
+            }
+            f.push_str("},\n");
+        }
+    }
+    f.push_str("}\n");
+
+    f.push_str(DECODE);
+
+    let converters: BTreeMap<_, _> = decoder.converters.iter().map(|c| (&c.name, c)).collect();
+    for (width, rules) in [(16, &decoder.rules16), (32, &decoder.rules32)] {
+        let _ = writeln!(
+            f,
+            "/// Decodes a {width}-bit instruction, in the order of the clauses of Sail."
+        );
+        f.push_str("#[doc(hidden)]\n");
+        let _ = writeln!(
+            f,
+            "pub fn decode{width}_simple(word: u32, ctx: &Context) -> Option<Instruction> {{"
+        );
+        if width == 16 {
+            f.push_str("let word = word & 0xffff;\n");
+        }
+        for rule in rules {
+            f.push_str(&emit_rule(rule, &decoder.constructors, &converters)?);
+        }
+        f.push_str("let _ = (word, ctx);\nNone\n}\n");
+    }
+
+    for converter in &decoder.converters {
+        f.push_str(&emit_converter(converter));
+    }
+
+    Ok(f)
+}
+
+const INSTRUCTION_DOC: &str =
+    "/// A decoded instruction. It mirrors `union instruction` of the Sail model:
+/// the names of the variants and of their types are the same, and so are the
+/// fields. Immediates are raw bits, not sign-extended, and they have the implicit
+/// zeros at the bottom (a branch offset has 13 bits). Compressed instructions
+/// are not expanded.
+";
+
+const DECODE: &str = "/// Decodes an instruction.
+///
+/// An instruction of 16 bits is recognised by `word & 0b11 != 0b11`; the upper
+/// half of such a word is ignored. Returns `None` for an illegal instruction,
+/// for an instruction of an extension which is not enabled in `ctx`, and for the
+/// instructions longer than 32 bits.
+pub fn decode(word: u32, ctx: &Context) -> Option<Instruction> {
+    if word & 0b11 != 0b11 {
+        decode16_simple(word, ctx)
+    } else {
+        decode32_simple(word, ctx)
+    }
+}
+";
+
+fn field_type(typ: &ir::Ty) -> String {
+    match typ {
+        ir::Ty::Int => "u8".to_owned(),
+        _ => rust::typename(typ),
+    }
+}
+
+fn emit_rule(
+    rule: &ir::DecoderRule,
+    constructors: &[ir::DecoderConstructor],
+    converters: &BTreeMap<&String, &ir::Converter>,
+) -> crate::Result<String> {
+    let mut f = String::new();
+
+    let _ = writeln!(f, "'rule: {{");
+    // a converter may fix all the bits, as `encdec_uop` of `UTYPE`
+    if rule.mask != 0 {
+        let _ = writeln!(
+            f,
+            "if word & {:#x} != {:#x} {{ break 'rule; }}",
+            rule.mask, rule.value
+        );
+    }
+
+    let mut widths = BTreeMap::<&str, usize>::new();
+    for binding in &rule.bindings {
+        let name = &binding.name;
+        match &binding.source {
+            ir::BindingSource::Bits { width, slices } => {
+                widths.insert(name, *width);
+                let parts: Vec<_> = slices
+                    .iter()
+                    .map(|s| {
+                        let part = extract(s.word_lo, s.width);
+                        match (s.var_lo, slices.len()) {
+                            (0, 1) => part,
+                            (0, _) => format!("({part})"),
+                            (lo, _) => format!("(({part}) << {lo})"),
+                        }
+                    })
+                    .collect();
+
+                let _ = writeln!(
+                    f,
+                    "let {name} = BitVector::<{width}>::new({});",
+                    parts.join(" | ")
+                );
+            }
+            ir::BindingSource::Convert {
+                function,
+                word_lo,
+                width,
+            } => {
+                let converter = converters[function];
+                let bits = extract(*word_lo, *width);
+                match &converter.table {
+                    None => {
+                        let typ = rust::typename(&converter.result);
+                        let _ = writeln!(f, "let {name} = {typ}(({bits}) as u8);");
+                    }
+                    Some(_) => {
+                        let _ = writeln!(
+                            f,
+                            "let Some({name}) = {function}({bits}) else {{ break 'rule; }};"
+                        );
+                    }
+                }
+            }
+        }
+    }
+
+    for guard in &rule.guards {
+        let _ = writeln!(
+            f,
+            "if !({}) {{ break 'rule; }}",
+            rust::condition(&guard.expr)
+        );
+    }
+
+    let Some(constructor) = constructors.iter().find(|c| c.name == rule.constructor) else {
+        return crate::err!("unknown constructor `{}`", rule.constructor);
+    };
+
+    if constructor.fields.len() != rule.operands.len() {
+        return crate::err!("`{}`: wrong number of operands", rule.constructor);
+    }
+
+    if rule.operands.is_empty() {
+        let _ = writeln!(f, "return Some(Instruction::{});", rule.constructor);
+    } else {
+        let _ = writeln!(f, "return Some(Instruction::{} {{", rule.constructor);
+        for ((name, _), operand) in constructor.fields.iter().zip(&rule.operands) {
+            let _ = writeln!(f, "{name}: {},", emit_operand(operand, &widths)?);
+        }
+        f.push_str("});\n");
+    }
+
+    f.push_str("}\n");
+
+    Ok(f)
+}
+
+/// The bits of the word, as an expression without parentheses around.
+fn extract(lo: usize, width: usize) -> String {
+    if lo == 0 {
+        format!("word & {:#x}", mask(width))
+    } else {
+        format!("(word >> {lo}) & {:#x}", mask(width))
+    }
+}
+
+fn mask(width: usize) -> u64 {
+    (1_u64 << width) - 1
+}
+
+fn emit_operand(operand: &ir::Operand, widths: &BTreeMap<&str, usize>) -> crate::Result<String> {
+    match operand {
+        ir::Operand::Variable(name) => Ok(name.clone()),
+        ir::Operand::Constant(c) => Ok(rust::constant(c)),
+        ir::Operand::Concat(parts) => {
+            let mut total = 0;
+            let mut terms = Vec::new();
+            for part in parts.iter().rev() {
+                let (width, value) = match part {
+                    ir::ConcatPart::Constant(bv) => (bv.bit_width, format!("{:#x}", bv.val)),
+                    ir::ConcatPart::Variable(name) => {
+                        let Some(width) = widths.get(name.as_str()) else {
+                            return crate::err!("`{name}` is not a bit vector");
+                        };
+
+                        (*width, format!("{name}.val"))
+                    }
+                };
+
+                terms.push(if total == 0 {
+                    value
+                } else {
+                    format!("({value} << {total})")
+                });
+                total += width;
+            }
+
+            Ok(format!("BitVector::<{total}>::new({})", terms.join(" | ")))
+        }
+    }
+}
+
+/// A function which turns bits into a value, for the tables of Sail.
+fn emit_converter(converter: &ir::Converter) -> String {
+    let Some(table) = &converter.table else {
+        return String::new();
+    };
+
+    let result = field_type(&converter.result);
+    let mut f = String::new();
+    let _ = writeln!(f, "fn {}(bits: u32) -> Option<{result}> {{", converter.name);
+    f.push_str("match bits {\n");
+    for (bits, value) in table {
+        let _ = writeln!(f, "{:#b} => Some({}),", bits.val, rust::constant(value));
+    }
+    // the argument is masked, but the compiler does not know it
+    f.push_str("_ => None,\n");
+    f.push_str("}\n}\n");
+
+    f
+}

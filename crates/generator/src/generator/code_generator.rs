@@ -151,9 +151,9 @@ pub fn write_file(assembler: &ir::Assembler, output: &Path) -> crate::Result<()>
 fn emit_enum(e: &ir::Enum) -> String {
     let mut f = String::new();
 
-    w!(f, "#[derive(PartialEq, Eq)]");
+    w!(f, "#[derive(Debug, Clone, Copy, PartialEq, Eq)]");
     w!(f, "#[allow(non_camel_case_types)]");
-    w!(f, "pub(crate) enum {} {{", e.name);
+    w!(f, "pub enum {} {{", e.name);
     for (label, _) in &e.items {
         w!(f, "  {label},");
     }
@@ -165,10 +165,11 @@ fn emit_enum(e: &ir::Enum) -> String {
 fn emit_struct(s: &ir::Struct) -> String {
     let mut f = String::new();
 
+    w!(f, "#[derive(Debug, Clone, Copy, PartialEq, Eq)]");
     w!(f, "#[allow(non_camel_case_types)]");
-    w!(f, "pub(crate) struct {} {{", s.name);
+    w!(f, "pub struct {} {{", s.name);
     for (name, typ) in &s.fields {
-        w!(f, "  pub(crate) {}: {},", name, rust::typename(typ));
+        w!(f, "  pub {}: {},", name, rust::typename(typ));
     }
     w!(f, "}}");
 
@@ -921,7 +922,7 @@ fn make_binary_concatenation_deconstruction(
 }
 
 /// Formats the generated file, so it doesn't differ from the output of `cargo fmt`.
-fn format_file(path: &Path) -> crate::Result<()> {
+pub(super) fn format_file(path: &Path) -> crate::Result<()> {
     // the generated code belongs to the crate `assembler`
     const EDITION: &str = "2024";
 

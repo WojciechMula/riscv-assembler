@@ -1,0 +1,95 @@
+use assembler::Context;
+use assembler::Instruction;
+use assembler::decode;
+use assembler::types::*;
+
+fn name(word: u32, ctx: &Context) -> Option<String> {
+    let text = format!("{:?}", decode(word, ctx)?);
+
+    Some(text.split([' ', '{']).next()?.to_owned())
+}
+
+#[test]
+fn test_addi() {
+    let ctx = Context::xlen64();
+
+    // addi a0, a1, 1
+    let got = decode(0x0015_8513, &ctx).unwrap();
+
+    let want = Instruction::ITYPE {
+        imm: BitVector::new(1),
+        rs1: regidx(11),
+        rd: regidx(10),
+        op: iop::ADDI,
+    };
+    assert_eq!(got, want);
+}
+
+#[test]
+fn test_branch_keeps_the_implicit_zero() {
+    let ctx = Context::xlen64();
+
+    // beq x0, x0, 8
+    let got = decode(0x0000_0463, &ctx).unwrap();
+
+    let want = Instruction::BTYPE {
+        imm: BitVector::new(8),
+        rs2: regidx(0),
+        rs1: regidx(0),
+        op: bop::BEQ,
+    };
+    assert_eq!(got, want);
+}
+
+#[test]
+fn test_no_fields() {
+    assert_eq!(decode(0x73, &Context::xlen32()), Some(Instruction::ECALL));
+}
+
+#[test]
+fn test_illegal() {
+    for ctx in [Context::xlen32(), Context::xlen64()] {
+        assert_eq!(decode(0x0000, &ctx), None);
+        assert_eq!(decode(0xffff_ffff, &ctx), None);
+        // bits 4:0 are 11111: longer than 32 bits
+        assert_eq!(decode(0x0000_001f, &ctx), None);
+    }
+}
+
+#[test]
+fn test_upper_half_of_a_compressed_word_is_ignored() {
+    let ctx = Context::xlen64();
+
+    // c.addiw ra, 1
+    let word = 0x2085;
+    assert_eq!(name(word, &ctx).as_deref(), Some("C_ADDIW"));
+    assert_eq!(decode(word | 0xabcd_0000, &ctx), decode(word, &ctx));
+}
+
+#[test]
+fn test_depends_on_xlen() {
+    // c.jal on RV32 is c.addiw on RV64
+    let word = 0x2085;
+    assert_eq!(name(word, &Context::xlen32()).as_deref(), Some("C_JAL"));
+    assert_eq!(name(word, &Context::xlen64()).as_deref(), Some("C_ADDIW"));
+}
+
+#[test]
+fn test_disabled_extension() {
+    let mut ctx = Context::xlen64();
+    // mul a0, a1, a2
+    let word = 0x02c5_8533;
+    assert_eq!(name(word, &ctx).as_deref(), Some("MUL"));
+
+    // `mul` needs M or Zmmul
+    ctx.extensions.set(assembler::Extension::Ext_M, false);
+    ctx.extensions.set(assembler::Extension::Ext_Zmmul, false);
+    assert_eq!(decode(word, &ctx), None);
+}
+
+#[test]
+fn test_reserved_enum_value() {
+    // fadd.s with the rounding mode 5
+    let word = 0x00b5_5553;
+    assert_eq!(decode(word, &Context::xlen64()), None);
+}

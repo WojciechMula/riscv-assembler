@@ -388,6 +388,34 @@ fn operand(
     }
 }
 
+/// Turns the names of enumeration labels in the fields of a structure into labels.
+fn qualify(constant: ir::Constant, types: &TypesRepository) -> ir::Constant {
+    let ir::Constant::Struct { typename, fields } = constant else {
+        return constant;
+    };
+
+    let fields = fields
+        .into_iter()
+        .map(|(name, value)| {
+            let field_type = types
+                .structs
+                .get(&typename)
+                .and_then(|s| s.fields.get(&name));
+            let value = match (value, field_type) {
+                (ir::Constant::Name(label), Some(Type::Enum(typename))) => ir::Constant::Label {
+                    typename: typename.clone(),
+                    label,
+                },
+                (value, _) => value,
+            };
+
+            (name, value)
+        })
+        .collect();
+
+    ir::Constant::Struct { typename, fields }
+}
+
 /// Returns the converter, adding it to the list if it is new.
 fn converter<'a>(
     name: &str,
@@ -410,7 +438,7 @@ fn converter<'a>(
                 table: None,
             }
         } else {
-            let mapping = types.binary_mapping(name, sail)?;
+            let mapping = types.binary_mapping(name, sail)?.clone();
             let mut table = Vec::new();
             for pair in &mapping.pairs {
                 if pair.cond.is_some() {
@@ -423,7 +451,7 @@ fn converter<'a>(
                         typename: typename.clone(),
                         label: label.clone(),
                     },
-                    (value, _) => lower::constant(value)?,
+                    (value, _) => qualify(lower::constant(value)?, types),
                 };
                 table.push((bits, value));
             }

@@ -1,6 +1,7 @@
 # Disassembler: implementation plan
 
-Status: step 1 done (`ir::Decoder`, `generator/decoder.rs`). Written on
+Status: steps 1 and 2 done, step 3 started (`tests/decoder.rs` has the first
+cases). Written on
 2026-12-10 against commit `faca8fc` (Sail dump of 2026-12-08).
 
 ## Goal
@@ -106,6 +107,12 @@ An unsupported construct has to be an error of the generator, not a skipped
 clause: a missing rule would make a later one match.
 
 ### 2. Straightforward decoder
+
+Done. `generator/disassembler.rs` writes `crates/assembler/src/disassembler.rs`
+(`Instruction`, `decode`, `decode16_simple`, `decode32_simple`, `types`). A rule is
+a labelled block: a failed mask, converter or guard does `break 'rule`. `decode`
+calls the simple decoders for now. The enums and structures of `assembler.rs` are
+now `pub` with `Debug, Clone, Copy, PartialEq, Eq`, and `types` re-exports them.
 
 Generate `crates/assembler/src/disassembler.rs`:
 

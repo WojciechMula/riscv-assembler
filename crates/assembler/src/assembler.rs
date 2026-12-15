@@ -3262,21 +3262,21 @@ pub fn is_extension_enabled(ctx: &Context, ext: Extension) -> bool {
         }
     }
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum Signedness {
+pub enum Signedness {
     Signed,
     Unsigned,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum VectorHalf {
+pub enum VectorHalf {
     High,
     Low,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum amoop {
+pub enum amoop {
     AMOSWAP,
     AMOAND,
     AMOOR,
@@ -3288,23 +3288,23 @@ pub(crate) enum amoop {
     AMOMAXU,
     AMOCAS,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum biop {
+pub enum biop {
     BEQI,
     BNEI,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum biop_zbs {
+pub enum biop_zbs {
     BCLRI,
     BEXTI,
     BINVI,
     BSETI,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum bop {
+pub enum bop {
     BEQ,
     BNE,
     BLT,
@@ -3312,9 +3312,9 @@ pub(crate) enum bop {
     BLTU,
     BGEU,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum brop_zbb {
+pub enum brop_zbb {
     ANDN,
     ORN,
     XNOR,
@@ -3325,255 +3325,255 @@ pub(crate) enum brop_zbb {
     ROL,
     ROR,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum brop_zbkb {
+pub enum brop_zbkb {
     PACK,
     PACKH,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum brop_zbs {
+pub enum brop_zbs {
     BCLR,
     BEXT,
     BINV,
     BSET,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum bropw_zbb {
+pub enum bropw_zbb {
     ROLW,
     RORW,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum cbop_zicbom {
+pub enum cbop_zicbom {
     CBO_CLEAN,
     CBO_FLUSH,
     CBO_INVAL,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum cbop_zicbop {
+pub enum cbop_zicbop {
     PREFETCH_I,
     PREFETCH_R,
     PREFETCH_W,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum csrop {
+pub enum csrop {
     CSRRW,
     CSRRS,
     CSRRC,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum extop_zbb {
+pub enum extop_zbb {
     SEXTB,
     SEXTH,
     ZEXTH,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_bin_f_op_D {
+pub enum f_bin_f_op_D {
     FSGNJ_D,
     FSGNJN_D,
     FSGNJX_D,
     FMIN_D,
     FMAX_D,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_bin_f_op_H {
+pub enum f_bin_f_op_H {
     FSGNJ_H,
     FSGNJN_H,
     FSGNJX_H,
     FMIN_H,
     FMAX_H,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_bin_op_f_S {
+pub enum f_bin_op_f_S {
     FSGNJ_S,
     FSGNJN_S,
     FSGNJX_S,
     FMIN_S,
     FMAX_S,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_bin_op_x_S {
+pub enum f_bin_op_x_S {
     FEQ_S,
     FLT_S,
     FLE_S,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_bin_rm_op_D {
+pub enum f_bin_rm_op_D {
     FADD_D,
     FSUB_D,
     FMUL_D,
     FDIV_D,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_bin_rm_op_H {
+pub enum f_bin_rm_op_H {
     FADD_H,
     FSUB_H,
     FMUL_H,
     FDIV_H,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_bin_rm_op_S {
+pub enum f_bin_rm_op_S {
     FADD_S,
     FSUB_S,
     FMUL_S,
     FDIV_S,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_bin_x_op_D {
+pub enum f_bin_x_op_D {
     FEQ_D,
     FLT_D,
     FLE_D,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_bin_x_op_H {
+pub enum f_bin_x_op_H {
     FEQ_H,
     FLT_H,
     FLE_H,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_madd_op_D {
+pub enum f_madd_op_D {
     FMADD_D,
     FMSUB_D,
     FNMSUB_D,
     FNMADD_D,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_madd_op_H {
+pub enum f_madd_op_H {
     FMADD_H,
     FMSUB_H,
     FNMSUB_H,
     FNMADD_H,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_madd_op_S {
+pub enum f_madd_op_S {
     FMADD_S,
     FMSUB_S,
     FNMSUB_S,
     FNMADD_S,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_un_f_op_D {
+pub enum f_un_f_op_D {
     FMV_D_X,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_un_f_op_H {
+pub enum f_un_f_op_H {
     FMV_H_X,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_un_op_f_S {
+pub enum f_un_op_f_S {
     FMV_W_X,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_un_op_x_S {
+pub enum f_un_op_x_S {
     FCLASS_S,
     FMV_X_W,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_un_rm_ff_op_D {
+pub enum f_un_rm_ff_op_D {
     FSQRT_D,
     FCVT_S_D,
     FCVT_D_S,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_un_rm_ff_op_H {
+pub enum f_un_rm_ff_op_H {
     FSQRT_H,
     FCVT_H_S,
     FCVT_H_D,
     FCVT_S_H,
     FCVT_D_H,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_un_rm_ff_op_S {
+pub enum f_un_rm_ff_op_S {
     FSQRT_S,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_un_rm_fx_op_D {
+pub enum f_un_rm_fx_op_D {
     FCVT_W_D,
     FCVT_WU_D,
     FCVT_L_D,
     FCVT_LU_D,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_un_rm_fx_op_H {
+pub enum f_un_rm_fx_op_H {
     FCVT_W_H,
     FCVT_WU_H,
     FCVT_L_H,
     FCVT_LU_H,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_un_rm_fx_op_S {
+pub enum f_un_rm_fx_op_S {
     FCVT_W_S,
     FCVT_WU_S,
     FCVT_L_S,
     FCVT_LU_S,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_un_rm_xf_op_D {
+pub enum f_un_rm_xf_op_D {
     FCVT_D_W,
     FCVT_D_WU,
     FCVT_D_L,
     FCVT_D_LU,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_un_rm_xf_op_H {
+pub enum f_un_rm_xf_op_H {
     FCVT_H_W,
     FCVT_H_WU,
     FCVT_H_L,
     FCVT_H_LU,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_un_rm_xf_op_S {
+pub enum f_un_rm_xf_op_S {
     FCVT_S_W,
     FCVT_S_WU,
     FCVT_S_L,
     FCVT_S_LU,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_un_x_op_D {
+pub enum f_un_x_op_D {
     FCLASS_D,
     FMV_X_D,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum f_un_x_op_H {
+pub enum f_un_x_op_H {
     FCLASS_H,
     FMV_X_H,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum fvffunct6 {
+pub enum fvffunct6 {
     VF_VADD,
     VF_VSUB,
     VF_VMIN,
@@ -3588,9 +3588,9 @@ pub(crate) enum fvffunct6 {
     VF_VSLIDE1UP,
     VF_VSLIDE1DOWN,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum fvfmafunct6 {
+pub enum fvfmafunct6 {
     VF_VMADD,
     VF_VNMADD,
     VF_VMSUB,
@@ -3600,9 +3600,9 @@ pub(crate) enum fvfmafunct6 {
     VF_VMSAC,
     VF_VNMSAC,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum fvfmfunct6 {
+pub enum fvfmfunct6 {
     VFM_VMFEQ,
     VFM_VMFLE,
     VFM_VMFLT,
@@ -3610,9 +3610,9 @@ pub(crate) enum fvfmfunct6 {
     VFM_VMFGT,
     VFM_VMFGE,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum fvvfunct6 {
+pub enum fvvfunct6 {
     FVV_VADD,
     FVV_VSUB,
     FVV_VMIN,
@@ -3623,9 +3623,9 @@ pub(crate) enum fvvfunct6 {
     FVV_VDIV,
     FVV_VMUL,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum fvvmafunct6 {
+pub enum fvvmafunct6 {
     FVV_VMADD,
     FVV_VNMADD,
     FVV_VMSUB,
@@ -3635,71 +3635,71 @@ pub(crate) enum fvvmafunct6 {
     FVV_VMSAC,
     FVV_VNMSAC,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum fvvmfunct6 {
+pub enum fvvmfunct6 {
     FVVM_VMFEQ,
     FVVM_VMFLE,
     FVVM_VMFLT,
     FVVM_VMFNE,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum fwffunct6 {
+pub enum fwffunct6 {
     FWF_VADD,
     FWF_VSUB,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum fwvffunct6 {
+pub enum fwvffunct6 {
     FWVF_VADD,
     FWVF_VSUB,
     FWVF_VMUL,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum fwvfmafunct6 {
+pub enum fwvfmafunct6 {
     FWVF_VMACC,
     FWVF_VNMACC,
     FWVF_VMSAC,
     FWVF_VNMSAC,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum fwvfunct6 {
+pub enum fwvfunct6 {
     FWV_VADD,
     FWV_VSUB,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum fwvvfunct6 {
+pub enum fwvvfunct6 {
     FWVV_VADD,
     FWVV_VSUB,
     FWVV_VMUL,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum fwvvmafunct6 {
+pub enum fwvvmafunct6 {
     FWVV_VMACC,
     FWVV_VNMACC,
     FWVV_VMSAC,
     FWVV_VNMSAC,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum hlvop {
+pub enum hlvop {
     HLV,
     HLVX,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum indexed_mop {
+pub enum indexed_mop {
     INDEXED_UNORDERED,
     INDEXED_ORDERED,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum iop {
+pub enum iop {
     ADDI,
     SLTI,
     SLTIU,
@@ -3707,9 +3707,9 @@ pub(crate) enum iop {
     ORI,
     ANDI,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum mmfunct6 {
+pub enum mmfunct6 {
     MM_VMAND,
     MM_VMNAND,
     MM_VMANDN,
@@ -3719,9 +3719,9 @@ pub(crate) enum mmfunct6 {
     MM_VMORN,
     MM_VMXNOR,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum mvvfunct6 {
+pub enum mvvfunct6 {
     MVV_VAADDU,
     MVV_VAADD,
     MVV_VASUBU,
@@ -3735,17 +3735,17 @@ pub(crate) enum mvvfunct6 {
     MVV_VREMU,
     MVV_VREM,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum mvvmafunct6 {
+pub enum mvvmafunct6 {
     MVV_VMACC,
     MVV_VNMSAC,
     MVV_VMADD,
     MVV_VNMSUB,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum mvxfunct6 {
+pub enum mvxfunct6 {
     MVX_VAADDU,
     MVX_VAADD,
     MVX_VASUBU,
@@ -3761,81 +3761,81 @@ pub(crate) enum mvxfunct6 {
     MVX_VREMU,
     MVX_VREM,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum mvxmafunct6 {
+pub enum mvxmafunct6 {
     MVX_VMACC,
     MVX_VNMSAC,
     MVX_VMADD,
     MVX_VNMSUB,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum nifunct6 {
+pub enum nifunct6 {
     NI_VNCLIPU,
     NI_VNCLIP,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum nisfunct6 {
+pub enum nisfunct6 {
     NIS_VNSRL,
     NIS_VNSRA,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum ntl_type {
+pub enum ntl_type {
     NTL_P1,
     NTL_PALL,
     NTL_S1,
     NTL_ALL,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum nvfunct6 {
+pub enum nvfunct6 {
     NV_VNCLIPU,
     NV_VNCLIP,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum nvsfunct6 {
+pub enum nvsfunct6 {
     NVS_VNSRL,
     NVS_VNSRA,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum nxfunct6 {
+pub enum nxfunct6 {
     NX_VNCLIPU,
     NX_VNCLIP,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum nxsfunct6 {
+pub enum nxsfunct6 {
     NXS_VNSRL,
     NXS_VNSRA,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum rfvvfunct6 {
+pub enum rfvvfunct6 {
     FVV_VFREDOSUM,
     FVV_VFREDUSUM,
     FVV_VFREDMAX,
     FVV_VFREDMIN,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum rfwvvfunct6 {
+pub enum rfwvvfunct6 {
     FVV_VFWREDOSUM,
     FVV_VFWREDUSUM,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum rivvfunct6 {
+pub enum rivvfunct6 {
     IVV_VWREDSUMU,
     IVV_VWREDSUM,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum rmvvfunct6 {
+pub enum rmvvfunct6 {
     MVV_VREDSUM,
     MVV_VREDAND,
     MVV_VREDOR,
@@ -3845,9 +3845,9 @@ pub(crate) enum rmvvfunct6 {
     MVV_VREDMAXU,
     MVV_VREDMAX,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum rop {
+pub enum rop {
     ADD,
     SUB,
     SLL,
@@ -3859,18 +3859,18 @@ pub(crate) enum rop {
     OR,
     AND,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum ropw {
+pub enum ropw {
     ADDW,
     SUBW,
     SLLW,
     SRLW,
     SRAW,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum rounding_mode {
+pub enum rounding_mode {
     RM_RNE,
     RM_RTZ,
     RM_RDN,
@@ -3878,29 +3878,29 @@ pub(crate) enum rounding_mode {
     RM_RMM,
     RM_DYN,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum sop {
+pub enum sop {
     SLLI,
     SRLI,
     SRAI,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum sopw {
+pub enum sopw {
     SLLIW,
     SRLIW,
     SRAIW,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum uop {
+pub enum uop {
     LUI,
     AUIPC,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vextfunct6 {
+pub enum vextfunct6 {
     VEXT2_ZVF2,
     VEXT2_SVF2,
     VEXT4_ZVF4,
@@ -3908,9 +3908,9 @@ pub(crate) enum vextfunct6 {
     VEXT8_ZVF8,
     VEXT8_SVF8,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vfnunary0 {
+pub enum vfnunary0 {
     FNV_CVT_XU_F,
     FNV_CVT_X_F,
     FNV_CVT_F_XU,
@@ -3920,9 +3920,9 @@ pub(crate) enum vfnunary0 {
     FNV_CVT_RTZ_XU_F,
     FNV_CVT_RTZ_X_F,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vfunary0 {
+pub enum vfunary0 {
     FV_CVT_XU_F,
     FV_CVT_X_F,
     FV_CVT_F_XU,
@@ -3930,17 +3930,17 @@ pub(crate) enum vfunary0 {
     FV_CVT_RTZ_XU_F,
     FV_CVT_RTZ_X_F,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vfunary1 {
+pub enum vfunary1 {
     FVV_VSQRT,
     FVV_VRSQRT7,
     FVV_VREC7,
     FVV_VCLASS,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vfwunary0 {
+pub enum vfwunary0 {
     FWV_CVT_XU_F,
     FWV_CVT_X_F,
     FWV_CVT_F_XU,
@@ -3949,9 +3949,9 @@ pub(crate) enum vfwunary0 {
     FWV_CVT_RTZ_XU_F,
     FWV_CVT_RTZ_X_F,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vicmpfunct6 {
+pub enum vicmpfunct6 {
     VICMP_VMSEQ,
     VICMP_VMSNE,
     VICMP_VMSLEU,
@@ -3959,9 +3959,9 @@ pub(crate) enum vicmpfunct6 {
     VICMP_VMSGTU,
     VICMP_VMSGT,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vifunct6 {
+pub enum vifunct6 {
     VI_VADD,
     VI_VRSUB,
     VI_VAND,
@@ -3975,45 +3975,45 @@ pub(crate) enum vifunct6 {
     VI_VSSRL,
     VI_VSSRA,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vimcfunct6 {
+pub enum vimcfunct6 {
     VIMC_VMADC,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vimfunct6 {
+pub enum vimfunct6 {
     VIM_VMADC,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vimsfunct6 {
+pub enum vimsfunct6 {
     VIMS_VADC,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum visgfunct6 {
+pub enum visgfunct6 {
     VI_VSLIDEUP,
     VI_VSLIDEDOWN,
     VI_VRGATHER,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vlewidth {
+pub enum vlewidth {
     VLE8,
     VLE16,
     VLE32,
     VLE64,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vmlsop {
+pub enum vmlsop {
     VLM,
     VSM,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vvcmpfunct6 {
+pub enum vvcmpfunct6 {
     VVCMP_VMSEQ,
     VVCMP_VMSNE,
     VVCMP_VMSLTU,
@@ -4021,9 +4021,9 @@ pub(crate) enum vvcmpfunct6 {
     VVCMP_VMSLEU,
     VVCMP_VMSLE,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vvfunct6 {
+pub enum vvfunct6 {
     VV_VADD,
     VV_VSUB,
     VV_VMINU,
@@ -4046,27 +4046,27 @@ pub(crate) enum vvfunct6 {
     VV_VSSRL,
     VV_VSSRA,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vvmcfunct6 {
+pub enum vvmcfunct6 {
     VVMC_VMADC,
     VVMC_VMSBC,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vvmfunct6 {
+pub enum vvmfunct6 {
     VVM_VMADC,
     VVM_VMSBC,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vvmsfunct6 {
+pub enum vvmsfunct6 {
     VVMS_VADC,
     VVMS_VSBC,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vxcmpfunct6 {
+pub enum vxcmpfunct6 {
     VXCMP_VMSEQ,
     VXCMP_VMSNE,
     VXCMP_VMSLTU,
@@ -4076,9 +4076,9 @@ pub(crate) enum vxcmpfunct6 {
     VXCMP_VMSGTU,
     VXCMP_VMSGT,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vxfunct6 {
+pub enum vxfunct6 {
     VX_VADD,
     VX_VSUB,
     VX_VRSUB,
@@ -4100,63 +4100,63 @@ pub(crate) enum vxfunct6 {
     VX_VSSRL,
     VX_VSSRA,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vxmcfunct6 {
+pub enum vxmcfunct6 {
     VXMC_VMADC,
     VXMC_VMSBC,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vxmfunct6 {
+pub enum vxmfunct6 {
     VXM_VMADC,
     VXM_VMSBC,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vxmsfunct6 {
+pub enum vxmsfunct6 {
     VXMS_VADC,
     VXMS_VSBC,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum vxsgfunct6 {
+pub enum vxsgfunct6 {
     VX_VSLIDEUP,
     VX_VSLIDEDOWN,
     VX_VRGATHER,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum wmvvfunct6 {
+pub enum wmvvfunct6 {
     WMVV_VWMACCU,
     WMVV_VWMACC,
     WMVV_VWMACCSU,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum wmvxfunct6 {
+pub enum wmvxfunct6 {
     WMVX_VWMACCU,
     WMVX_VWMACC,
     WMVX_VWMACCUS,
     WMVX_VWMACCSU,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum wrsop {
+pub enum wrsop {
     WRS_STO,
     WRS_NTO,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum wvfunct6 {
+pub enum wvfunct6 {
     WV_VADD,
     WV_VSUB,
     WV_VADDU,
     WV_VSUBU,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum wvvfunct6 {
+pub enum wvvfunct6 {
     WVV_VADD,
     WVV_VSUB,
     WVV_VADDU,
@@ -4165,9 +4165,9 @@ pub(crate) enum wvvfunct6 {
     WVV_VWMULU,
     WVV_VWMULSU,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum wvxfunct6 {
+pub enum wvxfunct6 {
     WVX_VADD,
     WVX_VSUB,
     WVX_VADDU,
@@ -4176,80 +4176,81 @@ pub(crate) enum wvxfunct6 {
     WVX_VWMULU,
     WVX_VWMULSU,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum wxfunct6 {
+pub enum wxfunct6 {
     WX_VADD,
     WX_VSUB,
     WX_VADDU,
     WX_VSUBU,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum zicondop {
+pub enum zicondop {
     CZERO_EQZ,
     CZERO_NEZ,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum zilx_mode {
+pub enum zilx_mode {
     ZILX_UNSCALED,
     ZILX_SCALED,
     ZILX_SCALED_UW,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum zvabd_vabd_func6 {
+pub enum zvabd_vabd_func6 {
     VABD,
     VABDU,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum zvabd_vwabda_func6 {
+pub enum zvabd_vwabda_func6 {
     VWABDA,
     VWABDAU,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum zvk_vaesdf_funct6 {
+pub enum zvk_vaesdf_funct6 {
     ZVK_VAESDF_VV,
     ZVK_VAESDF_VS,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum zvk_vaesdm_funct6 {
+pub enum zvk_vaesdm_funct6 {
     ZVK_VAESDM_VV,
     ZVK_VAESDM_VS,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum zvk_vaesef_funct6 {
+pub enum zvk_vaesef_funct6 {
     ZVK_VAESEF_VV,
     ZVK_VAESEF_VS,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum zvk_vaesem_funct6 {
+pub enum zvk_vaesem_funct6 {
     ZVK_VAESEM_VV,
     ZVK_VAESEM_VS,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum zvk_vsha2_funct6 {
+pub enum zvk_vsha2_funct6 {
     ZVK_VSHA2CH_VV,
     ZVK_VSHA2CL_VV,
 }
-#[derive(PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) enum zvk_vsm4r_funct6 {
+pub enum zvk_vsm4r_funct6 {
     ZVK_VSM4R_VV,
     ZVK_VSM4R_VS,
 }
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[allow(non_camel_case_types)]
-pub(crate) struct mul_op {
-    pub(crate) result_part: VectorHalf,
-    pub(crate) signed_rs1: Signedness,
-    pub(crate) signed_rs2: Signedness,
+pub struct mul_op {
+    pub result_part: VectorHalf,
+    pub signed_rs1: Signedness,
+    pub signed_rs2: Signedness,
 }
 fn parse_args_204e9809(parser: &mut Parser) -> crate::Result<()> {
     parser.expect("t0")?;
