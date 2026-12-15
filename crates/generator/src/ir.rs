@@ -532,6 +532,8 @@ pub enum Operand {
     /// Bits of variables and constants, the most significant first, e.g.
     /// `imm @ 0b0`
     Concat(Vec<ConcatPart>),
+    /// A variable of one bit, as `true` if it is set
+    Flag(String),
     /// A structure with the bits of a concatenation in its only field
     Wrapped {
         typename: String,

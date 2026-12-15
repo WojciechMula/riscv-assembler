@@ -76,6 +76,7 @@ pub fn build(
     signatures: &Union,
     types: &mut TypesRepository,
     packed: &[Packing],
+    bit_flags: bool,
     sail: &Sail,
 ) -> crate::Result<ir::Decoder> {
     let mut decoder = ir::Decoder::default();
@@ -217,6 +218,10 @@ pub fn build(
         pack(&mut decoder, packing)?;
     }
 
+    if bit_flags {
+        use_bool_for_bits(&mut decoder)?;
+    }
+
     decoder.tree16 = super::tree::build(&decoder.rules16, &decoder.converters, 16);
     decoder.tree32 = super::tree::build(&decoder.rules32, &decoder.converters, 32);
 
@@ -261,6 +266,43 @@ fn update_names(names: &mut Vec<Option<String>>, args: &[Value]) -> crate::Resul
                 return err!("argument #{i}: names `{existing}` and `{name}` differ");
             }
             _ => names[i] = Some(name.clone()),
+        }
+    }
+
+    Ok(())
+}
+
+/// Makes the fields of one bit, such as `vm`, `bool`: a `BitVector` takes 4 bytes,
+/// and a variant with a few of them would be larger than the others. The value is
+/// `true` if the bit is set.
+fn use_bool_for_bits(decoder: &mut ir::Decoder) -> crate::Result<()> {
+    for constructor in &mut decoder.constructors {
+        let flags: Vec<usize> = constructor
+            .fields
+            .iter()
+            .enumerate()
+            .filter(|(_, (_, typ))| *typ == ir::Ty::Bits(1))
+            .map(|(i, _)| i)
+            .collect();
+
+        for rule in decoder.rules16.iter_mut().chain(&mut decoder.rules32) {
+            if rule.constructor != constructor.name {
+                continue;
+            }
+
+            for &i in &flags {
+                rule.operands[i] = match &rule.operands[i] {
+                    ir::Operand::Variable(name) => ir::Operand::Flag(name.clone()),
+                    ir::Operand::Constant(ir::Constant::Bits(bv)) => {
+                        ir::Operand::Constant(ir::Constant::Bool(bv.val != 0))
+                    }
+                    other => return err!("`{}`: cannot make {other:?} a flag", rule.constructor),
+                };
+            }
+        }
+
+        for i in flags {
+            constructor.fields[i].1 = ir::Ty::Bool;
         }
     }
 
@@ -721,7 +763,7 @@ mod test {
             mappings.push(BinaryMapping::try_from(mapping)?);
         }
 
-        build(&mappings, &[], &signatures, &mut types, &[], &sail)
+        build(&mappings, &[], &signatures, &mut types, &[], false, &sail)
     }
 
     #[test]

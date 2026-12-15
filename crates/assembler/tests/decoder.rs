@@ -179,10 +179,10 @@ fn test_vtype_is_one_field() {
 #[test]
 fn test_size_of_an_instruction() {
     // The largest variants used to have 25 and 14 bytes of fields. The tag has 2
-    // bytes (there are more than 256 variants), so 16 bytes are left for the
-    // variants with up to 14 bytes of fields (after `VSETVLI`, `VSETIVLI` and
-    // `FENCE` were packed, the largest have 11).
-    assert!(std::mem::size_of::<Instruction>() <= 16);
+    // bytes (there are more than 256 variants), so 12 bytes are left for the
+    // variants with up to 10 bytes of fields: `VSETVLI`, `VSETIVLI` and `FENCE`
+    // are packed, and the bits such as `vm` are `bool`.
+    assert!(std::mem::size_of::<Instruction>() <= 12);
 }
 
 fn instruction_encode(word: u32, ctx: &Context) -> u32 {
@@ -210,5 +210,25 @@ fn test_fence_operands_are_one_field() {
         panic!("not fence");
     };
     assert_eq!((rd, operands.fm().val), (regidx(3), 0b1000));
+    assert_eq!(instruction_encode(word, &ctx), word);
+}
+
+#[test]
+fn test_a_bit_is_a_bool() {
+    let ctx = Context::xlen64();
+
+    // `vm` is 1 if the instruction is not masked
+    let word = assemble("vadd.vv v1, v2, v3", &ctx, &mut Labels).unwrap();
+    let Some(Instruction::VVTYPE { vm, .. }) = decode(word, &ctx) else {
+        panic!("not vadd.vv");
+    };
+    assert!(vm);
+    assert_eq!(instruction_encode(word, &ctx), word);
+
+    let word = assemble("vadd.vv v1, v2, v3, v0.t", &ctx, &mut Labels).unwrap();
+    let Some(Instruction::VVTYPE { vm, .. }) = decode(word, &ctx) else {
+        panic!("not vadd.vv");
+    };
+    assert!(!vm);
     assert_eq!(instruction_encode(word, &ctx), word);
 }

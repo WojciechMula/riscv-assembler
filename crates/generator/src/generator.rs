@@ -204,6 +204,7 @@ pub fn build(
         &signatures,
         &mut types,
         decoder::PACKED,
+        true,
         &sail,
     )?;
     info!(

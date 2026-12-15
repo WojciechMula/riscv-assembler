@@ -653,84 +653,84 @@ pub enum Instruction {
     },
     FVFMATYPE {
         funct6: fvfmafunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: fregidx,
         vd: vregidx,
     },
     FVFMTYPE {
         funct6: fvfmfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: fregidx,
         vd: vregidx,
     },
     FVFTYPE {
         funct6: fvffunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: fregidx,
         vd: vregidx,
     },
     FVVMATYPE {
         funct6: fvvmafunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     FVVMTYPE {
         funct6: fvvmfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     FVVTYPE {
         funct6: fvvfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     FWFTYPE {
         funct6: fwffunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: fregidx,
         vd: vregidx,
     },
     FWVFMATYPE {
         funct6: fwvfmafunct6,
-        vm: BitVector<1>,
+        vm: bool,
         rs1: fregidx,
         vs2: vregidx,
         vd: vregidx,
     },
     FWVFTYPE {
         funct6: fwvffunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: fregidx,
         vd: vregidx,
     },
     FWVTYPE {
         funct6: fwvfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     FWVVMATYPE {
         funct6: fwvvmafunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs1: vregidx,
         vs2: vregidx,
         vd: vregidx,
     },
     FWVVTYPE {
         funct6: fwvvfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
@@ -1018,42 +1018,42 @@ pub enum Instruction {
     },
     MVVMATYPE {
         funct6: mvvmafunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     MVVTYPE {
         funct6: mvvfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     MVXMATYPE {
         funct6: mvxmafunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
     },
     MVXTYPE {
         funct6: mvxfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
     },
     NISTYPE {
         funct6: nisfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         uimm: BitVector<5>,
         vd: vregidx,
     },
     NITYPE {
         funct6: nifunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         uimm: BitVector<5>,
         vd: vregidx,
@@ -1063,28 +1063,28 @@ pub enum Instruction {
     },
     NVSTYPE {
         funct6: nvsfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     NVTYPE {
         funct6: nvfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     NXSTYPE {
         funct6: nxsfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
     },
     NXTYPE {
         funct6: nxfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
@@ -1112,28 +1112,28 @@ pub enum Instruction {
     },
     RFVVTYPE {
         funct6: rfvvfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     RFWVVTYPE {
         funct6: rfwvvfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     RIVVTYPE {
         funct6: rivvfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     RMVVTYPE {
         funct6: rmvvfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
@@ -1351,79 +1351,79 @@ pub enum Instruction {
         vd: vregidx,
     },
     VANDN_VV {
-        vm: BitVector<1>,
+        vm: bool,
         vs1: vregidx,
         vs2: vregidx,
         vd: vregidx,
     },
     VANDN_VX {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
     },
     VBREV8_V {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vd: vregidx,
     },
     VBREV_V {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vd: vregidx,
     },
     VCLMULH_VV {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     VCLMULH_VX {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
     },
     VCLMUL_VV {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     VCLMUL_VX {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
     },
     VCLZ_V {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vd: vregidx,
     },
     VCPOP_M {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rd: regidx,
     },
     VCPOP_V {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vd: vregidx,
     },
     VCTZ_V {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vd: vregidx,
     },
     VEXTTYPE {
         funct6: vextfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vd: vregidx,
     },
     VFIRST_M {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rd: regidx,
     },
@@ -1445,47 +1445,47 @@ pub enum Instruction {
         vd: vregidx,
     },
     VFNCVTBF16_F_F_W {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vd: vregidx,
     },
     VFNUNARY0 {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vfnunary0: vfnunary0,
         vd: vregidx,
     },
     VFUNARY0 {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vfunary0: vfunary0,
         vd: vregidx,
     },
     VFUNARY1 {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vfunary1: vfunary1,
         vd: vregidx,
     },
     VFWCVTBF16_F_F_V {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vd: vregidx,
     },
     VFWMACCBF16_VF {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: fregidx,
         vd: vregidx,
     },
     VFWMACCBF16_VV {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     VFWUNARY0 {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vfwunary0: vfwunary0,
         vd: vregidx,
@@ -1501,13 +1501,13 @@ pub enum Instruction {
     },
     VICMPTYPE {
         funct6: vicmpfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         simm: BitVector<5>,
         vd: vregidx,
     },
     VID_V {
-        vm: BitVector<1>,
+        vm: bool,
         vd: vregidx,
     },
     VIMCTYPE {
@@ -1529,20 +1529,20 @@ pub enum Instruction {
         vd: vregidx,
     },
     VIOTA_M {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vd: vregidx,
     },
     VISG {
         funct6: visgfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         simm: BitVector<5>,
         vd: vregidx,
     },
     VITYPE {
         funct6: vifunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         simm: BitVector<5>,
         vd: vregidx,
@@ -1555,21 +1555,21 @@ pub enum Instruction {
     },
     VLSEGFFTYPE {
         nf: nfields,
-        vm: BitVector<1>,
+        vm: bool,
         rs1: regidx,
         width: vlewidth,
         vd: vregidx,
     },
     VLSEGTYPE {
         nf: nfields,
-        vm: BitVector<1>,
+        vm: bool,
         rs1: regidx,
         width: vlewidth,
         vd: vregidx,
     },
     VLSSEGTYPE {
         nf: nfields,
-        vm: BitVector<1>,
+        vm: bool,
         rs2: regidx,
         rs1: regidx,
         width: vlewidth,
@@ -1577,7 +1577,7 @@ pub enum Instruction {
     },
     VLXSEGTYPE {
         nf: nfields,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         width: vlewidth,
@@ -1585,17 +1585,17 @@ pub enum Instruction {
         mop: indexed_mop,
     },
     VMSBF_M {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vd: vregidx,
     },
     VMSIF_M {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vd: vregidx,
     },
     VMSOF_M {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vd: vregidx,
     },
@@ -1618,36 +1618,36 @@ pub enum Instruction {
         rd: regidx,
     },
     VREV8_V {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vd: vregidx,
     },
     VROL_VV {
-        vm: BitVector<1>,
+        vm: bool,
         vs1: vregidx,
         vs2: vregidx,
         vd: vregidx,
     },
     VROL_VX {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
     },
     VROR_VI {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         uimm: BitVector<6>,
         vd: vregidx,
     },
     VROR_VV {
-        vm: BitVector<1>,
+        vm: bool,
         vs1: vregidx,
         vs2: vregidx,
         vd: vregidx,
     },
     VROR_VX {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
@@ -1694,14 +1694,14 @@ pub enum Instruction {
     },
     VSSEGTYPE {
         nf: nfields,
-        vm: BitVector<1>,
+        vm: bool,
         rs1: regidx,
         width: vlewidth,
         vs3: vregidx,
     },
     VSSSEGTYPE {
         nf: nfields,
-        vm: BitVector<1>,
+        vm: bool,
         rs2: regidx,
         rs1: regidx,
         width: vlewidth,
@@ -1709,7 +1709,7 @@ pub enum Instruction {
     },
     VSXSEGTYPE {
         nf: nfields,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         width: vlewidth,
@@ -1718,7 +1718,7 @@ pub enum Instruction {
     },
     VVCMPTYPE {
         funct6: vvcmpfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
@@ -1743,32 +1743,32 @@ pub enum Instruction {
     },
     VVTYPE {
         funct6: vvfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     VWSLL_VI {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         uimm: BitVector<5>,
         vd: vregidx,
     },
     VWSLL_VV {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     VWSLL_VX {
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
     },
     VXCMPTYPE {
         funct6: vxcmpfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
@@ -1793,14 +1793,14 @@ pub enum Instruction {
     },
     VXSG {
         funct6: vxsgfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
     },
     VXTYPE {
         funct6: vxfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
@@ -1808,14 +1808,14 @@ pub enum Instruction {
     WFI,
     WMVVTYPE {
         funct6: wmvvfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     WMVXTYPE {
         funct6: wmvxfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
@@ -1825,28 +1825,28 @@ pub enum Instruction {
     },
     WVTYPE {
         funct6: wvfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     WVVTYPE {
         funct6: wvvfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     WVXTYPE {
         funct6: wvxfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
     },
     WXTYPE {
         funct6: wxfunct6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
@@ -1959,14 +1959,14 @@ pub enum Instruction {
     },
     ZVABD_VV {
         funct6: zvabd_vabd_func6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     ZVABD_VX {
         funct6: zvabd_vabd_func6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
@@ -1984,14 +1984,14 @@ pub enum Instruction {
     },
     ZVWABDA_VV {
         funct6: zvabd_vwabda_func6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         vs1: vregidx,
         vd: vregidx,
     },
     ZVWABDA_VX {
         funct6: zvabd_vwabda_func6,
-        vm: BitVector<1>,
+        vm: bool,
         vs2: vregidx,
         rs1: regidx,
         vd: vregidx,
@@ -2158,84 +2158,168 @@ impl Instruction {
                 vs2,
                 rs1,
                 vd,
-            } => encode_fvfmatype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_fvfmatype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
             Instruction::FVFMTYPE {
                 funct6,
                 vm,
                 vs2,
                 rs1,
                 vd,
-            } => encode_fvfmtype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_fvfmtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
             Instruction::FVFTYPE {
                 funct6,
                 vm,
                 vs2,
                 rs1,
                 vd,
-            } => encode_fvftype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_fvftype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
             Instruction::FVVMATYPE {
                 funct6,
                 vm,
                 vs2,
                 vs1,
                 vd,
-            } => encode_fvvmatype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_fvvmatype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::FVVMTYPE {
                 funct6,
                 vm,
                 vs2,
                 vs1,
                 vd,
-            } => encode_fvvmtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_fvvmtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::FVVTYPE {
                 funct6,
                 vm,
                 vs2,
                 vs1,
                 vd,
-            } => encode_fvvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_fvvtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::FWFTYPE {
                 funct6,
                 vm,
                 vs2,
                 rs1,
                 vd,
-            } => encode_fwftype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_fwftype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
             Instruction::FWVFMATYPE {
                 funct6,
                 vm,
                 rs1,
                 vs2,
                 vd,
-            } => encode_fwvfmatype(*funct6, *vm, *rs1, *vs2, *vd, ctx),
+            } => encode_fwvfmatype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *rs1,
+                *vs2,
+                *vd,
+                ctx,
+            ),
             Instruction::FWVFTYPE {
                 funct6,
                 vm,
                 vs2,
                 rs1,
                 vd,
-            } => encode_fwvftype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_fwvftype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
             Instruction::FWVTYPE {
                 funct6,
                 vm,
                 vs2,
                 vs1,
                 vd,
-            } => encode_fwvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_fwvtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::FWVVMATYPE {
                 funct6,
                 vm,
                 vs1,
                 vs2,
                 vd,
-            } => encode_fwvvmatype(*funct6, *vm, *vs1, *vs2, *vd, ctx),
+            } => encode_fwvvmatype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs1,
+                *vs2,
+                *vd,
+                ctx,
+            ),
             Instruction::FWVVTYPE {
                 funct6,
                 vm,
                 vs2,
                 vs1,
                 vd,
-            } => encode_fwvvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_fwvvtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::F_BIN_F_TYPE_D { rs2, rs1, rd, op } => {
                 encode_f_bin_f_type_d(*rs2, *rs1, *rd, *op, ctx)
             }
@@ -2395,42 +2479,84 @@ impl Instruction {
                 vs2,
                 vs1,
                 vd,
-            } => encode_mvvmatype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_mvvmatype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::MVVTYPE {
                 funct6,
                 vm,
                 vs2,
                 vs1,
                 vd,
-            } => encode_mvvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_mvvtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::MVXMATYPE {
                 funct6,
                 vm,
                 vs2,
                 rs1,
                 vd,
-            } => encode_mvxmatype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_mvxmatype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
             Instruction::MVXTYPE {
                 funct6,
                 vm,
                 vs2,
                 rs1,
                 vd,
-            } => encode_mvxtype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_mvxtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
             Instruction::NISTYPE {
                 funct6,
                 vm,
                 vs2,
                 uimm,
                 vd,
-            } => encode_nistype(*funct6, *vm, *vs2, *uimm, *vd, ctx),
+            } => encode_nistype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *uimm,
+                *vd,
+                ctx,
+            ),
             Instruction::NITYPE {
                 funct6,
                 vm,
                 vs2,
                 uimm,
                 vd,
-            } => encode_nitype(*funct6, *vm, *vs2, *uimm, *vd, ctx),
+            } => encode_nitype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *uimm,
+                *vd,
+                ctx,
+            ),
             Instruction::NTL { op } => encode_ntl(*op, ctx),
             Instruction::NVSTYPE {
                 funct6,
@@ -2438,28 +2564,56 @@ impl Instruction {
                 vs2,
                 vs1,
                 vd,
-            } => encode_nvstype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_nvstype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::NVTYPE {
                 funct6,
                 vm,
                 vs2,
                 vs1,
                 vd,
-            } => encode_nvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_nvtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::NXSTYPE {
                 funct6,
                 vm,
                 vs2,
                 rs1,
                 vd,
-            } => encode_nxstype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_nxstype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
             Instruction::NXTYPE {
                 funct6,
                 vm,
                 vs2,
                 rs1,
                 vd,
-            } => encode_nxtype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_nxtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
             Instruction::ORCB { rs1, rd } => encode_orcb(*rs1, *rd, ctx),
             Instruction::PAUSE => encode_pause(ctx),
             Instruction::REM {
@@ -2481,28 +2635,56 @@ impl Instruction {
                 vs2,
                 vs1,
                 vd,
-            } => encode_rfvvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_rfvvtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::RFWVVTYPE {
                 funct6,
                 vm,
                 vs2,
                 vs1,
                 vd,
-            } => encode_rfwvvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_rfwvvtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::RIVVTYPE {
                 funct6,
                 vm,
                 vs2,
                 vs1,
                 vd,
-            } => encode_rivvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_rivvtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::RMVVTYPE {
                 funct6,
                 vm,
                 vs2,
                 vs1,
                 vd,
-            } => encode_rmvvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_rmvvtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::RORI { shamt, rs1, rd } => encode_rori(*shamt, *rs1, *rd, ctx),
             Instruction::RORIW { shamt, rs1, rd } => encode_roriw(*shamt, *rs1, *rd, ctx),
             Instruction::RTYPE { rs2, rs1, rd, op } => encode_rtype(*rs2, *rs1, *rd, *op),
@@ -2578,76 +2760,90 @@ impl Instruction {
             Instruction::VAESKF2_VI { vs2, rnd, vd } => encode_vaeskf2_vi(*vs2, *rnd, *vd, ctx),
             Instruction::VAESZ_VS { vs2, vd } => encode_vaesz_vs(*vs2, *vd, ctx),
             Instruction::VANDN_VV { vm, vs1, vs2, vd } => {
-                encode_vandn_vv(*vm, *vs1, *vs2, *vd, ctx)
+                encode_vandn_vv(BitVector::<1>::new(*vm as u32), *vs1, *vs2, *vd, ctx)
             }
             Instruction::VANDN_VX { vm, vs2, rs1, vd } => {
-                encode_vandn_vx(*vm, *vs2, *rs1, *vd, ctx)
+                encode_vandn_vx(BitVector::<1>::new(*vm as u32), *vs2, *rs1, *vd, ctx)
             }
-            Instruction::VBREV8_V { vm, vs2, vd } => encode_vbrev8_v(*vm, *vs2, *vd, ctx),
-            Instruction::VBREV_V { vm, vs2, vd } => encode_vbrev_v(*vm, *vs2, *vd, ctx),
+            Instruction::VBREV8_V { vm, vs2, vd } => {
+                encode_vbrev8_v(BitVector::<1>::new(*vm as u32), *vs2, *vd, ctx)
+            }
+            Instruction::VBREV_V { vm, vs2, vd } => {
+                encode_vbrev_v(BitVector::<1>::new(*vm as u32), *vs2, *vd, ctx)
+            }
             Instruction::VCLMULH_VV { vm, vs2, vs1, vd } => {
-                encode_vclmulh_vv(*vm, *vs2, *vs1, *vd, ctx)
+                encode_vclmulh_vv(BitVector::<1>::new(*vm as u32), *vs2, *vs1, *vd, ctx)
             }
             Instruction::VCLMULH_VX { vm, vs2, rs1, vd } => {
-                encode_vclmulh_vx(*vm, *vs2, *rs1, *vd, ctx)
+                encode_vclmulh_vx(BitVector::<1>::new(*vm as u32), *vs2, *rs1, *vd, ctx)
             }
             Instruction::VCLMUL_VV { vm, vs2, vs1, vd } => {
-                encode_vclmul_vv(*vm, *vs2, *vs1, *vd, ctx)
+                encode_vclmul_vv(BitVector::<1>::new(*vm as u32), *vs2, *vs1, *vd, ctx)
             }
             Instruction::VCLMUL_VX { vm, vs2, rs1, vd } => {
-                encode_vclmul_vx(*vm, *vs2, *rs1, *vd, ctx)
+                encode_vclmul_vx(BitVector::<1>::new(*vm as u32), *vs2, *rs1, *vd, ctx)
             }
-            Instruction::VCLZ_V { vm, vs2, vd } => encode_vclz_v(*vm, *vs2, *vd, ctx),
-            Instruction::VCPOP_M { vm, vs2, rd } => encode_vcpop_m(*vm, *vs2, *rd, ctx),
-            Instruction::VCPOP_V { vm, vs2, vd } => encode_vcpop_v(*vm, *vs2, *vd, ctx),
-            Instruction::VCTZ_V { vm, vs2, vd } => encode_vctz_v(*vm, *vs2, *vd, ctx),
+            Instruction::VCLZ_V { vm, vs2, vd } => {
+                encode_vclz_v(BitVector::<1>::new(*vm as u32), *vs2, *vd, ctx)
+            }
+            Instruction::VCPOP_M { vm, vs2, rd } => {
+                encode_vcpop_m(BitVector::<1>::new(*vm as u32), *vs2, *rd, ctx)
+            }
+            Instruction::VCPOP_V { vm, vs2, vd } => {
+                encode_vcpop_v(BitVector::<1>::new(*vm as u32), *vs2, *vd, ctx)
+            }
+            Instruction::VCTZ_V { vm, vs2, vd } => {
+                encode_vctz_v(BitVector::<1>::new(*vm as u32), *vs2, *vd, ctx)
+            }
             Instruction::VEXTTYPE {
                 funct6,
                 vm,
                 vs2,
                 vd,
-            } => encode_vexttype(*funct6, *vm, *vs2, *vd, ctx),
-            Instruction::VFIRST_M { vm, vs2, rd } => encode_vfirst_m(*vm, *vs2, *rd, ctx),
+            } => encode_vexttype(*funct6, BitVector::<1>::new(*vm as u32), *vs2, *vd, ctx),
+            Instruction::VFIRST_M { vm, vs2, rd } => {
+                encode_vfirst_m(BitVector::<1>::new(*vm as u32), *vs2, *rd, ctx)
+            }
             Instruction::VFMERGE { vs2, rs1, vd } => encode_vfmerge(*vs2, *rs1, *vd, ctx),
             Instruction::VFMV { rs1, vd } => encode_vfmv(*rs1, *vd, ctx),
             Instruction::VFMVFS { vs2, rd } => encode_vfmvfs(*vs2, *rd, ctx),
             Instruction::VFMVSF { rs1, vd } => encode_vfmvsf(*rs1, *vd, ctx),
             Instruction::VFNCVTBF16_F_F_W { vm, vs2, vd } => {
-                encode_vfncvtbf16_f_f_w(*vm, *vs2, *vd, ctx)
+                encode_vfncvtbf16_f_f_w(BitVector::<1>::new(*vm as u32), *vs2, *vd, ctx)
             }
             Instruction::VFNUNARY0 {
                 vm,
                 vs2,
                 vfnunary0,
                 vd,
-            } => encode_vfnunary0(*vm, *vs2, *vfnunary0, *vd, ctx),
+            } => encode_vfnunary0(BitVector::<1>::new(*vm as u32), *vs2, *vfnunary0, *vd, ctx),
             Instruction::VFUNARY0 {
                 vm,
                 vs2,
                 vfunary0,
                 vd,
-            } => encode_vfunary0(*vm, *vs2, *vfunary0, *vd, ctx),
+            } => encode_vfunary0(BitVector::<1>::new(*vm as u32), *vs2, *vfunary0, *vd, ctx),
             Instruction::VFUNARY1 {
                 vm,
                 vs2,
                 vfunary1,
                 vd,
-            } => encode_vfunary1(*vm, *vs2, *vfunary1, *vd, ctx),
+            } => encode_vfunary1(BitVector::<1>::new(*vm as u32), *vs2, *vfunary1, *vd, ctx),
             Instruction::VFWCVTBF16_F_F_V { vm, vs2, vd } => {
-                encode_vfwcvtbf16_f_f_v(*vm, *vs2, *vd, ctx)
+                encode_vfwcvtbf16_f_f_v(BitVector::<1>::new(*vm as u32), *vs2, *vd, ctx)
             }
             Instruction::VFWMACCBF16_VF { vm, vs2, rs1, vd } => {
-                encode_vfwmaccbf16_vf(*vm, *vs2, *rs1, *vd, ctx)
+                encode_vfwmaccbf16_vf(BitVector::<1>::new(*vm as u32), *vs2, *rs1, *vd, ctx)
             }
             Instruction::VFWMACCBF16_VV { vm, vs2, vs1, vd } => {
-                encode_vfwmaccbf16_vv(*vm, *vs2, *vs1, *vd, ctx)
+                encode_vfwmaccbf16_vv(BitVector::<1>::new(*vm as u32), *vs2, *vs1, *vd, ctx)
             }
             Instruction::VFWUNARY0 {
                 vm,
                 vs2,
                 vfwunary0,
                 vd,
-            } => encode_vfwunary0(*vm, *vs2, *vfwunary0, *vd, ctx),
+            } => encode_vfwunary0(BitVector::<1>::new(*vm as u32), *vs2, *vfwunary0, *vd, ctx),
             Instruction::VGHSH_VV { vs2, vs1, vd } => encode_vghsh_vv(*vs2, *vs1, *vd, ctx),
             Instruction::VGMUL_VV { vs2, vd } => encode_vgmul_vv(*vs2, *vd, ctx),
             Instruction::VICMPTYPE {
@@ -2656,8 +2852,17 @@ impl Instruction {
                 vs2,
                 simm,
                 vd,
-            } => encode_vicmptype(*funct6, *vm, *vs2, *simm, *vd, ctx),
-            Instruction::VID_V { vm, vd } => encode_vid_v(*vm, *vd, ctx),
+            } => encode_vicmptype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *simm,
+                *vd,
+                ctx,
+            ),
+            Instruction::VID_V { vm, vd } => {
+                encode_vid_v(BitVector::<1>::new(*vm as u32), *vd, ctx)
+            }
             Instruction::VIMCTYPE {
                 funct6,
                 vs2,
@@ -2676,21 +2881,37 @@ impl Instruction {
                 simm,
                 vd,
             } => encode_vimtype(*funct6, *vs2, *simm, *vd, ctx),
-            Instruction::VIOTA_M { vm, vs2, vd } => encode_viota_m(*vm, *vs2, *vd, ctx),
+            Instruction::VIOTA_M { vm, vs2, vd } => {
+                encode_viota_m(BitVector::<1>::new(*vm as u32), *vs2, *vd, ctx)
+            }
             Instruction::VISG {
                 funct6,
                 vm,
                 vs2,
                 simm,
                 vd,
-            } => encode_visg(*funct6, *vm, *vs2, *simm, *vd, ctx),
+            } => encode_visg(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *simm,
+                *vd,
+                ctx,
+            ),
             Instruction::VITYPE {
                 funct6,
                 vm,
                 vs2,
                 simm,
                 vd,
-            } => encode_vitype(*funct6, *vm, *vs2, *simm, *vd, ctx),
+            } => encode_vitype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *simm,
+                *vd,
+                ctx,
+            ),
             Instruction::VLRETYPE { nf, rs1, width, vd } => {
                 encode_vlretype(*nf, *rs1, *width, *vd, ctx)
             }
@@ -2700,14 +2921,14 @@ impl Instruction {
                 rs1,
                 width,
                 vd,
-            } => encode_vlsegfftype(*nf, *vm, *rs1, *width, *vd, ctx),
+            } => encode_vlsegfftype(*nf, BitVector::<1>::new(*vm as u32), *rs1, *width, *vd, ctx),
             Instruction::VLSEGTYPE {
                 nf,
                 vm,
                 rs1,
                 width,
                 vd,
-            } => encode_vlsegtype(*nf, *vm, *rs1, *width, *vd, ctx),
+            } => encode_vlsegtype(*nf, BitVector::<1>::new(*vm as u32), *rs1, *width, *vd, ctx),
             Instruction::VLSSEGTYPE {
                 nf,
                 vm,
@@ -2715,7 +2936,15 @@ impl Instruction {
                 rs1,
                 width,
                 vd,
-            } => encode_vlssegtype(*nf, *vm, *rs2, *rs1, *width, *vd, ctx),
+            } => encode_vlssegtype(
+                *nf,
+                BitVector::<1>::new(*vm as u32),
+                *rs2,
+                *rs1,
+                *width,
+                *vd,
+                ctx,
+            ),
             Instruction::VLXSEGTYPE {
                 nf,
                 vm,
@@ -2724,24 +2953,49 @@ impl Instruction {
                 width,
                 vd,
                 mop,
-            } => encode_vlxsegtype(*nf, *vm, *vs2, *rs1, *width, *vd, *mop, ctx),
-            Instruction::VMSBF_M { vm, vs2, vd } => encode_vmsbf_m(*vm, *vs2, *vd, ctx),
-            Instruction::VMSIF_M { vm, vs2, vd } => encode_vmsif_m(*vm, *vs2, *vd, ctx),
-            Instruction::VMSOF_M { vm, vs2, vd } => encode_vmsof_m(*vm, *vs2, *vd, ctx),
+            } => encode_vlxsegtype(
+                *nf,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *width,
+                *vd,
+                *mop,
+                ctx,
+            ),
+            Instruction::VMSBF_M { vm, vs2, vd } => {
+                encode_vmsbf_m(BitVector::<1>::new(*vm as u32), *vs2, *vd, ctx)
+            }
+            Instruction::VMSIF_M { vm, vs2, vd } => {
+                encode_vmsif_m(BitVector::<1>::new(*vm as u32), *vs2, *vd, ctx)
+            }
+            Instruction::VMSOF_M { vm, vs2, vd } => {
+                encode_vmsof_m(BitVector::<1>::new(*vm as u32), *vs2, *vd, ctx)
+            }
             Instruction::VMTYPE { rs1, vd_or_vs3, op } => encode_vmtype(*rs1, *vd_or_vs3, *op, ctx),
             Instruction::VMVRTYPE { vs2, nreg, vd } => {
                 encode_vmvrtype(*vs2, *nreg as usize, *vd, ctx)
             }
             Instruction::VMVSX { rs1, vd } => encode_vmvsx(*rs1, *vd, ctx),
             Instruction::VMVXS { vs2, rd } => encode_vmvxs(*vs2, *rd, ctx),
-            Instruction::VREV8_V { vm, vs2, vd } => encode_vrev8_v(*vm, *vs2, *vd, ctx),
-            Instruction::VROL_VV { vm, vs1, vs2, vd } => encode_vrol_vv(*vm, *vs1, *vs2, *vd, ctx),
-            Instruction::VROL_VX { vm, vs2, rs1, vd } => encode_vrol_vx(*vm, *vs2, *rs1, *vd, ctx),
-            Instruction::VROR_VI { vm, vs2, uimm, vd } => {
-                encode_vror_vi(*vm, *vs2, *uimm, *vd, ctx)
+            Instruction::VREV8_V { vm, vs2, vd } => {
+                encode_vrev8_v(BitVector::<1>::new(*vm as u32), *vs2, *vd, ctx)
             }
-            Instruction::VROR_VV { vm, vs1, vs2, vd } => encode_vror_vv(*vm, *vs1, *vs2, *vd, ctx),
-            Instruction::VROR_VX { vm, vs2, rs1, vd } => encode_vror_vx(*vm, *vs2, *rs1, *vd, ctx),
+            Instruction::VROL_VV { vm, vs1, vs2, vd } => {
+                encode_vrol_vv(BitVector::<1>::new(*vm as u32), *vs1, *vs2, *vd, ctx)
+            }
+            Instruction::VROL_VX { vm, vs2, rs1, vd } => {
+                encode_vrol_vx(BitVector::<1>::new(*vm as u32), *vs2, *rs1, *vd, ctx)
+            }
+            Instruction::VROR_VI { vm, vs2, uimm, vd } => {
+                encode_vror_vi(BitVector::<1>::new(*vm as u32), *vs2, *uimm, *vd, ctx)
+            }
+            Instruction::VROR_VV { vm, vs1, vs2, vd } => {
+                encode_vror_vv(BitVector::<1>::new(*vm as u32), *vs1, *vs2, *vd, ctx)
+            }
+            Instruction::VROR_VX { vm, vs2, rs1, vd } => {
+                encode_vror_vx(BitVector::<1>::new(*vm as u32), *vs2, *rs1, *vd, ctx)
+            }
             Instruction::VSETIVLI { vtype, uimm, rd } => encode_vsetivli(
                 vtype.vtr(),
                 vtype.ma(),
@@ -2774,7 +3028,14 @@ impl Instruction {
                 rs1,
                 width,
                 vs3,
-            } => encode_vssegtype(*nf, *vm, *rs1, *width, *vs3, ctx),
+            } => encode_vssegtype(
+                *nf,
+                BitVector::<1>::new(*vm as u32),
+                *rs1,
+                *width,
+                *vs3,
+                ctx,
+            ),
             Instruction::VSSSEGTYPE {
                 nf,
                 vm,
@@ -2782,7 +3043,15 @@ impl Instruction {
                 rs1,
                 width,
                 vs3,
-            } => encode_vsssegtype(*nf, *vm, *rs2, *rs1, *width, *vs3, ctx),
+            } => encode_vsssegtype(
+                *nf,
+                BitVector::<1>::new(*vm as u32),
+                *rs2,
+                *rs1,
+                *width,
+                *vs3,
+                ctx,
+            ),
             Instruction::VSXSEGTYPE {
                 nf,
                 vm,
@@ -2791,14 +3060,30 @@ impl Instruction {
                 width,
                 vs3,
                 mop,
-            } => encode_vsxsegtype(*nf, *vm, *vs2, *rs1, *width, *vs3, *mop, ctx),
+            } => encode_vsxsegtype(
+                *nf,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *width,
+                *vs3,
+                *mop,
+                ctx,
+            ),
             Instruction::VVCMPTYPE {
                 funct6,
                 vm,
                 vs2,
                 vs1,
                 vd,
-            } => encode_vvcmptype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_vvcmptype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::VVMCTYPE {
                 funct6,
                 vs2,
@@ -2823,15 +3108,22 @@ impl Instruction {
                 vs2,
                 vs1,
                 vd,
-            } => encode_vvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_vvtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::VWSLL_VI { vm, vs2, uimm, vd } => {
-                encode_vwsll_vi(*vm, *vs2, *uimm, *vd, ctx)
+                encode_vwsll_vi(BitVector::<1>::new(*vm as u32), *vs2, *uimm, *vd, ctx)
             }
             Instruction::VWSLL_VV { vm, vs2, vs1, vd } => {
-                encode_vwsll_vv(*vm, *vs2, *vs1, *vd, ctx)
+                encode_vwsll_vv(BitVector::<1>::new(*vm as u32), *vs2, *vs1, *vd, ctx)
             }
             Instruction::VWSLL_VX { vm, vs2, rs1, vd } => {
-                encode_vwsll_vx(*vm, *vs2, *rs1, *vd, ctx)
+                encode_vwsll_vx(BitVector::<1>::new(*vm as u32), *vs2, *rs1, *vd, ctx)
             }
             Instruction::VXCMPTYPE {
                 funct6,
@@ -2839,7 +3131,14 @@ impl Instruction {
                 vs2,
                 rs1,
                 vd,
-            } => encode_vxcmptype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_vxcmptype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
             Instruction::VXMCTYPE {
                 funct6,
                 vs2,
@@ -2864,14 +3163,28 @@ impl Instruction {
                 vs2,
                 rs1,
                 vd,
-            } => encode_vxsg(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_vxsg(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
             Instruction::VXTYPE {
                 funct6,
                 vm,
                 vs2,
                 rs1,
                 vd,
-            } => encode_vxtype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_vxtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
             Instruction::WFI => encode_wfi(),
             Instruction::WMVVTYPE {
                 funct6,
@@ -2879,14 +3192,28 @@ impl Instruction {
                 vs2,
                 vs1,
                 vd,
-            } => encode_wmvvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_wmvvtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::WMVXTYPE {
                 funct6,
                 vm,
                 vs2,
                 rs1,
                 vd,
-            } => encode_wmvxtype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_wmvxtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
             Instruction::WRS { op } => encode_wrs(*op, ctx),
             Instruction::WVTYPE {
                 funct6,
@@ -2894,28 +3221,56 @@ impl Instruction {
                 vs2,
                 vs1,
                 vd,
-            } => encode_wvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_wvtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::WVVTYPE {
                 funct6,
                 vm,
                 vs2,
                 vs1,
                 vd,
-            } => encode_wvvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_wvvtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::WVXTYPE {
                 funct6,
                 vm,
                 vs2,
                 rs1,
                 vd,
-            } => encode_wvxtype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_wvxtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
             Instruction::WXTYPE {
                 funct6,
                 vm,
                 vs2,
                 rs1,
                 vd,
-            } => encode_wxtype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_wxtype(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
             Instruction::XPERM4 { rs2, rs1, rd } => encode_xperm4(*rs2, *rs1, *rd, ctx),
             Instruction::XPERM8 { rs2, rs1, rd } => encode_xperm8(*rs2, *rs1, *rd, ctx),
             Instruction::ZBA_RTYPE {
@@ -2977,14 +3332,28 @@ impl Instruction {
                 vs2,
                 vs1,
                 vd,
-            } => encode_zvabd_vv(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_zvabd_vv(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::ZVABD_VX {
                 funct6,
                 vm,
                 vs2,
                 rs1,
                 vd,
-            } => encode_zvabd_vx(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_zvabd_vx(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
             Instruction::ZVKSHA2TYPE {
                 funct6,
                 vs2,
@@ -3000,14 +3369,28 @@ impl Instruction {
                 vs2,
                 vs1,
                 vd,
-            } => encode_zvwabda_vv(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            } => encode_zvwabda_vv(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *vs1,
+                *vd,
+                ctx,
+            ),
             Instruction::ZVWABDA_VX {
                 funct6,
                 vm,
                 vs2,
                 rs1,
                 vd,
-            } => encode_zvwabda_vx(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            } => encode_zvwabda_vx(
+                *funct6,
+                BitVector::<1>::new(*vm as u32),
+                *vs2,
+                *rs1,
+                *vd,
+                ctx,
+            ),
         }
     }
 }
@@ -8044,7 +8427,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::VVTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -8068,7 +8451,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::NVSTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -8092,7 +8475,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::NVTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -8151,7 +8534,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::VXTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -8175,7 +8558,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::NXSTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -8199,7 +8582,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::NXTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -8223,7 +8606,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::VXSG {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -8278,7 +8661,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::VITYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             simm: simm,
             vd: vd,
@@ -8302,7 +8685,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::NISTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             uimm: uimm,
             vd: vd,
@@ -8326,7 +8709,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::NITYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             uimm: uimm,
             vd: vd,
@@ -8350,7 +8733,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::VISG {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             simm: simm,
             vd: vd,
@@ -8437,7 +8820,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::MVVTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -8461,7 +8844,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::MVVMATYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -8485,7 +8868,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::WVVTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -8509,7 +8892,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::WVTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -8533,7 +8916,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::WMVVTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -8556,7 +8939,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::VEXTTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vd: vd,
         });
@@ -8622,7 +9005,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::MVXTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -8646,7 +9029,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::MVXMATYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -8670,7 +9053,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::WVXTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -8694,7 +9077,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::WXTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -8718,7 +9101,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::WMVXTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -8756,7 +9139,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::FVVTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -8781,7 +9164,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::FVVMATYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -8805,7 +9188,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::FWVVTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -8829,7 +9212,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::FWVVMATYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs1: vs1,
             vs2: vs2,
             vd: vd,
@@ -8853,7 +9236,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::FWVTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -8876,7 +9259,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VFUNARY0 {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vfunary0: vfunary0,
             vd: vd,
@@ -8912,7 +9295,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VFWUNARY0 {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vfwunary0: vfwunary0,
             vd: vd,
@@ -8951,7 +9334,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VFNUNARY0 {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vfnunary0: vfnunary0,
             vd: vd,
@@ -8974,7 +9357,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VFUNARY1 {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vfunary1: vfunary1,
             vd: vd,
@@ -9013,7 +9396,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::FVFTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -9038,7 +9421,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::FVFMATYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -9062,7 +9445,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::FWVFTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -9086,7 +9469,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::FWVFMATYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             rs1: rs1,
             vs2: vs2,
             vd: vd,
@@ -9110,7 +9493,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::FWFTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -9183,7 +9566,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::VLSEGTYPE {
             nf: nf,
-            vm: vm,
+            vm: vm.val != 0,
             rs1: rs1,
             width: width,
             vd: vd,
@@ -9209,7 +9592,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::VLSEGFFTYPE {
             nf: nf,
-            vm: vm,
+            vm: vm.val != 0,
             rs1: rs1,
             width: width,
             vd: vd,
@@ -9235,7 +9618,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::VSSEGTYPE {
             nf: nf,
-            vm: vm,
+            vm: vm.val != 0,
             rs1: rs1,
             width: width,
             vs3: vs3,
@@ -9262,7 +9645,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::VLSSEGTYPE {
             nf: nf,
-            vm: vm,
+            vm: vm.val != 0,
             rs2: rs2,
             rs1: rs1,
             width: width,
@@ -9290,7 +9673,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::VSSSEGTYPE {
             nf: nf,
-            vm: vm,
+            vm: vm.val != 0,
             rs2: rs2,
             rs1: rs1,
             width: width,
@@ -9319,7 +9702,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::VLXSEGTYPE {
             nf: nf,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             width: width,
@@ -9349,7 +9732,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::VSXSEGTYPE {
             nf: nf,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             width: width,
@@ -9452,7 +9835,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VCPOP_M {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rd: rd,
         });
@@ -9470,7 +9853,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VFIRST_M {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rd: rd,
         });
@@ -9488,7 +9871,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VMSBF_M {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vd: vd,
         });
@@ -9506,7 +9889,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VMSIF_M {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vd: vd,
         });
@@ -9524,7 +9907,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VMSOF_M {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vd: vd,
         });
@@ -9542,7 +9925,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VIOTA_M {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vd: vd,
         });
@@ -9558,7 +9941,10 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         {
             break 'rule;
         }
-        return Some(Instruction::VID_V { vm: vm, vd: vd });
+        return Some(Instruction::VID_V {
+            vm: vm.val != 0,
+            vd: vd,
+        });
     }
     'rule: {
         if word & 0x200707f != 0x57 {
@@ -9644,7 +10030,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::VVCMPTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -9734,7 +10120,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::VXCMPTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -9824,7 +10210,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::VICMPTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             simm: simm,
             vd: vd,
@@ -9849,7 +10235,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::FVVMTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -9874,7 +10260,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::FVFMTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -9898,7 +10284,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::RIVVTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -9922,7 +10308,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::RMVVTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -9947,7 +10333,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::RFVVTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -9971,7 +10357,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::RFWVVTYPE {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -10604,7 +10990,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VANDN_VV {
-            vm: vm,
+            vm: vm.val != 0,
             vs1: vs1,
             vs2: vs2,
             vd: vd,
@@ -10622,7 +11008,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VANDN_VX {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -10639,7 +11025,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VBREV_V {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vd: vd,
         });
@@ -10655,7 +11041,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VBREV8_V {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vd: vd,
         });
@@ -10671,7 +11057,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VREV8_V {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vd: vd,
         });
@@ -10687,7 +11073,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VCLZ_V {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vd: vd,
         });
@@ -10703,7 +11089,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VCTZ_V {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vd: vd,
         });
@@ -10719,7 +11105,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VCPOP_V {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vd: vd,
         });
@@ -10736,7 +11122,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VROL_VV {
-            vm: vm,
+            vm: vm.val != 0,
             vs1: vs1,
             vs2: vs2,
             vd: vd,
@@ -10754,7 +11140,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VROL_VX {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -10772,7 +11158,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VROR_VV {
-            vm: vm,
+            vm: vm.val != 0,
             vs1: vs1,
             vs2: vs2,
             vd: vd,
@@ -10790,7 +11176,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VROR_VX {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -10808,7 +11194,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VROR_VI {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             uimm: uimm,
             vd: vd,
@@ -10826,7 +11212,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VWSLL_VV {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -10844,7 +11230,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VWSLL_VX {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -10862,7 +11248,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VWSLL_VI {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             uimm: uimm,
             vd: vd,
@@ -10880,7 +11266,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VCLMUL_VV {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -10898,7 +11284,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VCLMUL_VX {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -10916,7 +11302,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VCLMULH_VV {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -10934,7 +11320,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VCLMULH_VX {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -11216,7 +11602,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::ZVABD_VV {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -11238,7 +11624,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::ZVABD_VX {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -11260,7 +11646,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::ZVWABDA_VV {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -11282,7 +11668,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
         }
         return Some(Instruction::ZVWABDA_VX {
             funct6: funct6,
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -11635,7 +12021,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VFNCVTBF16_F_F_W {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vd: vd,
         });
@@ -11651,7 +12037,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VFWCVTBF16_F_F_V {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vd: vd,
         });
@@ -11668,7 +12054,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VFWMACCBF16_VV {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             vs1: vs1,
             vd: vd,
@@ -11686,7 +12072,7 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VFWMACCBF16_VF {
-            vm: vm,
+            vm: vm.val != 0,
             vs2: vs2,
             rs1: rs1,
             vd: vd,
@@ -12916,7 +13302,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VLSEGTYPE {
                                     nf: nf,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     rs1: rs1,
                                     width: width,
                                     vd: vd,
@@ -12941,7 +13327,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VLXSEGTYPE {
                                     nf: nf,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     width: width,
@@ -12969,7 +13355,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VLSEGTYPE {
                                     nf: nf,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     rs1: rs1,
                                     width: width,
                                     vd: vd,
@@ -12994,7 +13380,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VLXSEGTYPE {
                                     nf: nf,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     width: width,
@@ -13054,7 +13440,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::VLXSEGTYPE {
                                         nf: nf,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         rs1: rs1,
                                         width: width,
@@ -13132,7 +13518,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::VLXSEGTYPE {
                                         nf: nf,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         rs1: rs1,
                                         width: width,
@@ -13163,7 +13549,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VLXSEGTYPE {
                                     nf: nf,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     width: width,
@@ -13262,7 +13648,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                             }
                                             return Some(Instruction::VLXSEGTYPE {
                                                 nf: nf,
-                                                vm: vm,
+                                                vm: vm.val != 0,
                                                 vs2: vs2,
                                                 rs1: rs1,
                                                 width: width,
@@ -13345,7 +13731,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                             }
                                             return Some(Instruction::VLXSEGTYPE {
                                                 nf: nf,
-                                                vm: vm,
+                                                vm: vm.val != 0,
                                                 vs2: vs2,
                                                 rs1: rs1,
                                                 width: width,
@@ -13407,7 +13793,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                         }
                                         return Some(Instruction::VLXSEGTYPE {
                                             nf: nf,
-                                            vm: vm,
+                                            vm: vm.val != 0,
                                             vs2: vs2,
                                             rs1: rs1,
                                             width: width,
@@ -13465,7 +13851,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::VLXSEGTYPE {
                                         nf: nf,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         rs1: rs1,
                                         width: width,
@@ -13496,7 +13882,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VLXSEGTYPE {
                                     nf: nf,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     width: width,
@@ -13550,7 +13936,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VLSEGFFTYPE {
                                     nf: nf,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     rs1: rs1,
                                     width: width,
                                     vd: vd,
@@ -13575,7 +13961,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VLXSEGTYPE {
                                     nf: nf,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     width: width,
@@ -13603,7 +13989,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VLSEGFFTYPE {
                                     nf: nf,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     rs1: rs1,
                                     width: width,
                                     vd: vd,
@@ -13628,7 +14014,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VLXSEGTYPE {
                                     nf: nf,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     width: width,
@@ -13685,7 +14071,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VLXSEGTYPE {
                                 nf: nf,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 width: width,
@@ -13739,7 +14125,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VLSSEGTYPE {
                                 nf: nf,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 rs2: rs2,
                                 rs1: rs1,
                                 width: width,
@@ -13765,7 +14151,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VLXSEGTYPE {
                                 nf: nf,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 width: width,
@@ -13794,7 +14180,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VLSSEGTYPE {
                                 nf: nf,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 rs2: rs2,
                                 rs1: rs1,
                                 width: width,
@@ -13820,7 +14206,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VLXSEGTYPE {
                                 nf: nf,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 width: width,
@@ -13877,7 +14263,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::VLXSEGTYPE {
                             nf: nf,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             width: width,
@@ -15351,7 +15737,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VSSEGTYPE {
                                     nf: nf,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     rs1: rs1,
                                     width: width,
                                     vs3: vs3,
@@ -15376,7 +15762,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VSXSEGTYPE {
                                     nf: nf,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     width: width,
@@ -15441,7 +15827,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                         }
                                         return Some(Instruction::VSXSEGTYPE {
                                             nf: nf,
-                                            vm: vm,
+                                            vm: vm.val != 0,
                                             vs2: vs2,
                                             rs1: rs1,
                                             width: width,
@@ -15520,7 +15906,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                         }
                                         return Some(Instruction::VSXSEGTYPE {
                                             nf: nf,
-                                            vm: vm,
+                                            vm: vm.val != 0,
                                             vs2: vs2,
                                             rs1: rs1,
                                             width: width,
@@ -15580,7 +15966,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::VSXSEGTYPE {
                                         nf: nf,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         rs1: rs1,
                                         width: width,
@@ -15656,7 +16042,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                             }
                                             return Some(Instruction::VSXSEGTYPE {
                                                 nf: nf,
-                                                vm: vm,
+                                                vm: vm.val != 0,
                                                 vs2: vs2,
                                                 rs1: rs1,
                                                 width: width,
@@ -15741,7 +16127,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                             }
                                             return Some(Instruction::VSXSEGTYPE {
                                                 nf: nf,
-                                                vm: vm,
+                                                vm: vm.val != 0,
                                                 vs2: vs2,
                                                 rs1: rs1,
                                                 width: width,
@@ -15805,7 +16191,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                         }
                                         return Some(Instruction::VSXSEGTYPE {
                                             nf: nf,
-                                            vm: vm,
+                                            vm: vm.val != 0,
                                             vs2: vs2,
                                             rs1: rs1,
                                             width: width,
@@ -15865,7 +16251,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::VSXSEGTYPE {
                                         nf: nf,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         rs1: rs1,
                                         width: width,
@@ -15922,7 +16308,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VSXSEGTYPE {
                                     nf: nf,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     width: width,
@@ -15954,7 +16340,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VSSEGTYPE {
                                 nf: nf,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 rs1: rs1,
                                 width: width,
                                 vs3: vs3,
@@ -15979,7 +16365,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VSXSEGTYPE {
                                 nf: nf,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 width: width,
@@ -16035,7 +16421,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VSSSEGTYPE {
                                 nf: nf,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 rs2: rs2,
                                 rs1: rs1,
                                 width: width,
@@ -16061,7 +16447,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VSXSEGTYPE {
                                 nf: nf,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 width: width,
@@ -16090,7 +16476,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VSSSEGTYPE {
                                 nf: nf,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 rs2: rs2,
                                 rs1: rs1,
                                 width: width,
@@ -16116,7 +16502,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VSXSEGTYPE {
                                 nf: nf,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 width: width,
@@ -16175,7 +16561,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::VSXSEGTYPE {
                             nf: nf,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             width: width,
@@ -21016,7 +21402,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21037,7 +21423,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21058,7 +21444,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21117,7 +21503,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21138,7 +21524,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21153,7 +21539,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VANDN_VV {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs1: vs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -21173,7 +21559,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21204,7 +21590,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21225,7 +21611,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21246,7 +21632,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21286,7 +21672,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21307,7 +21693,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21322,7 +21708,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VANDN_VV {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs1: vs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -21342,7 +21728,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21373,7 +21759,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21394,7 +21780,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21415,7 +21801,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21436,7 +21822,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21457,7 +21843,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21472,7 +21858,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VANDN_VV {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs1: vs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -21492,7 +21878,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21525,7 +21911,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21546,7 +21932,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21567,7 +21953,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21626,7 +22012,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21647,7 +22033,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21662,7 +22048,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VROR_VV {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs1: vs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -21682,7 +22068,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21713,7 +22099,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21734,7 +22120,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21755,7 +22141,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21795,7 +22181,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21816,7 +22202,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21831,7 +22217,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VROR_VV {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs1: vs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -21851,7 +22237,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21882,7 +22268,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21903,7 +22289,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21924,7 +22310,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21945,7 +22331,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21966,7 +22352,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -21981,7 +22367,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VROR_VV {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs1: vs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -22001,7 +22387,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22034,7 +22420,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22055,7 +22441,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22076,7 +22462,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22135,7 +22521,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22156,7 +22542,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22171,7 +22557,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VROL_VV {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs1: vs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -22191,7 +22577,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22222,7 +22608,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22243,7 +22629,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22264,7 +22650,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22304,7 +22690,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22325,7 +22711,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22340,7 +22726,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VROL_VV {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs1: vs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -22360,7 +22746,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22391,7 +22777,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22412,7 +22798,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22433,7 +22819,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22454,7 +22840,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22475,7 +22861,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22490,7 +22876,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VROL_VV {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs1: vs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -22510,7 +22896,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22543,7 +22929,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22564,7 +22950,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22585,7 +22971,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22659,7 +23045,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22680,7 +23066,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22700,7 +23086,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -22732,7 +23118,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -22753,7 +23139,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NVSTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -22774,7 +23160,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -22824,7 +23210,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VVCMPTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -22845,7 +23231,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RIVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -22865,7 +23251,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVWABDA_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -22896,7 +23282,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -22917,7 +23303,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NVSTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -22938,7 +23324,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -22978,7 +23364,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VVCMPTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -22999,7 +23385,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RIVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -23019,7 +23405,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVWABDA_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -23051,7 +23437,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23072,7 +23458,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23093,7 +23479,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23114,7 +23500,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23135,7 +23521,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23155,7 +23541,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23188,7 +23574,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23209,7 +23595,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23230,7 +23616,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23289,7 +23675,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23310,7 +23696,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23325,7 +23711,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VWSLL_VV {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23345,7 +23731,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23376,7 +23762,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23397,7 +23783,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23418,7 +23804,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23458,7 +23844,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23479,7 +23865,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23494,7 +23880,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VWSLL_VV {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23514,7 +23900,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23545,7 +23931,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23566,7 +23952,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23587,7 +23973,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23608,7 +23994,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23629,7 +24015,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23644,7 +24030,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VWSLL_VV {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23664,7 +24050,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23697,7 +24083,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23718,7 +24104,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23739,7 +24125,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23798,7 +24184,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23819,7 +24205,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23839,7 +24225,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23870,7 +24256,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23891,7 +24277,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23912,7 +24298,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23952,7 +24338,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23973,7 +24359,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -23993,7 +24379,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24024,7 +24410,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24045,7 +24431,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24066,7 +24452,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24087,7 +24473,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VVCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24108,7 +24494,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RIVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24128,7 +24514,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24158,7 +24544,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -24180,7 +24566,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -24201,7 +24587,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FWVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -24222,7 +24608,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FWVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs1: vs1,
                                     vs2: vs2,
                                     vd: vd,
@@ -24243,7 +24629,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FWVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -24276,7 +24662,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FVVMTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -24298,7 +24684,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RFVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -24319,7 +24705,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RFWVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -24344,7 +24730,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -24366,7 +24752,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -24387,7 +24773,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FWVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -24408,7 +24794,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FWVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs1: vs1,
                                     vs2: vs2,
                                     vd: vd,
@@ -24429,7 +24815,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FWVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -24451,7 +24837,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FVVMTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -24473,7 +24859,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RFVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -24494,7 +24880,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RFWVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -24520,7 +24906,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24542,7 +24928,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVVMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24563,7 +24949,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24584,7 +24970,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVVMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs1: vs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -24605,7 +24991,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24627,7 +25013,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVVMTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24649,7 +25035,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RFVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24670,7 +25056,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RFWVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24697,7 +25083,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24719,7 +25105,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVVMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24740,7 +25126,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24761,7 +25147,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVVMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs1: vs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -24782,7 +25168,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24802,7 +25188,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VFUNARY0 {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vfunary0: vfunary0,
                                 vd: vd,
@@ -24841,7 +25227,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VFWUNARY0 {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vfwunary0: vfwunary0,
                                 vd: vd,
@@ -24880,7 +25266,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VFNUNARY0 {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vfnunary0: vfnunary0,
                                 vd: vd,
@@ -24902,7 +25288,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVVMTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24924,7 +25310,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RFVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24945,7 +25331,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RFWVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -24959,7 +25345,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VFWCVTBF16_F_F_V {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vd: vd,
                             });
@@ -24983,7 +25369,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -25005,7 +25391,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVVMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -25026,7 +25412,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -25047,7 +25433,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVVMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs1: vs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -25068,7 +25454,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -25088,7 +25474,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VFUNARY0 {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vfunary0: vfunary0,
                                 vd: vd,
@@ -25127,7 +25513,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VFWUNARY0 {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vfwunary0: vfwunary0,
                                 vd: vd,
@@ -25166,7 +25552,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VFNUNARY0 {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vfnunary0: vfnunary0,
                                 vd: vd,
@@ -25188,7 +25574,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVVMTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -25210,7 +25596,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RFVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -25231,7 +25617,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RFWVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -25245,7 +25631,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VFNCVTBF16_F_F_W {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vd: vd,
                             });
@@ -25269,7 +25655,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -25291,7 +25677,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVVMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -25312,7 +25698,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -25333,7 +25719,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVVMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs1: vs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -25354,7 +25740,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -25374,7 +25760,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VFUNARY0 {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vfunary0: vfunary0,
                                 vd: vd,
@@ -25413,7 +25799,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VFWUNARY0 {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vfwunary0: vfwunary0,
                                 vd: vd,
@@ -25452,7 +25838,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VFNUNARY0 {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vfnunary0: vfnunary0,
                                 vd: vd,
@@ -25474,7 +25860,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVVMTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -25496,7 +25882,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RFVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -25517,7 +25903,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RFWVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -25543,7 +25929,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FVVTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25565,7 +25951,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FVVMATYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25586,7 +25972,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FWVVTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25607,7 +25993,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FWVVMATYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs1: vs1,
                             vs2: vs2,
                             vd: vd,
@@ -25628,7 +26014,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FWVTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25648,7 +26034,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             break 'rule;
                         }
                         return Some(Instruction::VFUNARY1 {
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vfunary1: vfunary1,
                             vd: vd,
@@ -25670,7 +26056,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FVVMTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25692,7 +26078,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::RFVVTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25713,7 +26099,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::RFWVVTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25738,7 +26124,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FVVTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25760,7 +26146,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FVVMATYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25781,7 +26167,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FWVVTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25802,7 +26188,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FWVVMATYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs1: vs1,
                             vs2: vs2,
                             vd: vd,
@@ -25823,7 +26209,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FWVTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25845,7 +26231,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FVVMTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25867,7 +26253,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::RFVVTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25888,7 +26274,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::RFWVVTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25903,7 +26289,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             break 'rule;
                         }
                         return Some(Instruction::VFWMACCBF16_VV {
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25928,7 +26314,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FVVTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25950,7 +26336,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FVVMATYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25971,7 +26357,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FWVVTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -25992,7 +26378,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FWVVMATYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs1: vs1,
                             vs2: vs2,
                             vd: vd,
@@ -26013,7 +26399,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FWVTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -26035,7 +26421,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FVVMTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -26057,7 +26443,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::RFVVTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -26078,7 +26464,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::RFWVVTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             vs1: vs1,
                             vd: vd,
@@ -26126,7 +26512,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26147,7 +26533,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVVMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26168,7 +26554,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26189,7 +26575,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26210,7 +26596,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WMVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26250,7 +26636,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RMVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26265,7 +26651,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VCLMUL_VV {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26284,7 +26670,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVABD_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26329,7 +26715,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26350,7 +26736,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVVMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26371,7 +26757,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26392,7 +26778,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26413,7 +26799,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WMVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26434,7 +26820,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RMVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26449,7 +26835,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VCLMUL_VV {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26468,7 +26854,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVABD_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26515,7 +26901,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26536,7 +26922,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVVMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26557,7 +26943,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26578,7 +26964,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26599,7 +26985,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WMVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26639,7 +27025,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RMVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26654,7 +27040,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VCLMULH_VV {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26673,7 +27059,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVABD_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26718,7 +27104,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26739,7 +27125,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVVMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26760,7 +27146,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26781,7 +27167,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26802,7 +27188,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WMVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26823,7 +27209,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RMVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26838,7 +27224,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VCLMULH_VV {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26857,7 +27243,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVABD_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -26909,7 +27295,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -26930,7 +27316,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -26951,7 +27337,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -26972,7 +27358,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -26993,7 +27379,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27043,7 +27429,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27063,7 +27449,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27112,7 +27498,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27133,7 +27519,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27154,7 +27540,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27175,7 +27561,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27196,7 +27582,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27217,7 +27603,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27237,7 +27623,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27288,7 +27674,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27309,7 +27695,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27330,7 +27716,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27351,7 +27737,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27372,7 +27758,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27407,7 +27793,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VCPOP_M {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rd: rd,
                                 });
@@ -27427,7 +27813,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27447,7 +27833,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27496,7 +27882,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27517,7 +27903,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27538,7 +27924,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27559,7 +27945,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27580,7 +27966,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27596,7 +27982,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VCPOP_M {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rd: rd,
                                 });
@@ -27616,7 +28002,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27636,7 +28022,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27687,7 +28073,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27708,7 +28094,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27729,7 +28115,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27750,7 +28136,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27771,7 +28157,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27806,7 +28192,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VFIRST_M {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rd: rd,
                                 });
@@ -27826,7 +28212,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27846,7 +28232,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27895,7 +28281,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27916,7 +28302,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27937,7 +28323,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27958,7 +28344,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27979,7 +28365,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -27995,7 +28381,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VFIRST_M {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rd: rd,
                                 });
@@ -28015,7 +28401,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28035,7 +28421,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28086,7 +28472,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28107,7 +28493,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28128,7 +28514,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28149,7 +28535,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28170,7 +28556,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28210,7 +28596,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28230,7 +28616,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28279,7 +28665,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28300,7 +28686,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28321,7 +28707,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28342,7 +28728,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28363,7 +28749,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28384,7 +28770,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28404,7 +28790,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28457,7 +28843,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28478,7 +28864,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28499,7 +28885,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28520,7 +28906,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28541,7 +28927,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28561,7 +28947,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VEXTTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -28600,7 +28986,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28614,7 +29000,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VBREV8_V {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -28633,7 +29019,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28682,7 +29068,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28703,7 +29089,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28724,7 +29110,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28745,7 +29131,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28766,7 +29152,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28786,7 +29172,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VEXTTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -28806,7 +29192,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28820,7 +29206,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VBREV8_V {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -28839,7 +29225,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28890,7 +29276,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28911,7 +29297,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28932,7 +29318,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28953,7 +29339,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28974,7 +29360,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -28994,7 +29380,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VEXTTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -29033,7 +29419,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29047,7 +29433,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VREV8_V {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -29066,7 +29452,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29115,7 +29501,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29136,7 +29522,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29157,7 +29543,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29178,7 +29564,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29199,7 +29585,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29219,7 +29605,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VEXTTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -29239,7 +29625,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29253,7 +29639,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VREV8_V {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -29272,7 +29658,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29323,7 +29709,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29344,7 +29730,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29365,7 +29751,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29386,7 +29772,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29407,7 +29793,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29427,7 +29813,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VEXTTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -29466,7 +29852,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29480,7 +29866,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VBREV_V {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -29499,7 +29885,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29548,7 +29934,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29569,7 +29955,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29590,7 +29976,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29611,7 +29997,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29632,7 +30018,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29652,7 +30038,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VEXTTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -29672,7 +30058,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29686,7 +30072,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VBREV_V {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -29705,7 +30091,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29756,7 +30142,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29777,7 +30163,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29798,7 +30184,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29819,7 +30205,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29840,7 +30226,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29860,7 +30246,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VEXTTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -29899,7 +30285,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29913,7 +30299,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VCLZ_V {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -29932,7 +30318,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -29981,7 +30367,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30002,7 +30388,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30023,7 +30409,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30044,7 +30430,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30065,7 +30451,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30085,7 +30471,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VEXTTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -30105,7 +30491,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30119,7 +30505,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VCLZ_V {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -30138,7 +30524,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30189,7 +30575,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30210,7 +30596,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30231,7 +30617,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30252,7 +30638,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30273,7 +30659,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30293,7 +30679,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VEXTTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -30332,7 +30718,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30346,7 +30732,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VCTZ_V {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -30365,7 +30751,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30414,7 +30800,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30435,7 +30821,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30456,7 +30842,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30477,7 +30863,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30498,7 +30884,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30518,7 +30904,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VEXTTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -30538,7 +30924,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30552,7 +30938,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VCTZ_V {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -30571,7 +30957,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30622,7 +31008,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30643,7 +31029,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30664,7 +31050,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30685,7 +31071,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30706,7 +31092,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30726,7 +31112,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VEXTTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -30765,7 +31151,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30779,7 +31165,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VCPOP_V {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -30798,7 +31184,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30847,7 +31233,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30868,7 +31254,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30889,7 +31275,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30910,7 +31296,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30931,7 +31317,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30951,7 +31337,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VEXTTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -30971,7 +31357,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -30985,7 +31371,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VCPOP_V {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -31004,7 +31390,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31055,7 +31441,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31076,7 +31462,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31097,7 +31483,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31118,7 +31504,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31139,7 +31525,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31159,7 +31545,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VEXTTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -31198,7 +31584,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31218,7 +31604,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31267,7 +31653,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31288,7 +31674,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31309,7 +31695,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31330,7 +31716,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31351,7 +31737,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31371,7 +31757,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VEXTTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -31391,7 +31777,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31411,7 +31797,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31464,7 +31850,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31485,7 +31871,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31506,7 +31892,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31527,7 +31913,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31548,7 +31934,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31583,7 +31969,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VMSBF_M {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -31603,7 +31989,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31623,7 +32009,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31672,7 +32058,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31693,7 +32079,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31714,7 +32100,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31735,7 +32121,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31756,7 +32142,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31772,7 +32158,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VMSBF_M {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -31792,7 +32178,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31812,7 +32198,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31863,7 +32249,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31884,7 +32270,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31905,7 +32291,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31926,7 +32312,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31947,7 +32333,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -31982,7 +32368,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VMSOF_M {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -32002,7 +32388,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32022,7 +32408,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32071,7 +32457,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32092,7 +32478,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32113,7 +32499,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32134,7 +32520,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32155,7 +32541,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32171,7 +32557,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VMSOF_M {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -32191,7 +32577,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32211,7 +32597,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32262,7 +32648,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32283,7 +32669,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32304,7 +32690,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32325,7 +32711,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32346,7 +32732,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32381,7 +32767,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VMSIF_M {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -32401,7 +32787,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32421,7 +32807,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32470,7 +32856,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32491,7 +32877,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32512,7 +32898,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32533,7 +32919,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32554,7 +32940,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32570,7 +32956,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VMSIF_M {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -32590,7 +32976,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32610,7 +32996,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32661,7 +33047,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32682,7 +33068,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32703,7 +33089,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32724,7 +33110,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32745,7 +33131,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32780,7 +33166,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VIOTA_M {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -32800,7 +33186,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32820,7 +33206,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32869,7 +33255,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32890,7 +33276,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32911,7 +33297,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32932,7 +33318,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32953,7 +33339,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -32969,7 +33355,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VIOTA_M {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vd: vd,
                                 });
@@ -32989,7 +33375,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -33009,7 +33395,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -33063,7 +33449,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::MVVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33085,7 +33471,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::MVVMATYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33106,7 +33492,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::WVVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33127,7 +33513,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::WVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33149,7 +33535,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::WMVVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33182,7 +33568,10 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     {
                                         break 'rule;
                                     }
-                                    return Some(Instruction::VID_V { vm: vm, vd: vd });
+                                    return Some(Instruction::VID_V {
+                                        vm: vm.val != 0,
+                                        vd: vd,
+                                    });
                                 }
                                 'rule: {
                                     let vd = vregidx(((word >> 7) & 0x1f) as u8);
@@ -33200,7 +33589,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::RMVVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33220,7 +33609,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::ZVABD_VV {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33271,7 +33660,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::MVVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33293,7 +33682,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::MVVMATYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33314,7 +33703,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::WVVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33335,7 +33724,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::WVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33357,7 +33746,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::WMVVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33371,7 +33760,10 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     {
                                         break 'rule;
                                     }
-                                    return Some(Instruction::VID_V { vm: vm, vd: vd });
+                                    return Some(Instruction::VID_V {
+                                        vm: vm.val != 0,
+                                        vd: vd,
+                                    });
                                 }
                                 'rule: {
                                     let vd = vregidx(((word >> 7) & 0x1f) as u8);
@@ -33389,7 +33781,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::RMVVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33409,7 +33801,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::ZVABD_VV {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33462,7 +33854,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::MVVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33484,7 +33876,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::MVVMATYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33505,7 +33897,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::WVVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33526,7 +33918,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::WVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33548,7 +33940,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::WMVVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33589,7 +33981,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::RMVVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33609,7 +34001,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::ZVABD_VV {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33660,7 +34052,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::MVVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33682,7 +34074,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::MVVMATYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33703,7 +34095,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::WVVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33724,7 +34116,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::WVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33746,7 +34138,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::WMVVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33768,7 +34160,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::RMVVTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33788,7 +34180,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::ZVABD_VV {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         vs1: vs1,
                                         vd: vd,
@@ -33840,7 +34232,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -33861,7 +34253,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -33882,7 +34274,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -33903,7 +34295,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -33924,7 +34316,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -33964,7 +34356,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -33984,7 +34376,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -34033,7 +34425,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -34054,7 +34446,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::MVVMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -34075,7 +34467,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -34096,7 +34488,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -34117,7 +34509,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::WMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -34138,7 +34530,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::RMVVTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -34158,7 +34550,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVABD_VV {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     vs1: vs1,
                                     vd: vd,
@@ -34206,7 +34598,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34227,7 +34619,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVVMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34248,7 +34640,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34269,7 +34661,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34290,7 +34682,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WMVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34345,7 +34737,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RMVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34364,7 +34756,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVABD_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34409,7 +34801,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34430,7 +34822,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVVMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34451,7 +34843,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34472,7 +34864,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34493,7 +34885,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WMVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34514,7 +34906,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RMVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34533,7 +34925,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVABD_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34580,7 +34972,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34601,7 +34993,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVVMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34622,7 +35014,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34643,7 +35035,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34664,7 +35056,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WMVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34704,7 +35096,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RMVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34723,7 +35115,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVABD_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34768,7 +35160,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34789,7 +35181,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVVMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34810,7 +35202,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34831,7 +35223,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34852,7 +35244,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WMVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34873,7 +35265,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::RMVVTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34892,7 +35284,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVABD_VV {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 vs1: vs1,
                                 vd: vd,
@@ -34920,7 +35312,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VITYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -34941,7 +35333,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NISTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 uimm: uimm,
                                 vd: vd,
@@ -34962,7 +35354,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NITYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 uimm: uimm,
                                 vd: vd,
@@ -34983,7 +35375,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VISG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -35042,7 +35434,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VICMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -35059,7 +35451,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VROR_VI {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 uimm: uimm,
                                 vd: vd,
@@ -35084,7 +35476,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -35105,7 +35497,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NISTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -35126,7 +35518,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -35147,7 +35539,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VISG {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -35221,7 +35613,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VICMPTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -35245,7 +35637,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -35266,7 +35658,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NISTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -35287,7 +35679,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -35308,7 +35700,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VISG {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -35367,7 +35759,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VICMPTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -35393,7 +35785,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -35414,7 +35806,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NISTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -35435,7 +35827,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -35456,7 +35848,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VISG {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -35515,7 +35907,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VICMPTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -35530,7 +35922,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VWSLL_VI {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -35554,7 +35946,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -35575,7 +35967,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NISTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -35596,7 +35988,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -35617,7 +36009,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VISG {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -35676,7 +36068,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VICMPTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -35701,7 +36093,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VITYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -35722,7 +36114,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NISTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 uimm: uimm,
                                 vd: vd,
@@ -35743,7 +36135,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NITYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 uimm: uimm,
                                 vd: vd,
@@ -35764,7 +36156,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VISG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -35823,7 +36215,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VICMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -35849,7 +36241,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VITYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -35870,7 +36262,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NISTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 uimm: uimm,
                                 vd: vd,
@@ -35891,7 +36283,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NITYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 uimm: uimm,
                                 vd: vd,
@@ -35912,7 +36304,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VISG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -35952,7 +36344,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VICMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -35969,7 +36361,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VROR_VI {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 uimm: uimm,
                                 vd: vd,
@@ -35995,7 +36387,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::VITYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         simm: simm,
                                         vd: vd,
@@ -36016,7 +36408,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::NISTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         uimm: uimm,
                                         vd: vd,
@@ -36037,7 +36429,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::NITYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         uimm: uimm,
                                         vd: vd,
@@ -36059,7 +36451,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::VISG {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         simm: simm,
                                         vd: vd,
@@ -36111,7 +36503,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::VICMPTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         simm: simm,
                                         vd: vd,
@@ -36135,7 +36527,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::VITYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         simm: simm,
                                         vd: vd,
@@ -36156,7 +36548,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::NISTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         uimm: uimm,
                                         vd: vd,
@@ -36177,7 +36569,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::NITYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         uimm: uimm,
                                         vd: vd,
@@ -36199,7 +36591,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::VISG {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         simm: simm,
                                         vd: vd,
@@ -36241,7 +36633,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     }
                                     return Some(Instruction::VICMPTYPE {
                                         funct6: funct6,
-                                        vm: vm,
+                                        vm: vm.val != 0,
                                         vs2: vs2,
                                         simm: simm,
                                         vd: vd,
@@ -36266,7 +36658,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -36287,7 +36679,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NISTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -36308,7 +36700,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -36329,7 +36721,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VISG {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -36369,7 +36761,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VICMPTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -36395,7 +36787,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -36416,7 +36808,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NISTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -36437,7 +36829,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -36458,7 +36850,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VISG {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -36515,7 +36907,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VICMPTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -36539,7 +36931,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -36560,7 +36952,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NISTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -36581,7 +36973,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -36602,7 +36994,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VISG {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -36642,7 +37034,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VICMPTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -36668,7 +37060,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -36689,7 +37081,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NISTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -36710,7 +37102,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -36731,7 +37123,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VISG {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -36771,7 +37163,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VICMPTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -36786,7 +37178,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VWSLL_VI {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -36810,7 +37202,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -36831,7 +37223,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NISTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -36852,7 +37244,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -36873,7 +37265,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VISG {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -36913,7 +37305,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VICMPTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -36938,7 +37330,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VITYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -36959,7 +37351,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NISTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 uimm: uimm,
                                 vd: vd,
@@ -36980,7 +37372,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NITYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 uimm: uimm,
                                 vd: vd,
@@ -37001,7 +37393,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VISG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -37041,7 +37433,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VICMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -37067,7 +37459,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VITYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -37088,7 +37480,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NISTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 uimm: uimm,
                                 vd: vd,
@@ -37109,7 +37501,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NITYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 uimm: uimm,
                                 vd: vd,
@@ -37130,7 +37522,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VISG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -37151,7 +37543,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VICMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -37168,7 +37560,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VROR_VI {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 uimm: uimm,
                                 vd: vd,
@@ -37193,7 +37585,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -37214,7 +37606,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NISTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -37235,7 +37627,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -37256,7 +37648,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VISG {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -37277,7 +37669,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VICMPTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -37292,7 +37684,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                     break 'rule;
                                 }
                                 return Some(Instruction::VWSLL_VI {
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -37316,7 +37708,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -37337,7 +37729,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NISTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -37358,7 +37750,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NITYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     uimm: uimm,
                                     vd: vd,
@@ -37379,7 +37771,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VISG {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -37400,7 +37792,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VICMPTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     simm: simm,
                                     vd: vd,
@@ -37425,7 +37817,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VITYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -37446,7 +37838,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NISTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 uimm: uimm,
                                 vd: vd,
@@ -37467,7 +37859,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NITYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 uimm: uimm,
                                 vd: vd,
@@ -37488,7 +37880,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VISG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -37509,7 +37901,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VICMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 simm: simm,
                                 vd: vd,
@@ -37544,7 +37936,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37565,7 +37957,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37586,7 +37978,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37607,7 +37999,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37666,7 +38058,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37681,7 +38073,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VANDN_VX {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37701,7 +38093,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37732,7 +38124,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37753,7 +38145,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37774,7 +38166,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37795,7 +38187,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37835,7 +38227,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37850,7 +38242,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VANDN_VX {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37870,7 +38262,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37901,7 +38293,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37922,7 +38314,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37943,7 +38335,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37964,7 +38356,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -37985,7 +38377,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38000,7 +38392,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VANDN_VX {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38020,7 +38412,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38053,7 +38445,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38074,7 +38466,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38095,7 +38487,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38116,7 +38508,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38175,7 +38567,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38190,7 +38582,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VROR_VX {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38210,7 +38602,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38241,7 +38633,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38262,7 +38654,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38283,7 +38675,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38304,7 +38696,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38344,7 +38736,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38359,7 +38751,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VROR_VX {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38379,7 +38771,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38410,7 +38802,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38431,7 +38823,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38452,7 +38844,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38473,7 +38865,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38494,7 +38886,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38509,7 +38901,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VROR_VX {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38529,7 +38921,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38562,7 +38954,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38583,7 +38975,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38604,7 +38996,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38625,7 +39017,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38684,7 +39076,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38699,7 +39091,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VROL_VX {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38719,7 +39111,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38750,7 +39142,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38771,7 +39163,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38792,7 +39184,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38813,7 +39205,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38853,7 +39245,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38868,7 +39260,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VROL_VX {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38888,7 +39280,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38919,7 +39311,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38940,7 +39332,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38961,7 +39353,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -38982,7 +39374,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39003,7 +39395,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39018,7 +39410,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VROL_VX {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39038,7 +39430,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39071,7 +39463,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39092,7 +39484,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39113,7 +39505,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39134,7 +39526,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39208,7 +39600,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39228,7 +39620,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39260,7 +39652,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VXTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -39281,7 +39673,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NXSTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -39302,7 +39694,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NXTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -39323,7 +39715,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VXSG {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -39373,7 +39765,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VXCMPTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -39393,7 +39785,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVWABDA_VX {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -39424,7 +39816,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VXTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -39445,7 +39837,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NXSTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -39466,7 +39858,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::NXTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -39487,7 +39879,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VXSG {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -39527,7 +39919,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::VXCMPTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -39547,7 +39939,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::ZVWABDA_VX {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -39579,7 +39971,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39600,7 +39992,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39621,7 +40013,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39642,7 +40034,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39663,7 +40055,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39683,7 +40075,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39716,7 +40108,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39737,7 +40129,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39758,7 +40150,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39779,7 +40171,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39838,7 +40230,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39853,7 +40245,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VWSLL_VX {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39873,7 +40265,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39904,7 +40296,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39925,7 +40317,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39946,7 +40338,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -39967,7 +40359,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40007,7 +40399,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40022,7 +40414,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VWSLL_VX {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40042,7 +40434,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40073,7 +40465,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40094,7 +40486,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40115,7 +40507,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40136,7 +40528,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40157,7 +40549,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40172,7 +40564,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 break 'rule;
                             }
                             return Some(Instruction::VWSLL_VX {
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40192,7 +40584,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40225,7 +40617,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40246,7 +40638,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40267,7 +40659,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40288,7 +40680,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40347,7 +40739,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40367,7 +40759,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40398,7 +40790,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40419,7 +40811,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40440,7 +40832,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40461,7 +40853,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40501,7 +40893,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40521,7 +40913,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40552,7 +40944,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40573,7 +40965,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXSTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40594,7 +40986,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::NXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40615,7 +41007,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXSG {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40636,7 +41028,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::VXCMPTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40656,7 +41048,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVWABDA_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40685,7 +41077,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVFTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40707,7 +41099,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVFMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40728,7 +41120,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVFTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40749,7 +41141,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVFMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 rs1: rs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -40770,7 +41162,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWFTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40803,7 +41195,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVFMTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40828,7 +41220,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVFTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40850,7 +41242,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVFMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40871,7 +41263,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVFTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40892,7 +41284,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVFMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 rs1: rs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -40913,7 +41305,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWFTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40935,7 +41327,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVFMTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40962,7 +41354,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVFTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -40984,7 +41376,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVFMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -41005,7 +41397,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVFTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -41026,7 +41418,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVFMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 rs1: rs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -41047,7 +41439,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWFTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -41085,7 +41477,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVFMTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -41111,7 +41503,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FVFTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -41133,7 +41525,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FVFMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -41154,7 +41546,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FWVFTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -41175,7 +41567,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FWVFMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     rs1: rs1,
                                     vs2: vs2,
                                     vd: vd,
@@ -41196,7 +41588,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FWFTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -41229,7 +41621,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FVFMTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -41254,7 +41646,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FVFTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -41276,7 +41668,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FVFMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -41297,7 +41689,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FWVFTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -41318,7 +41710,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FWVFMATYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     rs1: rs1,
                                     vs2: vs2,
                                     vd: vd,
@@ -41339,7 +41731,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FWFTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -41361,7 +41753,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                                 }
                                 return Some(Instruction::FVFMTYPE {
                                     funct6: funct6,
-                                    vm: vm,
+                                    vm: vm.val != 0,
                                     vs2: vs2,
                                     rs1: rs1,
                                     vd: vd,
@@ -41387,7 +41779,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVFTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -41409,7 +41801,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVFMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -41430,7 +41822,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVFTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -41451,7 +41843,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWVFMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 rs1: rs1,
                                 vs2: vs2,
                                 vd: vd,
@@ -41472,7 +41864,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FWFTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -41494,7 +41886,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::FVFMTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -41520,7 +41912,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FVFTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41542,7 +41934,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FVFMATYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41563,7 +41955,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FWVFTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41584,7 +41976,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FWVFMATYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             rs1: rs1,
                             vs2: vs2,
                             vd: vd,
@@ -41605,7 +41997,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FWFTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41627,7 +42019,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FVFMTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41642,7 +42034,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             break 'rule;
                         }
                         return Some(Instruction::VFWMACCBF16_VF {
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41667,7 +42059,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FVFTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41689,7 +42081,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FVFMATYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41710,7 +42102,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FWVFTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41731,7 +42123,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FWVFMATYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             rs1: rs1,
                             vs2: vs2,
                             vd: vd,
@@ -41752,7 +42144,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FWFTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41774,7 +42166,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::FVFMTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41818,7 +42210,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::MVXTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41839,7 +42231,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::MVXMATYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41860,7 +42252,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::WVXTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41881,7 +42273,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::WXTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41902,7 +42294,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::WMVXTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41917,7 +42309,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             break 'rule;
                         }
                         return Some(Instruction::VCLMUL_VX {
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41936,7 +42328,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::ZVABD_VX {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41978,7 +42370,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::MVXTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -41999,7 +42391,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::MVXMATYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -42020,7 +42412,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::WVXTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -42041,7 +42433,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::WXTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -42062,7 +42454,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::WMVXTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -42077,7 +42469,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             break 'rule;
                         }
                         return Some(Instruction::VCLMULH_VX {
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -42096,7 +42488,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::ZVABD_VX {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -42142,7 +42534,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -42163,7 +42555,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVXMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -42184,7 +42576,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -42205,7 +42597,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -42226,7 +42618,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WMVXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -42255,7 +42647,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVABD_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -42300,7 +42692,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -42321,7 +42713,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::MVXMATYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -42342,7 +42734,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WVXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -42363,7 +42755,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -42384,7 +42776,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::WMVXTYPE {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -42403,7 +42795,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             }
                             return Some(Instruction::ZVABD_VX {
                                 funct6: funct6,
-                                vm: vm,
+                                vm: vm.val != 0,
                                 vs2: vs2,
                                 rs1: rs1,
                                 vd: vd,
@@ -42446,7 +42838,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::MVXTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -42467,7 +42859,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::MVXMATYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -42488,7 +42880,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::WVXTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -42509,7 +42901,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::WXTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -42530,7 +42922,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::WMVXTYPE {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,
@@ -42549,7 +42941,7 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                         }
                         return Some(Instruction::ZVABD_VX {
                             funct6: funct6,
-                            vm: vm,
+                            vm: vm.val != 0,
                             vs2: vs2,
                             rs1: rs1,
                             vd: vd,

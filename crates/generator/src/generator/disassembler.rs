@@ -341,6 +341,7 @@ fn emit_operand(operand: &ir::Operand, widths: &BTreeMap<&str, usize>) -> crate:
     match operand {
         ir::Operand::Variable(name) => Ok(name.clone()),
         ir::Operand::Constant(c) => Ok(rust::constant(c)),
+        ir::Operand::Flag(name) => Ok(format!("{name}.val != 0")),
         ir::Operand::Concat(parts) => emit_concatenation(parts, widths),
         ir::Operand::Wrapped { typename, parts } => Ok(format!(
             "{typename}::new({})",
@@ -433,6 +434,11 @@ fn emit_encode(assembler: &ir::Assembler) -> crate::Result<String> {
                 );
             } else if constructor.fields[i].1 == ir::Ty::Int {
                 args.push(format!("*{name} as usize"));
+            } else if constructor.fields[i].1 == ir::Ty::Bool
+                && encoder.params.get(args.len()).map(|p| &p.1) == Some(&ir::Ty::Bits(1))
+            {
+                // a bit which is a `bool` in the instruction
+                args.push(format!("BitVector::<1>::new(*{name} as u32)"));
             } else {
                 args.push(format!("*{name}"));
             }
