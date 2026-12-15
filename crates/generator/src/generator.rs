@@ -198,7 +198,14 @@ pub fn build(
     info!("... found {} descriptions", extension_docs.len());
 
     info!("Building the decoder");
-    let decoder = decoder::build(&map_binary, &expanded, &signatures, &mut types, &sail)?;
+    let decoder = decoder::build(
+        &map_binary,
+        &expanded,
+        &signatures,
+        &mut types,
+        decoder::PACKED,
+        &sail,
+    )?;
     info!(
         "... {} rules of 16 bits, {} rules of 32 bits",
         decoder.rules16.len(),

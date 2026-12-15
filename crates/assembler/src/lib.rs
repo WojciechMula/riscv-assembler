@@ -8,6 +8,7 @@ mod label_resolver_trait;
 mod parser;
 mod sail_functions;
 mod sail_types;
+mod vtype;
 
 pub type Result<T> = std::result::Result<T, Error>;
 

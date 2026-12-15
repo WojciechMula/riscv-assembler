@@ -471,6 +471,9 @@ pub struct DecoderConstructor {
     pub name: String,
     /// Empty for a variant without fields
     pub fields: Vec<(String, Ty)>,
+    /// The names of the fields of Sail which are packed into the first field, if
+    /// there are any; they are the arguments of the encoder
+    pub packed: Vec<String>,
 }
 
 /// A function from bits to a value. It fails for the bit patterns which are not
@@ -529,6 +532,11 @@ pub enum Operand {
     /// Bits of variables and constants, the most significant first, e.g.
     /// `imm @ 0b0`
     Concat(Vec<ConcatPart>),
+    /// A structure with the bits of a concatenation in its only field
+    Wrapped {
+        typename: String,
+        parts: Vec<ConcatPart>,
+    },
 }
 
 /// A clause of `encdec` or `encdec_compressed`.

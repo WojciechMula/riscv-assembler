@@ -22,6 +22,38 @@ use std::collections::BTreeMap;
 /// Variants which are not instructions: the decoder returns nothing for them.
 const ILLEGAL: [&str; 2] = ["ILLEGAL", "C_ILLEGAL"];
 
+/// Fields which are kept together in the instruction, as they are only used
+/// together and the instruction would be much larger otherwise.
+pub(super) struct Packing {
+    constructor: &'static str,
+    /// How many fields from the first one
+    count: usize,
+    /// The name of the new field
+    name: &'static str,
+    /// A structure with one bit vector, which has an accessor for each of the
+    /// packed fields, named as the field
+    typename: &'static str,
+    width: usize,
+}
+
+pub(super) const PACKED: &[Packing] = &[
+    // `vtr`, `ma`, `ta`, `sew` and `lmul` make the 11 bits of `vtype`
+    Packing {
+        constructor: "VSETVLI",
+        count: 5,
+        name: "vtype",
+        typename: "Vtype",
+        width: 11,
+    },
+    Packing {
+        constructor: "VSETIVLI",
+        count: 5,
+        name: "vtype",
+        typename: "Vtype",
+        width: 11,
+    },
+];
+
 /// Types of registers, a value of them is the number.
 const REGISTER_TYPES: [&str; 5] = ["regidx", "cregidx", "fregidx", "cfregidx", "vregidx"];
 
@@ -30,6 +62,7 @@ pub fn build(
     instructions: &[Instruction],
     signatures: &Union,
     types: &mut TypesRepository,
+    packed: &[Packing],
     sail: &Sail,
 ) -> crate::Result<ir::Decoder> {
     let mut decoder = ir::Decoder::default();
@@ -96,6 +129,7 @@ pub fn build(
         decoder.constructors.push(ir::DecoderConstructor {
             name: name.clone(),
             fields,
+            packed: Vec::new(),
         });
     }
 
@@ -166,6 +200,10 @@ pub fn build(
 
     decoder.converters = converters.into_values().collect();
 
+    for packing in packed {
+        pack(&mut decoder, packing)?;
+    }
+
     decoder.tree16 = super::tree::build(&decoder.rules16, &decoder.converters, 16);
     decoder.tree32 = super::tree::build(&decoder.rules32, &decoder.converters, 32);
 
@@ -211,6 +249,90 @@ fn update_names(names: &mut Vec<Option<String>>, args: &[Value]) -> crate::Resul
             }
             _ => names[i] = Some(name.clone()),
         }
+    }
+
+    Ok(())
+}
+
+/// Replaces the first fields of the constructor, and the operands of its rules,
+/// with one field.
+fn pack(decoder: &mut ir::Decoder, packing: &Packing) -> crate::Result<()> {
+    let Some(constructor) = decoder
+        .constructors
+        .iter_mut()
+        .find(|c| c.name == packing.constructor)
+    else {
+        return err!("cannot pack `{}`: no such constructor", packing.constructor);
+    };
+
+    if constructor.fields.len() < packing.count {
+        return err!("`{}` has too few fields to pack", packing.constructor);
+    }
+
+    let names: Vec<String> = constructor
+        .fields
+        .drain(..packing.count)
+        .map(|(name, _)| name)
+        .collect();
+    constructor.fields.insert(
+        0,
+        (
+            packing.name.to_owned(),
+            ir::Ty::Named(packing.typename.to_owned()),
+        ),
+    );
+    constructor.packed = names;
+
+    for rule in decoder.rules16.iter_mut().chain(&mut decoder.rules32) {
+        if rule.constructor != packing.constructor {
+            continue;
+        }
+
+        let widths: BTreeMap<&str, usize> = rule
+            .bindings
+            .iter()
+            .filter_map(|b| match &b.source {
+                ir::BindingSource::Bits { width, .. } => Some((b.name.as_str(), *width)),
+                _ => None,
+            })
+            .collect();
+
+        let mut parts = Vec::new();
+        let mut total = 0;
+        for operand in rule.operands.drain(..packing.count) {
+            let operand_parts = match operand {
+                ir::Operand::Variable(name) => vec![ir::ConcatPart::Variable(name)],
+                ir::Operand::Concat(parts) => parts,
+                other => return err!("cannot pack {other:?}"),
+            };
+
+            for part in &operand_parts {
+                total += match part {
+                    ir::ConcatPart::Constant(bv) => bv.bit_width,
+                    ir::ConcatPart::Variable(name) => match widths.get(name.as_str()) {
+                        Some(width) => *width,
+                        None => return err!("`{name}` is not a bit vector"),
+                    },
+                };
+            }
+            parts.extend(operand_parts);
+        }
+
+        if total != packing.width {
+            return err!(
+                "`{}`: the packed fields have {total} bits, expected {}",
+                packing.constructor,
+                packing.width
+            );
+        }
+
+        rule.operands.insert(
+            0,
+            ir::Operand::Wrapped {
+                typename: packing.typename.to_owned(),
+                parts,
+            },
+        );
     }
 
     Ok(())
@@ -586,7 +708,7 @@ mod test {
             mappings.push(BinaryMapping::try_from(mapping)?);
         }
 
-        build(&mappings, &[], &signatures, &mut types, &sail)
+        build(&mappings, &[], &signatures, &mut types, &[], &sail)
     }
 
     #[test]
@@ -705,6 +827,11 @@ mod test {
         assert_eq!(fields("BTYPE"), ["imm", "rs2", "rs1", "op"]);
         assert_eq!(fields("ECALL"), [] as [&str; 0]);
         assert_eq!(fields("ZIMOP_MOP_R"), ["mop", "rs1", "rd"]);
+        // the fields of `vtype` are packed
+        assert_eq!(fields("VSETVLI"), ["vtype", "rs1", "rd"]);
+        assert_eq!(fields("VSETIVLI"), ["vtype", "uimm", "rd"]);
+        let vsetvli = decoder.constructors.iter().find(|c| c.name == "VSETVLI");
+        assert_eq!(vsetvli.unwrap().packed, ["vtr", "ma", "ta", "sew", "lmul"]);
     }
 
     #[test]

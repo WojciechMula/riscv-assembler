@@ -28,12 +28,15 @@ fn code(assembler: &ir::Assembler) -> crate::Result<String> {
     f.push_str("// Code generated automatically; DO NOT EDIT\n");
     f.push_str("use crate::assembler::*;\n");
     f.push_str("use crate::helpers::*;\n");
+    f.push_str("use crate::vtype::Vtype;\n");
 
     // the types which appear in the instructions
     f.push_str("/// The types of the fields of `Instruction`.\n");
     f.push_str("pub mod types {\n");
     f.push_str("pub use crate::bitvector::BitVector;\n");
     f.push_str("pub use crate::sail_types::*;\n");
+    // the structures with the packed fields are written by hand
+    f.push_str("pub use crate::vtype::Vtype;\n");
     for e in &assembler.enums {
         let _ = writeln!(f, "pub use crate::assembler::{};", e.name);
     }
@@ -317,32 +320,41 @@ fn emit_operand(operand: &ir::Operand, widths: &BTreeMap<&str, usize>) -> crate:
     match operand {
         ir::Operand::Variable(name) => Ok(name.clone()),
         ir::Operand::Constant(c) => Ok(rust::constant(c)),
-        ir::Operand::Concat(parts) => {
-            let mut total = 0;
-            let mut terms = Vec::new();
-            for part in parts.iter().rev() {
-                let (width, value) = match part {
-                    ir::ConcatPart::Constant(bv) => (bv.bit_width, format!("{:#x}", bv.val)),
-                    ir::ConcatPart::Variable(name) => {
-                        let Some(width) = widths.get(name.as_str()) else {
-                            return crate::err!("`{name}` is not a bit vector");
-                        };
+        ir::Operand::Concat(parts) => emit_concatenation(parts, widths),
+        ir::Operand::Wrapped { typename, parts } => Ok(format!(
+            "{typename}({})",
+            emit_concatenation(parts, widths)?
+        )),
+    }
+}
 
-                        (*width, format!("{name}.val"))
-                    }
+fn emit_concatenation(
+    parts: &[ir::ConcatPart],
+    widths: &BTreeMap<&str, usize>,
+) -> crate::Result<String> {
+    let mut total = 0;
+    let mut terms = Vec::new();
+    for part in parts.iter().rev() {
+        let (width, value) = match part {
+            ir::ConcatPart::Constant(bv) => (bv.bit_width, format!("{:#x}", bv.val)),
+            ir::ConcatPart::Variable(name) => {
+                let Some(width) = widths.get(name.as_str()) else {
+                    return crate::err!("`{name}` is not a bit vector");
                 };
 
-                terms.push(if total == 0 {
-                    value
-                } else {
-                    format!("({value} << {total})")
-                });
-                total += width;
+                (*width, format!("{name}.val"))
             }
+        };
 
-            Ok(format!("BitVector::<{total}>::new({})", terms.join(" | ")))
-        }
+        terms.push(if total == 0 {
+            value
+        } else {
+            format!("({value} << {total})")
+        });
+        total += width;
     }
+
+    Ok(format!("BitVector::<{total}>::new({})", terms.join(" | ")))
 }
 
 /// A function which turns bits into a value, for the tables of Sail.
@@ -388,7 +400,20 @@ fn emit_encode(assembler: &ir::Assembler) -> crate::Result<String> {
         };
 
         let names: Vec<_> = constructor.fields.iter().map(|(n, _)| n.as_str()).collect();
-        let mut args: Vec<String> = names.iter().map(|n| format!("*{n}")).collect();
+        let mut args: Vec<String> = Vec::new();
+        for (i, name) in names.iter().enumerate() {
+            if i == 0 && !constructor.packed.is_empty() {
+                // the fields of Sail are the accessors of the first one
+                args.extend(
+                    constructor
+                        .packed
+                        .iter()
+                        .map(|field| format!("{name}.{field}()")),
+                );
+            } else {
+                args.push(format!("*{name}"));
+            }
+        }
         if encoder.needs_context() {
             args.push("ctx".to_owned());
         }

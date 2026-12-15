@@ -6,6 +6,7 @@
 // Code generated automatically; DO NOT EDIT
 use crate::assembler::*;
 use crate::helpers::*;
+use crate::vtype::Vtype;
 /// The types of the fields of `Instruction`.
 pub mod types {
     pub use crate::assembler::Signedness;
@@ -130,6 +131,7 @@ pub mod types {
     pub use crate::assembler::zvk_vsm4r_funct6;
     pub use crate::bitvector::BitVector;
     pub use crate::sail_types::*;
+    pub use crate::vtype::Vtype;
 }
 /// A decoded instruction. It mirrors `union instruction` of the Sail model:
 /// the names of the variants and of their types are the same, and so are the
@@ -1651,11 +1653,7 @@ pub enum Instruction {
         vd: vregidx,
     },
     VSETIVLI {
-        vtr: BitVector<3>,
-        ma: BitVector<1>,
-        ta: BitVector<1>,
-        sew: BitVector<3>,
-        lmul: BitVector<3>,
+        vtype: Vtype,
         uimm: BitVector<5>,
         rd: regidx,
     },
@@ -1665,11 +1663,7 @@ pub enum Instruction {
         rd: regidx,
     },
     VSETVLI {
-        vtr: BitVector<3>,
-        ma: BitVector<1>,
-        ta: BitVector<1>,
-        sew: BitVector<3>,
-        lmul: BitVector<3>,
+        vtype: Vtype,
         rs1: regidx,
         rd: regidx,
     },
@@ -2750,25 +2744,27 @@ impl Instruction {
             }
             Instruction::VROR_VV { vm, vs1, vs2, vd } => encode_vror_vv(*vm, *vs1, *vs2, *vd, ctx),
             Instruction::VROR_VX { vm, vs2, rs1, vd } => encode_vror_vx(*vm, *vs2, *rs1, *vd, ctx),
-            Instruction::VSETIVLI {
-                vtr,
-                ma,
-                ta,
-                sew,
-                lmul,
-                uimm,
-                rd,
-            } => encode_vsetivli(*vtr, *ma, *ta, *sew, *lmul, *uimm, *rd, ctx),
+            Instruction::VSETIVLI { vtype, uimm, rd } => encode_vsetivli(
+                vtype.vtr(),
+                vtype.ma(),
+                vtype.ta(),
+                vtype.sew(),
+                vtype.lmul(),
+                *uimm,
+                *rd,
+                ctx,
+            ),
             Instruction::VSETVL { rs2, rs1, rd } => encode_vsetvl(*rs2, *rs1, *rd, ctx),
-            Instruction::VSETVLI {
-                vtr,
-                ma,
-                ta,
-                sew,
-                lmul,
-                rs1,
-                rd,
-            } => encode_vsetvli(*vtr, *ma, *ta, *sew, *lmul, *rs1, *rd, ctx),
+            Instruction::VSETVLI { vtype, rs1, rd } => encode_vsetvli(
+                vtype.vtr(),
+                vtype.ma(),
+                vtype.ta(),
+                vtype.sew(),
+                vtype.lmul(),
+                *rs1,
+                *rd,
+                ctx,
+            ),
             Instruction::VSHA2MS_VV { vs2, vs1, vd } => encode_vsha2ms_vv(*vs2, *vs1, *vd, ctx),
             Instruction::VSM3C_VI { vs2, uimm, vd } => encode_vsm3c_vi(*vs2, *uimm, *vd, ctx),
             Instruction::VSM3ME_VV { vs2, vs1, vd } => encode_vsm3me_vv(*vs2, *vs1, *vd, ctx),
@@ -7978,11 +7974,9 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VSETVLI {
-            vtr: vtr,
-            ma: ma,
-            ta: ta,
-            sew: sew,
-            lmul: lmul,
+            vtype: Vtype(BitVector::<11>::new(
+                lmul.val | (sew.val << 3) | (ta.val << 6) | (ma.val << 7) | (vtr.val << 8),
+            )),
             rs1: rs1,
             rd: rd,
         });
@@ -8018,11 +8012,14 @@ pub fn decode32_simple(word: u32, ctx: &Context) -> Option<Instruction> {
             break 'rule;
         }
         return Some(Instruction::VSETIVLI {
-            vtr: BitVector::<3>::new(vtr.val | (0x0 << 2)),
-            ma: ma,
-            ta: ta,
-            sew: sew,
-            lmul: lmul,
+            vtype: Vtype(BitVector::<11>::new(
+                lmul.val
+                    | (sew.val << 3)
+                    | (ta.val << 6)
+                    | (ma.val << 7)
+                    | (vtr.val << 8)
+                    | (0x0 << 10),
+            )),
             uimm: uimm,
             rd: rd,
         });
@@ -42577,11 +42574,13 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             break 'rule;
                         }
                         return Some(Instruction::VSETVLI {
-                            vtr: vtr,
-                            ma: ma,
-                            ta: ta,
-                            sew: sew,
-                            lmul: lmul,
+                            vtype: Vtype(BitVector::<11>::new(
+                                lmul.val
+                                    | (sew.val << 3)
+                                    | (ta.val << 6)
+                                    | (ma.val << 7)
+                                    | (vtr.val << 8),
+                            )),
                             rs1: rs1,
                             rd: rd,
                         });
@@ -42620,11 +42619,14 @@ fn decode32(word: u32, ctx: &Context) -> Option<Instruction> {
                             break 'rule;
                         }
                         return Some(Instruction::VSETIVLI {
-                            vtr: BitVector::<3>::new(vtr.val | (0x0 << 2)),
-                            ma: ma,
-                            ta: ta,
-                            sew: sew,
-                            lmul: lmul,
+                            vtype: Vtype(BitVector::<11>::new(
+                                lmul.val
+                                    | (sew.val << 3)
+                                    | (ta.val << 6)
+                                    | (ma.val << 7)
+                                    | (vtr.val << 8)
+                                    | (0x0 << 10),
+                            )),
                             uimm: uimm,
                             rd: rd,
                         });

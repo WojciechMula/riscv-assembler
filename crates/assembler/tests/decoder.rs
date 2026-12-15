@@ -145,3 +145,43 @@ fn test_all_words() {
         String::from_utf8_lossy(&output.stdout)
     );
 }
+
+#[test]
+fn test_vtype_is_one_field() {
+    let ctx = Context::xlen64();
+
+    let word = assemble("vsetvli a0, a1, e32, m2, ta, ma", &ctx, &mut Labels).unwrap();
+    let Some(Instruction::VSETVLI { vtype, rs1, rd }) = decode(word, &ctx) else {
+        panic!("not vsetvli");
+    };
+
+    assert_eq!((rd, rs1), (regidx(10), regidx(11)));
+    assert_eq!(vtype.vtr().val, 0);
+    assert_eq!(vtype.ma().val, 1);
+    assert_eq!(vtype.ta().val, 1);
+    assert_eq!(vtype.sew().val, 0b010);
+    assert_eq!(vtype.lmul().val, 0b001);
+    assert_eq!(instruction_encode(word, &ctx), word);
+
+    let word = assemble("vsetivli a0, 3, e8, m1, tu, mu", &ctx, &mut Labels).unwrap();
+    let Some(Instruction::VSETIVLI { vtype, uimm, rd }) = decode(word, &ctx) else {
+        panic!("not vsetivli");
+    };
+
+    assert_eq!((rd, uimm.val), (regidx(10), 3));
+    assert_eq!(vtype.ma().val, 0);
+    assert_eq!(vtype.ta().val, 0);
+    assert_eq!(vtype.sew().val, 0);
+    assert_eq!(vtype.lmul().val, 0);
+    assert_eq!(instruction_encode(word, &ctx), word);
+}
+
+#[test]
+fn test_size_of_an_instruction() {
+    // the largest variant used to have 25 bytes of fields
+    assert!(std::mem::size_of::<Instruction>() <= 16);
+}
+
+fn instruction_encode(word: u32, ctx: &Context) -> u32 {
+    decode(word, ctx).unwrap().encode(ctx).unwrap()
+}

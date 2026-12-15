@@ -27,7 +27,11 @@ pub fn decode(word: u32, ctx: &Context) -> Option<Instruction>;
 
 ## Decisions
 
-- Variant and type names are the ones of Sail.
+- Variant and type names are the ones of Sail, with one exception: the five fields
+  `vtr, ma, ta, sew, lmul` of `VSETVLI` and `VSETIVLI` are packed into one field
+  `vtype: Vtype` (`src/vtype.rs`, a `BitVector<11>` with an accessor for each
+  field). They made these two variants 22 and 25 bytes, and `Instruction` 32 bytes;
+  now it is at most 16. See `PACKED` in `generator/decoder.rs`.
 - Immediates are kept as in Sail: raw bits, not sign extended, with the implicit
   zeros (`BTYPE` has 13 bits).
 - Compressed instructions are separate `C_*` variants, they are not expanded to
