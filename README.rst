@@ -54,9 +54,7 @@ The tool compares the bits which do not depend on operands, for the instructions
 present in both sources, and exits with 1 if they differ. See ``assets/README.rst``
 for the details.
 
-The decoder (``assembler::decode``) is generated from the same Sail mappings.
-For many words, ``Decoder::new(ctx)`` is about 3.5 times faster on compressed
-instructions: it keeps a table with all 2^16 of them (2 MB, built once). To
+The decoder (``assembler::decode``) is generated from the same Sail mappings. To
 check it on all instruction words of both modes (about a minute)::
 
     cargo run --release -p assembler --bin check_decoder

@@ -1,7 +1,6 @@
 mod assembler;
 mod bitvector;
 mod context;
-mod decoder;
 mod disassembler;
 mod error;
 mod helpers;
@@ -20,7 +19,6 @@ pub use assembler::assemble;
 pub use assembler::is_extension_enabled;
 pub use assembler::is_extension_supported;
 pub use context::Context;
-pub use decoder::Decoder;
 pub use disassembler::Instruction;
 pub use disassembler::decode;
 #[doc(hidden)]

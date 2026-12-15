@@ -5,7 +5,6 @@
 mod common;
 
 use assembler::Context;
-use assembler::Decoder;
 use assembler::assemble;
 use assembler::decode;
 use assembler::decode_simple;
@@ -75,57 +74,5 @@ fn bench_decode(c: &mut Criterion) {
     group.finish();
 }
 
-/// Compressed words only: the legal ones, and all of them.
-fn bench_decode16(c: &mut Criterion) {
-    let ctx = Context::xlen64();
-    let decoder = Decoder::new(ctx.clone());
-
-    let legal: Vec<u32> = (0..1_u32 << 16)
-        .filter(|&w| w & 0b11 != 0b11 && decode(w, &ctx).is_some())
-        .collect();
-    let any: Vec<u32> = (0..1_u32 << 16).filter(|w| w & 0b11 != 0b11).collect();
-
-    // the same number of words in every run, in a random order
-    let shuffled = |words: &[u32]| -> Vec<u32> {
-        let random = random_words(COUNT);
-
-        random
-            .iter()
-            .map(|&r| words[r as usize % words.len()])
-            .collect()
-    };
-    let legal = shuffled(&legal);
-    let any = shuffled(&any);
-
-    let mut group = c.benchmark_group("decode 16 bits");
-    group.sample_size(10);
-    group.throughput(Throughput::Elements(COUNT as u64));
-
-    for (name, words) in [("legal", &legal), ("all", &any)] {
-        group.bench_function(format!("{name}, tree"), |b| {
-            b.iter(|| {
-                let mut found = 0_usize;
-                for &word in words {
-                    found += decode(black_box(word), &ctx).is_some() as usize;
-                }
-
-                found
-            })
-        });
-        group.bench_function(format!("{name}, table"), |b| {
-            b.iter(|| {
-                let mut found = 0_usize;
-                for &word in words {
-                    found += decoder.decode(black_box(word)).is_some() as usize;
-                }
-
-                found
-            })
-        });
-    }
-
-    group.finish();
-}
-
-criterion_group!(benches, bench_decode, bench_decode16);
+criterion_group!(benches, bench_decode);
 criterion_main!(benches);
