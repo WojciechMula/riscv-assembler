@@ -117,5 +117,5 @@ random (mostly illegal)         19.5 ns     33.2 ns
 simple decoder tries the clauses one by one, in the order of Sail; it is the
 reference which ``check_decoder`` compares ``decode`` with. The assembled words
 come from the same corpus as in the assembling benchmark. About three quarters of
-the random words are compressed ones, which take the longest to decode: they have
-the most clauses sharing the same bits. An instruction takes 12 bytes.
+the random words are compressed ones, and the tree is slower for them (about
+19 ns per compressed word, measured separately). An instruction takes 12 bytes.
