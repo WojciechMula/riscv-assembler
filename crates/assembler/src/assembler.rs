@@ -15631,7 +15631,7 @@ fn encdec_vsha2(v: zvk_vsha2_funct6) -> BitVector<6> {
         zvk_vsha2_funct6::ZVK_VSHA2CL_VV => BitVector::<6>::new(0b101111),
     }
 }
-fn encode_rtype(rs2: regidx, rs1: regidx, rd: regidx, _arg3: rop) -> crate::Result<u32> {
+pub(crate) fn encode_rtype(rs2: regidx, rs1: regidx, rd: regidx, _arg3: rop) -> crate::Result<u32> {
     match _arg3 {
         rop::ADD => Ok(0b0110011_u32
             | (encdec_reg(rd).val << 7)
@@ -15695,7 +15695,7 @@ fn encode_rtype(rs2: regidx, rs1: regidx, rd: regidx, _arg3: rop) -> crate::Resu
             | (0b0100000_u32 << 25)),
     }
 }
-fn encode_zba_rtypeuw(
+pub(crate) fn encode_zba_rtypeuw(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
@@ -15739,14 +15739,24 @@ fn encode_zba_rtypeuw(
         }
     }
 }
-fn encode_itype(imm: BitVector<12>, rs1: regidx, rd: regidx, op: iop) -> crate::Result<u32> {
+pub(crate) fn encode_itype(
+    imm: BitVector<12>,
+    rs1: regidx,
+    rd: regidx,
+    op: iop,
+) -> crate::Result<u32> {
     Ok(0b0010011_u32
         | (encdec_reg(rd).val << 7)
         | (encdec_iop(op).val << 12)
         | (encdec_reg(rs1).val << 15)
         | (imm.val << 20))
 }
-fn encode_addiw(imm: BitVector<12>, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_addiw(
+    imm: BitVector<12>,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(ctx.is_64bit()) {
         return err!("requires 64-bit mode (the context is 32-bit)");
     }
@@ -15756,7 +15766,7 @@ fn encode_addiw(imm: BitVector<12>, rs1: regidx, rd: regidx, ctx: &Context) -> c
         | (encdec_reg(rs1).val << 15)
         | (imm.val << 20))
 }
-fn encode_rtypew(
+pub(crate) fn encode_rtypew(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
@@ -15826,7 +15836,7 @@ fn encode_rtypew(
         }
     }
 }
-fn encode_aes32dsi(
+pub(crate) fn encode_aes32dsi(
     bs: BitVector<2>,
     rs2: regidx,
     rs1: regidx,
@@ -15847,7 +15857,7 @@ fn encode_aes32dsi(
         | (0b10101_u32 << 25)
         | (bs.val << 30))
 }
-fn encode_aes32dsmi(
+pub(crate) fn encode_aes32dsmi(
     bs: BitVector<2>,
     rs2: regidx,
     rs1: regidx,
@@ -15868,7 +15878,7 @@ fn encode_aes32dsmi(
         | (0b10111_u32 << 25)
         | (bs.val << 30))
 }
-fn encode_aes32esi(
+pub(crate) fn encode_aes32esi(
     bs: BitVector<2>,
     rs2: regidx,
     rs1: regidx,
@@ -15889,7 +15899,7 @@ fn encode_aes32esi(
         | (0b10001_u32 << 25)
         | (bs.val << 30))
 }
-fn encode_aes32esmi(
+pub(crate) fn encode_aes32esmi(
     bs: BitVector<2>,
     rs2: regidx,
     rs1: regidx,
@@ -15910,7 +15920,12 @@ fn encode_aes32esmi(
         | (0b10011_u32 << 25)
         | (bs.val << 30))
 }
-fn encode_aes64ds(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_aes64ds(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknd)) {
         return err!("required extension Zknd");
     }
@@ -15924,7 +15939,12 @@ fn encode_aes64ds(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate:
         | (encdec_reg(rs2).val << 20)
         | (0b0011101_u32 << 25))
 }
-fn encode_aes64dsm(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_aes64dsm(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknd)) {
         return err!("required extension Zknd");
     }
@@ -15938,7 +15958,12 @@ fn encode_aes64dsm(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate
         | (encdec_reg(rs2).val << 20)
         | (0b0011111_u32 << 25))
 }
-fn encode_aes64es(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_aes64es(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zkne)) {
         return err!("required extension Zkne");
     }
@@ -15952,7 +15977,12 @@ fn encode_aes64es(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate:
         | (encdec_reg(rs2).val << 20)
         | (0b0011001_u32 << 25))
 }
-fn encode_aes64esm(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_aes64esm(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zkne)) {
         return err!("required extension Zkne");
     }
@@ -15966,7 +15996,7 @@ fn encode_aes64esm(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate
         | (encdec_reg(rs2).val << 20)
         | (0b0011011_u32 << 25))
 }
-fn encode_aes64im(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_aes64im(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknd)) {
         return err!("required extension Zknd");
     }
@@ -15979,7 +16009,7 @@ fn encode_aes64im(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> 
         | (encdec_reg(rs1).val << 15)
         | (0b001100000000_u32 << 20))
 }
-fn encode_aes64ks1i(
+pub(crate) fn encode_aes64ks1i(
     rnum: BitVector<4>,
     rs1: regidx,
     rd: regidx,
@@ -16003,7 +16033,12 @@ fn encode_aes64ks1i(
         | (rnum.val << 20)
         | (0b00110001_u32 << 24))
 }
-fn encode_aes64ks2(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_aes64ks2(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zkne))
         || (is_extension_enabled(ctx, Extension::Ext_Zknd)))
     {
@@ -16019,7 +16054,7 @@ fn encode_aes64ks2(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate
         | (encdec_reg(rs2).val << 20)
         | (0b0111111_u32 << 25))
 }
-fn encode_amo(
+pub(crate) fn encode_amo(
     op: amoop,
     aq: bool,
     rl: bool,
@@ -16055,7 +16090,7 @@ fn encode_amo(
         | (bool_bit(aq).val << 26)
         | (encdec_amoop(op).val << 27))
 }
-fn encode_zbb_rtype(
+pub(crate) fn encode_zbb_rtype(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
@@ -16183,10 +16218,10 @@ fn encode_zbb_rtype(
         }
     }
 }
-fn encode_utype(imm: BitVector<20>, rd: regidx, op: uop) -> crate::Result<u32> {
+pub(crate) fn encode_utype(imm: BitVector<20>, rd: regidx, op: uop) -> crate::Result<u32> {
     Ok((encdec_uop(op).val << 0) | (encdec_reg(rd).val << 7) | (imm.val << 12))
 }
-fn encode_zbs_rtype(
+pub(crate) fn encode_zbs_rtype(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
@@ -16244,7 +16279,7 @@ fn encode_zbs_rtype(
         }
     }
 }
-fn encode_zbs_iop(
+pub(crate) fn encode_zbs_iop(
     shamt: BitVector<6>,
     rs1: regidx,
     rd: regidx,
@@ -16322,7 +16357,12 @@ fn encode_zbs_iop(
         }
     }
 }
-fn encode_btype(_arg0: BitVector<13>, rs2: regidx, rs1: regidx, op: bop) -> crate::Result<u32> {
+pub(crate) fn encode_btype(
+    _arg0: BitVector<13>,
+    rs2: regidx,
+    rs1: regidx,
+    op: bop,
+) -> crate::Result<u32> {
     let actual = BitVector::<1>::from_subword(_arg0.val);
     let expected = BitVector::<1>::new(0b0);
     if actual != expected {
@@ -16341,7 +16381,7 @@ fn encode_btype(_arg0: BitVector<13>, rs2: regidx, rs1: regidx, op: bop) -> crat
         | (((imm.val >> 4) & 0b111111) << 25)
         | (((imm.val >> 11) & 0b1) << 31))
 }
-fn encode_bitype(
+pub(crate) fn encode_bitype(
     _arg0: BitVector<13>,
     cimm: BitVector<5>,
     rs1: regidx,
@@ -16369,7 +16409,7 @@ fn encode_bitype(
         | (((imm.val >> 4) & 0b111111) << 25)
         | (((imm.val >> 11) & 0b1) << 31))
 }
-fn encode_brev8(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_brev8(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zbkb)) {
         return err!("required extension Zbkb");
     }
@@ -16379,7 +16419,7 @@ fn encode_brev8(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         | (encdec_reg(rs1).val << 15)
         | (0b011010000111_u32 << 20))
 }
-fn encode_c_add(rsd: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_add(rsd: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rs2 != zreg) {
         return err!("argument `rs2` must not be x0");
     }
@@ -16388,7 +16428,7 @@ fn encode_c_add(rsd: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     }
     Ok(0b10_u32 | (encdec_reg(rs2).val << 2) | (encdec_reg(rsd).val << 7) | (0b1001_u32 << 12))
 }
-fn encode_c_addi(imm: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_addi(imm: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rsd != zreg) {
         return err!("argument `rsd` must not be x0");
     }
@@ -16401,7 +16441,7 @@ fn encode_c_addi(imm: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Result
         | (((imm.val >> 5) & 0b1) << 12)
         | (0b000_u32 << 13))
 }
-fn encode_c_addi16sp(nzimm: BitVector<6>, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_addi16sp(nzimm: BitVector<6>, ctx: &Context) -> crate::Result<u32> {
     if !(nzimm != BitVector::<6>::new(0b000000)) {
         return err!("argument `nzimm` must not be zero");
     }
@@ -16417,7 +16457,11 @@ fn encode_c_addi16sp(nzimm: BitVector<6>, ctx: &Context) -> crate::Result<u32> {
         | (((nzimm.val >> 5) & 0b1) << 12)
         | (0b011_u32 << 13))
 }
-fn encode_c_addi4spn(rd: cregidx, nzimm: BitVector<8>, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_addi4spn(
+    rd: cregidx,
+    nzimm: BitVector<8>,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(nzimm != BitVector::<8>::new(0b00000000)) {
         return err!("argument `nzimm` must not be zero");
     }
@@ -16432,7 +16476,7 @@ fn encode_c_addi4spn(rd: cregidx, nzimm: BitVector<8>, ctx: &Context) -> crate::
         | (((nzimm.val >> 2) & 0b11) << 11)
         | (0b000_u32 << 13))
 }
-fn encode_c_addiw(imm: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_addiw(imm: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rsd != zreg) {
         return err!("argument `rsd` must not be x0");
     }
@@ -16448,7 +16492,7 @@ fn encode_c_addiw(imm: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Resul
         | (((imm.val >> 5) & 0b1) << 12)
         | (0b001_u32 << 13))
 }
-fn encode_c_addw(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_addw(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(ctx.is_64bit()) {
         return err!("requires 64-bit mode (the context is 32-bit)");
     }
@@ -16461,7 +16505,7 @@ fn encode_c_addw(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32
         | (encdec_creg(rsd).val << 7)
         | (0b100111_u32 << 10))
 }
-fn encode_c_and(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_and(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
     }
@@ -16471,7 +16515,7 @@ fn encode_c_and(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32>
         | (encdec_creg(rsd).val << 7)
         | (0b100011_u32 << 10))
 }
-fn encode_c_andi(imm: BitVector<6>, rsd: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_andi(imm: BitVector<6>, rsd: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
     }
@@ -16482,7 +16526,7 @@ fn encode_c_andi(imm: BitVector<6>, rsd: cregidx, ctx: &Context) -> crate::Resul
         | (((imm.val >> 5) & 0b1) << 12)
         | (0b100_u32 << 13))
 }
-fn encode_c_beqz(imm: BitVector<8>, rs: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_beqz(imm: BitVector<8>, rs: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
     }
@@ -16495,7 +16539,7 @@ fn encode_c_beqz(imm: BitVector<8>, rs: cregidx, ctx: &Context) -> crate::Result
         | (((imm.val >> 7) & 0b1) << 12)
         | (0b110_u32 << 13))
 }
-fn encode_c_bnez(imm: BitVector<8>, rs: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_bnez(imm: BitVector<8>, rs: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
     }
@@ -16508,13 +16552,13 @@ fn encode_c_bnez(imm: BitVector<8>, rs: cregidx, ctx: &Context) -> crate::Result
         | (((imm.val >> 7) & 0b1) << 12)
         | (0b111_u32 << 13))
 }
-fn encode_c_ebreak(ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_ebreak(ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
     }
     Ok(0b1001000000000010_u32)
 }
-fn encode_c_fld(
+pub(crate) fn encode_c_fld(
     uimm: BitVector<5>,
     rs1: cregidx,
     rd: cfregidx,
@@ -16530,7 +16574,7 @@ fn encode_c_fld(
         | (((uimm.val >> 0) & 0b111) << 10)
         | (0b001_u32 << 13))
 }
-fn encode_c_fldsp(uimm: BitVector<6>, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_fldsp(uimm: BitVector<6>, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zcd)) {
         return err!("required extension Zcd");
     }
@@ -16541,7 +16585,7 @@ fn encode_c_fldsp(uimm: BitVector<6>, rd: fregidx, ctx: &Context) -> crate::Resu
         | (((uimm.val >> 2) & 0b1) << 12)
         | (0b001_u32 << 13))
 }
-fn encode_c_flw(
+pub(crate) fn encode_c_flw(
     uimm: BitVector<5>,
     rs1: cregidx,
     rd: cfregidx,
@@ -16558,7 +16602,7 @@ fn encode_c_flw(
         | (((uimm.val >> 1) & 0b111) << 10)
         | (0b011_u32 << 13))
 }
-fn encode_c_flwsp(uimm: BitVector<6>, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_flwsp(uimm: BitVector<6>, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zcf)) {
         return err!("required extension Zcf");
     }
@@ -16569,7 +16613,7 @@ fn encode_c_flwsp(uimm: BitVector<6>, rd: fregidx, ctx: &Context) -> crate::Resu
         | (((uimm.val >> 3) & 0b1) << 12)
         | (0b011_u32 << 13))
 }
-fn encode_c_fsd(
+pub(crate) fn encode_c_fsd(
     uimm: BitVector<5>,
     rs1: cregidx,
     rs2: cfregidx,
@@ -16585,7 +16629,11 @@ fn encode_c_fsd(
         | (((uimm.val >> 0) & 0b111) << 10)
         | (0b101_u32 << 13))
 }
-fn encode_c_fsdsp(uimm: BitVector<6>, rs2: fregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_fsdsp(
+    uimm: BitVector<6>,
+    rs2: fregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zcd)) {
         return err!("required extension Zcd");
     }
@@ -16595,7 +16643,7 @@ fn encode_c_fsdsp(uimm: BitVector<6>, rs2: fregidx, ctx: &Context) -> crate::Res
         | (((uimm.val >> 0) & 0b111) << 10)
         | (0b101_u32 << 13))
 }
-fn encode_c_fsw(
+pub(crate) fn encode_c_fsw(
     uimm: BitVector<5>,
     rs1: cregidx,
     rs2: cfregidx,
@@ -16612,7 +16660,11 @@ fn encode_c_fsw(
         | (((uimm.val >> 1) & 0b111) << 10)
         | (0b111_u32 << 13))
 }
-fn encode_c_fswsp(uimm: BitVector<6>, rs2: fregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_fswsp(
+    uimm: BitVector<6>,
+    rs2: fregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zcf)) {
         return err!("required extension Zcf");
     }
@@ -16622,10 +16674,10 @@ fn encode_c_fswsp(uimm: BitVector<6>, rs2: fregidx, ctx: &Context) -> crate::Res
         | (((uimm.val >> 0) & 0b1111) << 9)
         | (0b111_u32 << 13))
 }
-fn encode_c_illegal(s: BitVector<16>) -> crate::Result<u32> {
+pub(crate) fn encode_c_illegal(s: BitVector<16>) -> crate::Result<u32> {
     Ok(s.val)
 }
-fn encode_c_j(imm: BitVector<11>, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_j(imm: BitVector<11>, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
     }
@@ -16640,7 +16692,7 @@ fn encode_c_j(imm: BitVector<11>, ctx: &Context) -> crate::Result<u32> {
         | (((imm.val >> 10) & 0b1) << 12)
         | (0b101_u32 << 13))
 }
-fn encode_c_jal(imm: BitVector<11>, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_jal(imm: BitVector<11>, ctx: &Context) -> crate::Result<u32> {
     if !(ctx.is_32bit()) {
         return err!("requires 32-bit mode (the context is 64-bit)");
     }
@@ -16658,7 +16710,7 @@ fn encode_c_jal(imm: BitVector<11>, ctx: &Context) -> crate::Result<u32> {
         | (((imm.val >> 10) & 0b1) << 12)
         | (0b001_u32 << 13))
 }
-fn encode_c_jalr(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_jalr(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rs1 != zreg) {
         return err!("argument `rs1` must not be x0");
     }
@@ -16667,7 +16719,7 @@ fn encode_c_jalr(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
     }
     Ok(0b0000010_u32 | (encdec_reg(rs1).val << 7) | (0b1001_u32 << 12))
 }
-fn encode_c_jr(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_jr(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rs1 != zreg) {
         return err!("argument `rs1` must not be x0");
     }
@@ -16676,7 +16728,7 @@ fn encode_c_jr(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
     }
     Ok(0b0000010_u32 | (encdec_reg(rs1).val << 7) | (0b1000_u32 << 12))
 }
-fn encode_c_lbu(
+pub(crate) fn encode_c_lbu(
     uimm: BitVector<2>,
     rdc: cregidx,
     rsc1: cregidx,
@@ -16692,7 +16744,12 @@ fn encode_c_lbu(
         | (encdec_creg(rsc1).val << 7)
         | (0b100000_u32 << 10))
 }
-fn encode_c_ld(uimm: BitVector<5>, rs1: cregidx, rd: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_ld(
+    uimm: BitVector<5>,
+    rs1: cregidx,
+    rd: cregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(ctx.is_64bit()) {
         return err!("requires 64-bit mode (the context is 32-bit)");
     }
@@ -16706,7 +16763,7 @@ fn encode_c_ld(uimm: BitVector<5>, rs1: cregidx, rd: cregidx, ctx: &Context) -> 
         | (((uimm.val >> 0) & 0b111) << 10)
         | (0b011_u32 << 13))
 }
-fn encode_c_ldsp(uimm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_ldsp(uimm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rd != zreg) {
         return err!("argument `rd` must not be x0");
     }
@@ -16723,7 +16780,7 @@ fn encode_c_ldsp(uimm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result
         | (((uimm.val >> 2) & 0b1) << 12)
         | (0b011_u32 << 13))
 }
-fn encode_c_lh(
+pub(crate) fn encode_c_lh(
     _arg0: BitVector<2>,
     rdc: cregidx,
     rsc1: cregidx,
@@ -16748,7 +16805,7 @@ fn encode_c_lh(
         | (encdec_creg(rsc1).val << 7)
         | (0b100001_u32 << 10))
 }
-fn encode_c_lhu(
+pub(crate) fn encode_c_lhu(
     _arg0: BitVector<2>,
     rdc: cregidx,
     rsc1: cregidx,
@@ -16773,7 +16830,7 @@ fn encode_c_lhu(
         | (encdec_creg(rsc1).val << 7)
         | (0b100001_u32 << 10))
 }
-fn encode_c_li(imm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_li(imm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
     }
@@ -16783,7 +16840,7 @@ fn encode_c_li(imm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u3
         | (((imm.val >> 5) & 0b1) << 12)
         | (0b010_u32 << 13))
 }
-fn encode_c_lui(imm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_lui(imm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rd != sp) {
         return err!("argument `rd` must not be sp");
     }
@@ -16799,7 +16856,12 @@ fn encode_c_lui(imm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u
         | (((imm.val >> 5) & 0b1) << 12)
         | (0b011_u32 << 13))
 }
-fn encode_c_lw(uimm: BitVector<5>, rs1: cregidx, rd: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_lw(
+    uimm: BitVector<5>,
+    rs1: cregidx,
+    rd: cregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
     }
@@ -16811,7 +16873,7 @@ fn encode_c_lw(uimm: BitVector<5>, rs1: cregidx, rd: cregidx, ctx: &Context) -> 
         | (((uimm.val >> 1) & 0b111) << 10)
         | (0b010_u32 << 13))
 }
-fn encode_c_lwsp(uimm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_lwsp(uimm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rd != zreg) {
         return err!("argument `rd` must not be x0");
     }
@@ -16825,13 +16887,13 @@ fn encode_c_lwsp(uimm: BitVector<6>, rd: regidx, ctx: &Context) -> crate::Result
         | (((uimm.val >> 3) & 0b1) << 12)
         | (0b010_u32 << 13))
 }
-fn encode_zcmop(mop: BitVector<3>, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_zcmop(mop: BitVector<3>, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zcmop)) {
         return err!("required extension Zcmop");
     }
     Ok(0b10000001_u32 | (mop.val << 8) | (0b01100_u32 << 11))
 }
-fn encode_c_mul(rsdc: cregidx, rsc2: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_mul(rsdc: cregidx, rsc2: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zcb)) {
         return err!("required extension Zcb");
     }
@@ -16846,7 +16908,7 @@ fn encode_c_mul(rsdc: cregidx, rsc2: cregidx, ctx: &Context) -> crate::Result<u3
         | (encdec_creg(rsdc).val << 7)
         | (0b100111_u32 << 10))
 }
-fn encode_c_mv(rd: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_mv(rd: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(rs2 != zreg) {
         return err!("argument `rs2` must not be x0");
     }
@@ -16855,7 +16917,7 @@ fn encode_c_mv(rd: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     }
     Ok(0b10_u32 | (encdec_reg(rs2).val << 2) | (encdec_reg(rd).val << 7) | (0b1000_u32 << 12))
 }
-fn encode_c_nop(imm: BitVector<6>, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_nop(imm: BitVector<6>, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
     }
@@ -16865,13 +16927,13 @@ fn encode_c_nop(imm: BitVector<6>, ctx: &Context) -> crate::Result<u32> {
         | (((imm.val >> 5) & 0b1) << 12)
         | (0b000_u32 << 13))
 }
-fn encode_c_not(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_not(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zcb)) {
         return err!("required extension Zcb");
     }
     Ok(0b1110101_u32 | (encdec_creg(rsdc).val << 7) | (0b100111_u32 << 10))
 }
-fn encode_c_ntl(op: ntl_type, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_ntl(op: ntl_type, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zihintntl)) {
         return err!("required extension Zihintntl");
     }
@@ -16880,7 +16942,7 @@ fn encode_c_ntl(op: ntl_type, ctx: &Context) -> crate::Result<u32> {
     }
     Ok(0b10_u32 | (encdec_ntl(op).val << 2) | (0b100100000_u32 << 7))
 }
-fn encode_c_or(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_or(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
     }
@@ -16890,7 +16952,7 @@ fn encode_c_or(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32> 
         | (encdec_creg(rsd).val << 7)
         | (0b100011_u32 << 10))
 }
-fn encode_c_sb(
+pub(crate) fn encode_c_sb(
     uimm: BitVector<2>,
     rsc1: cregidx,
     rsc2: cregidx,
@@ -16906,7 +16968,7 @@ fn encode_c_sb(
         | (encdec_creg(rsc1).val << 7)
         | (0b100010_u32 << 10))
 }
-fn encode_c_sd(
+pub(crate) fn encode_c_sd(
     uimm: BitVector<5>,
     rs1: cregidx,
     rs2: cregidx,
@@ -16925,7 +16987,7 @@ fn encode_c_sd(
         | (((uimm.val >> 0) & 0b111) << 10)
         | (0b111_u32 << 13))
 }
-fn encode_c_sdsp(uimm: BitVector<6>, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_sdsp(uimm: BitVector<6>, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(ctx.is_64bit()) {
         return err!("requires 64-bit mode (the context is 32-bit)");
     }
@@ -16938,7 +17000,7 @@ fn encode_c_sdsp(uimm: BitVector<6>, rs2: regidx, ctx: &Context) -> crate::Resul
         | (((uimm.val >> 0) & 0b111) << 10)
         | (0b111_u32 << 13))
 }
-fn encode_c_sext_b(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_sext_b(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zcb)) {
         return err!("required extension Zcb");
     }
@@ -16947,7 +17009,7 @@ fn encode_c_sext_b(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
     }
     Ok(0b1100101_u32 | (encdec_creg(rsdc).val << 7) | (0b100111_u32 << 10))
 }
-fn encode_c_sext_h(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_sext_h(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zcb)) {
         return err!("required extension Zcb");
     }
@@ -16956,7 +17018,7 @@ fn encode_c_sext_h(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
     }
     Ok(0b1101101_u32 | (encdec_creg(rsdc).val << 7) | (0b100111_u32 << 10))
 }
-fn encode_c_sh(
+pub(crate) fn encode_c_sh(
     _arg0: BitVector<2>,
     rsc1: cregidx,
     rsc2: cregidx,
@@ -16981,7 +17043,7 @@ fn encode_c_sh(
         | (encdec_creg(rsc1).val << 7)
         | (0b100011_u32 << 10))
 }
-fn encode_c_slli(shamt: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_slli(shamt: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !((ctx.is_64bit()) || (((shamt.val >> 5) & 1) == 0)) {
         return err!(
             "requires 64-bit mode (the context is 32-bit) or bit #5 of argument `shamt` has to be 0b0"
@@ -16996,7 +17058,11 @@ fn encode_c_slli(shamt: BitVector<6>, rsd: regidx, ctx: &Context) -> crate::Resu
         | (((shamt.val >> 5) & 0b1) << 12)
         | (0b000_u32 << 13))
 }
-fn encode_c_srai(shamt: BitVector<6>, rsd: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_srai(
+    shamt: BitVector<6>,
+    rsd: cregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !((ctx.is_64bit()) || (((shamt.val >> 5) & 1) == 0)) {
         return err!(
             "requires 64-bit mode (the context is 32-bit) or bit #5 of argument `shamt` has to be 0b0"
@@ -17012,7 +17078,11 @@ fn encode_c_srai(shamt: BitVector<6>, rsd: cregidx, ctx: &Context) -> crate::Res
         | (((shamt.val >> 5) & 0b1) << 12)
         | (0b100_u32 << 13))
 }
-fn encode_c_srli(shamt: BitVector<6>, rsd: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_srli(
+    shamt: BitVector<6>,
+    rsd: cregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !((ctx.is_64bit()) || (((shamt.val >> 5) & 1) == 0)) {
         return err!(
             "requires 64-bit mode (the context is 32-bit) or bit #5 of argument `shamt` has to be 0b0"
@@ -17028,7 +17098,7 @@ fn encode_c_srli(shamt: BitVector<6>, rsd: cregidx, ctx: &Context) -> crate::Res
         | (((shamt.val >> 5) & 0b1) << 12)
         | (0b100_u32 << 13))
 }
-fn encode_c_sspopchk(ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_sspopchk(ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zicfiss)) {
         return err!("required extension Zicfiss");
     }
@@ -17037,7 +17107,7 @@ fn encode_c_sspopchk(ctx: &Context) -> crate::Result<u32> {
     }
     Ok(0b0110001010000001_u32)
 }
-fn encode_c_sspush(ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_sspush(ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zicfiss)) {
         return err!("required extension Zicfiss");
     }
@@ -17046,7 +17116,7 @@ fn encode_c_sspush(ctx: &Context) -> crate::Result<u32> {
     }
     Ok(0b0110000010000001_u32)
 }
-fn encode_c_sub(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_sub(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
     }
@@ -17056,7 +17126,7 @@ fn encode_c_sub(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32>
         | (encdec_creg(rsd).val << 7)
         | (0b100011_u32 << 10))
 }
-fn encode_c_subw(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_subw(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(ctx.is_64bit()) {
         return err!("requires 64-bit mode (the context is 32-bit)");
     }
@@ -17069,7 +17139,7 @@ fn encode_c_subw(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32
         | (encdec_creg(rsd).val << 7)
         | (0b100111_u32 << 10))
 }
-fn encode_c_sw(
+pub(crate) fn encode_c_sw(
     uimm: BitVector<5>,
     rs1: cregidx,
     rs2: cregidx,
@@ -17086,7 +17156,7 @@ fn encode_c_sw(
         | (((uimm.val >> 1) & 0b111) << 10)
         | (0b110_u32 << 13))
 }
-fn encode_c_swsp(uimm: BitVector<6>, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_swsp(uimm: BitVector<6>, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
     }
@@ -17096,7 +17166,7 @@ fn encode_c_swsp(uimm: BitVector<6>, rs2: regidx, ctx: &Context) -> crate::Resul
         | (((uimm.val >> 0) & 0b1111) << 9)
         | (0b110_u32 << 13))
 }
-fn encode_c_xor(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_xor(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zca)) {
         return err!("required extension Zca");
     }
@@ -17106,13 +17176,13 @@ fn encode_c_xor(rsd: cregidx, rs2: cregidx, ctx: &Context) -> crate::Result<u32>
         | (encdec_creg(rsd).val << 7)
         | (0b100011_u32 << 10))
 }
-fn encode_c_zext_b(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_zext_b(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zcb)) {
         return err!("required extension Zcb");
     }
     Ok(0b1100001_u32 | (encdec_creg(rsdc).val << 7) | (0b100111_u32 << 10))
 }
-fn encode_c_zext_h(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_zext_h(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zcb)) {
         return err!("required extension Zcb");
     }
@@ -17121,7 +17191,7 @@ fn encode_c_zext_h(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
     }
     Ok(0b1101001_u32 | (encdec_creg(rsdc).val << 7) | (0b100111_u32 << 10))
 }
-fn encode_c_zext_w(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_c_zext_w(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zcb)) {
         return err!("required extension Zcb");
     }
@@ -17133,19 +17203,24 @@ fn encode_c_zext_w(rsdc: cregidx, ctx: &Context) -> crate::Result<u32> {
     }
     Ok(0b1110001_u32 | (encdec_creg(rsdc).val << 7) | (0b100111_u32 << 10))
 }
-fn encode_zicbom(cbop: cbop_zicbom, rs1: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_zicbom(cbop: cbop_zicbom, rs1: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zicbom)) {
         return err!("required extension Zicbom");
     }
     Ok(0b010000000001111_u32 | (encdec_reg(rs1).val << 15) | (encdec_cbop(cbop).val << 20))
 }
-fn encode_zicboz(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_zicboz(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zicboz)) {
         return err!("required extension Zicboz");
     }
     Ok(0b010000000001111_u32 | (encdec_reg(rs1).val << 15) | (0b000000000100_u32 << 20))
 }
-fn encode_clmul(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_clmul(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zbc))
         || (is_extension_enabled(ctx, Extension::Ext_Zbkc)))
     {
@@ -17158,7 +17233,12 @@ fn encode_clmul(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::R
         | (encdec_reg(rs2).val << 20)
         | (0b0000101_u32 << 25))
 }
-fn encode_clmulh(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_clmulh(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zbc))
         || (is_extension_enabled(ctx, Extension::Ext_Zbkc)))
     {
@@ -17171,7 +17251,12 @@ fn encode_clmulh(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::
         | (encdec_reg(rs2).val << 20)
         | (0b0000101_u32 << 25))
 }
-fn encode_clmulr(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_clmulr(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zbc)) {
         return err!("required extension Zbc");
     }
@@ -17182,7 +17267,7 @@ fn encode_clmulr(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::
         | (encdec_reg(rs2).val << 20)
         | (0b0000101_u32 << 25))
 }
-fn encode_clz(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_clz(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zbb)) {
         return err!("required extension Zbb");
     }
@@ -17192,7 +17277,7 @@ fn encode_clz(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         | (encdec_reg(rs1).val << 15)
         | (0b011000000000_u32 << 20))
 }
-fn encode_clzw(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_clzw(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zbb)) {
         return err!("required extension Zbb");
     }
@@ -17205,7 +17290,7 @@ fn encode_clzw(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         | (encdec_reg(rs1).val << 15)
         | (0b011000000000_u32 << 20))
 }
-fn encode_cpop(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_cpop(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zbb)) {
         return err!("required extension Zbb");
     }
@@ -17215,7 +17300,7 @@ fn encode_cpop(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         | (encdec_reg(rs1).val << 15)
         | (0b011000000010_u32 << 20))
 }
-fn encode_cpopw(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_cpopw(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zbb)) {
         return err!("required extension Zbb");
     }
@@ -17228,7 +17313,7 @@ fn encode_cpopw(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         | (encdec_reg(rs1).val << 15)
         | (0b011000000010_u32 << 20))
 }
-fn encode_csrreg(
+pub(crate) fn encode_csrreg(
     csr: csreg,
     rs1: regidx,
     rd: regidx,
@@ -17245,7 +17330,7 @@ fn encode_csrreg(
         | (encdec_reg(rs1).val << 15)
         | (csr.val << 20))
 }
-fn encode_csrimm(
+pub(crate) fn encode_csrimm(
     csr: csreg,
     imm: BitVector<5>,
     rd: regidx,
@@ -17262,7 +17347,7 @@ fn encode_csrimm(
         | (imm.val << 15)
         | (csr.val << 20))
 }
-fn encode_ctz(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_ctz(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zbb)) {
         return err!("required extension Zbb");
     }
@@ -17272,7 +17357,7 @@ fn encode_ctz(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         | (encdec_reg(rs1).val << 15)
         | (0b011000000001_u32 << 20))
 }
-fn encode_ctzw(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_ctzw(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zbb)) {
         return err!("required extension Zbb");
     }
@@ -17285,7 +17370,7 @@ fn encode_ctzw(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         | (encdec_reg(rs1).val << 15)
         | (0b011000000001_u32 << 20))
 }
-fn encode_zicond_rtype(
+pub(crate) fn encode_zicond_rtype(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
@@ -17302,7 +17387,7 @@ fn encode_zicond_rtype(
         | (encdec_reg(rs2).val << 20)
         | (0b0000111_u32 << 25))
 }
-fn encode_div(
+pub(crate) fn encode_div(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
@@ -17320,7 +17405,7 @@ fn encode_div(
         | (encdec_reg(rs2).val << 20)
         | (0b0000001_u32 << 25))
 }
-fn encode_divw(
+pub(crate) fn encode_divw(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
@@ -17341,13 +17426,13 @@ fn encode_divw(
         | (encdec_reg(rs2).val << 20)
         | (0b0000001_u32 << 25))
 }
-fn encode_ebreak() -> crate::Result<u32> {
+pub(crate) fn encode_ebreak() -> crate::Result<u32> {
     Ok(0b00000000000100000000000001110011_u32)
 }
-fn encode_ecall() -> crate::Result<u32> {
+pub(crate) fn encode_ecall() -> crate::Result<u32> {
     Ok(0b00000000000000000000000001110011_u32)
 }
-fn encode_f_bin_f_type_d(
+pub(crate) fn encode_f_bin_f_type_d(
     rs2: fregidx,
     rs1: fregidx,
     rd: fregidx,
@@ -17427,7 +17512,7 @@ fn encode_f_bin_f_type_d(
         }
     }
 }
-fn encode_f_bin_f_type_h(
+pub(crate) fn encode_f_bin_f_type_h(
     rs2: fregidx,
     rs1: fregidx,
     rd: fregidx,
@@ -17507,7 +17592,7 @@ fn encode_f_bin_f_type_h(
         }
     }
 }
-fn encode_f_bin_type_f_s(
+pub(crate) fn encode_f_bin_type_f_s(
     rs2: fregidx,
     rs1: fregidx,
     rd: fregidx,
@@ -17587,7 +17672,7 @@ fn encode_f_bin_type_f_s(
         }
     }
 }
-fn encode_f_bin_rm_type_d(
+pub(crate) fn encode_f_bin_rm_type_d(
     rs2: fregidx,
     rs1: fregidx,
     rm: rounding_mode,
@@ -17654,7 +17739,7 @@ fn encode_f_bin_rm_type_d(
         }
     }
 }
-fn encode_f_bin_rm_type_h(
+pub(crate) fn encode_f_bin_rm_type_h(
     rs2: fregidx,
     rs1: fregidx,
     rm: rounding_mode,
@@ -17721,7 +17806,7 @@ fn encode_f_bin_rm_type_h(
         }
     }
 }
-fn encode_f_bin_rm_type_s(
+pub(crate) fn encode_f_bin_rm_type_s(
     rs2: fregidx,
     rs1: fregidx,
     rm: rounding_mode,
@@ -17788,7 +17873,7 @@ fn encode_f_bin_rm_type_s(
         }
     }
 }
-fn encode_f_un_x_type_d(
+pub(crate) fn encode_f_un_x_type_d(
     rs1: fregidx,
     rd: regidx,
     _arg2: f_un_x_op_D,
@@ -17824,7 +17909,7 @@ fn encode_f_un_x_type_d(
         }
     }
 }
-fn encode_f_un_x_type_h(
+pub(crate) fn encode_f_un_x_type_h(
     rs1: fregidx,
     rd: regidx,
     _arg2: f_un_x_op_H,
@@ -17859,7 +17944,7 @@ fn encode_f_un_x_type_h(
         }
     }
 }
-fn encode_f_un_type_x_s(
+pub(crate) fn encode_f_un_type_x_s(
     rs1: fregidx,
     rd: regidx,
     _arg2: f_un_op_x_S,
@@ -17892,7 +17977,7 @@ fn encode_f_un_type_x_s(
         }
     }
 }
-fn encode_fcvt_bf16_s(
+pub(crate) fn encode_fcvt_bf16_s(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
@@ -17907,7 +17992,7 @@ fn encode_fcvt_bf16_s(
         | (encdec_freg(rs1).val << 15)
         | (0b010001001000_u32 << 20))
 }
-fn encode_f_un_rm_ff_type_h(
+pub(crate) fn encode_f_un_rm_ff_type_h(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
@@ -18008,7 +18093,7 @@ fn encode_f_un_rm_ff_type_h(
         }
     }
 }
-fn encode_f_un_rm_xf_type_d(
+pub(crate) fn encode_f_un_rm_xf_type_d(
     rs1: regidx,
     rm: rounding_mode,
     rd: fregidx,
@@ -18076,7 +18161,7 @@ fn encode_f_un_rm_xf_type_d(
         }
     }
 }
-fn encode_f_un_rm_ff_type_d(
+pub(crate) fn encode_f_un_rm_ff_type_d(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
@@ -18125,7 +18210,7 @@ fn encode_f_un_rm_ff_type_d(
         }
     }
 }
-fn encode_f_un_rm_xf_type_h(
+pub(crate) fn encode_f_un_rm_xf_type_h(
     rs1: regidx,
     rm: rounding_mode,
     rd: fregidx,
@@ -18193,7 +18278,7 @@ fn encode_f_un_rm_xf_type_h(
         }
     }
 }
-fn encode_f_un_rm_fx_type_d(
+pub(crate) fn encode_f_un_rm_fx_type_d(
     rs1: fregidx,
     rm: rounding_mode,
     rd: regidx,
@@ -18261,7 +18346,7 @@ fn encode_f_un_rm_fx_type_d(
         }
     }
 }
-fn encode_f_un_rm_fx_type_h(
+pub(crate) fn encode_f_un_rm_fx_type_h(
     rs1: fregidx,
     rm: rounding_mode,
     rd: regidx,
@@ -18329,7 +18414,7 @@ fn encode_f_un_rm_fx_type_h(
         }
     }
 }
-fn encode_f_un_rm_fx_type_s(
+pub(crate) fn encode_f_un_rm_fx_type_s(
     rs1: fregidx,
     rm: rounding_mode,
     rd: regidx,
@@ -18397,7 +18482,7 @@ fn encode_f_un_rm_fx_type_s(
         }
     }
 }
-fn encode_fcvt_s_bf16(
+pub(crate) fn encode_fcvt_s_bf16(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
@@ -18412,7 +18497,7 @@ fn encode_fcvt_s_bf16(
         | (encdec_freg(rs1).val << 15)
         | (0b010000000110_u32 << 20))
 }
-fn encode_f_un_rm_xf_type_s(
+pub(crate) fn encode_f_un_rm_xf_type_s(
     rs1: regidx,
     rm: rounding_mode,
     rd: fregidx,
@@ -18480,7 +18565,7 @@ fn encode_f_un_rm_xf_type_s(
         }
     }
 }
-fn encode_fcvtmod_w_d(rs1: fregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fcvtmod_w_d(rs1: fregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_D)) {
         return err!("required extension D");
     }
@@ -18493,7 +18578,7 @@ fn encode_fcvtmod_w_d(rs1: fregidx, rd: regidx, ctx: &Context) -> crate::Result<
         | (encdec_freg(rs1).val << 15)
         | (0b110000101000_u32 << 20))
 }
-fn encode_fence(
+pub(crate) fn encode_fence(
     fm: BitVector<4>,
     pred: BitVector<4>,
     succ: BitVector<4>,
@@ -18508,7 +18593,7 @@ fn encode_fence(
         | (pred.val << 24)
         | (fm.val << 28))
 }
-fn encode_fencei(
+pub(crate) fn encode_fencei(
     funct12: BitVector<12>,
     rs1: regidx,
     rd: regidx,
@@ -18523,10 +18608,10 @@ fn encode_fencei(
         | (encdec_reg(rs1).val << 15)
         | (funct12.val << 20))
 }
-fn encode_fence_tso() -> crate::Result<u32> {
+pub(crate) fn encode_fence_tso() -> crate::Result<u32> {
     Ok(0b10000011001100000000000000001111_u32)
 }
-fn encode_f_bin_x_type_d(
+pub(crate) fn encode_f_bin_x_type_d(
     rs2: fregidx,
     rs1: fregidx,
     rd: regidx,
@@ -18578,7 +18663,7 @@ fn encode_f_bin_x_type_d(
         }
     }
 }
-fn encode_f_bin_x_type_h(
+pub(crate) fn encode_f_bin_x_type_h(
     rs2: fregidx,
     rs1: fregidx,
     rd: regidx,
@@ -18630,7 +18715,7 @@ fn encode_f_bin_x_type_h(
         }
     }
 }
-fn encode_f_bin_type_x_s(
+pub(crate) fn encode_f_bin_type_x_s(
     rs2: fregidx,
     rs1: fregidx,
     rd: regidx,
@@ -18682,7 +18767,7 @@ fn encode_f_bin_type_x_s(
         }
     }
 }
-fn encode_load_fp(
+pub(crate) fn encode_load_fp(
     imm: BitVector<12>,
     rs1: regidx,
     rd: fregidx,
@@ -18707,7 +18792,12 @@ fn encode_load_fp(
         | (encdec_reg(rs1).val << 15)
         | (imm.val << 20))
 }
-fn encode_fleq_d(rs2: fregidx, rs1: fregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fleq_d(
+    rs2: fregidx,
+    rs1: fregidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_D)) {
         return err!("required extension D");
     }
@@ -18721,7 +18811,12 @@ fn encode_fleq_d(rs2: fregidx, rs1: fregidx, rd: regidx, ctx: &Context) -> crate
         | (encdec_freg(rs2).val << 20)
         | (0b1010001_u32 << 25))
 }
-fn encode_fleq_h(rs2: fregidx, rs1: fregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fleq_h(
+    rs2: fregidx,
+    rs1: fregidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zfh)) {
         return err!("required extension Zfh");
     }
@@ -18735,7 +18830,12 @@ fn encode_fleq_h(rs2: fregidx, rs1: fregidx, rd: regidx, ctx: &Context) -> crate
         | (encdec_freg(rs2).val << 20)
         | (0b1010010_u32 << 25))
 }
-fn encode_fleq_s(rs2: fregidx, rs1: fregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fleq_s(
+    rs2: fregidx,
+    rs1: fregidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zfa)) {
         return err!("required extension Zfa");
     }
@@ -18746,7 +18846,11 @@ fn encode_fleq_s(rs2: fregidx, rs1: fregidx, rd: regidx, ctx: &Context) -> crate
         | (encdec_freg(rs2).val << 20)
         | (0b1010000_u32 << 25))
 }
-fn encode_fli_d(constantidx: BitVector<5>, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fli_d(
+    constantidx: BitVector<5>,
+    rd: fregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_D)) {
         return err!("required extension D");
     }
@@ -18759,7 +18863,11 @@ fn encode_fli_d(constantidx: BitVector<5>, rd: fregidx, ctx: &Context) -> crate:
         | (constantidx.val << 15)
         | (0b111100100001_u32 << 20))
 }
-fn encode_fli_h(constantidx: BitVector<5>, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fli_h(
+    constantidx: BitVector<5>,
+    rd: fregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zfh))
         || (is_extension_supported(ctx, Extension::Ext_Zvfh)))
     {
@@ -18774,7 +18882,11 @@ fn encode_fli_h(constantidx: BitVector<5>, rd: fregidx, ctx: &Context) -> crate:
         | (constantidx.val << 15)
         | (0b111101000001_u32 << 20))
 }
-fn encode_fli_s(constantidx: BitVector<5>, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fli_s(
+    constantidx: BitVector<5>,
+    rd: fregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zfa)) {
         return err!("required extension Zfa");
     }
@@ -18784,7 +18896,12 @@ fn encode_fli_s(constantidx: BitVector<5>, rd: fregidx, ctx: &Context) -> crate:
         | (constantidx.val << 15)
         | (0b111100000001_u32 << 20))
 }
-fn encode_fltq_d(rs2: fregidx, rs1: fregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fltq_d(
+    rs2: fregidx,
+    rs1: fregidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_D)) {
         return err!("required extension D");
     }
@@ -18798,7 +18915,12 @@ fn encode_fltq_d(rs2: fregidx, rs1: fregidx, rd: regidx, ctx: &Context) -> crate
         | (encdec_freg(rs2).val << 20)
         | (0b1010001_u32 << 25))
 }
-fn encode_fltq_h(rs2: fregidx, rs1: fregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fltq_h(
+    rs2: fregidx,
+    rs1: fregidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zfh)) {
         return err!("required extension Zfh");
     }
@@ -18812,7 +18934,12 @@ fn encode_fltq_h(rs2: fregidx, rs1: fregidx, rd: regidx, ctx: &Context) -> crate
         | (encdec_freg(rs2).val << 20)
         | (0b1010010_u32 << 25))
 }
-fn encode_fltq_s(rs2: fregidx, rs1: fregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fltq_s(
+    rs2: fregidx,
+    rs1: fregidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zfa)) {
         return err!("required extension Zfa");
     }
@@ -18823,7 +18950,7 @@ fn encode_fltq_s(rs2: fregidx, rs1: fregidx, rd: regidx, ctx: &Context) -> crate
         | (encdec_freg(rs2).val << 20)
         | (0b1010000_u32 << 25))
 }
-fn encode_f_madd_type_d(
+pub(crate) fn encode_f_madd_type_d(
     rs3: fregidx,
     rs2: fregidx,
     rs1: fregidx,
@@ -18895,7 +19022,7 @@ fn encode_f_madd_type_d(
         }
     }
 }
-fn encode_f_madd_type_h(
+pub(crate) fn encode_f_madd_type_h(
     rs3: fregidx,
     rs2: fregidx,
     rs1: fregidx,
@@ -18967,7 +19094,7 @@ fn encode_f_madd_type_h(
         }
     }
 }
-fn encode_f_madd_type_s(
+pub(crate) fn encode_f_madd_type_s(
     rs3: fregidx,
     rs2: fregidx,
     rs1: fregidx,
@@ -19039,7 +19166,12 @@ fn encode_f_madd_type_s(
         }
     }
 }
-fn encode_fmaxm_d(rs2: fregidx, rs1: fregidx, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fmaxm_d(
+    rs2: fregidx,
+    rs1: fregidx,
+    rd: fregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_D)) {
         return err!("required extension D");
     }
@@ -19053,7 +19185,12 @@ fn encode_fmaxm_d(rs2: fregidx, rs1: fregidx, rd: fregidx, ctx: &Context) -> cra
         | (encdec_freg(rs2).val << 20)
         | (0b0010101_u32 << 25))
 }
-fn encode_fmaxm_h(rs2: fregidx, rs1: fregidx, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fmaxm_h(
+    rs2: fregidx,
+    rs1: fregidx,
+    rd: fregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zfh)) {
         return err!("required extension Zfh");
     }
@@ -19067,7 +19204,12 @@ fn encode_fmaxm_h(rs2: fregidx, rs1: fregidx, rd: fregidx, ctx: &Context) -> cra
         | (encdec_freg(rs2).val << 20)
         | (0b0010110_u32 << 25))
 }
-fn encode_fmaxm_s(rs2: fregidx, rs1: fregidx, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fmaxm_s(
+    rs2: fregidx,
+    rs1: fregidx,
+    rd: fregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zfa)) {
         return err!("required extension Zfa");
     }
@@ -19078,7 +19220,12 @@ fn encode_fmaxm_s(rs2: fregidx, rs1: fregidx, rd: fregidx, ctx: &Context) -> cra
         | (encdec_freg(rs2).val << 20)
         | (0b0010100_u32 << 25))
 }
-fn encode_fminm_d(rs2: fregidx, rs1: fregidx, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fminm_d(
+    rs2: fregidx,
+    rs1: fregidx,
+    rd: fregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_D)) {
         return err!("required extension D");
     }
@@ -19092,7 +19239,12 @@ fn encode_fminm_d(rs2: fregidx, rs1: fregidx, rd: fregidx, ctx: &Context) -> cra
         | (encdec_freg(rs2).val << 20)
         | (0b0010101_u32 << 25))
 }
-fn encode_fminm_h(rs2: fregidx, rs1: fregidx, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fminm_h(
+    rs2: fregidx,
+    rs1: fregidx,
+    rd: fregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zfh)) {
         return err!("required extension Zfh");
     }
@@ -19106,7 +19258,12 @@ fn encode_fminm_h(rs2: fregidx, rs1: fregidx, rd: fregidx, ctx: &Context) -> cra
         | (encdec_freg(rs2).val << 20)
         | (0b0010110_u32 << 25))
 }
-fn encode_fminm_s(rs2: fregidx, rs1: fregidx, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fminm_s(
+    rs2: fregidx,
+    rs1: fregidx,
+    rd: fregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zfa)) {
         return err!("required extension Zfa");
     }
@@ -19117,7 +19274,7 @@ fn encode_fminm_s(rs2: fregidx, rs1: fregidx, rd: fregidx, ctx: &Context) -> cra
         | (encdec_freg(rs2).val << 20)
         | (0b0010100_u32 << 25))
 }
-fn encode_f_un_f_type_d(
+pub(crate) fn encode_f_un_f_type_d(
     rs1: regidx,
     rd: fregidx,
     _arg2: f_un_f_op_D,
@@ -19135,7 +19292,7 @@ fn encode_f_un_f_type_d(
         | (encdec_reg(rs1).val << 15)
         | (0b111100100000_u32 << 20))
 }
-fn encode_f_un_f_type_h(
+pub(crate) fn encode_f_un_f_type_h(
     rs1: regidx,
     rd: fregidx,
     _arg2: f_un_f_op_H,
@@ -19152,7 +19309,7 @@ fn encode_f_un_f_type_h(
         | (encdec_reg(rs1).val << 15)
         | (0b111101000000_u32 << 20))
 }
-fn encode_f_un_type_f_s(
+pub(crate) fn encode_f_un_type_f_s(
     rs1: regidx,
     rd: fregidx,
     _arg2: f_un_op_f_S,
@@ -19167,7 +19324,7 @@ fn encode_f_un_type_f_s(
         | (encdec_reg(rs1).val << 15)
         | (0b111100000000_u32 << 20))
 }
-fn encode_fmvh_x_d(rs1: fregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fmvh_x_d(rs1: fregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_D)) {
         return err!("required extension D");
     }
@@ -19183,7 +19340,12 @@ fn encode_fmvh_x_d(rs1: fregidx, rd: regidx, ctx: &Context) -> crate::Result<u32
         | (encdec_freg(rs1).val << 15)
         | (0b111000100001_u32 << 20))
 }
-fn encode_fmvp_d_x(rs2: regidx, rs1: regidx, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_fmvp_d_x(
+    rs2: regidx,
+    rs1: regidx,
+    rd: fregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_D)) {
         return err!("required extension D");
     }
@@ -19200,7 +19362,7 @@ fn encode_fmvp_d_x(rs2: regidx, rs1: regidx, rd: fregidx, ctx: &Context) -> crat
         | (encdec_reg(rs2).val << 20)
         | (0b1011001_u32 << 25))
 }
-fn encode_fround_d(
+pub(crate) fn encode_fround_d(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
@@ -19218,7 +19380,7 @@ fn encode_fround_d(
         | (encdec_freg(rs1).val << 15)
         | (0b010000100100_u32 << 20))
 }
-fn encode_fround_h(
+pub(crate) fn encode_fround_h(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
@@ -19236,7 +19398,7 @@ fn encode_fround_h(
         | (encdec_freg(rs1).val << 15)
         | (0b010001000100_u32 << 20))
 }
-fn encode_fround_s(
+pub(crate) fn encode_fround_s(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
@@ -19251,7 +19413,7 @@ fn encode_fround_s(
         | (encdec_freg(rs1).val << 15)
         | (0b010000000100_u32 << 20))
 }
-fn encode_froundnx_d(
+pub(crate) fn encode_froundnx_d(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
@@ -19269,7 +19431,7 @@ fn encode_froundnx_d(
         | (encdec_freg(rs1).val << 15)
         | (0b010000100101_u32 << 20))
 }
-fn encode_froundnx_h(
+pub(crate) fn encode_froundnx_h(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
@@ -19287,7 +19449,7 @@ fn encode_froundnx_h(
         | (encdec_freg(rs1).val << 15)
         | (0b010001000101_u32 << 20))
 }
-fn encode_froundnx_s(
+pub(crate) fn encode_froundnx_s(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
@@ -19302,7 +19464,7 @@ fn encode_froundnx_s(
         | (encdec_freg(rs1).val << 15)
         | (0b010000000101_u32 << 20))
 }
-fn encode_store_fp(
+pub(crate) fn encode_store_fp(
     imm: BitVector<12>,
     rs2: fregidx,
     rs1: regidx,
@@ -19328,7 +19490,7 @@ fn encode_store_fp(
         | (encdec_freg(rs2).val << 20)
         | (((imm.val >> 5) & 0b1111111) << 25))
 }
-fn encode_f_un_rm_ff_type_s(
+pub(crate) fn encode_f_un_rm_ff_type_s(
     rs1: fregidx,
     rm: rounding_mode,
     rd: fregidx,
@@ -19346,7 +19508,7 @@ fn encode_f_un_rm_ff_type_s(
         | (encdec_freg(rs1).val << 15)
         | (0b010110000000_u32 << 20))
 }
-fn encode_hfence_gvma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_hfence_gvma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_H)) {
         return err!("required extension H");
     }
@@ -19355,7 +19517,7 @@ fn encode_hfence_gvma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<
         | (encdec_reg(rs2).val << 20)
         | (0b0110001_u32 << 25))
 }
-fn encode_hfence_vvma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_hfence_vvma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_H)) {
         return err!("required extension H");
     }
@@ -19364,7 +19526,7 @@ fn encode_hfence_vvma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<
         | (encdec_reg(rs2).val << 20)
         | (0b0010001_u32 << 25))
 }
-fn encode_hinval_gvma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_hinval_gvma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Svinval)) {
         return err!("required extension Svinval");
     }
@@ -19376,7 +19538,7 @@ fn encode_hinval_gvma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<
         | (encdec_reg(rs2).val << 20)
         | (0b0110011_u32 << 25))
 }
-fn encode_hinval_vvma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_hinval_vvma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Svinval)) {
         return err!("required extension Svinval");
     }
@@ -19388,7 +19550,7 @@ fn encode_hinval_vvma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<
         | (encdec_reg(rs2).val << 20)
         | (0b0010011_u32 << 25))
 }
-fn encode_hlvtype(
+pub(crate) fn encode_hlvtype(
     width: word_width,
     _arg1: hlvop,
     is_unsigned: bool,
@@ -19435,7 +19597,12 @@ fn encode_hlvtype(
         _ => err!("invalid encoding"),
     }
 }
-fn encode_hsv(width: word_width, rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_hsv(
+    width: word_width,
+    rs1: regidx,
+    rs2: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_H)) {
         return err!("required extension H");
     }
@@ -19449,10 +19616,10 @@ fn encode_hsv(width: word_width, rs1: regidx, rs2: regidx, ctx: &Context) -> cra
         | (width_enc(width).val << 26)
         | (0b0110_u32 << 28))
 }
-fn encode_illegal(s: BitVector<32>) -> crate::Result<u32> {
+pub(crate) fn encode_illegal(s: BitVector<32>) -> crate::Result<u32> {
     Ok(s.val)
 }
-fn encode_jal(_arg0: BitVector<21>, rd: regidx) -> crate::Result<u32> {
+pub(crate) fn encode_jal(_arg0: BitVector<21>, rd: regidx) -> crate::Result<u32> {
     let actual = BitVector::<1>::from_subword(_arg0.val);
     let expected = BitVector::<1>::new(0b0);
     if actual != expected {
@@ -19469,14 +19636,14 @@ fn encode_jal(_arg0: BitVector<21>, rd: regidx) -> crate::Result<u32> {
         | (((imm.val >> 0) & 0b1111111111) << 21)
         | (((imm.val >> 19) & 0b1) << 31))
 }
-fn encode_jalr(imm: BitVector<12>, rs1: regidx, rd: regidx) -> crate::Result<u32> {
+pub(crate) fn encode_jalr(imm: BitVector<12>, rs1: regidx, rd: regidx) -> crate::Result<u32> {
     Ok(0b1100111_u32
         | (encdec_reg(rd).val << 7)
         | (0b000_u32 << 12)
         | (encdec_reg(rs1).val << 15)
         | (imm.val << 20))
 }
-fn encode_load(
+pub(crate) fn encode_load(
     imm: BitVector<12>,
     rs1: regidx,
     rd: regidx,
@@ -19496,13 +19663,13 @@ fn encode_load(
         | (encdec_reg(rs1).val << 15)
         | (imm.val << 20))
 }
-fn encode_lpad(lpl: BitVector<20>, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_lpad(lpl: BitVector<20>, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zicfilp)) {
         return err!("required extension Zicfilp");
     }
     Ok(0b000000010111_u32 | (lpl.val << 12))
 }
-fn encode_loadres(
+pub(crate) fn encode_loadres(
     aq: bool,
     rl: bool,
     rs1: regidx,
@@ -19528,7 +19695,7 @@ fn encode_loadres(
         | (bool_bit(aq).val << 26)
         | (0b00010_u32 << 27))
 }
-fn encode_zilx_load(
+pub(crate) fn encode_zilx_load(
     mode: zilx_mode,
     rs2: regidx,
     rs1: regidx,
@@ -19562,7 +19729,7 @@ fn encode_zilx_load(
         | (0b00_u32 << 25)
         | (encdec_zilx_mode(mode).val << 27))
 }
-fn encode_zimop_mop_r(
+pub(crate) fn encode_zimop_mop_r(
     _arg0: BitVector<5>,
     rs1: regidx,
     rd: regidx,
@@ -19585,7 +19752,7 @@ fn encode_zimop_mop_r(
         | (mop_30.val << 30)
         | (0b1_u32 << 31))
 }
-fn encode_zimop_mop_rr(
+pub(crate) fn encode_zimop_mop_rr(
     _arg0: BitVector<3>,
     rs2: regidx,
     rs1: regidx,
@@ -19608,10 +19775,10 @@ fn encode_zimop_mop_rr(
         | (mop_30.val << 30)
         | (0b1_u32 << 31))
 }
-fn encode_mret() -> crate::Result<u32> {
+pub(crate) fn encode_mret() -> crate::Result<u32> {
     Ok(0b00110000001000000000000001110011_u32)
 }
-fn encode_mul(
+pub(crate) fn encode_mul(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
@@ -19630,7 +19797,12 @@ fn encode_mul(
         | (encdec_reg(rs2).val << 20)
         | (0b0000001_u32 << 25))
 }
-fn encode_mulw(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_mulw(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(ctx.is_64bit()) {
         return err!("requires 64-bit mode (the context is 32-bit)");
     }
@@ -19646,13 +19818,13 @@ fn encode_mulw(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Re
         | (encdec_reg(rs2).val << 20)
         | (0b0000001_u32 << 25))
 }
-fn encode_ntl(op: ntl_type, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_ntl(op: ntl_type, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zihintntl)) {
         return err!("required extension Zihintntl");
     }
     Ok(0b00000000000000110011_u32 | (encdec_ntl(op).val << 20) | (0b0000000_u32 << 25))
 }
-fn encode_orcb(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_orcb(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zbb)) {
         return err!("required extension Zbb");
     }
@@ -19662,7 +19834,7 @@ fn encode_orcb(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         | (encdec_reg(rs1).val << 15)
         | (0b001010000111_u32 << 20))
 }
-fn encode_zbkb_rtype(
+pub(crate) fn encode_zbkb_rtype(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
@@ -19696,7 +19868,12 @@ fn encode_zbkb_rtype(
         }
     }
 }
-fn encode_zbkb_packw(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_zbkb_packw(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zbkb)) {
         return err!("required extension Zbkb");
     }
@@ -19710,13 +19887,13 @@ fn encode_zbkb_packw(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> cra
         | (encdec_reg(rs2).val << 20)
         | (0b0000100_u32 << 25))
 }
-fn encode_pause(ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_pause(ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zihintpause)) {
         return err!("required extension Zihintpause");
     }
     Ok(0b00000001000000000000000000001111_u32)
 }
-fn encode_zicbop(
+pub(crate) fn encode_zicbop(
     cbop: cbop_zicbop,
     rs1: regidx,
     _arg2: BitVector<12>,
@@ -19739,7 +19916,7 @@ fn encode_zicbop(
         | (encdec_cbop_zicbop(cbop).val << 20)
         | (offset11_5.val << 25))
 }
-fn encode_rem(
+pub(crate) fn encode_rem(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
@@ -19757,7 +19934,7 @@ fn encode_rem(
         | (encdec_reg(rs2).val << 20)
         | (0b0000001_u32 << 25))
 }
-fn encode_remw(
+pub(crate) fn encode_remw(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
@@ -19778,7 +19955,7 @@ fn encode_remw(
         | (encdec_reg(rs2).val << 20)
         | (0b0000001_u32 << 25))
 }
-fn encode_rev8(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_rev8(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if ctx.is_32bit() {
         if !((is_extension_enabled(ctx, Extension::Ext_Zbb))
             || (is_extension_enabled(ctx, Extension::Ext_Zbkb)))
@@ -19809,7 +19986,7 @@ fn encode_rev8(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         "instruction is available conditionally, none of conditions is met: requires 32-bit mode (the context is 64-bit) or requires 64-bit mode (the context is 32-bit)"
     )
 }
-fn encode_zbb_rtypew(
+pub(crate) fn encode_zbb_rtypew(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
@@ -19853,7 +20030,12 @@ fn encode_zbb_rtypew(
         }
     }
 }
-fn encode_rori(shamt: BitVector<6>, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_rori(
+    shamt: BitVector<6>,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zbb))
         || (is_extension_enabled(ctx, Extension::Ext_Zbkb)))
     {
@@ -19871,7 +20053,12 @@ fn encode_rori(shamt: BitVector<6>, rs1: regidx, rd: regidx, ctx: &Context) -> c
         | (shamt.val << 20)
         | (0b011000_u32 << 26))
 }
-fn encode_roriw(shamt: BitVector<5>, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_roriw(
+    shamt: BitVector<5>,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zbb))
         || (is_extension_enabled(ctx, Extension::Ext_Zbkb)))
     {
@@ -19887,7 +20074,7 @@ fn encode_roriw(shamt: BitVector<5>, rs1: regidx, rd: regidx, ctx: &Context) -> 
         | (shamt.val << 20)
         | (0b0110000_u32 << 25))
 }
-fn encode_store(
+pub(crate) fn encode_store(
     imm: BitVector<12>,
     rs2: regidx,
     rs1: regidx,
@@ -19905,7 +20092,7 @@ fn encode_store(
         | (encdec_reg(rs2).val << 20)
         | (((imm.val >> 5) & 0b1111111) << 25))
 }
-fn encode_storecon(
+pub(crate) fn encode_storecon(
     aq: bool,
     rl: bool,
     rs2: regidx,
@@ -19932,7 +20119,7 @@ fn encode_storecon(
         | (bool_bit(aq).val << 26)
         | (0b00011_u32 << 27))
 }
-fn encode_zbb_extop(
+pub(crate) fn encode_zbb_extop(
     rs1: regidx,
     rd: regidx,
     _arg2: extop_zbb,
@@ -19987,13 +20174,13 @@ fn encode_zbb_extop(
     }
     err!("invalid encoding")
 }
-fn encode_sfence_inval_ir(ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sfence_inval_ir(ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Svinval)) {
         return err!("required extension Svinval");
     }
     Ok(0b00011000000100000000000001110011_u32)
 }
-fn encode_sfence_vma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sfence_vma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Sv32))
         || ((is_extension_enabled(ctx, Extension::Ext_Sv39))
             || ((is_extension_enabled(ctx, Extension::Ext_Sv48))
@@ -20006,13 +20193,13 @@ fn encode_sfence_vma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u
         | (encdec_reg(rs2).val << 20)
         | (0b0001001_u32 << 25))
 }
-fn encode_sfence_w_inval(ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sfence_w_inval(ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Svinval)) {
         return err!("required extension Svinval");
     }
     Ok(0b00011000000000000000000001110011_u32)
 }
-fn encode_zba_rtype(
+pub(crate) fn encode_zba_rtype(
     rs2: regidx,
     rs1: regidx,
     rd: regidx,
@@ -20033,7 +20220,7 @@ fn encode_zba_rtype(
         | (encdec_reg(rs2).val << 20)
         | (0b0010000_u32 << 25))
 }
-fn encode_sha256sig0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sha256sig0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknh)) {
         return err!("required extension Zknh");
     }
@@ -20043,7 +20230,7 @@ fn encode_sha256sig0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u3
         | (encdec_reg(rs1).val << 15)
         | (0b000100000010_u32 << 20))
 }
-fn encode_sha256sig1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sha256sig1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknh)) {
         return err!("required extension Zknh");
     }
@@ -20053,7 +20240,7 @@ fn encode_sha256sig1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u3
         | (encdec_reg(rs1).val << 15)
         | (0b000100000011_u32 << 20))
 }
-fn encode_sha256sum0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sha256sum0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknh)) {
         return err!("required extension Zknh");
     }
@@ -20063,7 +20250,7 @@ fn encode_sha256sum0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u3
         | (encdec_reg(rs1).val << 15)
         | (0b000100000000_u32 << 20))
 }
-fn encode_sha256sum1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sha256sum1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknh)) {
         return err!("required extension Zknh");
     }
@@ -20073,7 +20260,7 @@ fn encode_sha256sum1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u3
         | (encdec_reg(rs1).val << 15)
         | (0b000100000001_u32 << 20))
 }
-fn encode_sha512sig0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sha512sig0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknh)) {
         return err!("required extension Zknh");
     }
@@ -20086,7 +20273,12 @@ fn encode_sha512sig0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u3
         | (encdec_reg(rs1).val << 15)
         | (0b000100000110_u32 << 20))
 }
-fn encode_sha512sig0h(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sha512sig0h(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknh)) {
         return err!("required extension Zknh");
     }
@@ -20100,7 +20292,12 @@ fn encode_sha512sig0h(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> cr
         | (encdec_reg(rs2).val << 20)
         | (0b0101110_u32 << 25))
 }
-fn encode_sha512sig0l(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sha512sig0l(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknh)) {
         return err!("required extension Zknh");
     }
@@ -20114,7 +20311,7 @@ fn encode_sha512sig0l(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> cr
         | (encdec_reg(rs2).val << 20)
         | (0b0101010_u32 << 25))
 }
-fn encode_sha512sig1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sha512sig1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknh)) {
         return err!("required extension Zknh");
     }
@@ -20127,7 +20324,12 @@ fn encode_sha512sig1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u3
         | (encdec_reg(rs1).val << 15)
         | (0b000100000111_u32 << 20))
 }
-fn encode_sha512sig1h(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sha512sig1h(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknh)) {
         return err!("required extension Zknh");
     }
@@ -20141,7 +20343,12 @@ fn encode_sha512sig1h(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> cr
         | (encdec_reg(rs2).val << 20)
         | (0b0101111_u32 << 25))
 }
-fn encode_sha512sig1l(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sha512sig1l(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknh)) {
         return err!("required extension Zknh");
     }
@@ -20155,7 +20362,7 @@ fn encode_sha512sig1l(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> cr
         | (encdec_reg(rs2).val << 20)
         | (0b0101011_u32 << 25))
 }
-fn encode_sha512sum0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sha512sum0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknh)) {
         return err!("required extension Zknh");
     }
@@ -20168,7 +20375,12 @@ fn encode_sha512sum0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u3
         | (encdec_reg(rs1).val << 15)
         | (0b000100000100_u32 << 20))
 }
-fn encode_sha512sum0r(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sha512sum0r(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknh)) {
         return err!("required extension Zknh");
     }
@@ -20182,7 +20394,7 @@ fn encode_sha512sum0r(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> cr
         | (encdec_reg(rs2).val << 20)
         | (0b0101000_u32 << 25))
 }
-fn encode_sha512sum1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sha512sum1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknh)) {
         return err!("required extension Zknh");
     }
@@ -20195,7 +20407,12 @@ fn encode_sha512sum1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u3
         | (encdec_reg(rs1).val << 15)
         | (0b000100000101_u32 << 20))
 }
-fn encode_sha512sum1r(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sha512sum1r(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zknh)) {
         return err!("required extension Zknh");
     }
@@ -20209,7 +20426,7 @@ fn encode_sha512sum1r(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> cr
         | (encdec_reg(rs2).val << 20)
         | (0b0101001_u32 << 25))
 }
-fn encode_sinval_vma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sinval_vma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Svinval)) {
         return err!("required extension Svinval");
     }
@@ -20218,7 +20435,7 @@ fn encode_sinval_vma(rs1: regidx, rs2: regidx, ctx: &Context) -> crate::Result<u
         | (encdec_reg(rs2).val << 20)
         | (0b0001011_u32 << 25))
 }
-fn encode_shiftiop(
+pub(crate) fn encode_shiftiop(
     shamt: BitVector<6>,
     rs1: regidx,
     rd: regidx,
@@ -20270,7 +20487,7 @@ fn encode_shiftiop(
         }
     }
 }
-fn encode_slliuw(
+pub(crate) fn encode_slliuw(
     shamt: BitVector<6>,
     rs1: regidx,
     rd: regidx,
@@ -20289,7 +20506,7 @@ fn encode_slliuw(
         | (shamt.val << 20)
         | (0b000010_u32 << 26))
 }
-fn encode_shiftiwop(
+pub(crate) fn encode_shiftiwop(
     shamt: BitVector<5>,
     rs1: regidx,
     rd: regidx,
@@ -20335,7 +20552,7 @@ fn encode_shiftiwop(
         }
     }
 }
-fn encode_sm3p0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sm3p0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zksh)) {
         return err!("required extension Zksh");
     }
@@ -20345,7 +20562,7 @@ fn encode_sm3p0(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         | (encdec_reg(rs1).val << 15)
         | (0b000100001000_u32 << 20))
 }
-fn encode_sm3p1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sm3p1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zksh)) {
         return err!("required extension Zksh");
     }
@@ -20355,7 +20572,7 @@ fn encode_sm3p1(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         | (encdec_reg(rs1).val << 15)
         | (0b000100001001_u32 << 20))
 }
-fn encode_sm4ed(
+pub(crate) fn encode_sm4ed(
     bs: BitVector<2>,
     rs2: regidx,
     rs1: regidx,
@@ -20373,7 +20590,7 @@ fn encode_sm4ed(
         | (0b11000_u32 << 25)
         | (bs.val << 30))
 }
-fn encode_sm4ks(
+pub(crate) fn encode_sm4ks(
     bs: BitVector<2>,
     rs2: regidx,
     rs1: regidx,
@@ -20391,10 +20608,10 @@ fn encode_sm4ks(
         | (0b11010_u32 << 25)
         | (bs.val << 30))
 }
-fn encode_sret() -> crate::Result<u32> {
+pub(crate) fn encode_sret() -> crate::Result<u32> {
     Ok(0b00010000001000000000000001110011_u32)
 }
-fn encode_ssamoswap(
+pub(crate) fn encode_ssamoswap(
     aq: bool,
     rl: bool,
     rs2: regidx,
@@ -20421,7 +20638,7 @@ fn encode_ssamoswap(
         | (bool_bit(aq).val << 26)
         | (0b01001_u32 << 27))
 }
-fn encode_sspopchk(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sspopchk(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
     if !((rs1 == ra) || (rs1 == t0)) {
         return err!("argument `rs1` must be ra or t0");
     }
@@ -20430,7 +20647,7 @@ fn encode_sspopchk(rs1: regidx, ctx: &Context) -> crate::Result<u32> {
     }
     Ok(0b100000001110011_u32 | (encdec_reg(rs1).val << 15) | (0b110011011100_u32 << 20))
 }
-fn encode_sspush(rs2: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_sspush(rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     if !((rs2 == ra) || (rs2 == t0)) {
         return err!("argument `rs2` must be ra or t0");
     }
@@ -20439,13 +20656,13 @@ fn encode_sspush(rs2: regidx, ctx: &Context) -> crate::Result<u32> {
     }
     Ok(0b00000100000001110011_u32 | (encdec_reg(rs2).val << 20) | (0b1100111_u32 << 25))
 }
-fn encode_ssrdp(rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_ssrdp(rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zicfiss)) {
         return err!("required extension Zicfiss");
     }
     Ok(0b1110011_u32 | (encdec_reg(rd).val << 7) | (0b11001101110000000100_u32 << 12))
 }
-fn encode_unzip(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_unzip(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zbkb)) {
         return err!("required extension Zbkb");
     }
@@ -20458,7 +20675,7 @@ fn encode_unzip(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         | (encdec_reg(rs1).val << 15)
         | (0b000010001111_u32 << 20))
 }
-fn encode_mvvtype(
+pub(crate) fn encode_mvvtype(
     funct6: mvvfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -20493,7 +20710,7 @@ fn encode_mvvtype(
         | (vm.val << 25)
         | (encdec_mvvfunct6(funct6).val << 26))
 }
-fn encode_mvxtype(
+pub(crate) fn encode_mvxtype(
     funct6: mvxfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -20528,7 +20745,7 @@ fn encode_mvxtype(
         | (vm.val << 25)
         | (encdec_mvxfunct6(funct6).val << 26))
 }
-fn encode_zvabd_vv(
+pub(crate) fn encode_zvabd_vv(
     funct6: zvabd_vabd_func6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -20547,7 +20764,7 @@ fn encode_zvabd_vv(
         | (vm.val << 25)
         | (encdec_zvabd_vabd_func6(funct6).val << 26))
 }
-fn encode_zvabd_vx(
+pub(crate) fn encode_zvabd_vx(
     funct6: zvabd_vabd_func6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -20566,7 +20783,7 @@ fn encode_zvabd_vx(
         | (vm.val << 25)
         | (encdec_zvabd_vabd_func6(funct6).val << 26))
 }
-fn encode_vimstype(
+pub(crate) fn encode_vimstype(
     funct6: vimsfunct6,
     vs2: vregidx,
     simm: BitVector<5>,
@@ -20586,7 +20803,7 @@ fn encode_vimstype(
         | (0b0_u32 << 25)
         | (encdec_vimsfunct6(funct6).val << 26))
 }
-fn encode_vvmstype(
+pub(crate) fn encode_vvmstype(
     funct6: vvmsfunct6,
     vs2: vregidx,
     vs1: vregidx,
@@ -20606,7 +20823,7 @@ fn encode_vvmstype(
         | (0b0_u32 << 25)
         | (encdec_vvmsfunct6(funct6).val << 26))
 }
-fn encode_vxmstype(
+pub(crate) fn encode_vxmstype(
     funct6: vxmsfunct6,
     vs2: vregidx,
     rs1: regidx,
@@ -20626,7 +20843,7 @@ fn encode_vxmstype(
         | (0b0_u32 << 25)
         | (encdec_vxmsfunct6(funct6).val << 26))
 }
-fn encode_vitype(
+pub(crate) fn encode_vitype(
     funct6: vifunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -20647,7 +20864,7 @@ fn encode_vitype(
         | (vm.val << 25)
         | (encdec_vifunct6(funct6).val << 26))
 }
-fn encode_vvtype(
+pub(crate) fn encode_vvtype(
     funct6: vvfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -20674,7 +20891,7 @@ fn encode_vvtype(
         | (vm.val << 25)
         | (encdec_vvfunct6(funct6).val << 26))
 }
-fn encode_vxtype(
+pub(crate) fn encode_vxtype(
     funct6: vxfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -20701,7 +20918,7 @@ fn encode_vxtype(
         | (vm.val << 25)
         | (encdec_vxfunct6(funct6).val << 26))
 }
-fn encode_vaesdf(
+pub(crate) fn encode_vaesdf(
     funct6: zvk_vaesdf_funct6,
     vs2: vregidx,
     vd: vregidx,
@@ -20717,7 +20934,7 @@ fn encode_vaesdf(
         | (0b1_u32 << 25)
         | (encdec_vaesdf(funct6).val << 26))
 }
-fn encode_vaesdm(
+pub(crate) fn encode_vaesdm(
     funct6: zvk_vaesdm_funct6,
     vs2: vregidx,
     vd: vregidx,
@@ -20733,7 +20950,7 @@ fn encode_vaesdm(
         | (0b1_u32 << 25)
         | (encdec_vaesdm(funct6).val << 26))
 }
-fn encode_vaesef(
+pub(crate) fn encode_vaesef(
     funct6: zvk_vaesef_funct6,
     vs2: vregidx,
     vd: vregidx,
@@ -20749,7 +20966,7 @@ fn encode_vaesef(
         | (0b1_u32 << 25)
         | (encdec_vaesef(funct6).val << 26))
 }
-fn encode_vaesem(
+pub(crate) fn encode_vaesem(
     funct6: zvk_vaesem_funct6,
     vs2: vregidx,
     vd: vregidx,
@@ -20765,7 +20982,7 @@ fn encode_vaesem(
         | (0b1_u32 << 25)
         | (encdec_vaesem(funct6).val << 26))
 }
-fn encode_vaeskf1_vi(
+pub(crate) fn encode_vaeskf1_vi(
     vs2: vregidx,
     rnd: BitVector<5>,
     vd: vregidx,
@@ -20781,7 +20998,7 @@ fn encode_vaeskf1_vi(
         | (encdec_vreg(vs2).val << 20)
         | (0b1000101_u32 << 25))
 }
-fn encode_vaeskf2_vi(
+pub(crate) fn encode_vaeskf2_vi(
     vs2: vregidx,
     rnd: BitVector<5>,
     vd: vregidx,
@@ -20797,7 +21014,7 @@ fn encode_vaeskf2_vi(
         | (encdec_vreg(vs2).val << 20)
         | (0b1010101_u32 << 25))
 }
-fn encode_vaesz_vs(vs2: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vaesz_vs(vs2: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zvkned)) {
         return err!("required extension Zvkned");
     }
@@ -20807,7 +21024,7 @@ fn encode_vaesz_vs(vs2: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u3
         | (encdec_vreg(vs2).val << 20)
         | (0b1010011_u32 << 25))
 }
-fn encode_vandn_vv(
+pub(crate) fn encode_vandn_vv(
     vm: BitVector<1>,
     vs1: vregidx,
     vs2: vregidx,
@@ -20825,7 +21042,7 @@ fn encode_vandn_vv(
         | (vm.val << 25)
         | (0b000001_u32 << 26))
 }
-fn encode_vandn_vx(
+pub(crate) fn encode_vandn_vx(
     vm: BitVector<1>,
     vs2: vregidx,
     rs1: regidx,
@@ -20843,7 +21060,7 @@ fn encode_vandn_vx(
         | (vm.val << 25)
         | (0b000001_u32 << 26))
 }
-fn encode_vbrev_v(
+pub(crate) fn encode_vbrev_v(
     vm: BitVector<1>,
     vs2: vregidx,
     vd: vregidx,
@@ -20859,7 +21076,7 @@ fn encode_vbrev_v(
         | (vm.val << 25)
         | (0b010010_u32 << 26))
 }
-fn encode_vbrev8_v(
+pub(crate) fn encode_vbrev8_v(
     vm: BitVector<1>,
     vs2: vregidx,
     vd: vregidx,
@@ -20875,7 +21092,7 @@ fn encode_vbrev8_v(
         | (vm.val << 25)
         | (0b010010_u32 << 26))
 }
-fn encode_vclmul_vv(
+pub(crate) fn encode_vclmul_vv(
     vm: BitVector<1>,
     vs2: vregidx,
     vs1: vregidx,
@@ -20893,7 +21110,7 @@ fn encode_vclmul_vv(
         | (vm.val << 25)
         | (0b001100_u32 << 26))
 }
-fn encode_vclmul_vx(
+pub(crate) fn encode_vclmul_vx(
     vm: BitVector<1>,
     vs2: vregidx,
     rs1: regidx,
@@ -20911,7 +21128,7 @@ fn encode_vclmul_vx(
         | (vm.val << 25)
         | (0b001100_u32 << 26))
 }
-fn encode_vclmulh_vv(
+pub(crate) fn encode_vclmulh_vv(
     vm: BitVector<1>,
     vs2: vregidx,
     vs1: vregidx,
@@ -20929,7 +21146,7 @@ fn encode_vclmulh_vv(
         | (vm.val << 25)
         | (0b001101_u32 << 26))
 }
-fn encode_vclmulh_vx(
+pub(crate) fn encode_vclmulh_vx(
     vm: BitVector<1>,
     vs2: vregidx,
     rs1: regidx,
@@ -20947,7 +21164,12 @@ fn encode_vclmulh_vx(
         | (vm.val << 25)
         | (0b001101_u32 << 26))
 }
-fn encode_vclz_v(vm: BitVector<1>, vs2: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vclz_v(
+    vm: BitVector<1>,
+    vs2: vregidx,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zvbb)) {
         return err!("required extension Zvbb");
     }
@@ -20958,7 +21180,7 @@ fn encode_vclz_v(vm: BitVector<1>, vs2: vregidx, vd: vregidx, ctx: &Context) -> 
         | (vm.val << 25)
         | (0b010010_u32 << 26))
 }
-fn encode_mvvcompress(
+pub(crate) fn encode_mvvcompress(
     vs2: vregidx,
     vs1: vregidx,
     vd: vregidx,
@@ -20976,7 +21198,12 @@ fn encode_mvvcompress(
         | (encdec_vreg(vs2).val << 20)
         | (0b0101111_u32 << 25))
 }
-fn encode_vcpop_m(vm: BitVector<1>, vs2: vregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vcpop_m(
+    vm: BitVector<1>,
+    vs2: vregidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
@@ -20989,7 +21216,7 @@ fn encode_vcpop_m(vm: BitVector<1>, vs2: vregidx, rd: regidx, ctx: &Context) -> 
         | (vm.val << 25)
         | (0b010000_u32 << 26))
 }
-fn encode_vcpop_v(
+pub(crate) fn encode_vcpop_v(
     vm: BitVector<1>,
     vs2: vregidx,
     vd: vregidx,
@@ -21005,7 +21232,12 @@ fn encode_vcpop_v(
         | (vm.val << 25)
         | (0b010010_u32 << 26))
 }
-fn encode_vctz_v(vm: BitVector<1>, vs2: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vctz_v(
+    vm: BitVector<1>,
+    vs2: vregidx,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zvbb)) {
         return err!("required extension Zvbb");
     }
@@ -21016,7 +21248,7 @@ fn encode_vctz_v(vm: BitVector<1>, vs2: vregidx, vd: vregidx, ctx: &Context) -> 
         | (vm.val << 25)
         | (0b010010_u32 << 26))
 }
-fn encode_fvvtype(
+pub(crate) fn encode_fvvtype(
     funct6: fvvfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -21038,7 +21270,7 @@ fn encode_fvvtype(
         | (vm.val << 25)
         | (encdec_fvvfunct6(funct6).val << 26))
 }
-fn encode_fvftype(
+pub(crate) fn encode_fvftype(
     funct6: fvffunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -21060,7 +21292,7 @@ fn encode_fvftype(
         | (vm.val << 25)
         | (encdec_fvffunct6(funct6).val << 26))
 }
-fn encode_vfunary1(
+pub(crate) fn encode_vfunary1(
     vm: BitVector<1>,
     vs2: vregidx,
     vfunary1: vfunary1,
@@ -21081,7 +21313,7 @@ fn encode_vfunary1(
         | (vm.val << 25)
         | (0b010011_u32 << 26))
 }
-fn encode_vfunary0(
+pub(crate) fn encode_vfunary0(
     vm: BitVector<1>,
     vs2: vregidx,
     vfunary0: vfunary0,
@@ -21102,7 +21334,7 @@ fn encode_vfunary0(
         | (vm.val << 25)
         | (0b010010_u32 << 26))
 }
-fn encode_vfirst_m(
+pub(crate) fn encode_vfirst_m(
     vm: BitVector<1>,
     vs2: vregidx,
     rd: regidx,
@@ -21120,7 +21352,7 @@ fn encode_vfirst_m(
         | (vm.val << 25)
         | (0b010000_u32 << 26))
 }
-fn encode_fvfmatype(
+pub(crate) fn encode_fvfmatype(
     funct6: fvfmafunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -21142,7 +21374,7 @@ fn encode_fvfmatype(
         | (vm.val << 25)
         | (encdec_fvfmafunct6(funct6).val << 26))
 }
-fn encode_fvvmatype(
+pub(crate) fn encode_fvvmatype(
     funct6: fvvmafunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -21164,7 +21396,12 @@ fn encode_fvvmatype(
         | (vm.val << 25)
         | (encdec_fvvmafunct6(funct6).val << 26))
 }
-fn encode_vfmerge(vs2: vregidx, rs1: fregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vfmerge(
+    vs2: vregidx,
+    rs1: fregidx,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zvfh))
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
@@ -21178,7 +21415,7 @@ fn encode_vfmerge(vs2: vregidx, rs1: fregidx, vd: vregidx, ctx: &Context) -> cra
         | (encdec_vreg(vs2).val << 20)
         | (0b0101110_u32 << 25))
 }
-fn encode_vfmvfs(vs2: vregidx, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vfmvfs(vs2: vregidx, rd: fregidx, ctx: &Context) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zvfh))
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
@@ -21191,7 +21428,7 @@ fn encode_vfmvfs(vs2: vregidx, rd: fregidx, ctx: &Context) -> crate::Result<u32>
         | (encdec_vreg(vs2).val << 20)
         | (0b0100001_u32 << 25))
 }
-fn encode_vfmvsf(rs1: fregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vfmvsf(rs1: fregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zvfh))
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
@@ -21204,7 +21441,7 @@ fn encode_vfmvsf(rs1: fregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32>
         | (encdec_freg(rs1).val << 15)
         | (0b010000100000_u32 << 20))
 }
-fn encode_vfmv(rs1: fregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vfmv(rs1: fregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zvfh))
         || ((is_extension_enabled(ctx, Extension::Ext_Zve32f))
             || (is_extension_enabled(ctx, Extension::Ext_Zve64d))))
@@ -21217,7 +21454,7 @@ fn encode_vfmv(rs1: fregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
         | (encdec_freg(rs1).val << 15)
         | (0b010111100000_u32 << 20))
 }
-fn encode_vfnunary0(
+pub(crate) fn encode_vfnunary0(
     vm: BitVector<1>,
     vs2: vregidx,
     vfnunary0: vfnunary0,
@@ -21256,7 +21493,7 @@ fn encode_vfnunary0(
         | (vm.val << 25)
         | (0b010010_u32 << 26))
 }
-fn encode_vfncvtbf16_f_f_w(
+pub(crate) fn encode_vfncvtbf16_f_f_w(
     vm: BitVector<1>,
     vs2: vregidx,
     vd: vregidx,
@@ -21272,7 +21509,7 @@ fn encode_vfncvtbf16_f_f_w(
         | (vm.val << 25)
         | (0b010010_u32 << 26))
 }
-fn encode_rfvvtype(
+pub(crate) fn encode_rfvvtype(
     funct6: rfvvfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -21294,7 +21531,7 @@ fn encode_rfvvtype(
         | (vm.val << 25)
         | (encdec_rfvvfunct6(funct6).val << 26))
 }
-fn encode_fwvftype(
+pub(crate) fn encode_fwvftype(
     funct6: fwvffunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -21315,7 +21552,7 @@ fn encode_fwvftype(
         | (vm.val << 25)
         | (encdec_fwvffunct6(funct6).val << 26))
 }
-fn encode_fwvvtype(
+pub(crate) fn encode_fwvvtype(
     funct6: fwvvfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -21336,7 +21573,7 @@ fn encode_fwvvtype(
         | (vm.val << 25)
         | (encdec_fwvvfunct6(funct6).val << 26))
 }
-fn encode_fwftype(
+pub(crate) fn encode_fwftype(
     funct6: fwffunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -21357,7 +21594,7 @@ fn encode_fwftype(
         | (vm.val << 25)
         | (encdec_fwffunct6(funct6).val << 26))
 }
-fn encode_fwvtype(
+pub(crate) fn encode_fwvtype(
     funct6: fwvfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -21378,7 +21615,7 @@ fn encode_fwvtype(
         | (vm.val << 25)
         | (encdec_fwvfunct6(funct6).val << 26))
 }
-fn encode_vfwunary0(
+pub(crate) fn encode_vfwunary0(
     vm: BitVector<1>,
     vs2: vregidx,
     vfwunary0: vfwunary0,
@@ -21414,7 +21651,7 @@ fn encode_vfwunary0(
         | (vm.val << 25)
         | (0b010010_u32 << 26))
 }
-fn encode_vfwcvtbf16_f_f_v(
+pub(crate) fn encode_vfwcvtbf16_f_f_v(
     vm: BitVector<1>,
     vs2: vregidx,
     vd: vregidx,
@@ -21430,7 +21667,7 @@ fn encode_vfwcvtbf16_f_f_v(
         | (vm.val << 25)
         | (0b010010_u32 << 26))
 }
-fn encode_fwvfmatype(
+pub(crate) fn encode_fwvfmatype(
     funct6: fwvfmafunct6,
     vm: BitVector<1>,
     rs1: fregidx,
@@ -21451,7 +21688,7 @@ fn encode_fwvfmatype(
         | (vm.val << 25)
         | (encdec_fwvfmafunct6(funct6).val << 26))
 }
-fn encode_fwvvmatype(
+pub(crate) fn encode_fwvvmatype(
     funct6: fwvvmafunct6,
     vm: BitVector<1>,
     vs1: vregidx,
@@ -21472,7 +21709,7 @@ fn encode_fwvvmatype(
         | (vm.val << 25)
         | (encdec_fwvvmafunct6(funct6).val << 26))
 }
-fn encode_vfwmaccbf16_vf(
+pub(crate) fn encode_vfwmaccbf16_vf(
     vm: BitVector<1>,
     vs2: vregidx,
     rs1: fregidx,
@@ -21490,7 +21727,7 @@ fn encode_vfwmaccbf16_vf(
         | (vm.val << 25)
         | (0b111011_u32 << 26))
 }
-fn encode_vfwmaccbf16_vv(
+pub(crate) fn encode_vfwmaccbf16_vv(
     vm: BitVector<1>,
     vs2: vregidx,
     vs1: vregidx,
@@ -21508,7 +21745,7 @@ fn encode_vfwmaccbf16_vv(
         | (vm.val << 25)
         | (0b111011_u32 << 26))
 }
-fn encode_rfwvvtype(
+pub(crate) fn encode_rfwvvtype(
     funct6: rfwvvfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -21529,7 +21766,12 @@ fn encode_rfwvvtype(
         | (vm.val << 25)
         | (encdec_rfwvvfunct6(funct6).val << 26))
 }
-fn encode_vghsh_vv(vs2: vregidx, vs1: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vghsh_vv(
+    vs2: vregidx,
+    vs1: vregidx,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zvkg)) {
         return err!("required extension Zvkg");
     }
@@ -21540,7 +21782,7 @@ fn encode_vghsh_vv(vs2: vregidx, vs1: vregidx, vd: vregidx, ctx: &Context) -> cr
         | (encdec_vreg(vs2).val << 20)
         | (0b1011001_u32 << 25))
 }
-fn encode_vgmul_vv(vs2: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vgmul_vv(vs2: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zvkg)) {
         return err!("required extension Zvkg");
     }
@@ -21550,7 +21792,7 @@ fn encode_vgmul_vv(vs2: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u3
         | (encdec_vreg(vs2).val << 20)
         | (0b1010001_u32 << 25))
 }
-fn encode_vid_v(vm: BitVector<1>, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vid_v(vm: BitVector<1>, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
@@ -21562,7 +21804,7 @@ fn encode_vid_v(vm: BitVector<1>, vd: vregidx, ctx: &Context) -> crate::Result<u
         | (vm.val << 25)
         | (0b010100_u32 << 26))
 }
-fn encode_viota_m(
+pub(crate) fn encode_viota_m(
     vm: BitVector<1>,
     vs2: vregidx,
     vd: vregidx,
@@ -21580,7 +21822,7 @@ fn encode_viota_m(
         | (vm.val << 25)
         | (0b010100_u32 << 26))
 }
-fn encode_vlretype(
+pub(crate) fn encode_vlretype(
     nf: nfields_pow2,
     rs1: regidx,
     width: vlewidth,
@@ -21599,7 +21841,7 @@ fn encode_vlretype(
         | (0b000101000_u32 << 20)
         | (encdec_nfields_pow2(nf).val << 29))
 }
-fn encode_vlsegtype(
+pub(crate) fn encode_vlsegtype(
     nf: nfields,
     vm: BitVector<1>,
     rs1: regidx,
@@ -21621,7 +21863,7 @@ fn encode_vlsegtype(
         | (0b000_u32 << 26)
         | (encdec_nfields(nf).val << 29))
 }
-fn encode_vlsegfftype(
+pub(crate) fn encode_vlsegfftype(
     nf: nfields,
     vm: BitVector<1>,
     rs1: regidx,
@@ -21643,7 +21885,12 @@ fn encode_vlsegfftype(
         | (0b000_u32 << 26)
         | (encdec_nfields(nf).val << 29))
 }
-fn encode_vmtype(rs1: regidx, vd_or_vs3: vregidx, op: vmlsop, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vmtype(
+    rs1: regidx,
+    vd_or_vs3: vregidx,
+    op: vmlsop,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zve32x)) {
         return err!("required extension Zve32x");
     }
@@ -21653,7 +21900,7 @@ fn encode_vmtype(rs1: regidx, vd_or_vs3: vregidx, op: vmlsop, ctx: &Context) -> 
         | (encdec_reg(rs1).val << 15)
         | (0b000000101011_u32 << 20))
 }
-fn encode_vlxsegtype(
+pub(crate) fn encode_vlxsegtype(
     nf: nfields,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -21676,7 +21923,7 @@ fn encode_vlxsegtype(
         | (0b0_u32 << 28)
         | (encdec_nfields(nf).val << 29))
 }
-fn encode_vlssegtype(
+pub(crate) fn encode_vlssegtype(
     nf: nfields,
     vm: BitVector<1>,
     rs2: regidx,
@@ -21699,7 +21946,7 @@ fn encode_vlssegtype(
         | (0b010_u32 << 26)
         | (encdec_nfields(nf).val << 29))
 }
-fn encode_mvvmatype(
+pub(crate) fn encode_mvvmatype(
     funct6: mvvmafunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -21720,7 +21967,7 @@ fn encode_mvvmatype(
         | (vm.val << 25)
         | (encdec_mvvmafunct6(funct6).val << 26))
 }
-fn encode_mvxmatype(
+pub(crate) fn encode_mvxmatype(
     funct6: mvxmafunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -21741,7 +21988,7 @@ fn encode_mvxmatype(
         | (vm.val << 25)
         | (encdec_mvxmafunct6(funct6).val << 26))
 }
-fn encode_vimctype(
+pub(crate) fn encode_vimctype(
     funct6: vimcfunct6,
     vs2: vregidx,
     simm: BitVector<5>,
@@ -21761,7 +22008,7 @@ fn encode_vimctype(
         | (0b1_u32 << 25)
         | (encdec_vimcfunct6(funct6).val << 26))
 }
-fn encode_vimtype(
+pub(crate) fn encode_vimtype(
     funct6: vimfunct6,
     vs2: vregidx,
     simm: BitVector<5>,
@@ -21781,7 +22028,7 @@ fn encode_vimtype(
         | (0b0_u32 << 25)
         | (encdec_vimfunct6(funct6).val << 26))
 }
-fn encode_vvmctype(
+pub(crate) fn encode_vvmctype(
     funct6: vvmcfunct6,
     vs2: vregidx,
     vs1: vregidx,
@@ -21801,7 +22048,7 @@ fn encode_vvmctype(
         | (0b1_u32 << 25)
         | (encdec_vvmcfunct6(funct6).val << 26))
 }
-fn encode_vvmtype(
+pub(crate) fn encode_vvmtype(
     funct6: vvmfunct6,
     vs2: vregidx,
     vs1: vregidx,
@@ -21821,7 +22068,7 @@ fn encode_vvmtype(
         | (0b0_u32 << 25)
         | (encdec_vvmfunct6(funct6).val << 26))
 }
-fn encode_vxmctype(
+pub(crate) fn encode_vxmctype(
     funct6: vxmcfunct6,
     vs2: vregidx,
     rs1: regidx,
@@ -21841,7 +22088,7 @@ fn encode_vxmctype(
         | (0b1_u32 << 25)
         | (encdec_vxmcfunct6(funct6).val << 26))
 }
-fn encode_vxmtype(
+pub(crate) fn encode_vxmtype(
     funct6: vxmfunct6,
     vs2: vregidx,
     rs1: regidx,
@@ -21861,7 +22108,7 @@ fn encode_vxmtype(
         | (0b0_u32 << 25)
         | (encdec_vxmfunct6(funct6).val << 26))
 }
-fn encode_mmtype(
+pub(crate) fn encode_mmtype(
     funct6: mmfunct6,
     vs2: vregidx,
     vs1: vregidx,
@@ -21881,7 +22128,7 @@ fn encode_mmtype(
         | (0b1_u32 << 25)
         | (encdec_mmfunct6(funct6).val << 26))
 }
-fn encode_masktypei(
+pub(crate) fn encode_masktypei(
     vs2: vregidx,
     simm: BitVector<5>,
     vd: vregidx,
@@ -21899,7 +22146,12 @@ fn encode_masktypei(
         | (encdec_vreg(vs2).val << 20)
         | (0b0101110_u32 << 25))
 }
-fn encode_masktypev(vs2: vregidx, vs1: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_masktypev(
+    vs2: vregidx,
+    vs1: vregidx,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
@@ -21912,7 +22164,12 @@ fn encode_masktypev(vs2: vregidx, vs1: vregidx, vd: vregidx, ctx: &Context) -> c
         | (encdec_vreg(vs2).val << 20)
         | (0b0101110_u32 << 25))
 }
-fn encode_masktypex(vs2: vregidx, rs1: regidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_masktypex(
+    vs2: vregidx,
+    rs1: regidx,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
@@ -21925,7 +22182,7 @@ fn encode_masktypex(vs2: vregidx, rs1: regidx, vd: vregidx, ctx: &Context) -> cr
         | (encdec_vreg(vs2).val << 20)
         | (0b0101110_u32 << 25))
 }
-fn encode_fvfmtype(
+pub(crate) fn encode_fvfmtype(
     funct6: fvfmfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -21947,7 +22204,7 @@ fn encode_fvfmtype(
         | (vm.val << 25)
         | (encdec_fvfmfunct6(funct6).val << 26))
 }
-fn encode_fvvmtype(
+pub(crate) fn encode_fvvmtype(
     funct6: fvvmfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -21969,7 +22226,7 @@ fn encode_fvvmtype(
         | (vm.val << 25)
         | (encdec_fvvmfunct6(funct6).val << 26))
 }
-fn encode_vmsbf_m(
+pub(crate) fn encode_vmsbf_m(
     vm: BitVector<1>,
     vs2: vregidx,
     vd: vregidx,
@@ -21987,7 +22244,7 @@ fn encode_vmsbf_m(
         | (vm.val << 25)
         | (0b010100_u32 << 26))
 }
-fn encode_vicmptype(
+pub(crate) fn encode_vicmptype(
     funct6: vicmpfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22008,7 +22265,7 @@ fn encode_vicmptype(
         | (vm.val << 25)
         | (encdec_vicmpfunct6(funct6).val << 26))
 }
-fn encode_vvcmptype(
+pub(crate) fn encode_vvcmptype(
     funct6: vvcmpfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22029,7 +22286,7 @@ fn encode_vvcmptype(
         | (vm.val << 25)
         | (encdec_vvcmpfunct6(funct6).val << 26))
 }
-fn encode_vxcmptype(
+pub(crate) fn encode_vxcmptype(
     funct6: vxcmpfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22050,7 +22307,7 @@ fn encode_vxcmptype(
         | (vm.val << 25)
         | (encdec_vxcmpfunct6(funct6).val << 26))
 }
-fn encode_vmsif_m(
+pub(crate) fn encode_vmsif_m(
     vm: BitVector<1>,
     vs2: vregidx,
     vd: vregidx,
@@ -22068,7 +22325,7 @@ fn encode_vmsif_m(
         | (vm.val << 25)
         | (0b010100_u32 << 26))
 }
-fn encode_vmsof_m(
+pub(crate) fn encode_vmsof_m(
     vm: BitVector<1>,
     vs2: vregidx,
     vd: vregidx,
@@ -22086,7 +22343,7 @@ fn encode_vmsof_m(
         | (vm.val << 25)
         | (0b010100_u32 << 26))
 }
-fn encode_vmvsx(rs1: regidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vmvsx(rs1: regidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
@@ -22098,7 +22355,11 @@ fn encode_vmvsx(rs1: regidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
         | (encdec_reg(rs1).val << 15)
         | (0b010000100000_u32 << 20))
 }
-fn encode_movetypei(vd: vregidx, simm: BitVector<5>, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_movetypei(
+    vd: vregidx,
+    simm: BitVector<5>,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
@@ -22110,7 +22371,7 @@ fn encode_movetypei(vd: vregidx, simm: BitVector<5>, ctx: &Context) -> crate::Re
         | (simm.val << 15)
         | (0b010111100000_u32 << 20))
 }
-fn encode_movetypev(vs1: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_movetypev(vs1: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
@@ -22122,7 +22383,7 @@ fn encode_movetypev(vs1: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u
         | (encdec_vreg(vs1).val << 15)
         | (0b010111100000_u32 << 20))
 }
-fn encode_movetypex(rs1: regidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_movetypex(rs1: regidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
@@ -22134,7 +22395,7 @@ fn encode_movetypex(rs1: regidx, vd: vregidx, ctx: &Context) -> crate::Result<u3
         | (encdec_reg(rs1).val << 15)
         | (0b010111100000_u32 << 20))
 }
-fn encode_vmvxs(vs2: vregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vmvxs(vs2: vregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
@@ -22146,7 +22407,12 @@ fn encode_vmvxs(vs2: vregidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
         | (encdec_vreg(vs2).val << 20)
         | (0b0100001_u32 << 25))
 }
-fn encode_vmvrtype(vs2: vregidx, nreg: usize, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vmvrtype(
+    vs2: vregidx,
+    nreg: usize,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zve32x))
         || (is_extension_enabled(ctx, Extension::Ext_Zve64x)))
     {
@@ -22159,7 +22425,7 @@ fn encode_vmvrtype(vs2: vregidx, nreg: usize, vd: vregidx, ctx: &Context) -> cra
         | (encdec_vreg(vs2).val << 20)
         | (0b1001111_u32 << 25))
 }
-fn encode_nitype(
+pub(crate) fn encode_nitype(
     funct6: nifunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22180,7 +22446,7 @@ fn encode_nitype(
         | (vm.val << 25)
         | (encdec_nifunct6(funct6).val << 26))
 }
-fn encode_nvtype(
+pub(crate) fn encode_nvtype(
     funct6: nvfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22201,7 +22467,7 @@ fn encode_nvtype(
         | (vm.val << 25)
         | (encdec_nvfunct6(funct6).val << 26))
 }
-fn encode_nxtype(
+pub(crate) fn encode_nxtype(
     funct6: nxfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22222,7 +22488,7 @@ fn encode_nxtype(
         | (vm.val << 25)
         | (encdec_nxfunct6(funct6).val << 26))
 }
-fn encode_nxstype(
+pub(crate) fn encode_nxstype(
     funct6: nxsfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22243,7 +22509,7 @@ fn encode_nxstype(
         | (vm.val << 25)
         | (encdec_nxsfunct6(funct6).val << 26))
 }
-fn encode_nistype(
+pub(crate) fn encode_nistype(
     funct6: nisfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22264,7 +22530,7 @@ fn encode_nistype(
         | (vm.val << 25)
         | (encdec_nisfunct6(funct6).val << 26))
 }
-fn encode_nvstype(
+pub(crate) fn encode_nvstype(
     funct6: nvsfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22285,7 +22551,7 @@ fn encode_nvstype(
         | (vm.val << 25)
         | (encdec_nvsfunct6(funct6).val << 26))
 }
-fn encode_rmvvtype(
+pub(crate) fn encode_rmvvtype(
     funct6: rmvvfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22306,7 +22572,7 @@ fn encode_rmvvtype(
         | (vm.val << 25)
         | (encdec_rmvvfunct6(funct6).val << 26))
 }
-fn encode_vrev8_v(
+pub(crate) fn encode_vrev8_v(
     vm: BitVector<1>,
     vs2: vregidx,
     vd: vregidx,
@@ -22322,7 +22588,7 @@ fn encode_vrev8_v(
         | (vm.val << 25)
         | (0b010010_u32 << 26))
 }
-fn encode_visg(
+pub(crate) fn encode_visg(
     funct6: visgfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22343,7 +22609,7 @@ fn encode_visg(
         | (vm.val << 25)
         | (encdec_visgfunct6(funct6).val << 26))
 }
-fn encode_vxsg(
+pub(crate) fn encode_vxsg(
     funct6: vxsgfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22364,7 +22630,7 @@ fn encode_vxsg(
         | (vm.val << 25)
         | (encdec_vxsgfunct6(funct6).val << 26))
 }
-fn encode_vrol_vv(
+pub(crate) fn encode_vrol_vv(
     vm: BitVector<1>,
     vs1: vregidx,
     vs2: vregidx,
@@ -22382,7 +22648,7 @@ fn encode_vrol_vv(
         | (vm.val << 25)
         | (0b010101_u32 << 26))
 }
-fn encode_vrol_vx(
+pub(crate) fn encode_vrol_vx(
     vm: BitVector<1>,
     vs2: vregidx,
     rs1: regidx,
@@ -22400,7 +22666,7 @@ fn encode_vrol_vx(
         | (vm.val << 25)
         | (0b010101_u32 << 26))
 }
-fn encode_vror_vi(
+pub(crate) fn encode_vror_vi(
     vm: BitVector<1>,
     vs2: vregidx,
     uimm: BitVector<6>,
@@ -22419,7 +22685,7 @@ fn encode_vror_vi(
         | (((uimm.val >> 5) & 0b1) << 26)
         | (0b01010_u32 << 27))
 }
-fn encode_vror_vv(
+pub(crate) fn encode_vror_vv(
     vm: BitVector<1>,
     vs1: vregidx,
     vs2: vregidx,
@@ -22437,7 +22703,7 @@ fn encode_vror_vv(
         | (vm.val << 25)
         | (0b010100_u32 << 26))
 }
-fn encode_vror_vx(
+pub(crate) fn encode_vror_vx(
     vm: BitVector<1>,
     vs2: vregidx,
     rs1: regidx,
@@ -22455,7 +22721,7 @@ fn encode_vror_vx(
         | (vm.val << 25)
         | (0b010100_u32 << 26))
 }
-fn encode_vsretype(
+pub(crate) fn encode_vsretype(
     nf: nfields_pow2,
     rs1: regidx,
     vs3: vregidx,
@@ -22471,7 +22737,7 @@ fn encode_vsretype(
         | (0b000101000_u32 << 20)
         | (encdec_nfields_pow2(nf).val << 29))
 }
-fn encode_vssegtype(
+pub(crate) fn encode_vssegtype(
     nf: nfields,
     vm: BitVector<1>,
     rs1: regidx,
@@ -22493,7 +22759,7 @@ fn encode_vssegtype(
         | (0b000_u32 << 26)
         | (encdec_nfields(nf).val << 29))
 }
-fn encode_vsetivli(
+pub(crate) fn encode_vsetivli(
     _arg0: BitVector<3>,
     ma: BitVector<1>,
     ta: BitVector<1>,
@@ -22523,7 +22789,12 @@ fn encode_vsetivli(
         | (vtr.val << 28)
         | (0b11_u32 << 30))
 }
-fn encode_vsetvl(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vsetvl(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zve32x)) {
         return err!("required extension Zve32x");
     }
@@ -22534,7 +22805,7 @@ fn encode_vsetvl(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::
         | (encdec_reg(rs2).val << 20)
         | (0b1000000_u32 << 25))
 }
-fn encode_vsetvli(
+pub(crate) fn encode_vsetvli(
     vtr: BitVector<3>,
     ma: BitVector<1>,
     ta: BitVector<1>,
@@ -22558,7 +22829,7 @@ fn encode_vsetvli(
         | (vtr.val << 28)
         | (0b0_u32 << 31))
 }
-fn encode_vexttype(
+pub(crate) fn encode_vexttype(
     funct6: vextfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22578,7 +22849,7 @@ fn encode_vexttype(
         | (vm.val << 25)
         | (0b010010_u32 << 26))
 }
-fn encode_zvksha2type(
+pub(crate) fn encode_zvksha2type(
     funct6: zvk_vsha2_funct6,
     vs2: vregidx,
     vs1: vregidx,
@@ -22598,7 +22869,12 @@ fn encode_zvksha2type(
         | (0b1_u32 << 25)
         | (encdec_vsha2(funct6).val << 26))
 }
-fn encode_vsha2ms_vv(vs2: vregidx, vs1: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vsha2ms_vv(
+    vs2: vregidx,
+    vs1: vregidx,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !((is_extension_enabled(ctx, Extension::Ext_Zvknha))
         || (is_extension_enabled(ctx, Extension::Ext_Zvknhb)))
     {
@@ -22611,7 +22887,7 @@ fn encode_vsha2ms_vv(vs2: vregidx, vs1: vregidx, vd: vregidx, ctx: &Context) -> 
         | (encdec_vreg(vs2).val << 20)
         | (0b1011011_u32 << 25))
 }
-fn encode_vsm3c_vi(
+pub(crate) fn encode_vsm3c_vi(
     vs2: vregidx,
     uimm: BitVector<5>,
     vd: vregidx,
@@ -22627,7 +22903,12 @@ fn encode_vsm3c_vi(
         | (encdec_vreg(vs2).val << 20)
         | (0b1010111_u32 << 25))
 }
-fn encode_vsm3me_vv(vs2: vregidx, vs1: vregidx, vd: vregidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_vsm3me_vv(
+    vs2: vregidx,
+    vs1: vregidx,
+    vd: vregidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zvksh)) {
         return err!("required extension Zvksh");
     }
@@ -22638,7 +22919,7 @@ fn encode_vsm3me_vv(vs2: vregidx, vs1: vregidx, vd: vregidx, ctx: &Context) -> c
         | (encdec_vreg(vs2).val << 20)
         | (0b1000001_u32 << 25))
 }
-fn encode_vsm4k_vi(
+pub(crate) fn encode_vsm4k_vi(
     vs2: vregidx,
     uimm: BitVector<5>,
     vd: vregidx,
@@ -22654,7 +22935,7 @@ fn encode_vsm4k_vi(
         | (encdec_vreg(vs2).val << 20)
         | (0b1000011_u32 << 25))
 }
-fn encode_zvksm4rtype(
+pub(crate) fn encode_zvksm4rtype(
     _arg0: zvk_vsm4r_funct6,
     vs2: vregidx,
     vd: vregidx,
@@ -22685,7 +22966,7 @@ fn encode_zvksm4rtype(
         }
     }
 }
-fn encode_vsxsegtype(
+pub(crate) fn encode_vsxsegtype(
     nf: nfields,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22708,7 +22989,7 @@ fn encode_vsxsegtype(
         | (0b0_u32 << 28)
         | (encdec_nfields(nf).val << 29))
 }
-fn encode_vsssegtype(
+pub(crate) fn encode_vsssegtype(
     nf: nfields,
     vm: BitVector<1>,
     rs2: regidx,
@@ -22731,7 +23012,7 @@ fn encode_vsssegtype(
         | (0b010_u32 << 26)
         | (encdec_nfields(nf).val << 29))
 }
-fn encode_zvwabda_vv(
+pub(crate) fn encode_zvwabda_vv(
     funct6: zvabd_vwabda_func6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22750,7 +23031,7 @@ fn encode_zvwabda_vv(
         | (vm.val << 25)
         | (encdec_zvabd_vwabda_func6(funct6).val << 26))
 }
-fn encode_zvwabda_vx(
+pub(crate) fn encode_zvwabda_vx(
     funct6: zvabd_vwabda_func6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22769,7 +23050,7 @@ fn encode_zvwabda_vx(
         | (vm.val << 25)
         | (encdec_zvabd_vwabda_func6(funct6).val << 26))
 }
-fn encode_wvvtype(
+pub(crate) fn encode_wvvtype(
     funct6: wvvfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22790,7 +23071,7 @@ fn encode_wvvtype(
         | (vm.val << 25)
         | (encdec_wvvfunct6(funct6).val << 26))
 }
-fn encode_wvxtype(
+pub(crate) fn encode_wvxtype(
     funct6: wvxfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22811,7 +23092,7 @@ fn encode_wvxtype(
         | (vm.val << 25)
         | (encdec_wvxfunct6(funct6).val << 26))
 }
-fn encode_wvtype(
+pub(crate) fn encode_wvtype(
     funct6: wvfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22832,7 +23113,7 @@ fn encode_wvtype(
         | (vm.val << 25)
         | (encdec_wvfunct6(funct6).val << 26))
 }
-fn encode_wxtype(
+pub(crate) fn encode_wxtype(
     funct6: wxfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22853,7 +23134,7 @@ fn encode_wxtype(
         | (vm.val << 25)
         | (encdec_wxfunct6(funct6).val << 26))
 }
-fn encode_wmvvtype(
+pub(crate) fn encode_wmvvtype(
     funct6: wmvvfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22874,7 +23155,7 @@ fn encode_wmvvtype(
         | (vm.val << 25)
         | (encdec_wmvvfunct6(funct6).val << 26))
 }
-fn encode_wmvxtype(
+pub(crate) fn encode_wmvxtype(
     funct6: wmvxfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22895,7 +23176,7 @@ fn encode_wmvxtype(
         | (vm.val << 25)
         | (encdec_wmvxfunct6(funct6).val << 26))
 }
-fn encode_rivvtype(
+pub(crate) fn encode_rivvtype(
     funct6: rivvfunct6,
     vm: BitVector<1>,
     vs2: vregidx,
@@ -22916,7 +23197,7 @@ fn encode_rivvtype(
         | (vm.val << 25)
         | (encdec_rivvfunct6(funct6).val << 26))
 }
-fn encode_vwsll_vi(
+pub(crate) fn encode_vwsll_vi(
     vm: BitVector<1>,
     vs2: vregidx,
     uimm: BitVector<5>,
@@ -22934,7 +23215,7 @@ fn encode_vwsll_vi(
         | (vm.val << 25)
         | (0b110101_u32 << 26))
 }
-fn encode_vwsll_vv(
+pub(crate) fn encode_vwsll_vv(
     vm: BitVector<1>,
     vs2: vregidx,
     vs1: vregidx,
@@ -22952,7 +23233,7 @@ fn encode_vwsll_vv(
         | (vm.val << 25)
         | (0b110101_u32 << 26))
 }
-fn encode_vwsll_vx(
+pub(crate) fn encode_vwsll_vx(
     vm: BitVector<1>,
     vs2: vregidx,
     rs1: regidx,
@@ -22970,16 +23251,21 @@ fn encode_vwsll_vx(
         | (vm.val << 25)
         | (0b110101_u32 << 26))
 }
-fn encode_wfi() -> crate::Result<u32> {
+pub(crate) fn encode_wfi() -> crate::Result<u32> {
     Ok(0b00010000010100000000000001110011_u32)
 }
-fn encode_wrs(op: wrsop, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_wrs(op: wrsop, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zawrs)) {
         return err!("required extension Zawrs");
     }
     Ok(0b00000000000001110011_u32 | (encdec_wrsop(op).val << 20))
 }
-fn encode_xperm4(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_xperm4(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zbkx)) {
         return err!("required extension Zbkx");
     }
@@ -22990,7 +23276,12 @@ fn encode_xperm4(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::
         | (encdec_reg(rs2).val << 20)
         | (0b0010100_u32 << 25))
 }
-fn encode_xperm8(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_xperm8(
+    rs2: regidx,
+    rs1: regidx,
+    rd: regidx,
+    ctx: &Context,
+) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zbkx)) {
         return err!("required extension Zbkx");
     }
@@ -23001,7 +23292,7 @@ fn encode_xperm8(rs2: regidx, rs1: regidx, rd: regidx, ctx: &Context) -> crate::
         | (encdec_reg(rs2).val << 20)
         | (0b0010100_u32 << 25))
 }
-fn encode_zip(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
+pub(crate) fn encode_zip(rs1: regidx, rd: regidx, ctx: &Context) -> crate::Result<u32> {
     if !(is_extension_enabled(ctx, Extension::Ext_Zbkb)) {
         return err!("required extension Zbkb");
     }

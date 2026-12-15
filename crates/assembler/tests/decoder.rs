@@ -93,3 +93,55 @@ fn test_reserved_enum_value() {
     let word = 0x00b5_5553;
     assert_eq!(decode(word, &Context::xlen64()), None);
 }
+
+#[path = "../benches/common/mod.rs"]
+mod corpus;
+
+/// The words produced by the assembler decode, and encode to the same word.
+#[test]
+fn test_assembled_words_round_trip() {
+    let ctx = Context::xlen64();
+    corpus::check_templates(&ctx);
+
+    for line in corpus::corpus(20_000) {
+        let word = assemble(&line, &ctx, &mut Labels).unwrap();
+        let Some(instruction) = decode(word, &ctx) else {
+            panic!("`{line}` ({word:#010x}) does not decode");
+        };
+
+        assert_eq!(
+            instruction.encode(&ctx).unwrap(),
+            word,
+            "`{line}`: {instruction:?}"
+        );
+    }
+}
+
+struct Labels;
+
+impl assembler::LabelResolverTrait for Labels {
+    fn lookup(&mut self, _label: &str) -> i64 {
+        0
+    }
+}
+
+use assembler::assemble;
+
+/// All words of both modes, see `src/bin/check_decoder.rs`. It takes about a
+/// minute with the release profile, so run it after changing the generator or
+/// refreshing the Sail dump:
+///
+///     cargo test --release -p assembler --test decoder -- --ignored
+#[test]
+#[ignore = "slow, run with --release"]
+fn test_all_words() {
+    let output = std::process::Command::new(env!("CARGO_BIN_EXE_check_decoder"))
+        .output()
+        .unwrap();
+
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stdout)
+    );
+}

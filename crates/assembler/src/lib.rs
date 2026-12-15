@@ -21,6 +21,8 @@ pub use assembler::is_extension_supported;
 pub use context::Context;
 pub use disassembler::Instruction;
 pub use disassembler::decode;
+#[doc(hidden)]
+pub use disassembler::decode_simple;
 pub use disassembler::types;
 pub use error::Error;
 pub use label_resolver_trait::LabelResolverTrait;

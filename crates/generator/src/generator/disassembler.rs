@@ -57,6 +57,8 @@ fn code(assembler: &ir::Assembler) -> crate::Result<String> {
     }
     f.push_str("}\n");
 
+    f.push_str(&emit_encode(assembler)?);
+
     f.push_str(DECODE);
 
     let converters: BTreeMap<_, _> = decoder.converters.iter().map(|c| (&c.name, c)).collect();
@@ -101,6 +103,13 @@ const DECODE: &str = "/// Decodes an instruction.
 /// for an instruction of an extension which is not enabled in `ctx`, and for the
 /// instructions longer than 32 bits.
 pub fn decode(word: u32, ctx: &Context) -> Option<Instruction> {
+    decode_simple(word, ctx)
+}
+
+/// The decoder which tries the clauses of Sail one by one. It is slow, and
+/// serves as the reference for `decode`.
+#[doc(hidden)]
+pub fn decode_simple(word: u32, ctx: &Context) -> Option<Instruction> {
     if word & 0b11 != 0b11 {
         decode16_simple(word, ctx)
     } else {
@@ -110,10 +119,7 @@ pub fn decode(word: u32, ctx: &Context) -> Option<Instruction> {
 ";
 
 fn field_type(typ: &ir::Ty) -> String {
-    match typ {
-        ir::Ty::Int => "u8".to_owned(),
-        _ => rust::typename(typ),
-    }
+    rust::typename(typ)
 }
 
 fn emit_rule(
@@ -274,4 +280,54 @@ fn emit_converter(converter: &ir::Converter) -> String {
     f.push_str("}\n}\n");
 
     f
+}
+
+/// `Instruction::encode`, which calls the encoders of the assembler.
+fn emit_encode(assembler: &ir::Assembler) -> crate::Result<String> {
+    let encoders: BTreeMap<_, _> = assembler
+        .encoders
+        .iter()
+        .map(|e| (e.name.as_str(), e))
+        .collect();
+
+    let mut f = String::new();
+    f.push_str("impl Instruction {\n");
+    f.push_str("/// Encodes the instruction, as the assembler does.\n");
+    f.push_str("///\n");
+    f.push_str("/// The word may differ from the one which was decoded in bits which the\n");
+    f.push_str("/// instruction ignores. It fails if the instruction is not valid in `ctx`.\n");
+    f.push_str("pub fn encode(&self, ctx: &Context) -> crate::Result<u32> {\n");
+    f.push_str("let _ = ctx;\nmatch self {\n");
+    for constructor in &assembler.decoder.constructors {
+        let name = format!("encode_{}", constructor.name.to_lowercase());
+        let Some(encoder) = encoders.get(name.as_str()) else {
+            return crate::err!("no encoder for `{}`", constructor.name);
+        };
+
+        let names: Vec<_> = constructor.fields.iter().map(|(n, _)| n.as_str()).collect();
+        let mut args: Vec<String> = names.iter().map(|n| format!("*{n}")).collect();
+        if encoder.needs_context() {
+            args.push("ctx".to_owned());
+        }
+
+        if names.is_empty() {
+            let _ = writeln!(
+                f,
+                "Instruction::{} => {name}({}),",
+                constructor.name,
+                args.join(", ")
+            );
+        } else {
+            let _ = writeln!(
+                f,
+                "Instruction::{} {{ {} }} => {name}({}),",
+                constructor.name,
+                names.join(", "),
+                args.join(", ")
+            );
+        }
+    }
+    f.push_str("}\n}\n}\n");
+
+    Ok(f)
 }

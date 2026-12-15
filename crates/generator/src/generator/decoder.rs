@@ -121,6 +121,49 @@ pub fn build(
         }
     }
 
+    // an integer is `u8` for `word_width` and `usize` for a plain integer, the
+    // field which uses the converter decides
+    let mut int_types = BTreeMap::<String, ir::Ty>::new();
+    for rule in decoder.rules16.iter().chain(&decoder.rules32) {
+        let constructor = decoder
+            .constructors
+            .iter()
+            .find(|c| c.name == rule.constructor)
+            .ok_or("unknown constructor")?;
+
+        for ((_, field_type), operand) in constructor.fields.iter().zip(&rule.operands) {
+            let ir::Operand::Variable(variable) = operand else {
+                continue;
+            };
+
+            let function = rule.bindings.iter().find_map(|b| match &b.source {
+                ir::BindingSource::Convert { function, .. } if &b.name == variable => {
+                    Some(function)
+                }
+                _ => None,
+            });
+            let Some(function) = function else {
+                continue;
+            };
+
+            if converters[function].result != ir::Ty::Int {
+                continue;
+            }
+
+            if let Some(known) = int_types.insert(function.clone(), field_type.clone()) {
+                if &known != field_type {
+                    return err!("`{function}` gives {known:?} and {field_type:?}");
+                }
+            }
+        }
+    }
+
+    for (function, typ) in int_types {
+        if let Some(converter) = converters.get_mut(&function) {
+            converter.result = typ;
+        }
+    }
+
     decoder.converters = converters.into_values().collect();
 
     Ok(decoder)

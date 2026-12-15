@@ -712,7 +712,7 @@ fn emit_instruction_encoder(encoder: &ir::Encoder, emit_comments: bool) -> crate
     }
 
     let mut s = format!(
-        "fn {}({}) -> crate::Result<u32> {{\n",
+        "pub(crate) fn {}({}) -> crate::Result<u32> {{\n",
         encoder.name,
         params.join(", ")
     );

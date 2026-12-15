@@ -54,6 +54,14 @@ The tool compares the bits which do not depend on operands, for the instructions
 present in both sources, and exits with 1 if they differ. See ``assets/README.rst``
 for the details.
 
+The decoder (``assembler::decode``) is generated from the same Sail mappings. To
+check it on all instruction words of both modes (about a minute)::
+
+    cargo run --release -p assembler --bin check_decoder
+
+Every decoded instruction has to encode and decode to itself. The same program
+runs as an ignored test: ``cargo test --release -p assembler --test decoder -- --ignored``.
+
 Performance
 --------------------------------------------------------------------------------
 

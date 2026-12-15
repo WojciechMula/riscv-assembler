@@ -1602,7 +1602,7 @@ pub enum Instruction {
     },
     VMVRTYPE {
         vs2: vregidx,
-        nreg: u8,
+        nreg: usize,
         vd: vregidx,
     },
     VMVSX {
@@ -2001,6 +2001,1020 @@ pub enum Instruction {
         vd: vregidx,
     },
 }
+impl Instruction {
+    /// Encodes the instruction, as the assembler does.
+    ///
+    /// The word may differ from the one which was decoded in bits which the
+    /// instruction ignores. It fails if the instruction is not valid in `ctx`.
+    pub fn encode(&self, ctx: &Context) -> crate::Result<u32> {
+        let _ = ctx;
+        match self {
+            Instruction::ADDIW { imm, rs1, rd } => encode_addiw(*imm, *rs1, *rd, ctx),
+            Instruction::AES32DSI { bs, rs2, rs1, rd } => {
+                encode_aes32dsi(*bs, *rs2, *rs1, *rd, ctx)
+            }
+            Instruction::AES32DSMI { bs, rs2, rs1, rd } => {
+                encode_aes32dsmi(*bs, *rs2, *rs1, *rd, ctx)
+            }
+            Instruction::AES32ESI { bs, rs2, rs1, rd } => {
+                encode_aes32esi(*bs, *rs2, *rs1, *rd, ctx)
+            }
+            Instruction::AES32ESMI { bs, rs2, rs1, rd } => {
+                encode_aes32esmi(*bs, *rs2, *rs1, *rd, ctx)
+            }
+            Instruction::AES64DS { rs2, rs1, rd } => encode_aes64ds(*rs2, *rs1, *rd, ctx),
+            Instruction::AES64DSM { rs2, rs1, rd } => encode_aes64dsm(*rs2, *rs1, *rd, ctx),
+            Instruction::AES64ES { rs2, rs1, rd } => encode_aes64es(*rs2, *rs1, *rd, ctx),
+            Instruction::AES64ESM { rs2, rs1, rd } => encode_aes64esm(*rs2, *rs1, *rd, ctx),
+            Instruction::AES64IM { rs1, rd } => encode_aes64im(*rs1, *rd, ctx),
+            Instruction::AES64KS1I { rnum, rs1, rd } => encode_aes64ks1i(*rnum, *rs1, *rd, ctx),
+            Instruction::AES64KS2 { rs2, rs1, rd } => encode_aes64ks2(*rs2, *rs1, *rd, ctx),
+            Instruction::AMO {
+                op,
+                aq,
+                rl,
+                rs2,
+                rs1,
+                size,
+                rd,
+            } => encode_amo(*op, *aq, *rl, *rs2, *rs1, *size, *rd, ctx),
+            Instruction::BITYPE { imm, cimm, rs1, op } => {
+                encode_bitype(*imm, *cimm, *rs1, *op, ctx)
+            }
+            Instruction::BREV8 { rs1, rd } => encode_brev8(*rs1, *rd, ctx),
+            Instruction::BTYPE { imm, rs2, rs1, op } => encode_btype(*imm, *rs2, *rs1, *op),
+            Instruction::CLMUL { rs2, rs1, rd } => encode_clmul(*rs2, *rs1, *rd, ctx),
+            Instruction::CLMULH { rs2, rs1, rd } => encode_clmulh(*rs2, *rs1, *rd, ctx),
+            Instruction::CLMULR { rs2, rs1, rd } => encode_clmulr(*rs2, *rs1, *rd, ctx),
+            Instruction::CLZ { rs1, rd } => encode_clz(*rs1, *rd, ctx),
+            Instruction::CLZW { rs1, rd } => encode_clzw(*rs1, *rd, ctx),
+            Instruction::CPOP { rs1, rd } => encode_cpop(*rs1, *rd, ctx),
+            Instruction::CPOPW { rs1, rd } => encode_cpopw(*rs1, *rd, ctx),
+            Instruction::CSRImm { csr, imm, rd, op } => encode_csrimm(*csr, *imm, *rd, *op, ctx),
+            Instruction::CSRReg { csr, rs1, rd, op } => encode_csrreg(*csr, *rs1, *rd, *op, ctx),
+            Instruction::CTZ { rs1, rd } => encode_ctz(*rs1, *rd, ctx),
+            Instruction::CTZW { rs1, rd } => encode_ctzw(*rs1, *rd, ctx),
+            Instruction::C_ADD { rsd, rs2 } => encode_c_add(*rsd, *rs2, ctx),
+            Instruction::C_ADDI { imm, rsd } => encode_c_addi(*imm, *rsd, ctx),
+            Instruction::C_ADDI16SP { nzimm } => encode_c_addi16sp(*nzimm, ctx),
+            Instruction::C_ADDI4SPN { rd, nzimm } => encode_c_addi4spn(*rd, *nzimm, ctx),
+            Instruction::C_ADDIW { imm, rsd } => encode_c_addiw(*imm, *rsd, ctx),
+            Instruction::C_ADDW { rsd, rs2 } => encode_c_addw(*rsd, *rs2, ctx),
+            Instruction::C_AND { rsd, rs2 } => encode_c_and(*rsd, *rs2, ctx),
+            Instruction::C_ANDI { imm, rsd } => encode_c_andi(*imm, *rsd, ctx),
+            Instruction::C_BEQZ { imm, rs } => encode_c_beqz(*imm, *rs, ctx),
+            Instruction::C_BNEZ { imm, rs } => encode_c_bnez(*imm, *rs, ctx),
+            Instruction::C_EBREAK => encode_c_ebreak(ctx),
+            Instruction::C_FLD { uimm, rs1, rd } => encode_c_fld(*uimm, *rs1, *rd, ctx),
+            Instruction::C_FLDSP { uimm, rd } => encode_c_fldsp(*uimm, *rd, ctx),
+            Instruction::C_FLW { uimm, rs1, rd } => encode_c_flw(*uimm, *rs1, *rd, ctx),
+            Instruction::C_FLWSP { uimm, rd } => encode_c_flwsp(*uimm, *rd, ctx),
+            Instruction::C_FSD { uimm, rs1, rs2 } => encode_c_fsd(*uimm, *rs1, *rs2, ctx),
+            Instruction::C_FSDSP { uimm, rs2 } => encode_c_fsdsp(*uimm, *rs2, ctx),
+            Instruction::C_FSW { uimm, rs1, rs2 } => encode_c_fsw(*uimm, *rs1, *rs2, ctx),
+            Instruction::C_FSWSP { uimm, rs2 } => encode_c_fswsp(*uimm, *rs2, ctx),
+            Instruction::C_J { imm } => encode_c_j(*imm, ctx),
+            Instruction::C_JAL { imm } => encode_c_jal(*imm, ctx),
+            Instruction::C_JALR { rs1 } => encode_c_jalr(*rs1, ctx),
+            Instruction::C_JR { rs1 } => encode_c_jr(*rs1, ctx),
+            Instruction::C_LBU { uimm, rdc, rsc1 } => encode_c_lbu(*uimm, *rdc, *rsc1, ctx),
+            Instruction::C_LD { uimm, rs1, rd } => encode_c_ld(*uimm, *rs1, *rd, ctx),
+            Instruction::C_LDSP { uimm, rd } => encode_c_ldsp(*uimm, *rd, ctx),
+            Instruction::C_LH { uimm1, rdc, rsc1 } => encode_c_lh(*uimm1, *rdc, *rsc1, ctx),
+            Instruction::C_LHU { uimm1, rdc, rsc1 } => encode_c_lhu(*uimm1, *rdc, *rsc1, ctx),
+            Instruction::C_LI { imm, rd } => encode_c_li(*imm, *rd, ctx),
+            Instruction::C_LUI { imm, rd } => encode_c_lui(*imm, *rd, ctx),
+            Instruction::C_LW { uimm, rs1, rd } => encode_c_lw(*uimm, *rs1, *rd, ctx),
+            Instruction::C_LWSP { uimm, rd } => encode_c_lwsp(*uimm, *rd, ctx),
+            Instruction::C_MUL { rsdc, rsc2 } => encode_c_mul(*rsdc, *rsc2, ctx),
+            Instruction::C_MV { rd, rs2 } => encode_c_mv(*rd, *rs2, ctx),
+            Instruction::C_NOP { imm } => encode_c_nop(*imm, ctx),
+            Instruction::C_NOT { rsdc } => encode_c_not(*rsdc, ctx),
+            Instruction::C_NTL { op } => encode_c_ntl(*op, ctx),
+            Instruction::C_OR { rsd, rs2 } => encode_c_or(*rsd, *rs2, ctx),
+            Instruction::C_SB { uimm, rsc1, rsc2 } => encode_c_sb(*uimm, *rsc1, *rsc2, ctx),
+            Instruction::C_SD { uimm, rs1, rs2 } => encode_c_sd(*uimm, *rs1, *rs2, ctx),
+            Instruction::C_SDSP { uimm, rs2 } => encode_c_sdsp(*uimm, *rs2, ctx),
+            Instruction::C_SEXT_B { rsdc } => encode_c_sext_b(*rsdc, ctx),
+            Instruction::C_SEXT_H { rsdc } => encode_c_sext_h(*rsdc, ctx),
+            Instruction::C_SH { uimm1, rsc1, rsc2 } => encode_c_sh(*uimm1, *rsc1, *rsc2, ctx),
+            Instruction::C_SLLI { shamt, rsd } => encode_c_slli(*shamt, *rsd, ctx),
+            Instruction::C_SRAI { shamt, rsd } => encode_c_srai(*shamt, *rsd, ctx),
+            Instruction::C_SRLI { shamt, rsd } => encode_c_srli(*shamt, *rsd, ctx),
+            Instruction::C_SSPOPCHK => encode_c_sspopchk(ctx),
+            Instruction::C_SSPUSH => encode_c_sspush(ctx),
+            Instruction::C_SUB { rsd, rs2 } => encode_c_sub(*rsd, *rs2, ctx),
+            Instruction::C_SUBW { rsd, rs2 } => encode_c_subw(*rsd, *rs2, ctx),
+            Instruction::C_SW { uimm, rs1, rs2 } => encode_c_sw(*uimm, *rs1, *rs2, ctx),
+            Instruction::C_SWSP { uimm, rs2 } => encode_c_swsp(*uimm, *rs2, ctx),
+            Instruction::C_XOR { rsd, rs2 } => encode_c_xor(*rsd, *rs2, ctx),
+            Instruction::C_ZEXT_B { rsdc } => encode_c_zext_b(*rsdc, ctx),
+            Instruction::C_ZEXT_H { rsdc } => encode_c_zext_h(*rsdc, ctx),
+            Instruction::C_ZEXT_W { rsdc } => encode_c_zext_w(*rsdc, ctx),
+            Instruction::DIV {
+                rs2,
+                rs1,
+                rd,
+                is_unsigned,
+            } => encode_div(*rs2, *rs1, *rd, *is_unsigned, ctx),
+            Instruction::DIVW {
+                rs2,
+                rs1,
+                rd,
+                is_unsigned,
+            } => encode_divw(*rs2, *rs1, *rd, *is_unsigned, ctx),
+            Instruction::EBREAK => encode_ebreak(),
+            Instruction::ECALL => encode_ecall(),
+            Instruction::FCVTMOD_W_D { rs1, rd } => encode_fcvtmod_w_d(*rs1, *rd, ctx),
+            Instruction::FCVT_BF16_S { rs1, rm, rd } => encode_fcvt_bf16_s(*rs1, *rm, *rd, ctx),
+            Instruction::FCVT_S_BF16 { rs1, rm, rd } => encode_fcvt_s_bf16(*rs1, *rm, *rd, ctx),
+            Instruction::FENCE {
+                fm,
+                pred,
+                succ,
+                rs,
+                rd,
+            } => encode_fence(*fm, *pred, *succ, *rs, *rd),
+            Instruction::FENCEI { funct12, rs1, rd } => encode_fencei(*funct12, *rs1, *rd, ctx),
+            Instruction::FENCE_TSO => encode_fence_tso(),
+            Instruction::FLEQ_D { rs2, rs1, rd } => encode_fleq_d(*rs2, *rs1, *rd, ctx),
+            Instruction::FLEQ_H { rs2, rs1, rd } => encode_fleq_h(*rs2, *rs1, *rd, ctx),
+            Instruction::FLEQ_S { rs2, rs1, rd } => encode_fleq_s(*rs2, *rs1, *rd, ctx),
+            Instruction::FLI_D { constantidx, rd } => encode_fli_d(*constantidx, *rd, ctx),
+            Instruction::FLI_H { constantidx, rd } => encode_fli_h(*constantidx, *rd, ctx),
+            Instruction::FLI_S { constantidx, rd } => encode_fli_s(*constantidx, *rd, ctx),
+            Instruction::FLTQ_D { rs2, rs1, rd } => encode_fltq_d(*rs2, *rs1, *rd, ctx),
+            Instruction::FLTQ_H { rs2, rs1, rd } => encode_fltq_h(*rs2, *rs1, *rd, ctx),
+            Instruction::FLTQ_S { rs2, rs1, rd } => encode_fltq_s(*rs2, *rs1, *rd, ctx),
+            Instruction::FMAXM_D { rs2, rs1, rd } => encode_fmaxm_d(*rs2, *rs1, *rd, ctx),
+            Instruction::FMAXM_H { rs2, rs1, rd } => encode_fmaxm_h(*rs2, *rs1, *rd, ctx),
+            Instruction::FMAXM_S { rs2, rs1, rd } => encode_fmaxm_s(*rs2, *rs1, *rd, ctx),
+            Instruction::FMINM_D { rs2, rs1, rd } => encode_fminm_d(*rs2, *rs1, *rd, ctx),
+            Instruction::FMINM_H { rs2, rs1, rd } => encode_fminm_h(*rs2, *rs1, *rd, ctx),
+            Instruction::FMINM_S { rs2, rs1, rd } => encode_fminm_s(*rs2, *rs1, *rd, ctx),
+            Instruction::FMVH_X_D { rs1, rd } => encode_fmvh_x_d(*rs1, *rd, ctx),
+            Instruction::FMVP_D_X { rs2, rs1, rd } => encode_fmvp_d_x(*rs2, *rs1, *rd, ctx),
+            Instruction::FROUNDNX_D { rs1, rm, rd } => encode_froundnx_d(*rs1, *rm, *rd, ctx),
+            Instruction::FROUNDNX_H { rs1, rm, rd } => encode_froundnx_h(*rs1, *rm, *rd, ctx),
+            Instruction::FROUNDNX_S { rs1, rm, rd } => encode_froundnx_s(*rs1, *rm, *rd, ctx),
+            Instruction::FROUND_D { rs1, rm, rd } => encode_fround_d(*rs1, *rm, *rd, ctx),
+            Instruction::FROUND_H { rs1, rm, rd } => encode_fround_h(*rs1, *rm, *rd, ctx),
+            Instruction::FROUND_S { rs1, rm, rd } => encode_fround_s(*rs1, *rm, *rd, ctx),
+            Instruction::FVFMATYPE {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_fvfmatype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            Instruction::FVFMTYPE {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_fvfmtype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            Instruction::FVFTYPE {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_fvftype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            Instruction::FVVMATYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_fvvmatype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::FVVMTYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_fvvmtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::FVVTYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_fvvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::FWFTYPE {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_fwftype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            Instruction::FWVFMATYPE {
+                funct6,
+                vm,
+                rs1,
+                vs2,
+                vd,
+            } => encode_fwvfmatype(*funct6, *vm, *rs1, *vs2, *vd, ctx),
+            Instruction::FWVFTYPE {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_fwvftype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            Instruction::FWVTYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_fwvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::FWVVMATYPE {
+                funct6,
+                vm,
+                vs1,
+                vs2,
+                vd,
+            } => encode_fwvvmatype(*funct6, *vm, *vs1, *vs2, *vd, ctx),
+            Instruction::FWVVTYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_fwvvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::F_BIN_F_TYPE_D { rs2, rs1, rd, op } => {
+                encode_f_bin_f_type_d(*rs2, *rs1, *rd, *op, ctx)
+            }
+            Instruction::F_BIN_F_TYPE_H { rs2, rs1, rd, op } => {
+                encode_f_bin_f_type_h(*rs2, *rs1, *rd, *op, ctx)
+            }
+            Instruction::F_BIN_RM_TYPE_D {
+                rs2,
+                rs1,
+                rm,
+                rd,
+                op,
+            } => encode_f_bin_rm_type_d(*rs2, *rs1, *rm, *rd, *op, ctx),
+            Instruction::F_BIN_RM_TYPE_H {
+                rs2,
+                rs1,
+                rm,
+                rd,
+                op,
+            } => encode_f_bin_rm_type_h(*rs2, *rs1, *rm, *rd, *op, ctx),
+            Instruction::F_BIN_RM_TYPE_S {
+                rs2,
+                rs1,
+                rm,
+                rd,
+                op,
+            } => encode_f_bin_rm_type_s(*rs2, *rs1, *rm, *rd, *op, ctx),
+            Instruction::F_BIN_TYPE_F_S { rs2, rs1, rd, op } => {
+                encode_f_bin_type_f_s(*rs2, *rs1, *rd, *op, ctx)
+            }
+            Instruction::F_BIN_TYPE_X_S { rs2, rs1, rd, op } => {
+                encode_f_bin_type_x_s(*rs2, *rs1, *rd, *op, ctx)
+            }
+            Instruction::F_BIN_X_TYPE_D { rs2, rs1, rd, op } => {
+                encode_f_bin_x_type_d(*rs2, *rs1, *rd, *op, ctx)
+            }
+            Instruction::F_BIN_X_TYPE_H { rs2, rs1, rd, op } => {
+                encode_f_bin_x_type_h(*rs2, *rs1, *rd, *op, ctx)
+            }
+            Instruction::F_MADD_TYPE_D {
+                rs3,
+                rs2,
+                rs1,
+                rm,
+                rd,
+                op,
+            } => encode_f_madd_type_d(*rs3, *rs2, *rs1, *rm, *rd, *op, ctx),
+            Instruction::F_MADD_TYPE_H {
+                rs3,
+                rs2,
+                rs1,
+                rm,
+                rd,
+                op,
+            } => encode_f_madd_type_h(*rs3, *rs2, *rs1, *rm, *rd, *op, ctx),
+            Instruction::F_MADD_TYPE_S {
+                rs3,
+                rs2,
+                rs1,
+                rm,
+                rd,
+                op,
+            } => encode_f_madd_type_s(*rs3, *rs2, *rs1, *rm, *rd, *op, ctx),
+            Instruction::F_UN_F_TYPE_D { rs1, rd, op } => encode_f_un_f_type_d(*rs1, *rd, *op, ctx),
+            Instruction::F_UN_F_TYPE_H { rs1, rd, op } => encode_f_un_f_type_h(*rs1, *rd, *op, ctx),
+            Instruction::F_UN_RM_FF_TYPE_D { rs1, rm, rd, op } => {
+                encode_f_un_rm_ff_type_d(*rs1, *rm, *rd, *op, ctx)
+            }
+            Instruction::F_UN_RM_FF_TYPE_H { rs1, rm, rd, op } => {
+                encode_f_un_rm_ff_type_h(*rs1, *rm, *rd, *op, ctx)
+            }
+            Instruction::F_UN_RM_FF_TYPE_S { rs1, rm, rd, _arg3 } => {
+                encode_f_un_rm_ff_type_s(*rs1, *rm, *rd, *_arg3, ctx)
+            }
+            Instruction::F_UN_RM_FX_TYPE_D { rs1, rm, rd, op } => {
+                encode_f_un_rm_fx_type_d(*rs1, *rm, *rd, *op, ctx)
+            }
+            Instruction::F_UN_RM_FX_TYPE_H { rs1, rm, rd, op } => {
+                encode_f_un_rm_fx_type_h(*rs1, *rm, *rd, *op, ctx)
+            }
+            Instruction::F_UN_RM_FX_TYPE_S { rs1, rm, rd, op } => {
+                encode_f_un_rm_fx_type_s(*rs1, *rm, *rd, *op, ctx)
+            }
+            Instruction::F_UN_RM_XF_TYPE_D { rs1, rm, rd, op } => {
+                encode_f_un_rm_xf_type_d(*rs1, *rm, *rd, *op, ctx)
+            }
+            Instruction::F_UN_RM_XF_TYPE_H { rs1, rm, rd, op } => {
+                encode_f_un_rm_xf_type_h(*rs1, *rm, *rd, *op, ctx)
+            }
+            Instruction::F_UN_RM_XF_TYPE_S { rs1, rm, rd, op } => {
+                encode_f_un_rm_xf_type_s(*rs1, *rm, *rd, *op, ctx)
+            }
+            Instruction::F_UN_TYPE_F_S { rs1, rd, op } => encode_f_un_type_f_s(*rs1, *rd, *op, ctx),
+            Instruction::F_UN_TYPE_X_S { rs1, rd, op } => encode_f_un_type_x_s(*rs1, *rd, *op, ctx),
+            Instruction::F_UN_X_TYPE_D { rs1, rd, op } => encode_f_un_x_type_d(*rs1, *rd, *op, ctx),
+            Instruction::F_UN_X_TYPE_H { rs1, rd, op } => encode_f_un_x_type_h(*rs1, *rd, *op, ctx),
+            Instruction::HFENCE_GVMA { rs1, rs2 } => encode_hfence_gvma(*rs1, *rs2, ctx),
+            Instruction::HFENCE_VVMA { rs1, rs2 } => encode_hfence_vvma(*rs1, *rs2, ctx),
+            Instruction::HINVAL_GVMA { rs1, rs2 } => encode_hinval_gvma(*rs1, *rs2, ctx),
+            Instruction::HINVAL_VVMA { rs1, rs2 } => encode_hinval_vvma(*rs1, *rs2, ctx),
+            Instruction::HLVTYPE {
+                width,
+                op,
+                is_unsigned,
+                rs1,
+                rd,
+            } => encode_hlvtype(*width, *op, *is_unsigned, *rs1, *rd, ctx),
+            Instruction::HSV { width, rs1, rs2 } => encode_hsv(*width, *rs1, *rs2, ctx),
+            Instruction::ITYPE { imm, rs1, rd, op } => encode_itype(*imm, *rs1, *rd, *op),
+            Instruction::JAL { imm, rd } => encode_jal(*imm, *rd),
+            Instruction::JALR { imm, rs1, rd } => encode_jalr(*imm, *rs1, *rd),
+            Instruction::LOAD {
+                imm,
+                rs1,
+                rd,
+                is_unsigned,
+                width,
+            } => encode_load(*imm, *rs1, *rd, *is_unsigned, *width, ctx),
+            Instruction::LOADRES {
+                aq,
+                rl,
+                rs1,
+                width,
+                rd,
+            } => encode_loadres(*aq, *rl, *rs1, *width, *rd, ctx),
+            Instruction::LOAD_FP {
+                imm,
+                rs1,
+                rd,
+                width,
+            } => encode_load_fp(*imm, *rs1, *rd, *width, ctx),
+            Instruction::LPAD { lpl } => encode_lpad(*lpl, ctx),
+            Instruction::MASKTYPEI { vs2, simm, vd } => encode_masktypei(*vs2, *simm, *vd, ctx),
+            Instruction::MASKTYPEV { vs2, vs1, vd } => encode_masktypev(*vs2, *vs1, *vd, ctx),
+            Instruction::MASKTYPEX { vs2, rs1, vd } => encode_masktypex(*vs2, *rs1, *vd, ctx),
+            Instruction::MMTYPE {
+                funct6,
+                vs2,
+                vs1,
+                vd,
+            } => encode_mmtype(*funct6, *vs2, *vs1, *vd, ctx),
+            Instruction::MOVETYPEI { vd, simm } => encode_movetypei(*vd, *simm, ctx),
+            Instruction::MOVETYPEV { vs1, vd } => encode_movetypev(*vs1, *vd, ctx),
+            Instruction::MOVETYPEX { rs1, vd } => encode_movetypex(*rs1, *vd, ctx),
+            Instruction::MRET => encode_mret(),
+            Instruction::MUL {
+                rs2,
+                rs1,
+                rd,
+                mul_op,
+            } => encode_mul(*rs2, *rs1, *rd, *mul_op, ctx),
+            Instruction::MULW { rs2, rs1, rd } => encode_mulw(*rs2, *rs1, *rd, ctx),
+            Instruction::MVVCOMPRESS { vs2, vs1, vd } => encode_mvvcompress(*vs2, *vs1, *vd, ctx),
+            Instruction::MVVMATYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_mvvmatype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::MVVTYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_mvvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::MVXMATYPE {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_mvxmatype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            Instruction::MVXTYPE {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_mvxtype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            Instruction::NISTYPE {
+                funct6,
+                vm,
+                vs2,
+                uimm,
+                vd,
+            } => encode_nistype(*funct6, *vm, *vs2, *uimm, *vd, ctx),
+            Instruction::NITYPE {
+                funct6,
+                vm,
+                vs2,
+                uimm,
+                vd,
+            } => encode_nitype(*funct6, *vm, *vs2, *uimm, *vd, ctx),
+            Instruction::NTL { op } => encode_ntl(*op, ctx),
+            Instruction::NVSTYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_nvstype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::NVTYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_nvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::NXSTYPE {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_nxstype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            Instruction::NXTYPE {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_nxtype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            Instruction::ORCB { rs1, rd } => encode_orcb(*rs1, *rd, ctx),
+            Instruction::PAUSE => encode_pause(ctx),
+            Instruction::REM {
+                rs2,
+                rs1,
+                rd,
+                is_unsigned,
+            } => encode_rem(*rs2, *rs1, *rd, *is_unsigned, ctx),
+            Instruction::REMW {
+                rs2,
+                rs1,
+                rd,
+                is_unsigned,
+            } => encode_remw(*rs2, *rs1, *rd, *is_unsigned, ctx),
+            Instruction::REV8 { rs1, rd } => encode_rev8(*rs1, *rd, ctx),
+            Instruction::RFVVTYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_rfvvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::RFWVVTYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_rfwvvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::RIVVTYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_rivvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::RMVVTYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_rmvvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::RORI { shamt, rs1, rd } => encode_rori(*shamt, *rs1, *rd, ctx),
+            Instruction::RORIW { shamt, rs1, rd } => encode_roriw(*shamt, *rs1, *rd, ctx),
+            Instruction::RTYPE { rs2, rs1, rd, op } => encode_rtype(*rs2, *rs1, *rd, *op),
+            Instruction::RTYPEW { rs2, rs1, rd, op } => encode_rtypew(*rs2, *rs1, *rd, *op, ctx),
+            Instruction::SFENCE_INVAL_IR => encode_sfence_inval_ir(ctx),
+            Instruction::SFENCE_VMA { rs1, rs2 } => encode_sfence_vma(*rs1, *rs2, ctx),
+            Instruction::SFENCE_W_INVAL => encode_sfence_w_inval(ctx),
+            Instruction::SHA256SIG0 { rs1, rd } => encode_sha256sig0(*rs1, *rd, ctx),
+            Instruction::SHA256SIG1 { rs1, rd } => encode_sha256sig1(*rs1, *rd, ctx),
+            Instruction::SHA256SUM0 { rs1, rd } => encode_sha256sum0(*rs1, *rd, ctx),
+            Instruction::SHA256SUM1 { rs1, rd } => encode_sha256sum1(*rs1, *rd, ctx),
+            Instruction::SHA512SIG0 { rs1, rd } => encode_sha512sig0(*rs1, *rd, ctx),
+            Instruction::SHA512SIG0H { rs2, rs1, rd } => encode_sha512sig0h(*rs2, *rs1, *rd, ctx),
+            Instruction::SHA512SIG0L { rs2, rs1, rd } => encode_sha512sig0l(*rs2, *rs1, *rd, ctx),
+            Instruction::SHA512SIG1 { rs1, rd } => encode_sha512sig1(*rs1, *rd, ctx),
+            Instruction::SHA512SIG1H { rs2, rs1, rd } => encode_sha512sig1h(*rs2, *rs1, *rd, ctx),
+            Instruction::SHA512SIG1L { rs2, rs1, rd } => encode_sha512sig1l(*rs2, *rs1, *rd, ctx),
+            Instruction::SHA512SUM0 { rs1, rd } => encode_sha512sum0(*rs1, *rd, ctx),
+            Instruction::SHA512SUM0R { rs2, rs1, rd } => encode_sha512sum0r(*rs2, *rs1, *rd, ctx),
+            Instruction::SHA512SUM1 { rs1, rd } => encode_sha512sum1(*rs1, *rd, ctx),
+            Instruction::SHA512SUM1R { rs2, rs1, rd } => encode_sha512sum1r(*rs2, *rs1, *rd, ctx),
+            Instruction::SHIFTIOP { shamt, rs1, rd, op } => {
+                encode_shiftiop(*shamt, *rs1, *rd, *op, ctx)
+            }
+            Instruction::SHIFTIWOP { shamt, rs1, rd, op } => {
+                encode_shiftiwop(*shamt, *rs1, *rd, *op, ctx)
+            }
+            Instruction::SINVAL_VMA { rs1, rs2 } => encode_sinval_vma(*rs1, *rs2, ctx),
+            Instruction::SLLIUW { shamt, rs1, rd } => encode_slliuw(*shamt, *rs1, *rd, ctx),
+            Instruction::SM3P0 { rs1, rd } => encode_sm3p0(*rs1, *rd, ctx),
+            Instruction::SM3P1 { rs1, rd } => encode_sm3p1(*rs1, *rd, ctx),
+            Instruction::SM4ED { bs, rs2, rs1, rd } => encode_sm4ed(*bs, *rs2, *rs1, *rd, ctx),
+            Instruction::SM4KS { bs, rs2, rs1, rd } => encode_sm4ks(*bs, *rs2, *rs1, *rd, ctx),
+            Instruction::SRET => encode_sret(),
+            Instruction::SSAMOSWAP {
+                aq,
+                rl,
+                rs2,
+                rs1,
+                width,
+                rd,
+            } => encode_ssamoswap(*aq, *rl, *rs2, *rs1, *width, *rd, ctx),
+            Instruction::SSPOPCHK { rs1 } => encode_sspopchk(*rs1, ctx),
+            Instruction::SSPUSH { rs2 } => encode_sspush(*rs2, ctx),
+            Instruction::SSRDP { rd } => encode_ssrdp(*rd, ctx),
+            Instruction::STORE {
+                imm,
+                rs2,
+                rs1,
+                width,
+            } => encode_store(*imm, *rs2, *rs1, *width, ctx),
+            Instruction::STORECON {
+                aq,
+                rl,
+                rs2,
+                rs1,
+                width,
+                rd,
+            } => encode_storecon(*aq, *rl, *rs2, *rs1, *width, *rd, ctx),
+            Instruction::STORE_FP {
+                imm,
+                rs2,
+                rs1,
+                width,
+            } => encode_store_fp(*imm, *rs2, *rs1, *width, ctx),
+            Instruction::UNZIP { rs1, rd } => encode_unzip(*rs1, *rd, ctx),
+            Instruction::UTYPE { imm, rd, op } => encode_utype(*imm, *rd, *op),
+            Instruction::VAESDF { funct6, vs2, vd } => encode_vaesdf(*funct6, *vs2, *vd, ctx),
+            Instruction::VAESDM { funct6, vs2, vd } => encode_vaesdm(*funct6, *vs2, *vd, ctx),
+            Instruction::VAESEF { funct6, vs2, vd } => encode_vaesef(*funct6, *vs2, *vd, ctx),
+            Instruction::VAESEM { funct6, vs2, vd } => encode_vaesem(*funct6, *vs2, *vd, ctx),
+            Instruction::VAESKF1_VI { vs2, rnd, vd } => encode_vaeskf1_vi(*vs2, *rnd, *vd, ctx),
+            Instruction::VAESKF2_VI { vs2, rnd, vd } => encode_vaeskf2_vi(*vs2, *rnd, *vd, ctx),
+            Instruction::VAESZ_VS { vs2, vd } => encode_vaesz_vs(*vs2, *vd, ctx),
+            Instruction::VANDN_VV { vm, vs1, vs2, vd } => {
+                encode_vandn_vv(*vm, *vs1, *vs2, *vd, ctx)
+            }
+            Instruction::VANDN_VX { vm, vs2, rs1, vd } => {
+                encode_vandn_vx(*vm, *vs2, *rs1, *vd, ctx)
+            }
+            Instruction::VBREV8_V { vm, vs2, vd } => encode_vbrev8_v(*vm, *vs2, *vd, ctx),
+            Instruction::VBREV_V { vm, vs2, vd } => encode_vbrev_v(*vm, *vs2, *vd, ctx),
+            Instruction::VCLMULH_VV { vm, vs2, vs1, vd } => {
+                encode_vclmulh_vv(*vm, *vs2, *vs1, *vd, ctx)
+            }
+            Instruction::VCLMULH_VX { vm, vs2, rs1, vd } => {
+                encode_vclmulh_vx(*vm, *vs2, *rs1, *vd, ctx)
+            }
+            Instruction::VCLMUL_VV { vm, vs2, vs1, vd } => {
+                encode_vclmul_vv(*vm, *vs2, *vs1, *vd, ctx)
+            }
+            Instruction::VCLMUL_VX { vm, vs2, rs1, vd } => {
+                encode_vclmul_vx(*vm, *vs2, *rs1, *vd, ctx)
+            }
+            Instruction::VCLZ_V { vm, vs2, vd } => encode_vclz_v(*vm, *vs2, *vd, ctx),
+            Instruction::VCPOP_M { vm, vs2, rd } => encode_vcpop_m(*vm, *vs2, *rd, ctx),
+            Instruction::VCPOP_V { vm, vs2, vd } => encode_vcpop_v(*vm, *vs2, *vd, ctx),
+            Instruction::VCTZ_V { vm, vs2, vd } => encode_vctz_v(*vm, *vs2, *vd, ctx),
+            Instruction::VEXTTYPE {
+                funct6,
+                vm,
+                vs2,
+                vd,
+            } => encode_vexttype(*funct6, *vm, *vs2, *vd, ctx),
+            Instruction::VFIRST_M { vm, vs2, rd } => encode_vfirst_m(*vm, *vs2, *rd, ctx),
+            Instruction::VFMERGE { vs2, rs1, vd } => encode_vfmerge(*vs2, *rs1, *vd, ctx),
+            Instruction::VFMV { rs1, vd } => encode_vfmv(*rs1, *vd, ctx),
+            Instruction::VFMVFS { vs2, rd } => encode_vfmvfs(*vs2, *rd, ctx),
+            Instruction::VFMVSF { rs1, vd } => encode_vfmvsf(*rs1, *vd, ctx),
+            Instruction::VFNCVTBF16_F_F_W { vm, vs2, vd } => {
+                encode_vfncvtbf16_f_f_w(*vm, *vs2, *vd, ctx)
+            }
+            Instruction::VFNUNARY0 {
+                vm,
+                vs2,
+                vfnunary0,
+                vd,
+            } => encode_vfnunary0(*vm, *vs2, *vfnunary0, *vd, ctx),
+            Instruction::VFUNARY0 {
+                vm,
+                vs2,
+                vfunary0,
+                vd,
+            } => encode_vfunary0(*vm, *vs2, *vfunary0, *vd, ctx),
+            Instruction::VFUNARY1 {
+                vm,
+                vs2,
+                vfunary1,
+                vd,
+            } => encode_vfunary1(*vm, *vs2, *vfunary1, *vd, ctx),
+            Instruction::VFWCVTBF16_F_F_V { vm, vs2, vd } => {
+                encode_vfwcvtbf16_f_f_v(*vm, *vs2, *vd, ctx)
+            }
+            Instruction::VFWMACCBF16_VF { vm, vs2, rs1, vd } => {
+                encode_vfwmaccbf16_vf(*vm, *vs2, *rs1, *vd, ctx)
+            }
+            Instruction::VFWMACCBF16_VV { vm, vs2, vs1, vd } => {
+                encode_vfwmaccbf16_vv(*vm, *vs2, *vs1, *vd, ctx)
+            }
+            Instruction::VFWUNARY0 {
+                vm,
+                vs2,
+                vfwunary0,
+                vd,
+            } => encode_vfwunary0(*vm, *vs2, *vfwunary0, *vd, ctx),
+            Instruction::VGHSH_VV { vs2, vs1, vd } => encode_vghsh_vv(*vs2, *vs1, *vd, ctx),
+            Instruction::VGMUL_VV { vs2, vd } => encode_vgmul_vv(*vs2, *vd, ctx),
+            Instruction::VICMPTYPE {
+                funct6,
+                vm,
+                vs2,
+                simm,
+                vd,
+            } => encode_vicmptype(*funct6, *vm, *vs2, *simm, *vd, ctx),
+            Instruction::VID_V { vm, vd } => encode_vid_v(*vm, *vd, ctx),
+            Instruction::VIMCTYPE {
+                funct6,
+                vs2,
+                simm,
+                vd,
+            } => encode_vimctype(*funct6, *vs2, *simm, *vd, ctx),
+            Instruction::VIMSTYPE {
+                funct6,
+                vs2,
+                simm,
+                vd,
+            } => encode_vimstype(*funct6, *vs2, *simm, *vd, ctx),
+            Instruction::VIMTYPE {
+                funct6,
+                vs2,
+                simm,
+                vd,
+            } => encode_vimtype(*funct6, *vs2, *simm, *vd, ctx),
+            Instruction::VIOTA_M { vm, vs2, vd } => encode_viota_m(*vm, *vs2, *vd, ctx),
+            Instruction::VISG {
+                funct6,
+                vm,
+                vs2,
+                simm,
+                vd,
+            } => encode_visg(*funct6, *vm, *vs2, *simm, *vd, ctx),
+            Instruction::VITYPE {
+                funct6,
+                vm,
+                vs2,
+                simm,
+                vd,
+            } => encode_vitype(*funct6, *vm, *vs2, *simm, *vd, ctx),
+            Instruction::VLRETYPE { nf, rs1, width, vd } => {
+                encode_vlretype(*nf, *rs1, *width, *vd, ctx)
+            }
+            Instruction::VLSEGFFTYPE {
+                nf,
+                vm,
+                rs1,
+                width,
+                vd,
+            } => encode_vlsegfftype(*nf, *vm, *rs1, *width, *vd, ctx),
+            Instruction::VLSEGTYPE {
+                nf,
+                vm,
+                rs1,
+                width,
+                vd,
+            } => encode_vlsegtype(*nf, *vm, *rs1, *width, *vd, ctx),
+            Instruction::VLSSEGTYPE {
+                nf,
+                vm,
+                rs2,
+                rs1,
+                width,
+                vd,
+            } => encode_vlssegtype(*nf, *vm, *rs2, *rs1, *width, *vd, ctx),
+            Instruction::VLXSEGTYPE {
+                nf,
+                vm,
+                vs2,
+                rs1,
+                width,
+                vd,
+                mop,
+            } => encode_vlxsegtype(*nf, *vm, *vs2, *rs1, *width, *vd, *mop, ctx),
+            Instruction::VMSBF_M { vm, vs2, vd } => encode_vmsbf_m(*vm, *vs2, *vd, ctx),
+            Instruction::VMSIF_M { vm, vs2, vd } => encode_vmsif_m(*vm, *vs2, *vd, ctx),
+            Instruction::VMSOF_M { vm, vs2, vd } => encode_vmsof_m(*vm, *vs2, *vd, ctx),
+            Instruction::VMTYPE { rs1, vd_or_vs3, op } => encode_vmtype(*rs1, *vd_or_vs3, *op, ctx),
+            Instruction::VMVRTYPE { vs2, nreg, vd } => encode_vmvrtype(*vs2, *nreg, *vd, ctx),
+            Instruction::VMVSX { rs1, vd } => encode_vmvsx(*rs1, *vd, ctx),
+            Instruction::VMVXS { vs2, rd } => encode_vmvxs(*vs2, *rd, ctx),
+            Instruction::VREV8_V { vm, vs2, vd } => encode_vrev8_v(*vm, *vs2, *vd, ctx),
+            Instruction::VROL_VV { vm, vs1, vs2, vd } => encode_vrol_vv(*vm, *vs1, *vs2, *vd, ctx),
+            Instruction::VROL_VX { vm, vs2, rs1, vd } => encode_vrol_vx(*vm, *vs2, *rs1, *vd, ctx),
+            Instruction::VROR_VI { vm, vs2, uimm, vd } => {
+                encode_vror_vi(*vm, *vs2, *uimm, *vd, ctx)
+            }
+            Instruction::VROR_VV { vm, vs1, vs2, vd } => encode_vror_vv(*vm, *vs1, *vs2, *vd, ctx),
+            Instruction::VROR_VX { vm, vs2, rs1, vd } => encode_vror_vx(*vm, *vs2, *rs1, *vd, ctx),
+            Instruction::VSETIVLI {
+                vtr,
+                ma,
+                ta,
+                sew,
+                lmul,
+                uimm,
+                rd,
+            } => encode_vsetivli(*vtr, *ma, *ta, *sew, *lmul, *uimm, *rd, ctx),
+            Instruction::VSETVL { rs2, rs1, rd } => encode_vsetvl(*rs2, *rs1, *rd, ctx),
+            Instruction::VSETVLI {
+                vtr,
+                ma,
+                ta,
+                sew,
+                lmul,
+                rs1,
+                rd,
+            } => encode_vsetvli(*vtr, *ma, *ta, *sew, *lmul, *rs1, *rd, ctx),
+            Instruction::VSHA2MS_VV { vs2, vs1, vd } => encode_vsha2ms_vv(*vs2, *vs1, *vd, ctx),
+            Instruction::VSM3C_VI { vs2, uimm, vd } => encode_vsm3c_vi(*vs2, *uimm, *vd, ctx),
+            Instruction::VSM3ME_VV { vs2, vs1, vd } => encode_vsm3me_vv(*vs2, *vs1, *vd, ctx),
+            Instruction::VSM4K_VI { vs2, uimm, vd } => encode_vsm4k_vi(*vs2, *uimm, *vd, ctx),
+            Instruction::VSRETYPE { nf, rs1, vs3 } => encode_vsretype(*nf, *rs1, *vs3, ctx),
+            Instruction::VSSEGTYPE {
+                nf,
+                vm,
+                rs1,
+                width,
+                vs3,
+            } => encode_vssegtype(*nf, *vm, *rs1, *width, *vs3, ctx),
+            Instruction::VSSSEGTYPE {
+                nf,
+                vm,
+                rs2,
+                rs1,
+                width,
+                vs3,
+            } => encode_vsssegtype(*nf, *vm, *rs2, *rs1, *width, *vs3, ctx),
+            Instruction::VSXSEGTYPE {
+                nf,
+                vm,
+                vs2,
+                rs1,
+                width,
+                vs3,
+                mop,
+            } => encode_vsxsegtype(*nf, *vm, *vs2, *rs1, *width, *vs3, *mop, ctx),
+            Instruction::VVCMPTYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_vvcmptype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::VVMCTYPE {
+                funct6,
+                vs2,
+                vs1,
+                vd,
+            } => encode_vvmctype(*funct6, *vs2, *vs1, *vd, ctx),
+            Instruction::VVMSTYPE {
+                funct6,
+                vs2,
+                vs1,
+                vd,
+            } => encode_vvmstype(*funct6, *vs2, *vs1, *vd, ctx),
+            Instruction::VVMTYPE {
+                funct6,
+                vs2,
+                vs1,
+                vd,
+            } => encode_vvmtype(*funct6, *vs2, *vs1, *vd, ctx),
+            Instruction::VVTYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_vvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::VWSLL_VI { vm, vs2, uimm, vd } => {
+                encode_vwsll_vi(*vm, *vs2, *uimm, *vd, ctx)
+            }
+            Instruction::VWSLL_VV { vm, vs2, vs1, vd } => {
+                encode_vwsll_vv(*vm, *vs2, *vs1, *vd, ctx)
+            }
+            Instruction::VWSLL_VX { vm, vs2, rs1, vd } => {
+                encode_vwsll_vx(*vm, *vs2, *rs1, *vd, ctx)
+            }
+            Instruction::VXCMPTYPE {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_vxcmptype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            Instruction::VXMCTYPE {
+                funct6,
+                vs2,
+                rs1,
+                vd,
+            } => encode_vxmctype(*funct6, *vs2, *rs1, *vd, ctx),
+            Instruction::VXMSTYPE {
+                funct6,
+                vs2,
+                rs1,
+                vd,
+            } => encode_vxmstype(*funct6, *vs2, *rs1, *vd, ctx),
+            Instruction::VXMTYPE {
+                funct6,
+                vs2,
+                rs1,
+                vd,
+            } => encode_vxmtype(*funct6, *vs2, *rs1, *vd, ctx),
+            Instruction::VXSG {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_vxsg(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            Instruction::VXTYPE {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_vxtype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            Instruction::WFI => encode_wfi(),
+            Instruction::WMVVTYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_wmvvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::WMVXTYPE {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_wmvxtype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            Instruction::WRS { op } => encode_wrs(*op, ctx),
+            Instruction::WVTYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_wvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::WVVTYPE {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_wvvtype(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::WVXTYPE {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_wvxtype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            Instruction::WXTYPE {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_wxtype(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            Instruction::XPERM4 { rs2, rs1, rd } => encode_xperm4(*rs2, *rs1, *rd, ctx),
+            Instruction::XPERM8 { rs2, rs1, rd } => encode_xperm8(*rs2, *rs1, *rd, ctx),
+            Instruction::ZBA_RTYPE {
+                rs2,
+                rs1,
+                rd,
+                shamt,
+            } => encode_zba_rtype(*rs2, *rs1, *rd, *shamt, ctx),
+            Instruction::ZBA_RTYPEUW {
+                rs2,
+                rs1,
+                rd,
+                shamt,
+            } => encode_zba_rtypeuw(*rs2, *rs1, *rd, *shamt, ctx),
+            Instruction::ZBB_EXTOP { rs1, rd, op } => encode_zbb_extop(*rs1, *rd, *op, ctx),
+            Instruction::ZBB_RTYPE { rs2, rs1, rd, op } => {
+                encode_zbb_rtype(*rs2, *rs1, *rd, *op, ctx)
+            }
+            Instruction::ZBB_RTYPEW { rs2, rs1, rd, op } => {
+                encode_zbb_rtypew(*rs2, *rs1, *rd, *op, ctx)
+            }
+            Instruction::ZBKB_PACKW { rs2, rs1, rd } => encode_zbkb_packw(*rs2, *rs1, *rd, ctx),
+            Instruction::ZBKB_RTYPE { rs2, rs1, rd, op } => {
+                encode_zbkb_rtype(*rs2, *rs1, *rd, *op, ctx)
+            }
+            Instruction::ZBS_IOP { shamt, rs1, rd, op } => {
+                encode_zbs_iop(*shamt, *rs1, *rd, *op, ctx)
+            }
+            Instruction::ZBS_RTYPE { rs2, rs1, rd, op } => {
+                encode_zbs_rtype(*rs2, *rs1, *rd, *op, ctx)
+            }
+            Instruction::ZCMOP { mop } => encode_zcmop(*mop, ctx),
+            Instruction::ZICBOM { cbop, rs1 } => encode_zicbom(*cbop, *rs1, ctx),
+            Instruction::ZICBOP {
+                cbop,
+                rs1,
+                offset11_5,
+            } => encode_zicbop(*cbop, *rs1, *offset11_5, ctx),
+            Instruction::ZICBOZ { rs1 } => encode_zicboz(*rs1, ctx),
+            Instruction::ZICOND_RTYPE { rs2, rs1, rd, op } => {
+                encode_zicond_rtype(*rs2, *rs1, *rd, *op, ctx)
+            }
+            Instruction::ZILX_LOAD {
+                mode,
+                rs2,
+                rs1,
+                is_unsigned,
+                width,
+                rd,
+            } => encode_zilx_load(*mode, *rs2, *rs1, *is_unsigned, *width, *rd, ctx),
+            Instruction::ZIMOP_MOP_R { mop, rs1, rd } => encode_zimop_mop_r(*mop, *rs1, *rd, ctx),
+            Instruction::ZIMOP_MOP_RR { mop, rs2, rs1, rd } => {
+                encode_zimop_mop_rr(*mop, *rs2, *rs1, *rd, ctx)
+            }
+            Instruction::ZIP { rs1, rd } => encode_zip(*rs1, *rd, ctx),
+            Instruction::ZVABD_VV {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_zvabd_vv(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::ZVABD_VX {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_zvabd_vx(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+            Instruction::ZVKSHA2TYPE {
+                funct6,
+                vs2,
+                vs1,
+                vd,
+            } => encode_zvksha2type(*funct6, *vs2, *vs1, *vd, ctx),
+            Instruction::ZVKSM4RTYPE { funct6, vs2, vd } => {
+                encode_zvksm4rtype(*funct6, *vs2, *vd, ctx)
+            }
+            Instruction::ZVWABDA_VV {
+                funct6,
+                vm,
+                vs2,
+                vs1,
+                vd,
+            } => encode_zvwabda_vv(*funct6, *vm, *vs2, *vs1, *vd, ctx),
+            Instruction::ZVWABDA_VX {
+                funct6,
+                vm,
+                vs2,
+                rs1,
+                vd,
+            } => encode_zvwabda_vx(*funct6, *vm, *vs2, *rs1, *vd, ctx),
+        }
+    }
+}
 /// Decodes an instruction.
 ///
 /// An instruction of 16 bits is recognised by `word & 0b11 != 0b11`; the upper
@@ -2008,6 +3022,13 @@ pub enum Instruction {
 /// for an instruction of an extension which is not enabled in `ctx`, and for the
 /// instructions longer than 32 bits.
 pub fn decode(word: u32, ctx: &Context) -> Option<Instruction> {
+    decode_simple(word, ctx)
+}
+
+/// The decoder which tries the clauses of Sail one by one. It is slow, and
+/// serves as the reference for `decode`.
+#[doc(hidden)]
+pub fn decode_simple(word: u32, ctx: &Context) -> Option<Instruction> {
     if word & 0b11 != 0b11 {
         decode16_simple(word, ctx)
     } else {
@@ -11017,7 +12038,7 @@ fn encdec_mvxmafunct6(bits: u32) -> Option<mvxmafunct6> {
         _ => None,
     }
 }
-fn encdec_nfields(bits: u32) -> Option<u8> {
+fn encdec_nfields(bits: u32) -> Option<nfields> {
     match bits {
         0b0 => Some(1),
         0b1 => Some(2),
@@ -11030,7 +12051,7 @@ fn encdec_nfields(bits: u32) -> Option<u8> {
         _ => None,
     }
 }
-fn encdec_nfields_pow2(bits: u32) -> Option<u8> {
+fn encdec_nfields_pow2(bits: u32) -> Option<nfields_pow2> {
     match bits {
         0b0 => Some(1),
         0b1 => Some(2),
@@ -11053,7 +12074,7 @@ fn encdec_nisfunct6(bits: u32) -> Option<nisfunct6> {
         _ => None,
     }
 }
-fn encdec_nreg(bits: u32) -> Option<u8> {
+fn encdec_nreg(bits: u32) -> Option<usize> {
     match bits {
         0b0 => Some(1),
         0b1 => Some(2),
@@ -11527,7 +12548,7 @@ fn vext_vs1(bits: u32) -> Option<vextfunct6> {
         _ => None,
     }
 }
-fn width_enc(bits: u32) -> Option<u8> {
+fn width_enc(bits: u32) -> Option<word_width> {
     match bits {
         0b0 => Some(1),
         0b1 => Some(2),
@@ -11536,7 +12557,7 @@ fn width_enc(bits: u32) -> Option<u8> {
         _ => None,
     }
 }
-fn width_enc_wide(bits: u32) -> Option<u8> {
+fn width_enc_wide(bits: u32) -> Option<word_width_wide> {
     match bits {
         0b0 => Some(1),
         0b1 => Some(2),
