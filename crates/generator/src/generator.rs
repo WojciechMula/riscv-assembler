@@ -37,6 +37,7 @@ mod adoc;
 mod classify;
 mod code_generator;
 pub(crate) mod csr;
+mod decoder;
 mod expand_mnemonics;
 mod extension_docs;
 pub(crate) mod extensions;
@@ -190,8 +191,17 @@ pub fn build(
     let extension_docs = extension_docs::load(udb, &extensions)?;
     info!("... found {} descriptions", extension_docs.len());
 
+    info!("Building the decoder");
+    let decoder = decoder::build(&map_binary, &expanded, &signatures, &mut types, &sail)?;
+    info!(
+        "... {} rules of 16 bits, {} rules of 32 bits",
+        decoder.rules16.len(),
+        decoder.rules32.len()
+    );
+
     info!("Building the intermediate model");
     let mut assembler = build_model(expanded, &signatures, types, csr, extensions, &sail)?;
+    assembler.decoder = decoder;
     assembler.profiles = profiles;
     assembler.sail = sail_version;
     assembler.udb = udb_version;
@@ -302,6 +312,7 @@ fn build_model(
         extension_docs: Vec::new(),
         udb: ir::Version::default(),
         instruction_docs: Vec::new(),
+        decoder: ir::Decoder::default(),
     })
 }
 

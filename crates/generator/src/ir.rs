@@ -28,6 +28,9 @@ pub struct Assembler {
     pub udb: Version,
     /// Descriptions of the instructions, for those which have one
     pub instruction_docs: Vec<InstructionDoc>,
+    /// Not shown on the page
+    #[serde(skip)]
+    pub decoder: Decoder,
 }
 
 /// What riscv-unified-db says about an instruction.
@@ -413,4 +416,98 @@ pub struct Mnemonic {
     pub extension: Option<String>,
     /// Tried in this order
     pub variants: Vec<Variant>,
+}
+
+/// The decoder: how to recognise an instruction in a word and how to build its
+/// operands. It is the inverse of the encoders, derived from the same Sail
+/// mappings, `encdec` and `encdec_compressed`.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct Decoder {
+    /// Variants of `union instruction`, without `ILLEGAL` and `C_ILLEGAL`
+    pub constructors: Vec<DecoderConstructor>,
+    /// Functions which turn bits into values, such as `encdec_iop`
+    pub converters: Vec<Converter>,
+    /// 16-bit instructions; the first matching rule wins
+    pub rules16: Vec<DecoderRule>,
+    /// 32-bit instructions; the first matching rule wins
+    pub rules32: Vec<DecoderRule>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct DecoderConstructor {
+    /// The name of the variant, as in Sail
+    pub name: String,
+    /// Empty for a variant without fields
+    pub fields: Vec<(String, Ty)>,
+}
+
+/// A function from bits to a value. It fails for the bit patterns which are not
+/// in its table.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Converter {
+    pub name: String,
+    pub width: usize,
+    /// The type of the result
+    pub result: Ty,
+    /// `None` for the registers: the value is the number
+    pub table: Option<Vec<(BitVector, Constant)>>,
+}
+
+/// A part of a variable, taken from the word.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Slice {
+    /// The least significant bit in the word
+    pub word_lo: usize,
+    pub width: usize,
+    /// The least significant bit in the variable
+    pub var_lo: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum BindingSource {
+    /// A bit vector assembled from the slices, which cover it without gaps
+    Bits { width: usize, slices: Vec<Slice> },
+    /// The result of a converter; the rule does not match if it fails
+    Convert {
+        function: String,
+        word_lo: usize,
+        width: usize,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Binding {
+    pub name: String,
+    pub source: BindingSource,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum ConcatPart {
+    Variable(String),
+    Constant(BitVector),
+}
+
+/// A value of a field of the instruction.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum Operand {
+    Variable(String),
+    Constant(Constant),
+    /// Bits of variables and constants, the most significant first, e.g.
+    /// `imm @ 0b0`
+    Concat(Vec<ConcatPart>),
+}
+
+/// A clause of `encdec` or `encdec_compressed`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct DecoderRule {
+    pub constructor: String,
+    /// The bits of the word which are fixed
+    pub mask: u32,
+    /// The values of the fixed bits
+    pub value: u32,
+    pub bindings: Vec<Binding>,
+    /// All have to be met
+    pub guards: Vec<Guard>,
+    /// One for each field of the constructor
+    pub operands: Vec<Operand>,
 }

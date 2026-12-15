@@ -40,7 +40,7 @@ pub fn typ(typ: &Type) -> crate::Result<ir::Ty> {
     }
 }
 
-fn constant(value: &Value) -> crate::Result<ir::Constant> {
+pub(super) fn constant(value: &Value) -> crate::Result<ir::Constant> {
     match value {
         Value::Symbol(name) => Ok(ir::Constant::Name(name.clone())),
         Value::Boolean(flag) => Ok(ir::Constant::Bool(*flag)),
@@ -62,7 +62,7 @@ fn constant(value: &Value) -> crate::Result<ir::Constant> {
     }
 }
 
-fn guards(cond: Option<&Value>, sail: &Sail) -> crate::Result<Vec<ir::Guard>> {
+pub(super) fn guards(cond: Option<&Value>, sail: &Sail) -> crate::Result<Vec<ir::Guard>> {
     let Some(cond) = cond else {
         return Ok(Vec::new());
     };
