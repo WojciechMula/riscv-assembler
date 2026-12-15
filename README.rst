@@ -102,3 +102,20 @@ To reproduce::
     cargo bench -p assembler --bench compare
 
 The ``assemble`` benchmark (criterion) measures the library alone.
+
+Decoding 1 million words on the same CPU (``cargo bench -p assembler --bench
+decode``, criterion, the median of 10 runs):
+
+==============================  ==========  ================
+words                           ``decode``  simple decoder
+==============================  ==========  ================
+assembled from the corpus       7.5 ns      15.9 ns
+random (mostly illegal)         19.5 ns     33.2 ns
+==============================  ==========  ================
+
+``decode`` uses a decision tree over the bits fixed by the Sail clauses. The
+simple decoder tries the clauses one by one, in the order of Sail; it is the
+reference which ``check_decoder`` compares ``decode`` with. The assembled words
+come from the same corpus as in the assembling benchmark. About three quarters of
+the random words are compressed ones, which take the longest to decode: they have
+the most clauses sharing the same bits. An instruction takes 12 bytes.
