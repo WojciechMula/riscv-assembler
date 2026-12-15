@@ -229,10 +229,11 @@ step 2.
 
 ### 5. Benchmark
 
-Add `benches/decode.rs` (criterion): the words of the corpus of
-`benches/common`, and random words. Only if `decode16` is a bottleneck, try a
-table of 2^16 entries, built at run time because it depends on the context.
-Update `README.rst`.
+`benches/decode.rs` has the results. A table of 2^16 entries was tried and
+dropped: compressed words took 5.5 ns instead of 19 ns, but the table needs 2 MB
+(32 bytes per entry) and a decoder object per context, which is not worth it.
+The code is in the history (`3ce5de1`).
+
 
 ## Open questions
 
