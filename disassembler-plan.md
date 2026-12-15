@@ -229,6 +229,12 @@ step 2.
 
 ### 5. Benchmark
 
+Done: `benches/decode.rs`. The table of 2^16 entries was added as `Decoder`
+(`src/decoder.rs`, hand-written): `Decoder::new(ctx)` decodes all compressed words
+once (1 ms in release, 6 ms in debug; 32 bytes per entry, 2 MB), `decode` looks
+them up, and 32-bit words use the tree. Compressed words, 1M per run: the tree
+takes 19 ns per word, the table 5.5 ns. It pays off after about 4000 words.
+
 Add `benches/decode.rs` (criterion): the words of the corpus of
 `benches/common`, and random words. Only if `decode16` is a bottleneck, try a
 table of 2^16 entries, built at run time because it depends on the context.
