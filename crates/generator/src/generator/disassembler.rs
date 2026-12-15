@@ -22,6 +22,8 @@ fn code(assembler: &ir::Assembler) -> crate::Result<String> {
 
     f.push_str("#![allow(clippy::identity_op)]\n");
     f.push_str("#![allow(clippy::redundant_field_names)]\n");
+    f.push_str("#![allow(unused_labels)]\n");
+    f.push_str("#![allow(clippy::needless_return)]\n");
     f.push_str("#![allow(clippy::upper_case_acronyms)]\n");
     f.push_str("// Code generated automatically; DO NOT EDIT\n");
     f.push_str("use crate::assembler::*;\n");
@@ -76,9 +78,22 @@ fn code(assembler: &ir::Assembler) -> crate::Result<String> {
             f.push_str("let word = word & 0xffff;\n");
         }
         for rule in rules {
-            f.push_str(&emit_rule(rule, &decoder.constructors, &converters)?);
+            f.push_str(&emit_rule(rule, 0, &decoder.constructors, &converters)?);
         }
         f.push_str("let _ = (word, ctx);\nNone\n}\n");
+    }
+
+    for (width, tree) in [(16, &decoder.tree16), (32, &decoder.tree32)] {
+        let _ = writeln!(
+            f,
+            "fn decode{width}(word: u32, ctx: &Context) -> Option<Instruction> {{"
+        );
+        if width == 16 {
+            f.push_str("let word = word & 0xffff;\n");
+        }
+        f.push_str("let _ = (word, ctx);\n");
+        f.push_str(&emit_node(tree, &decoder.constructors, &converters)?);
+        f.push_str("}\n");
     }
 
     for converter in &decoder.converters {
@@ -103,7 +118,11 @@ const DECODE: &str = "/// Decodes an instruction.
 /// for an instruction of an extension which is not enabled in `ctx`, and for the
 /// instructions longer than 32 bits.
 pub fn decode(word: u32, ctx: &Context) -> Option<Instruction> {
-    decode_simple(word, ctx)
+    if word & 0b11 != 0b11 {
+        decode16(word, ctx)
+    } else {
+        decode32(word, ctx)
+    }
 }
 
 /// The decoder which tries the clauses of Sail one by one. It is slow, and
@@ -118,12 +137,72 @@ pub fn decode_simple(word: u32, ctx: &Context) -> Option<Instruction> {
 }
 ";
 
+/// Tells if the code of the rule may not return, and let the next rule try.
+fn can_fail(
+    rule: &ir::DecoderRule,
+    tested: u32,
+    converters: &BTreeMap<&String, &ir::Converter>,
+) -> bool {
+    rule.mask & !tested != 0
+        || !rule.guards.is_empty()
+        || rule.bindings.iter().any(|b| match &b.source {
+            ir::BindingSource::Convert { function, .. } => converters[function].table.is_some(),
+            _ => false,
+        })
+}
+
+/// An expression with the result of the node.
+fn emit_node(
+    node: &ir::Node,
+    constructors: &[ir::DecoderConstructor],
+    converters: &BTreeMap<&String, &ir::Converter>,
+) -> crate::Result<String> {
+    let mut f = String::new();
+
+    match node {
+        ir::Node::Leaf { tested, rules } => {
+            let mut falls_through = true;
+            for rule in rules {
+                f.push_str(&emit_rule(rule, *tested, constructors, converters)?);
+
+                // the rest is not reachable
+                if !can_fail(rule, *tested, converters) {
+                    falls_through = false;
+                    break;
+                }
+            }
+
+            if falls_through {
+                f.push_str("None\n");
+            }
+        }
+        ir::Node::Switch {
+            mask,
+            arms,
+            otherwise,
+        } => {
+            let _ = writeln!(f, "match word & {mask:#x} {{");
+            for (value, child) in arms {
+                let _ = writeln!(f, "{value:#x} => {{");
+                f.push_str(&emit_node(child, constructors, converters)?);
+                f.push_str("}\n");
+            }
+            f.push_str("_ => {\n");
+            f.push_str(&emit_node(otherwise, constructors, converters)?);
+            f.push_str("}\n}\n");
+        }
+    }
+
+    Ok(f)
+}
+
 fn field_type(typ: &ir::Ty) -> String {
     rust::typename(typ)
 }
 
 fn emit_rule(
     rule: &ir::DecoderRule,
+    tested: u32,
     constructors: &[ir::DecoderConstructor],
     converters: &BTreeMap<&String, &ir::Converter>,
 ) -> crate::Result<String> {
@@ -131,11 +210,12 @@ fn emit_rule(
 
     let _ = writeln!(f, "'rule: {{");
     // a converter may fix all the bits, as `encdec_uop` of `UTYPE`
-    if rule.mask != 0 {
+    let mask = rule.mask & !tested;
+    if mask != 0 {
         let _ = writeln!(
             f,
-            "if word & {:#x} != {:#x} {{ break 'rule; }}",
-            rule.mask, rule.value
+            "if word & {mask:#x} != {:#x} {{ break 'rule; }}",
+            rule.value & mask
         );
     }
 
@@ -162,6 +242,9 @@ fn emit_rule(
                     "let {name} = BitVector::<{width}>::new({});",
                     parts.join(" | ")
                 );
+            }
+            ir::BindingSource::Constant(value) => {
+                let _ = writeln!(f, "let {name} = {};", rust::constant(value));
             }
             ir::BindingSource::Convert {
                 function,

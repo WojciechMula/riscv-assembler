@@ -431,6 +431,38 @@ pub struct Decoder {
     pub rules16: Vec<DecoderRule>,
     /// 32-bit instructions; the first matching rule wins
     pub rules32: Vec<DecoderRule>,
+    /// The rules of 16 bits arranged for a quick look-up
+    pub tree16: Node,
+    /// The rules of 32 bits arranged for a quick look-up
+    pub tree32: Node,
+}
+
+/// A decision tree over the bits of the word. It gives the same result as trying
+/// the rules in order, but tests the bits which the rules fix once.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub enum Node {
+    /// Rules to try in order, the first which matches wins
+    Leaf {
+        /// The bits already known to match
+        tested: u32,
+        rules: Vec<DecoderRule>,
+    },
+    Switch {
+        mask: u32,
+        /// The values of `word & mask`, each with the rules which can match it
+        arms: Vec<(u32, Node)>,
+        /// The other values
+        otherwise: Box<Node>,
+    },
+}
+
+impl Default for Node {
+    fn default() -> Self {
+        Node::Leaf {
+            tested: 0,
+            rules: Vec::new(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -473,6 +505,8 @@ pub enum BindingSource {
         word_lo: usize,
         width: usize,
     },
+    /// A value chosen by the bits of the rule, see `tree::expand`
+    Constant(Constant),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

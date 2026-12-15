@@ -54,6 +54,7 @@ mod resolve_enums;
 mod resolve_structs;
 mod rust;
 mod rust_signature;
+mod tree;
 pub mod udb_encodings;
 mod version;
 

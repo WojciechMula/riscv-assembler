@@ -166,6 +166,9 @@ pub fn build(
 
     decoder.converters = converters.into_values().collect();
 
+    decoder.tree16 = super::tree::build(&decoder.rules16, &decoder.converters, 16);
+    decoder.tree32 = super::tree::build(&decoder.rules32, &decoder.converters, 32);
+
     Ok(decoder)
 }
 

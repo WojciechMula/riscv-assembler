@@ -1,6 +1,6 @@
 # Disassembler: implementation plan
 
-Status: steps 1 and 2 done, step 3 mostly done: `tests/decoder.rs`, `Instruction::encode`
+Status: steps 1, 2 and 4 done, step 5 has the benchmark, step 3 mostly done: `tests/decoder.rs`, `Instruction::encode`
 and `check_decoder` exist; the sweep over the rules and the `objdump` comparison
 are not written. Written on
 2026-12-10 against commit `faca8fc` (Sail dump of 2026-12-08).
@@ -192,6 +192,20 @@ profile as the test, and a debug build is far too slow.
 Run it after changing the generator or refreshing the Sail dump.
 
 ### 4. Decision tree
+
+Done (`generator/tree.rs`, `ir::Node`). Notes:
+
+- Only the converters which fix the opcode (bits 6:0 of 32 bits, bits 1:0 and
+  15:13 of 16 bits) are expanded into one rule per value; the others stay
+  converters in the leaves.
+- A switch tests the run of bits fixed by the most rules. A rule which fixes
+  only a part of them goes to every arm it agrees with, and to `_`, where the bits
+  are not marked as tested. A list of 2 rules or fewer is a leaf.
+- `check_decoder` compares `decode` with `decode_simple` on all words: no
+  differences. The generated file grew from 12k to 48k lines, as the rules which
+  do not fix the tested bits are repeated.
+- `benches/decode.rs` (1M words): assembled words 8 ns with the tree, 18 ns
+  simple; random words 20 ns and 32 ns. The table of 2^16 entries was not tried.
 
 Replace the chains with nested `match`es, generated recursively from an ordered
 list of rules:
