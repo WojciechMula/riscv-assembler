@@ -62,6 +62,19 @@ check it on all instruction words of both modes (about a minute)::
 Every decoded instruction has to encode and decode to itself. The same program
 runs as an ignored test: ``cargo test --release -p assembler --test decoder -- --ignored``.
 
+As the decoder and the encoder come from the same Sail clauses, a mistake in the
+clauses would not be found by that check. The decoder can be compared with GNU
+objdump, which has its own tables::
+
+    cargo run --release -p assembler --bin compare_objdump
+
+It disassembles random words (and all 16-bit ones) for the extensions known to
+both, lists the words which only one of them recognises, and checks that a decoded
+instruction encoded again looks the same to objdump. The differences which were
+looked at are listed in the source, with their reasons: objdump is more strict
+about reserved fields of ``fence`` and about the rounding mode of exact
+conversions, and Zvabd is encoded differently in Sail and in binutils 2.47.
+
 Performance
 --------------------------------------------------------------------------------
 

@@ -143,8 +143,8 @@ enumerations can stay in `assembler.rs` and be re-exported.
 - The sweep over the rules and the exhaustive check, see below.
 - A few words of the other lengths: a word with bits 4:0 equal to `11111` is
   `None`.
-- Optionally compare with `objdump`, as the round trip does not find mistakes
-  made in both directions.
+- Compare with `objdump`, as the round trip does not find mistakes made in both
+  directions. Done: `src/bin/compare_objdump.rs`, see the README.
 
 #### Sweep over the rules, in every `cargo test`
 
